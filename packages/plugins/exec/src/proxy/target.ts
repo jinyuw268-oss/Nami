@@ -1,30 +1,30 @@
-// 过滤代理能认的两种请求目标（06 第 4.3 节）：CONNECT 的 host:port，和绝对地址形式的明文 HTTP（http://主机[:端口]/路径）。
-// 交给 05 判的主机、实际去连的主机都从这里出，所以写法要唯一：主机转小写、域名走 punycode、去掉末尾的点，
-// IP 取规范地址（十进制整数、省略段、IPv4 映射、0.0.0.0 这些别名都在这里还原，address.ts）；含糊的一律拒绝，不猜。
-// 路径和查询原样保留，不做规范化（带签名的接口要靠原样转给对方）。
+// Two types of request target that filter agents can identify (Section 4.3: 06): CONNECT It's...host:port, and the express form of the absolute address HTTP (http://Host [: port]/path.
+// Hand over to the host for the 05, and the host actually comes from here, so it's written in the only way: the host goes lowercase, the domain name goes.punycode♪ Take off the end point,
+// IP Take the standard address (decimal integer, omitted, IPv4 Maps, 0.0.0.0. These aliases are all returned here, address.ts; all vaguely rejected, no guess.
+// Path and query as it is, not standardized (the signature interface is transferred to the other side as it is).
 import net from 'node:net';
 import { canonicalAddress } from './address.js';
 
-/** form：不是绝对地址形式；scheme：不是 http；host、port：主机或端口不合格。 */
+/** form: Not in absolute address form; scheme: No http; host, port: Host or port is not qualified.*/
 export type TargetRefusal = 'form' | 'scheme' | 'host' | 'port';
 
 export interface ConnectTarget {
-  /** 规范写法：小写域名，或规范的 IP（IPv6 不带方括号）。 */
+  /** Standardized: lowercase domain name, or standardized IP (IPv6 Without square brackets.*/
   host: string;
   port: number;
 }
 
 export interface ForwardTarget extends ConnectTarget {
-  /** 转给对方的请求路径，含查询，不含片段。 */
+  /** The requested path to the other side, with queries, without fragments.*/
   path: string;
-  /** 转给对方的 Host 头：按目标重写（RFC 9112 第 3.2.2 节），不用客户端自己写的。 */
+  /** It's passed to the other side.Host Head: Rewrite by Objective (RFC Section 3.2.2, not written by the client.*/
   hostHeader: string;
 }
 
 export type ConnectParse = { ok: true; target: ConnectTarget } | { ok: false; reason: TargetRefusal };
 export type ForwardParse = { ok: true; target: ForwardTarget } | { ok: false; reason: TargetRefusal };
 
-// 主机和端口里允许出现的字符：只收 ASCII，不收空白、控制字符、斜杠、反斜杠、@、尖括号这些容易让两边的解析对不上的。
+// Allows characters to appear in hosts and ports: accept only ASCII, no blanks, control characters, slash, back slash, @, pointy brackets that can easily be compared to the resolution of the two sides.
 const AUTHORITY_CHARS = /^[A-Za-z0-9._~%!$&'()*+,;=:[\]-]+$/;
 const DECIMAL_PORT = /^\d{1,5}$/;
 const ABSOLUTE_FORM = /^([A-Za-z][A-Za-z0-9+.-]*):\/\/([^/?#]*)(.*)$/s;
@@ -67,7 +67,7 @@ function parsePort(text: string): number | undefined {
   return port >= 1 && port <= 65535 ? port : undefined;
 }
 
-/** CONNECT 的目标（authority 形式）：主机和端口都必须写。 */
+/** CONNECT Objectives of the authority Form: Host and port must be written.*/
 export function parseConnectTarget(authority: string): ConnectParse {
   const parts = splitAuthority(authority);
   const host = parts === undefined ? undefined : normalizeHost(parts.host);
@@ -76,7 +76,7 @@ export function parseConnectTarget(authority: string): ConnectParse {
   return port === undefined ? { ok: false, reason: 'port' } : { ok: true, target: { host, port } };
 }
 
-/** 绝对地址形式的 http 请求目标；端口缺省 80。 */
+/** Absolute address form http Request target; port default 80.*/
 export function parseForwardTarget(requestTarget: string): ForwardParse {
   const match = ABSOLUTE_FORM.exec(requestTarget);
   if (match === null) return { ok: false, reason: 'form' };

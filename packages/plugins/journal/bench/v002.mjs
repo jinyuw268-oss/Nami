@@ -1,16 +1,16 @@
-// V-00-2 写入性能实测（01 第 6.5 节第 7 步；判法见）：真 SQLite 存储 + 写入适配层，按每秒 500 条的节奏写 10 秒
-// 记每次提交（JournalStore.appendSealed）的耗时和 append 的端到端耗时；再量一次 2 万条同时提交的上限。不进 verify。
+// V-00-2 Writing performance measurements (01 Section 6.5 7 moves; see: True SQLite Store + Write to the suitable layer, write 10 seconds at the rhythm of 500 bars per second
+// Every submission (in %2)JournalStore.appendSealed) time-consuming and append end-to-end time; double-drive 20,000 simultaneous caps. Not entered verify.
 //
-// 跑法（在仓库根目录，用工具链的 Node，机器安静时：1 分钟负载低于核数）：
+// Runs (in the warehouse root directory, with the tool chain)Node, when the machine is silent: 1 minute load below core:
 //   export PATH="${HOME}/.local/share/team-agent/toolchain/node-v26.13.0-darwin-arm64/bin:${PATH}"
-//   npm run bench -w @product/journal       # 先 tsc -b 构建（脚本读 dist/），再跑本脚本
-// 等价于：npx tsc -b packages/plugins/journal && node packages/plugins/journal/bench/v002.mjs
-// 数据目录建在 out/tmp/v002/ 下，跑完删掉。
+//   npm run bench -w @product/journal# First tsc -b Build (Script Read)dist/Run another script
+// Equivalent to: npx tsc -b packages/plugins/journal && node packages/plugins/journal/bench/v002.mjs
+// Set Data Directory As out/tmp/v002/Down, and then you'll be out.
 //
-// 输出：第一行 Node 版本、CPU、核数和开始时的负载；每个节奏一行（条数、实际速率、提交耗时 p50/p95/p99/max、每组条数、
-// append 端到端 p50/p95/p99/max）；上限一行；结束时的负载；最后一行“判定”：速率不低于每秒 500 条、提交 p99 不超过 20 毫秒算达标，
-// 最大值超过 250 毫秒标“要查原因”，开始或结束时负载不低于核数标“机器不安静，不算数”。
-// Node 版本不是.node-version 写的那个就报错退出（退出码 2）：别的版本量的数不算数。
+// Output: First row Node Version, CPU, core and initial load; one line per rhythm (bar, real rate, time-consuming submission)p50/p95/p99/max, the number of articles per group,
+// append End to End p50/p95/p99/max); upper limit line; end load; last line "decided": not less than 500 per second, submitted p99 The goal is to reach the target in 20 milliseconds.
+// Maximum value exceeds 250 ms mark "just to find out why" and loads are not less than the nuclei mark at or at the end of the load.
+// Node The version is not.node-version The one that was written was tumbled out (exit number 2): The number of other versions does not count.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -72,7 +72,7 @@ async function withStore(seed, fn) {
   }
 }
 
-/** 每 tick 交 perTick 条、按时刻表补齐节奏，共 rate × seconds 条。 */
+/** Every tick Hand it over.perTick- The bar, the rhythm, the rhythm.rate × seconds Article. 12*/
 function paced(label, perTick, seconds = 10) {
   return withStore(perTick, async (writer, commits, sizes) => {
     const total = RATE * seconds;

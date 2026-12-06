@@ -1,9 +1,9 @@
-// 密钥位（03 第 9.3 节）与脱敏出口（10 第 4.4 节）：secret.*、provider.configured 要用；contracts 与 secrets 插件也从这里取。只由 ../model.ts 引用并转出。
+// Key (03 Section 9.3) and desensitized exports (Section 4.4): secret.*, provider.configured (a) To be used; contracts and secrets The plugins are also taken from here. Only by../model.ts Quote and transfer.
 import { id, pluginId, type DeviceId, type McpServerId, type PluginId } from '../../ids.js';
 import { named, oneOf, refine, string, type Schema } from '../../schema.js';
 import { providerId, type ProviderId } from '../shared.js';
 
-/** 密钥位（03 第 9.3 节）：服务商的密钥、MCP 服务器的令牌、第三方插件自己的密钥、手机设备令牌的哈希。 */
+/** Key (03 Section 9.3): the service provider's key, MCP Server token, third party plug-in with its own key, mobile device token Hashi.*/
 export type SecretSlot =
   | `provider:${ProviderId}`
   | `mcp:${McpServerId}`
@@ -27,7 +27,7 @@ export const secretSlot: Schema<SecretSlot> = named('SecretSlot', refine(
   string(), '密钥位：provider:<服务商>、mcp:<服务器>、ext.<插件>/<名字>、gateway.device.<设备>（03 第 9.3 节）', isSecretSlot,
 ));
 
-/** 必须经过 SecretRedactor 的十个出口（10 第 4.4 节）。 */
+/** It has to pass.SecretRedactor 10 of the 10 exports (10 Section 4.4)*/
 export const REDACTION_OUTLETS = [
   'journal', 'blob', 'model_input', 'tool_args', 'child_env', 'log', 'api_error', 'export', 'diagnostic', 'user_text',
 ] as const;

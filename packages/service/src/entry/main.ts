@@ -1,6 +1,6 @@
-// 本机服务的产品入口（打包后是 runtime/service/service.mjs，11 第 9.3 节）：node --disable-sigusr1 service.mjs --data-dir … [--mode desktop]。
-// 真实的时钟、随机数、标识、安全随机数和进程的标准输入输出只在这一个文件里：check:injected 的豁免与 check:access 的 stdio 放行
-// 都只登记它。生产清单也在这里；开发入口另加替身后调同一个 main。
+// The product entrance for this machine.runtime/service/service.mjs Section 9.3: node --disable-sigusr1 service.mjs --data-dir... [--mode desktop].
+// Real clocks, random numbers, identification, secure random numbers and standard input output for process only in this file: check:injected and the check:access It's...stdio Let go!
+// It's only registered. The production list is here. The development portal is double-backed.main.
 import { randomBytes } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -49,20 +49,20 @@ export const systemSources: ServiceSources = {
 };
 
 /**
- * 本机的真实路径和本机服务自己的环境。appRoot 按入口文件和平台清单的 runtime.service 推（应用包里的位置），命令行改不了它；
- * 只有在进程里调 main 的开发入口能经 MainOptions.appRoot 另给，安装包里的 service.mjs 只以无参数的 main 启动。
+ * The real path of the machine and the environment it serves.appRoot By entry document and list of platforms runtime.service Push (place in the application package) and order lines cannot change it;
+ * Only in the process.main The portals are open.MainOptions.appRoot Here, in the bag.service.mjs Only without arguments main Start.
  */
 export interface MachinePaths {
   readonly home: string;
   readonly tmp: string;
   readonly entryFile: string;
   readonly appRoot?: string;
-  /** 命令的环境底子（06 第 3.4 节）：装配根取一份交给 builtin.exec，插件不自己读进程环境。 */
+  /** Environmental base of the command (06 Section 3.4): assembly root to take a copy to the builtin.exec, the plugin does not read the process environment itself.*/
   readonly env: Readonly<Record<string, string | undefined>>;
 }
 
-/** 只给开发入口和测试：换辅助程序、文件工作进程脚本的位置，不取登录 shell 的环境。产品入口不给，用平台清单里的位置。
- * resolve 是过滤代理的域名解析注入（06 第 4.3 节）：产品入口不传，只有开发入口在测试时传。*/
+/** Only for development portals and tests: switching to support programs, location of file work process scripts, not login shell Environment. Product entry denied, location on platform list.
+ * resolve The filter agent's domain name is analyzed into (06 Section 4.3): the product is not passed on, only the development portal is passed during the test.*/
 export type ExecDevOverrides = Pick<ExecPluginOptions, 'helperPath' | 'worker' | 'probe' | 'resolve'>;
 
 function appRootOf(machine: MachinePaths, runtimeService: string): string | undefined {
@@ -71,25 +71,25 @@ function appRootOf(machine: MachinePaths, runtimeService: string): string | unde
   return machine.entryFile.endsWith(suffix) ? machine.entryFile.slice(0, -suffix.length) : undefined;
 }
 
-/** 组生产清单要的：B 的场景、C 的验收不经进程入口时也用它（自己给数据目录、平台清单和本机路径）。 */
+/** For the list of group production: B The scene, C It is also used when the process is not in place (to provide the data catalogue, platform list and the machine path).*/
 export interface ProductAssembly {
   readonly dataDir: string;
   readonly platform: PlatformManifest;
   readonly home: string;
-  /** 系统临时目录的真实路径。 */
+  /** The real path to the temporary directory of the system.*/
   readonly tmp: string;
-  /** 应用根：判定把它当产品自己的位置，执行环境按它找平台清单里的程序。 */
+  /** Application root: determines that it should be considered the product's own location and that the environment should follow the procedure it uses to find the platform list.*/
   readonly appRoot: string;
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly exec?: ExecDevOverrides;
-  /** 只给开发入口和测试：插件以哪个模块名写（担任 models 位置的 test.fake-model 写成 models，验收 1-10）；产品入口不给。 */
+  /** Only for development portals and tests: which module is the plugin written in (beginning)models Location test.fake-model Written models Receiving and Inspection 1-10; product entry denied.*/
   readonly journalModules?: Readonly<Record<string, string>>;
   onWriteFailed(error: Error): void;
-  /** 本机接口的地址，监听之前是空表。 */
+  /** The address of the interface, which was empty before the wiretaps.*/
   endpoints(): { host: string; port: number }[];
 }
 
-/** 生产清单（02 第 5.1 节的固定表里已经有 BuiltinPlugin 的）；builtin.gateway 由 runService 装。 */
+/** Production lists (02 Section 5.1 fixed tables already exist)BuiltinPlugin The following are some of the most recent examples of the recent events: builtin.gateway By runService Pitch.*/
 export function productPlugins(a: ProductAssembly): BuiltinPlugin[] {
   const roots = { home: a.home, tmp: a.tmp, dataDir: a.dataDir, appRoot: a.appRoot };
   return [
@@ -105,14 +105,14 @@ export function productPlugins(a: ProductAssembly): BuiltinPlugin[] {
   ];
 }
 
-/** 建任务时检查工作文件夹（06 第 3.1 节）：只用执行的 checkWorkspacePath；本机位置含 world 里设置 exec.denyRead 的当前值，每次现拼。 */
+/** Check working folders while creating a task (06 Section 3.1): only implemented checkWorkspacePath;places on-line world Inner Settings exec.denyRead The current value, each time it's a go.*/
 export function workspaceChecker(a: ProductAssembly): (path: string, world: unknown) => WorkspaceCheck {
   return (path, world) => checkWorkspacePath(path, machineLocations({
     manifest: a.platform, home: a.home, dataDir: a.dataDir, appRoot: a.appRoot, tempRoot: a.tmp, denyRead: commandSandboxSettings(world).denyRead,
   }));
 }
 
-/** 应用根推不出来就装不上审批判定：启动失败并说明原因，不降级（安装包里只从自己所在的位置推）。 */
+/** Application cannot be pushed without a warrant: no start-up failure and reasons for failure to downgrade (the package is pushed from its own location).*/
 export function assemblyOf(hooks: ServiceHooks, machine: MachinePaths, dev: DevAssembly = {}): ProductAssembly {
   const { platform, dataDir } = hooks.args;
   const appRoot = appRootOf(machine, platform.runtime.service);
@@ -125,7 +125,7 @@ export function assemblyOf(hooks: ServiceHooks, machine: MachinePaths, dev: DevA
   };
 }
 
-/** 只有开发入口和测试给的那几样。 */
+/** Only the ones that were developed and tested.*/
 export type DevAssembly = Pick<ProductAssembly, 'exec' | 'journalModules'>;
 
 function processIo(argv: readonly string[]): ServiceIo {
@@ -146,14 +146,14 @@ function processIo(argv: readonly string[]): ServiceIo {
   };
 }
 
-/** 只有开发入口给：替身的时钟等来源、仓库根当应用目录、执行环境的开发用位置。 */
+/** Only the development entrance to: the double clock, the warehouse root application catalogue, the location of the environment for development.*/
 export interface MainOptions extends DevAssembly {
   readonly sources?: ServiceSources;
   readonly appRoot?: string;
   readonly afterStart?: ServiceSetup['afterStart'];
 }
 
-/** extra：开发入口加的替身插件（02 第 7.5 节第 2 条）。返回退出码；标准输入在返回前关掉，不让它把进程吊着。 */
+/** extra: Development portal double plugin (02 Section 7.5 Article 2). Return exit code; standard input is closed before return, not allowing it to hang the process.*/
 export async function main(argv: readonly string[], extra: readonly BuiltinPlugin[] = [], opts: MainOptions = {}): Promise<number> {
   const machine: MachinePaths = {
     home: homedir(), tmp: realpathSync(tmpdir()), entryFile: import.meta.filename, env: { ...process.env }, ...(opts.appRoot === undefined ? {} : { appRoot: opts.appRoot }),

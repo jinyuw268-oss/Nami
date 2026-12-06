@@ -1,9 +1,9 @@
-// 消息的推算规则（04b 第 7 节；第 15 节 MessageState）：阶段 1 对话视图用到的部分。
-// 问你的提问只在你回答或作废时结束；作废不另写事件：提问方的委派先结束了（停止、取消、失败、改派、
-// 重启补写的 assignment.interrupted），推算标 voided，依据是那条委派结束事件。
-// 作废要知道是哪个委派问的，所以记下 askedIn：问你或问队友都记；事件带的委派，没带就取提问方当时占着的席位（同工具调用；messages@3）。
-// summary、body、seq、ts 是对话视图显示和排序要的（01 第 4.2 节 1-1：先后与序号一致）。
-// held 的通知记下 rootTaskId（取 message.sent 的 scope）；该根任务结束仍 pending 时标 undelivered（P2-06）。
+// The rules for calculating messages (in the future)04b Section 7; Section 15 MessageState: Stage 1 of the dialogue view.
+// The question you asked ends when you answer or you're invalid.;Unwrite event:The Questioner's assignment is over.(Stop,Cancel,Failed,Reassignment,
+// Restart Script assignment.interrupted), extrapolation voided Based on the termination of the assignment.
+// You know which one of the agents is to be abolished, so write down.askedIn: ask you or your teammates to remember; the assignment of the incident is taken without the permission of the questioner (with the same tool called); messages@3).
+// summary, body, seq, ts is the object of the dialogue view display and sorting (01 Section 4.2 1-1: sequentially aligned with serial numbers).
+// held Note it.rootTaskId (takes)message.sent It's...scope;the mission is over and the mission is still in progress pending Timescale undelivered (P2-06).
 import type { AssignmentId, EpochMs, EventEnvelope, MessageId, MessageSentData, ModelCallId, Party, Seq, TaskId, TextField, UserAttachment } from '@product/protocol';
 import type { Projector } from '../projection.js';
 import { track, type Tracked } from '../tracked.js';
@@ -20,9 +20,9 @@ export interface MessageState {
   seq: Seq; ts: EpochMs;
   status: Tracked<MessageStatus>; deliveredIn?: ModelCallId;
   askedIn?: AssignmentId;
-  /** held 通知所属根任务：取自 message.sent 的 scope.rootTaskId，根结束标 undelivered 时用。 */
+  /** held The root of the notification: taken from message.sent It's...scope.rootTaskId root end mark undelivered Time.*/
   rootTaskId?: TaskId;
-  /** 你这条消息带的附件（07 第 5.6 节）。没有就省略。 */
+  /** The attachment to your message is missing.*/
   userAttachments?: UserAttachment[];
 }
 
@@ -36,7 +36,7 @@ function move(message: MessageState | undefined, to: MessageStatus, e: EventEnve
   return { ...message, status: track(to, e) };
 }
 
-/** 问你或问队友的提问都记 askedIn，作废与把回答送回提问委派都靠它（04b §7；messages@3）。 */
+/** I'll take your questions or ask your teammates.askedIn It's the only way to get the answer back.04b §7; messages@3). */
 function askedIn(d: MessageSentData, e: EventEnvelope, before: Before): AssignmentId | undefined {
   if (d.kind !== 'question' || d.from.kind !== 'agent') return undefined;
   if (d.to.kind !== 'user' && d.to.kind !== 'agent') return undefined;

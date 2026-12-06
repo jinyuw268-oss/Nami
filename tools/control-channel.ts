@@ -1,6 +1,6 @@
-// 控制通道（11 第 7.1 节“控制命令”）：只给 T3b 的测试用，只经 dev:service --control <套接字> 进来，产品入口没有。
-// 一行一个请求 { id, cmd, args }，一行一个回应 { id, ok, value } 或 { id, ok: false, error }；命令只有 clock.advance、clock.jump、clock.now。
-// 受控时钟 = 真实时钟加一个偏移：命令之间服务照常走；advance 让到点的 sleep 按到期先后醒来，jump 只挪时间（可为负），不叫醒任何 sleep。
+// Control channel (11 Section 7.1 "Control order"): only T3b♪ For testing, only through dev:service --control- No, no, no, no.
+// One request per row {id, cmd, args♪ One line of responses ♪id, ok, value} or {id, ok: false, error}; the orders are only clock.advance, clock.jump, clock.now.
+// Controlled clock = real clock plus one deviation: service between commands follows normal course; advance Make way for the point.sleep I'm not sure if I'm gonna be able to get back to work.jump Time only (negative) and no wake-up sleep.
 import fs from 'node:fs';
 import net from 'node:net';
 import type { Clock } from '@product/contracts';
@@ -39,7 +39,7 @@ export class ControlledClock implements Clock {
       this.#sleepers.add(sleeper);
       signal.addEventListener('abort', onAbort, { once: true });
       void this.#real.sleep(ms, timer.signal).then(sleeper.wake, (error: unknown) => {
-        // 预期失败：sleep 已因 advance 叫醒或调用方取消而结束，真实的计时随之取消。
+        // Expected failure: sleep Due advance The wake-up or caller cancels and the real timing cancels.
         if (!timer.signal.aborted) throw error;
       });
     });
@@ -64,7 +64,7 @@ const request = object({
   args: object({ ms: optional(integer()) }),
 });
 
-/** 处理一行请求，返回一行回应（不带换行）。 */
+/** Processing one line of requests, returning one line of response (without change of line).*/
 export function handleControlLine(clock: ControlledClock, line: string): string {
   const parsed = parseJson(line, request);
   if (!parsed.ok) return JSON.stringify({ id: null, ok: false, error: `读不懂的请求：${parsed.issues.map((i) => `${i.path} ${i.message}`).join('；')}` });
@@ -77,7 +77,7 @@ export function handleControlLine(clock: ControlledClock, line: string): string 
 
 export interface ControlServer { close(): Promise<void> }
 
-/** 在 socketPath 上听；套接字只给当前用户。路径上已有文件就拒绝，不替别人删。 */
+/** Yes.socketPath Listen; the patch is only for the current user.. The file is already on the path and is rejected without being deleted.*/
 export async function startControlServer(socketPath: string, clock: ControlledClock): Promise<ControlServer> {
   if (fs.existsSync(socketPath)) throw new Error(`控制通道的套接字路径上已有文件：${socketPath}`);
   const sockets = new Set<net.Socket>();

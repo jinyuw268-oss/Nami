@@ -1,4 +1,4 @@
-// Agent 详情（07 第 7 节；验收 2-18）：选中的 Agent 写出岗位、所用模型、当前状态和本根任务里经手的任务。
+// Agent Details (07 Section 7; acceptance and inspection 2-18): Selected Agent Write your posts, the models used, the current status and the tasks that this mission has been working on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';

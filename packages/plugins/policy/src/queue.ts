@@ -1,5 +1,5 @@
-// 审批队列与管理接口（05 第 8.2、12.2、12.3 节）。回答按发起者校验：带 deviceId 的是手机。
-// “已等”从 approval.requested 的时间算（ApprovalState.requestedAt），交回你时不重算。
+// 05. Section 8.2, 12.2, 12.3. Answer by the sponsor to verify: deviceId It's a phone.
+// "Waited" from approval.requested Time count (%1)ApprovalState.requestedAt I'll give it back to you without recalculating.
 import type {
   AbortReason, ActorRef, ApprovalAnswer, ApprovalId, ApprovalMode, ApprovalResolvedData, EventDraft, Grant, GrantId, PolicySettings,
 } from '@product/protocol';
@@ -24,7 +24,7 @@ function resolvedFor(approval: ApprovalState, answer: ApprovalAnswer, grantIds: 
   }
 }
 
-// 新授权覆盖了其他等待中的请求：那些一并按批准处理（8.2，by=grant）
+// The new mandate covers other pending requests: those are dealt with together with approval (8.2 and 8) and are not subject to approval.by=grant)
 function covered(core: Core, grants: readonly Grant[], except: ApprovalId): ApprovalState[] {
   return core.approvals().filter((a) => {
     const { request } = a;
@@ -40,7 +40,7 @@ function selfAppIds(core: Core, approval: ApprovalState): readonly string[] {
   return agentId === undefined || rootTaskId === undefined ? [] : core.deps.base({ agentId, rootTaskId }).machine.selfAppIds;
 }
 
-/** 已生效的结果（8.2）：resolution 带设备和时间，从定下它的那条事件取。 */
+/** Results in force (8.2): resolution Take the equipment and time, take it from the event that set it.*/
 async function alreadyResolved(core: Core, approvalId: ApprovalId): Promise<PolicyError> {
   const r = core.approval(approvalId)?.resolution;
   if (r === undefined) return new PolicyError('approval.already_resolved', '这条审批已经处理过');
@@ -87,7 +87,7 @@ export function createQueue(core: Core): Queue {
       try {
         await core.append(drafts, { guard: (world) => world.approvals[approvalId] !== undefined && isWaiting(world.approvals[approvalId]) ? true : { reject: '这条审批已经处理过' } });
       } catch (error) {
-        // 预期失败：另一处（别的设备、代审、作废）先写进去了，前提检查整批放弃；其余错误照抛
+        // Expected failure: another (other equipment, acting, invalid) was written in first, pre-screening the whole batch; the rest was miscalculated
         if (!isGuardRejection(error)) throw error;
         throw await alreadyResolved(core, approvalId);
       }
@@ -129,7 +129,7 @@ function desktopOnly(actor: ActorRef, what: string): void {
 
 export function createAdmin(core: Core): PolicyAdmin {
   return {
-    // 手机能切到只看不动、默认档；打开完全放开直接拒绝，不写事件
+    // Cell phones can be cut to the point of not moving, default; open a completely undisturbed direct refusal, without writing an event
     setMode: (to: ApprovalMode, actor) => core.serial(async () => {
       if (actor.kind !== 'system') onlyUser(actor, '档位');
       if (to === 'full_access' && isPhone(actor)) throw new PolicyError('insufficient_scope', '手机上不能打开完全放开', { reason: 'value', field: 'mode' });

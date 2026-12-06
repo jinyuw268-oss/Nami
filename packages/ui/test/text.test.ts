@@ -5,12 +5,12 @@ import { describeError } from '../src/text/errors.js';
 import { formatClockTime, formatElapsed } from '../src/text/format.js';
 import { TEST_IDS } from '../src/text/testIds.js';
 
-// 07 第 3.3 节的错误文字表、第 3.5 与 12.1 节的时间写法。文字只用系统写的字；服务器给的 message 只在“状态刚变了”一类里原样带上。
+// 07 Error text table for Section 3.3, Time used for Section 3.5 and Section 12.1. Text is only in system writing; server gave message It's only in the "just changing state" type.
 
 const err = (code: string, status: number, details?: Record<string, unknown>, message = '服务器说的话'): ApiError =>
   new ApiError(details === undefined ? { code, status, message, retryable: false } : { code, status, message, retryable: false, details });
 
-// 2026-11-12 的 UTC 时刻写成毫秒常数（不用 Date，CR-08）。
+// 2026-1112 UTC Time in millisecond constant (no need)Date, CR-08).
 test('[E-01] 绝对时间：时:分:秒，二十四小时制，按给定时区；午夜是 00 不是 24', () => {
   assert.equal(formatClockTime(1794477910000, 'UTC'), '10:05:10');
   assert.equal(formatClockTime(1794441603000, 'UTC'), '00:00:03');
@@ -28,7 +28,7 @@ test('[E-02] 已过去多久：秒、分秒、小时分；整数；不倒数', (
 
 test('[E-01] 错误文字：权限类', () => {
   assert.deepEqual(describeError(err('insufficient_scope', 403)), { text: '这个操作只能在电脑上做' });
-  // scope_not_allowed_for_device 已从 08 的错误码表里删掉：不认识的码走通用说法，不再有专门的文字。
+  // scope_not_allowed_for_device Removed from the wrong code list for 08: No more words for unknown numbers.
   assert.notEqual(describeError(err('scope_not_allowed_for_device', 403)).text, '这个操作只能在电脑上做');
   assert.equal(describeError(err('answer_not_allowed_for_device', 403, { reason: 'answer_kind' })).text, '这种回答只能在电脑上做');
   assert.equal(describeError(err('answer_not_allowed_for_device', 403, { reason: 'hardening' })).text, '已按加固设置，手机上只能批低风险的请求');

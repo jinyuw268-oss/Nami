@@ -1,5 +1,5 @@
-// 执行边界里文件工具的“只这一次”（05 第 9.2 节，06 第 3.2 节）：带 toolCallId、是文件工具、它（或它重跑的原调用）有一条已批准还没被别的调用
-// 用掉的“只这一次”时，写类填 onceWritable、读你自己禁读的位置填 onceReadable，填用户批准的那个对象；sandbox 照旧是 enforce。命令的“只这一次”不变。
+// "Only this time" for the implementation of documentation tools in the boundary (05 Section 9.2, 06 Section 3.2): toolCallId, the file tool, it (or the original call it reruns) has one that has not been called elsewhere.
+// When you're using "only this time", write class fill.onceWritable Read your own off-limits fill in onceReadable, fill out the object approved by the user; sandbox As usual.enforce The order "only this time" is the same.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Interception, PolicyInput } from '@product/contracts';
@@ -9,7 +9,7 @@ import { DESKTOP, events, input, rig, type Rig } from './rig.js';
 const AGENT = 'agt_00000000000000000000000001';
 const ENFORCED = { mode: 'workspace_auto', sandbox: 'enforce', extraWritable: [], extraReadable: [] } as const;
 
-/** 第 2 条（文件工具在工作文件夹外写）、第 16 条（文件工具读），换成短的假路径和给定的调用标识。 */
+/** Article 2 (File tools written outside the work folder), Article 16 (File tools read), in exchange for short false paths and given call identifiers.*/
 function fileCall(name: '05 第 14 节第 2 条' | '05 第 14 节第 16 条', toolCallId: ToolCallId, path: string, retryOf?: ToolCallId): PolicyInput {
   const base = structuredClone(input(name));
   if (base.subject.kind !== 'tool_call' || base.subject.facts.paths?.[0] === undefined) assert.fail(`${name} 应是文件工具调用`);
@@ -24,7 +24,7 @@ function commandCall(toolCallId: ToolCallId, retryOf?: ToolCallId): PolicyInput 
   return { ...base, subject: { ...base.subject, toolCallId, facts: { ...base.subject.facts, program }, ...(retryOf === undefined ? {} : { retryOf }) } };
 }
 
-/** 读被常驻文件工作进程拦下（fs_worker），写被命令的沙箱拦下（tool_call）。 */
+/** Reading stopped by the permanent document working process (in the case of the fs_worker) And write the ordered sandboxes to stop (tool_call). */
 function denied(toolCallId: ToolCallId, op: 'read' | 'write', target: string, seq: number, denyReadEntry?: string): Interception {
   const denial: SandboxDeniedData = {
     denialId: `dny_000000000000000000000000${seq}`,

@@ -1,5 +1,5 @@
-// 附件目录（06 第 3.5 节）：本机服务写入、权限只读；摘要相符不重放，不符从大块内容重放。委派结束不清，clear 才删。
-// 落盘名用 protocol 的 sanitizeFileName（10 SR-89），和上传同一份。
+// Annex table of contents (06 Section 3.5): This machine service is written with read-only permission; summary is not re-opened, does not correspond to re-opening from large areas... assignment is not clear, clear Just delete.
+// Set Name protocol It's...sanitizeFileName (10 SR-89) and upload the same.
 import { createHash } from 'node:crypto';
 import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -13,7 +13,7 @@ function segment(value: string): string {
   return value;
 }
 
-/** 落盘名。规则在 protocol，这里不另写一份。 */
+/** - I'll drop the name. - The rules are here.protocol There's no other one here.*/
 export function storedName(name: string): string {
   return sanitizeFileName(name);
 }
@@ -60,7 +60,7 @@ export class AttachmentDir {
     try {
       current = await readFile(path);
     } catch {
-      // 预期失败：还没有这个文件，下面从大块内容重放
+      // Expected failure: this document is not yet available and replays from large pieces below
       current = undefined;
     }
     if (current !== undefined && sha256(current) === attachment.blob.hash) return { path };

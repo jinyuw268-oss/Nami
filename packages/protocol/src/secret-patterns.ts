@@ -1,16 +1,16 @@
-// 密钥模式数据的格式与读法（10 第 4.4 节规则 1；11 第 3.2 节 check:secrets 一行）。数据在 secret-patterns.json，
-// plugins/secrets 的 SecretRedactor 与 check:secrets 都用这里导出的 SECRET_PATTERNS，不各写一份。
+// Format and reading of key mode data (10 Section 4.4 Rule 1; 11 Section 3.2 check:secrets The data is in the first line.secret-patterns.json,
+// plugins/secrets It's...SecretRedactor and check:secrets It's all from here.SECRET_PATTERNS Not one more.
 import data from './secret-patterns.json' with { type: 'json' };
 import { array, literal, named, object, optional, refine, string, union, type Schema } from './schema.js';
 
-/** product_token 与 10 第 4.4 节 SecretHit.kind 同名；后两种只给 check:secrets 用。 */
+/** product_token Section 4.4 SecretHit.kind Same name; only the latter two check:secrets- Yes.*/
 export type SecretPatternKind = 'product_token' | 'private_key_header' | 'fake_secret';
 
 export interface SecretPattern {
   id: string;
   kind: SecretPatternKind;
-  regex: string;   // JavaScript 正则的源码，不带标志
-  ref: string;     // 出处：章节或规则号
+  regex: string;   // JavaScript Regular source code, unmarked.
+  ref: string;     // Source: Chapter or rule number
 }
 
 function compiles(source: string): boolean {
@@ -18,7 +18,7 @@ function compiles(source: string): boolean {
     new RegExp(source);
     return true;
   } catch (error) {
-    // 预期失败：正则源码写错了。只收 SyntaxError，别的错误照常抛出。
+    // Expected failure: the regular source is wrong.SyntaxError And all the other mistakes are thrown out.
     if (!(error instanceof SyntaxError)) throw error;
     return false;
   }
@@ -45,5 +45,5 @@ function load(): readonly SecretPattern[] {
   return Object.freeze(checked.value.patterns.map((p) => Object.freeze({ ...p })));
 }
 
-/** 校验过的全部模式。数据文件坏了是程序缺陷，导入时就抛错（CR-06）。 */
+/** Verify all the verified modes. Data files are broken because they are defective and are thrown wrong when imported (CR-06). */
 export const SECRET_PATTERNS: readonly SecretPattern[] = load();

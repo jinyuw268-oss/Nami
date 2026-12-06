@@ -1,4 +1,4 @@
-// 辅助程序的构建与放置（tools/helper/build.ts）：拷进包里的位置取 bundle.json 的 layout.helper；开发用的那份临时签名、固定标识，签完照样能跑。
+// Build and place support programs (in the case of tools/helper/build.ts: Retain the position in the package bundle.json It's...layout.helper; the temporary signature for the development, fixed marking, and then the signature can run.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';

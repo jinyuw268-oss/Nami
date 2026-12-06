@@ -1,5 +1,5 @@
-// sandbox-watch 的替身：一个 node 脚本，按 `sandbox-watch` 子命令的约定在标准错误打生命周期行、在标准输出打记录。
-// 记录由测试往队列文件里放、再给替身发 SIGUSR2 让它把队列里的都打出来（信号不排队，所以一次放够再发一次），所以“什么时候到”由测试说了算，不靠计时。
+// sandbox-watch Substitute: One node Script, press `sandbox-watch`The agreement for the sub-order is a standard error-playing cycle, a record-keeping in the standard output.
+// The records are placed in the queue file and then sent to the double.SIGUSR2 Let it hit the line, so the test will decide when to arrive, not the timing.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { WatchedDenial } from '@product/contracts';
@@ -8,11 +8,11 @@ import { tempDir } from './fixtures.js';
 export type FakeWatchMode = 'ok' | 'fail69' | 'fail69-once' | 'silent' | 'exit-after-ready';
 
 export interface FakeWatch {
-  /** 可以当“辅助程序”启动的脚本路径。 */
+  /** It's a script path that can be started by the Auxiliary Program.*/
   helper: string;
-  /** 它被启动过几次。 */
+  /** It was activated several times.*/
   starts(): number;
-  /** 往队列里放一条记录；之后给它发 SIGUSR2 才打出来。 */
+  /** Put a record in the queue; then send it SIGUSR2 I'm just calling.*/
   queue(record: WatchedDenial): void;
   cleanup(): void;
 }

@@ -1,12 +1,12 @@
-// 管线第 8 步“回填”（04 第 5.4 节）：同一批每个调用都给模型一个结果，按原顺序；工具结果一律包外部内容标记，
-// 文本按 04 第 4.4 节截取（整批 32 KB）；被拒绝、没执行的用固定措辞。
+// Step 8 of the pipe "Refill" (04 Section 5.4): each call in the same batch gives the model a result in the order in which it is made; the tool results always contain external content marks, and the following is the same:
+// Text is intercepted by Section 4.4 of 04 (whole instalment)KB); rejected, not executed in fixed terms.
 import type { ToolOutcome, ToolResultPart } from '@product/contracts';
 import type { Seq, ToolCallRejectedData } from '@product/protocol';
 import { fitBatch } from '../results/index.js';
 
 /**
- * note：写在结果最前面的一行（04 第 5.6 节合并的结果）；sandboxDenied：执行时被系统沙箱拦下的记录。
- * abandoned：本机服务要停时在等批准、或排在它后面还没开始的调用，什么都没写，下次启动由恢复补成 by: interrupted。
+ * note: the line that preceded the result (04 Section 5.6 merged); sandboxDenied: Records stopped by system sandbox at the time of execution.
+ * abandoned: This service is waiting for approval or is not scheduled to start after it, without writing anything, and the next start is to be restored by: interrupted.
 */
 export type CallEnd = (
   | { kind: 'done'; ok: boolean; content: ToolResultPart[]; error?: { kind: string; message: string }; yield?: ToolOutcome['yield'] }
@@ -17,7 +17,7 @@ export type CallEnd = (
 
 export interface BackfillItem { toolCallId: string; tool: string; providerId?: string; end: CallEnd }
 
-/** 04 第 5.4 节的固定措辞（给模型看，用户写“用户”）；stop 没列，暂定“已停止，未执行”。policy 的说明由 05 给（PolicyVerdict.agentText）。 */
+/** 04 Fixed wording of section 5.4 (see models, user writing "user"); stop No, the provisional "stopped, not executed."policy Note from 05 (%2)PolicyVerdict.agentText). */
 export function rejectionText(end: Extract<CallEnd, { kind: 'rejected' }>): string {
   switch (end.by) {
     case 'policy': return end.agentText ?? '被拒绝';
@@ -32,7 +32,7 @@ export function rejectionText(end: Extract<CallEnd, { kind: 'rejected' }>): stri
   }
 }
 
-/** 完整结果的文字：存进 tool.call_finished.result、给 read_result 读，也是打转的结果指纹的来源。 */
+/** Text of the full result: Store tool.call_finished.result Here.read_result Read it, and it's the source of the results.*/
 export function resultText(content: readonly ToolResultPart[]): string {
   return content.map((p) => (p.kind === 'text' ? p.text : p.kind === 'ref' ? `${p.note}（大块内容 ${p.blob.hash}）` : `（图片 ${p.blob.hash}）`)).join('\n');
 }

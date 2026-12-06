@@ -1,11 +1,11 @@
-// 协作编排读的推算（01 第 7.2 节 WorldState，B 的 projection）：写入前的检查和执行记录里的 guard 都按它判断。
+// Collaborative programming calculations (01 Section 7.2)WorldState, B It's...projection: From pre-written check and execution records guard It's all in its judgement.
 import type { AgentState, AssignmentState, Projected, TaskState, UsedWorkspace, WorldState } from '@product/projection';
 import { isPlainObject, type AssignmentId, type TaskId } from '@product/protocol';
 import { OrchestratorFailure } from './errors.js';
 
 export type World = Projected<WorldState>;
 
-/** ctx.slot('journal') 的 view() 是 unknown：认得出这几个领域就当作 WorldState（装配时 journal 用的就是同一套推算规则）。 */
+/** ctx.slot ('journal)view () Yes unknown: I recognize these fields as WorldState (when assembled)journal It's the same rule of deduction.*/
 export function isWorld(value: unknown): value is World {
   return isPlainObject(value) && isPlainObject(value['tasks']) && isPlainObject(value['assignments']) && isPlainObject(value['agents'])
     && isPlainObject(value['usedWorkspaces']);
@@ -13,7 +13,7 @@ export function isWorld(value: unknown): value is World {
 
 export type Check = (world: World) => OrchestratorFailure | undefined;
 
-/** 写入时的前提检查：不满足就整批放弃，原因写进 JournalAppendError.message（01 第 6.5 节）。 */
+/** Pre-check at writing: abandon the whole batch if you do not satisfy, cause it to be written JournalAppendError.message (01 Section 6.5.)*/
 export function guardOf(check: Check): (state: unknown) => true | { reject: string } {
   return (state) => {
     if (!isWorld(state)) return { reject: '执行记录的推算不是 WorldState' };
@@ -39,7 +39,7 @@ export function needRoot(world: World, taskId: TaskId): TaskState {
   return task;
 }
 
-/** 按委派标识排序的这个根任务的委派。 */
+/** The assignment of this mission, in order of assignment marks.*/
 export function assignmentsOf(world: World, rootTaskId: TaskId): AssignmentState[] {
   return Object.keys(world.assignments).sort().flatMap((id) => {
     const asg = world.assignments[id];
@@ -55,7 +55,7 @@ export function agentOf(world: World, agentId: string): AgentState | undefined {
   return world.agents[agentId];
 }
 
-/** 正占着席位、且计入并行上限的委派个数（全部根任务；04b 第 5.2 节第 3 条：拟方案与统筹不计入）。 */
+/** (a) The number of assignments (all mandates) that are occupied by seats and are included in the parallel ceiling; 04b Section 5.2 3 - Proposed programmes and integration not included)*/
 export function seatsTaken(world: World): number {
   return Object.keys(world.agents).filter((id) => {
     const seat = world.agents[id]?.seat.value;
@@ -65,7 +65,7 @@ export function seatsTaken(world: World): number {
   }).length;
 }
 
-/** 拟方案、plan_first 的统筹委派不计入并行上限（04b 第 5.2 节）；solo 根任务上的干活委派仍计入。 */
+/** Proposed programme, plan_first The combined assignments are not included in the parallel ceiling (in the case of the United States of America).04b Section 5.2; solo The assignment of work on the root mission is still included.*/
 export function countsTowardParallel(world: World, asg: AssignmentState): boolean {
   if (asg.purpose === 'plan') return false;
   if (asg.purpose !== 'work') return false;
@@ -73,7 +73,7 @@ export function countsTowardParallel(world: World, asg: AssignmentState): boolea
   return world.tasks[asg.rootTaskId]?.root?.start !== 'plan_first';
 }
 
-/** 04b 第 14 节 listUsedWorkspaces：按 lastUsedAt 从新到旧，同值按 path 排。 */
+/** 04b Section 14 listUsedWorkspaces: Press lastUsedAt New to old, same value by path Line.*/
 export function usedWorkspaces(world: World): UsedWorkspace[] {
   return Object.keys(world.usedWorkspaces).sort().flatMap((path) => {
     const used = world.usedWorkspaces[path];

@@ -1,5 +1,5 @@
-// 回答的校验与它带来的授权（05 第 6.1、6.3、8.2、12.2 节）。纯函数，队列先调这里再写事件。
-// 手机（发起者带 deviceId）与电脑相同，只有预算“不设上限”不行；H2 开着时高风险的几类手机上不能批（2.5）。
+// The reply is verified with the authorization it brings (Section 6.1, 6.3, 8.2, 12.2). Pure function, line up here and write the event.
+// Cellular (launcher belt)deviceId Like computers, only the budget "no ceiling" is allowed; H2 You can't approve the high-risk types of phones when you're on.
 import type {
   ActionCategory, ActorRef, ApprovalAnswer, ApprovalRequest, Grant, GrantMatcher, GrantScope, PolicySettings, TaskId,
 } from '@product/protocol';
@@ -8,7 +8,7 @@ export type AnswerProblem =
   | { readonly code: 'invalid_answer'; readonly why: string }
   | { readonly code: 'answer_not_allowed_for_device'; readonly reason: 'answer_kind' | 'hardening' };
 
-/** H2 只许在电脑上批的类别（2.5）。 */
+/** H2 Only on computer (2.5).*/
 export const PHONE_HIGH_RISK: ReadonlySet<ActionCategory> = new Set([
   'send', 'publish', 'submit', 'fs_outside', 'program_install', 'download_program', 'net_direct', 'secrets', 'system_config', 'self_permission', 'sandbox_escape',
 ]);
@@ -45,7 +45,7 @@ export function checkAnswer(request: ApprovalRequest, answer: ApprovalAnswer, ac
   return undefined;
 }
 
-/** 批准后要建的授权（6.1、6.3）：本次任务内、以后都才建；“只这一次”不建（桌面软件的租约授权等 06 的租约事件）。 */
+/** Authorization to be built upon approval (6.1, 6.3): under this mission, all will be built later; "Only this one" will not be built (under the lease of desktop software, etc.).*/
 export function grantsFor(
   request: ApprovalRequest, answer: Extract<ApprovalAnswer, { kind: 'approve' }>, rootTaskId: TaskId | undefined, nextId: () => Grant['grantId'],
 ): Grant[] {

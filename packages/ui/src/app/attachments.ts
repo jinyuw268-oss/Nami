@@ -1,4 +1,4 @@
-// 输入框下的附件条（07 第 5.6 节）：先上传成引用，发送时只带引用。上传中不能发送。
+// Enter the attachment article under the box (07 Section 5.6): upload to the reference first, send with only the reference. Upload cannot be sent.
 import type { ApiClient } from '@product/client';
 import { ApiError } from '@product/client';
 import type { UserAttachmentInput } from '@product/protocol';

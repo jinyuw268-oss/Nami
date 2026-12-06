@@ -1,4 +1,4 @@
-// vault.json 的格式与密钥目录的文件操作（03 第 9.4 节）：目录与文件只有当前用户可读写；先写临时文件、落盘、再改名。
+// vault.json Format and key directory file operation (03 Section 9.4): The directory and file are read and writeable only by the current user; write a temporary file, drop a disc, and change name.
 import fs from 'node:fs';
 import path from 'node:path';
 import { integer, literal, object, parseJson, record, string, type Checked, type Infer } from '@product/protocol';
@@ -30,7 +30,7 @@ export function ensurePrivateDir(dir: string): void {
   fs.chmodSync(dir, 0o700);
 }
 
-/** 临时文件与目标同目录（改名才是原子的）；改名后再给目录落一次盘，改名本身才算写下。 */
+/** Temporary files are the same directory as the target (renamed atoms); rename the directory once more, and change the name itself.*/
 export function atomicWrite(file: string, bytes: Uint8Array): void {
   const dir = path.dirname(file);
   const temp = path.join(dir, `.${path.basename(file)}.${process.pid}.tmp`);
@@ -51,7 +51,7 @@ export function atomicWrite(file: string, bytes: Uint8Array): void {
   }
 }
 
-/** 组或其他人有任何权限、或不归当前用户的路径；不存在的跳过。只报不改：改权限要你知道。 */
+/** The group or other person has any permissions, or does not belong to the current user's path; the non-existent skips.*/
 export function loosePermissions(paths: readonly string[]): string[] {
   const uid = process.getuid?.();
   return paths.filter((p) => {

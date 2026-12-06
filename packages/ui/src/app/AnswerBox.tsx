@@ -1,4 +1,4 @@
-// 回答框和补充指示框（07 第 5.4 节）：一个输入框加一个按钮。纯展示：草稿、在途、错误由使用方给。
+// Answer box and additional indicator box (07 Section 5.4): an input box with a button. Pure display: Draft, in transit, error from user to.
 import { TEST_IDS } from '../text/testIds.js';
 import { AttachmentBar } from './AttachmentBar.js';
 import { uploadsInProgress, type AttachmentRow } from './attachments.js';
@@ -8,7 +8,7 @@ export interface TextBoxProps {
   readonly placeholder: string;
   readonly sendLabel: string;
   readonly busy: boolean;
-  /** 与本机服务断开：发送停用，草稿还在。 */
+  /** Disconnected from the service: sent out disabled, draft still in.*/
   readonly frozen?: boolean;
   readonly errorText?: string;
   readonly testId: string;

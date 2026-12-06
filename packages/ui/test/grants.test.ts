@@ -1,4 +1,4 @@
-// 授权页（05 第 6.5 节）：设置里列出有效授权，撤销发 grant.revoke。已撤销的不列出。
+// Page of authorization (05 Section 6.5): Effective authorization is listed in the settings, denoting issuance grant.revoke...not listed as cancelled.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';

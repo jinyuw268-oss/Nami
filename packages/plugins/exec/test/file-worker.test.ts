@@ -110,7 +110,7 @@ test('[06-3.2][Z-401] 入口脚本作为真进程跑：备份暂存目录取自�
     assert.equal(fs.readFileSync(path.join(backups.dir, hash), 'utf8'), 'x');
     assert.equal(fs.existsSync(path.join(ws.dir, 'f.txt')), false);
   } finally {
-    // 只收拾自己起的这个进程；正常路径上它已经退出了
+    // Just pack up the process that you started; it's out on the normal path.
     if (child.exitCode === null) child.kill('SIGKILL');
     ws.cleanup();
     backups.cleanup();

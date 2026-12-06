@@ -1,9 +1,9 @@
-// npm run verify 与 verify:fast（11 第 1.3 节，D-01）。
-// verify：1 toolchain、text、tsconfig（失败即停）→ 2 tsc -b（失败即停）→ 3 其余检查（并行）→ 4 测试 → 5 确定性自测 → 6 check:trace
-// → 7 带 --ui 时 build:ui 与界面测试。第 5、6、7 步的入口文件在就接入；5、6 没接入时列进报告的 pending，不算失败。
-// verify:fast：tsc -b → check:fast（--changed）→ 改动所在包的测试。
-// 两种跑测试之前都先看界面构建是不是新的（ui-build.ts）：打进界面包的源文件内容变了才 build:ui，没变不建。
-// 最后一行固定为 VERIFY PASS|FAIL …；报告 out/reports/verify-<运行号>.json（fast 为 verify-fast-…）；退出码 0 通过、1 有失败、2 工具自己出错。
+// npm run verify and verify:fast (11) Section 1.3, D-01).
+// verify:1 toolchain, text, tsconfig (failure stops) →2 tsc -b 3 on the rest of the check (parallel) 4 on test 5 on certainty self-measure 6 check:trace
+// ♪ 7 bands--ui Time build:ui Access to the interface. 5,6,7 steps are available; 5,6 are reported when no access is available pending Not a failure.
+// verify:fast: tsc -b → check:fast (--changed) Change the test of the package.
+// Before both running tests, see if the interface is new.ui-build.ts The source document that entered the border changed.build:ui It's not gonna change.
+// Last row fixed as VERIFY PASS|FAIL...;report out/reports/verify-Run-in.json (fast Yes verify-fast-...; Quit code 0 passed, one failed, two tools went wrong.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -67,7 +67,7 @@ class Verify {
     return result.code === 0;
   }
 
-  // 测试里有起本机服务、用 packages/ui/dist-web 的（验收条目、界面用例）；合并进来的界面改动会让旧的构建失败。不新就重建，建不成记失败、测试照跑（第 4 步是汇总）。
+  // The test has a service. Use it.packages/ui/dist-web The interface changes that are merged will make the old construction fail... or the new construction fails, and the test runs (step 4 is aggregate).
   async uiBuildStep(step: string): Promise<void> {
     if (!fs.existsSync(path.join(repoRoot, STEP_ENTRIES.buildUi))) return;
     const state = uiBuildState(repoRoot);
@@ -144,7 +144,7 @@ async function main(argv: readonly string[]): Promise<0 | 1 | 2> {
     args = parseVerifyArgs(argv);
     concurrency = chooseTestConcurrency(process.env[CONCURRENCY_ENV], machineSize());
   } catch (error) {
-    // 预期失败：命令行参数或环境变量写错，按“工具自己出错”报。
+    // Expected failure: error in command line parameters or environment variables, reported as "tool error"
     console.log(`ERROR ${error instanceof Error ? error.message : String(error)}`);
     return 2;
   }

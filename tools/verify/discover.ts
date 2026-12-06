@@ -1,14 +1,14 @@
-// 按目录发现（分工计划 3.3 第 2 条）：检查是 tools/check/ 下的每个 <名>.ts；测试是每个工作区包 test/ 下的 *.test.ts，
-// 只跑源文件还在的编译产物；改动落在哪些包。后来的线加检查、加测试都不用改这里。
+// Catalogue finding (Strategic division of labour plan 3.3 Article 2: Checks tools/check/And every one of them is a name.ts;test is a package of each area test/* Under * *test.ts,
+// Only the source files are still compiled; the changes are left in the packages. Then the wires and tests are checked, and there's no need to change here.
 import fs from 'node:fs';
 import path from 'node:path';
 import { listWorkspaces } from '../check/lib/workspace.js';
 
-// verify 第 1 步的三个检查；check 与第 3 步都不含的五个（11 第 1.3 节第 3 步；trace 在第 6 步单独跑）。
+// verify Three inspections in step 1; check Five steps not included in step 3 (11) Section 1.3 3; trace On the sixth run alone)
 export const STEP1_CHECKS: readonly string[] = ['toolchain', 'text', 'tsconfig'];
 export const NOT_IN_CHECK: readonly string[] = ['trace', 'commit', 'release', 'rename', 'diffscope'];
 
-// 11 第 8.2 节 AcceptanceItem.needs 的取值。
+// 11 Section 8.2 AcceptanceItem.needs- The value of the...
 export const NEEDS: readonly string[] = ['real_model', 'macos_permission', 'phone', 'network_cut', 'user_eyes', 'paid_account', 'second_machine', 'admin_password'];
 
 export interface TestFile { pkgDir: string; source: string; compiled: string; needs: string[] }
@@ -25,7 +25,7 @@ export function discoverChecks(root: string): string[] {
     .sort();
 }
 
-// 测试文件顶层的 export const needs = [...]（11 第 1.3 节）；读编译产物，不执行它。
+// Test file top level export const needs= [...] (11 section 1.3); reading and compilation products, not implementing them.
 export function readNeeds(text: string): string[] {
   const list = /^export const needs\s*=\s*\[([^\]]*)\]/m.exec(text)?.[1];
   return list === undefined ? [] : [...list.matchAll(/'([^']*)'|"([^"]*)"/g)].map((m) => m[1] ?? m[2] ?? '');
@@ -53,7 +53,7 @@ export function discoverTests(root: string, pkgDirs?: readonly string[]): { file
   return { files, missing };
 }
 
-// 改动所在的工作区包；根目录的构建配置一改，就当全部包都受影响。
+// Change the workspace package where it is; change the configuration of the root directory, when all packages are affected.
 export function changedPackages(root: string, changed: readonly string[]): { all: boolean; dirs: string[] } {
   const dirs = listWorkspaces(root).map((pkg) => pkg.dir);
   const hit = new Set<string>();

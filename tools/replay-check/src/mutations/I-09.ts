@@ -1,4 +1,4 @@
-// I-09 的坏记录：付款判成先问（只能拒绝或交给你）；碰数据目录判成先问（只能拒绝）。改的是好记录里先问的那条判定，结果不变，只换类别。
+// I-09 The bad record: payment is first (rejected or given to you); touch the data catalogue is first (rejected only). The change is the decision first asked in the good record, the result is the same, the category is changed.
 import type { Mutation } from '../../mutate.js';
 import { dataOf, edit, type Match } from './edit.js';
 

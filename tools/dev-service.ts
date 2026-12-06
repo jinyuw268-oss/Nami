@@ -1,19 +1,19 @@
-// 开发入口（02 第 7.5 节；11 的 CR-15 与第 7.1 节）：npm run dev:service -- --data-dir out/tmp/<运行号> [--assembly <清单>] [--port <n>] [--ui-dir <页面目录>]
-// [--model-script <脚本名> [--script-model <模型>] [--script-var 名字=值 …]] [--test-tools] [--mode desktop|standalone] [--app-root <目录>] [--helper <辅助程序>]
-// [--control <套接字>]。
-// 产品入口（@product/service 的 main）默认以单独运行模式启动，带 F 的开发用平台清单（packaging/macos/platform.dev.json），生产清单再加 testkit 的替身插件；只绑 127.0.0.1。
-// 终端里打印登录地址；输入 login 换新地址，输入 stop 或按 Ctrl-C 停止（08 第 9.4 节）。--mode desktop 时像外壳那样：标准输入第一行要写 boot，用启动口令登录，
-// 标准输入关了（外壳不在了）就以 shell 为由停下。
-// 数据目录必须在 out/tmp/ 下，指向别处就拒绝启动，除非显式带 --allow-real-data-dir。
-// 页面目录不给就用界面包的构建产物（tools/build-ui.ts 的 outDir），不在就以退出码 2 停、提示先构建（11 的 dev:service 一条）。
-// --model-script：按 fixtures/scripts/<脚本名>.script.json 回话（E2 的 loadModelScript）；起来以后、开始监听之前把它的一个模型（--script-model，默认第一个）存成
-// 服务商 scripted 并设成默认模型，测试直接交代任务即可。变量 DATA、TMP、APP、FAKE_SECRET 有默认值，WS 等其余的用 --script-var 给。
-// models 位置换成 test.fake-model（--assembly fixtures/assemblies/fake-model.json，验收 1-10）时，替身照同一份脚本、同一个服务商名回话，并以 models 的名义写事件。
-// --test-tools：testkit 的测试工具（test_echo、test_gate）登记在扩展点 tool 上；闸门没人放行，可以把一次工具调用卡住（E2 的“外壳被杀”时点）。
-// --app-root：当安装位置的目录，默认仓库根。判定把安装位置当产品自己的目录不许写，测试的工作文件夹在 out/tmp/ 下时另给一个 out/tmp/ 下的目录。
-// --control <套接字>：给测试用的控制通道（11 第 7.1 节，control-channel.ts），换上受控时钟交给产品入口；套接字同样必须在 out/tmp/ 下。
-// 执行环境（builtin.exec）：辅助程序见 devHelper；文件工作进程用 @product/exec 编译出来的入口脚本。只有从 npm 脚本起的才取登录 shell 的环境，
-// 测试和别的工具直接起 tools/dist/dev-service.js 时不取（不在沙箱里跑你自己的 shell 配置）。
+// Development portal (02 Section 7.5; 11)CR-15 With Section 7.1: npm run dev:service -- --data-dir out/tmp/♪ Run-off ♪ [-assembly[--]port <n>] [--ui-dir[Phone < Catalogue >]
+// [--model-script[--]script-model[--]script-var Name = value...] [---test-tools] [--mode desktop|standalone] [--app-root[--]helper[Auxiliary program]
+// [--control< Socking >.
+// Product Entry (@)product/service It's...main) Default to start in separate running mode, with F List of development platforms (in millions of US dollars)packaging/macos/platform.dev.json) and production lists added testkit Plugin for the replacement; only tied 127.0.0.1.
+// terminal printing login addresses;in login Change Address, Enter stop Or press Ctrl-C Stop (Section 9.4 of 08) -mode desktop, like the shell: standard input in the first line to write boot, login with a starter password,
+// Standard input is off.shell For stopping.
+// The data directory must be out/tmp/, and then point to another place and refuse to start unless the visible tape--allow-real-data-dir.
+// The page directory does not give the construction product of the border bread (tools/build-ui.ts It's...outDir) without exit code 2 Stop, hint first (11)dev:service I'm not a man.
+// --model-script: Press fixtures/scripts/Script name.script.json Reply E2 It's...loadModelScript; when you get up, you put it in a model before you start listening.script-model, Default First)
+// Service provider scripted And then you're going to set up a default model, and you're going to test the direct task.DATA, TMP, APP, FAKE_SECRET There's a default value, WS For the rest of the...script-var Here.
+// models Position to test.fake-model (--assembly fixtures/assemblies/fake-model.json, acceptance 1-10) and photo of the same script by the double, reply to the same server and in the same way models Writes the incident in the name of the person.
+// --test-tools: testkit Test tool (test_echo, test_gate) Register at Extension tool Go; the gate is unattended, and you can use the tool once to hold it.E2 When the shell was killed)
+// --app-root: when the directory of the installation location is in, default repository root. Determines that the installation location is not written as the product's own directory, and the tested work folder is in out/tmp/Next time, give another one.out/tmp/The list below.
+// --control<Step-word>: control channel for testing (11 Section 7.1, control-channel.ts) replace the controlled clock with the product entry; the patch must also be out/tmp/Down.
+// Implementing environment (builtin.exec: See the ancillary program devHelper;file work process @product/exec♪ Compiled entry scripts. Only from ♪npm Only login when script starts shell The environment,
+// Tests and other tools go straight up tools/dist/dev-service.js You don't take it.shell- I'm not gonna do it.
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -35,7 +35,7 @@ import { parseDnsMapEntry, resolverFromMap, type DnsMap } from './security/st-2.
 export type DevArgs = {
   ok: true; dataDir: string; assemblyPath?: string; port?: string; uiDir?: string; control?: string; modelScript?: string; scriptVars?: Readonly<Record<string, string>>;
   scriptModel?: string; testTools?: true; mode?: 'desktop' | 'standalone'; appRoot?: string; helper?: string;
-  /** 开发入口注入给过滤代理的解析表。产品入口没有这个参数。 */
+  /** The development portal is injected into the filter agent's analysis. The product entrance is not this parameter.*/
   dnsMap?: DnsMap;
 } | { ok: false; problem: string };
 
@@ -45,10 +45,10 @@ const USAGE = '用法：npm run dev:service -- --data-dir out/tmp/<运行号> [-
 const VALUED = new Set([
   '--data-dir', '--assembly', '--port', '--ui-dir', '--control', '--model-script', '--script-model', '--script-var', '--mode', '--app-root', '--helper', '--dns-map',
 ]);
-/** 脚本化假模型存成的服务商；models 位置换成替身时替身也用这个名字，默认模型就不用分两种设。 */
+/** (b) Service providers who have been able to store false script models; models The double is also named when the position is replaced by a double, so the default model doesn't have to be in two.*/
 const SCRIPTED_PROVIDER = 'scripted';
 
-/** 文件工作进程的入口：打包时另打成 service/file-worker.mjs，开发时直接用 @product/exec 的编译产物。 */
+/** Entry to the document process: separate when packed service/file-worker.mjs, directly used for development@product/exec The compilation.*/
 const FILE_WORKER_SCRIPT = fileURLToPath(new URL('file-worker/entry/main.js', import.meta.resolve('@product/exec')));
 const SCRIPT_VAR = /^([A-Z_]+)=(.*)$/s;
 
@@ -56,7 +56,7 @@ export function defaultUiDir(root: string): string {
   return path.join(root, defaultOptions(root).outDir);
 }
 
-/** given：--ui-dir 是你给的；不是就是默认的构建产物目录，提示里写先运行哪条构建命令。 */
+/** given:--ui-dir You gave it to me; it's either the default build catalogue, which building command to run first.*/
 export function uiDirProblem(dir: string, given: boolean): string | undefined {
   if (fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory() === true) return undefined;
   return given ? `页面目录 ${dir} 不在或不是目录` : `页面目录 ${dir} 还没有：先运行 npm run build:ui 构建界面，或用 --ui-dir 另给`;
@@ -129,9 +129,9 @@ export function parseDevArgs(argv: readonly string[], cwd: string, root: string)
 }
 
 /**
- * 辅助程序：--helper 给了就用它；从 npm 脚本起的调 installDevHelper，放到 out/dev/product-helper、临时签名、标识用开发变体；
- * 测试和别的工具直接起本文件时用按源码摘要缓存的那份（out/helper/<摘要>），不拷贝、不签名，源码没变就不再编译，
- * 几个测试同时起也不会去改同一个正在运行的文件。
+ * Supporting procedure: -helper- I'll use it if I give it to you.npm Scripts start installDevHelper Put it on.out/dev/product-helper, temporary signature, marking for development variants;
+ * The cache of the source summary when testing and other tools are directly from this document (in %2)out/helper/No copy, no signature, no more source code.
+ * Several tests will not change the same running file at the same time.
 */
 export async function devHelper(given: string | undefined, fromNpmScript: boolean, root: string): Promise<{ ok: true; path: string } | { ok: false; reason: string }> {
   if (given !== undefined) return { ok: true, path: given };
@@ -140,7 +140,7 @@ export async function devHelper(given: string | undefined, fromNpmScript: boolea
   return installed.ok ? { ok: true, path: installed.path } : installed;
 }
 
-/** 替身模型默认的剧本：一个模型，每次都答一句话就结束，用完重复最后一轮。要按脚本回话用 --model-script。 */
+/** Default script of the double model: a model, each time a word is answered, and the last round is repeated.model-script. */
 export const DEV_MODEL_SCRIPT: ModelScript = {
   format: 1, name: 'dev-service', clock: { startAt: 0 }, ids: { seed: 1 },
   models: {
@@ -152,20 +152,20 @@ export const DEV_MODEL_SCRIPT: ModelScript = {
   },
 };
 
-/** 脚本里变量的默认值；给了同名的 --script-var 以给的为准。 */
+/** Default value for variables in scripts; given to the same name --script-var I'll take care of it.*/
 export function scriptVarsFor(args: { dataDir: string; appRoot?: string; scriptVars?: ScriptVars }, root: string, name: string): ScriptVars {
   return { DATA: args.dataDir, TMP: fs.realpathSync(tmpdir()), APP: args.appRoot ?? root, FAKE_SECRET: fakeSecret(name), ...args.scriptVars };
 }
 
 const DEV_ACTOR: ActorRef = { kind: 'user' };
 
-/** 设成默认模型的那个：--script-model 给的，默认脚本里第一个；脚本里没有就是参数不对。 */
+/** The one that's built into the default model:-script-model Here, the default script is the first; nothing in the script is wrong.*/
 export function scriptModelOf(script: ModelScript, wanted: string | undefined): string | undefined {
   const modelId = wanted ?? Object.keys(script.models)[0];
   return modelId !== undefined && Object.hasOwn(script.models, modelId) ? modelId : undefined;
 }
 
-/** 把脚本化假模型存成服务商 scripted、modelId 设成默认模型（和 B 的场景 useScriptedModel 同一个做法）。 */
+/** Script-in simulation models into service providers scripted, modelId Set as default model (and B♪ The scenes ♪useScriptedModel Same thing.*/
 export function useScript(script: ModelScript, modelId: string): NonNullable<MainOptions['afterStart']> {
   return async (kernel) => {
     const models = kernel.slot('models');
@@ -176,7 +176,7 @@ export function useScript(script: ModelScript, modelId: string): NonNullable<Mai
   };
 }
 
-/** --test-tools：testkit 的 test_echo、test_gate 登记在扩展点 tool 上（runtime 取全部 tool 提供者）。 */
+/** --test-tools: testkit It's...test_echo, test_gate Register at Extension tool Top (%1)runtime Take All tool- What?*/
 export function testToolsPlugin(): BuiltinPlugin {
   return {
     manifest: {
@@ -190,10 +190,10 @@ export function testToolsPlugin(): BuiltinPlugin {
   };
 }
 
-/** 开发入口默认的代审脚本：一律批准（验收 2-19 / 场景可另换）。 */
+/** Default trial script for the development portal: all approvals (receivable 2-19/ scenes may be changed).*/
 const DEV_REVIEWER_SCRIPT: ReviewerScript = { format: 1, answers: [{ when: {}, decision: 'approve' }] };
 
-/** 开发入口默认的外部 Agent 脚本（fixtures/scripts/demo.provider.json 的精简版）。 */
+/** Default external to the development portal Agent Script (in %1)fixtures/scripts/demo.provider.json (in English)*/
 const DEV_PROVIDER_SCRIPT: ProviderScript = {
   format: 1,
   name: 'demo',
@@ -214,9 +214,9 @@ const DEV_PROVIDER_SCRIPT: ProviderScript = {
 
 
 /**
- * testkit 的替身插件（02 第 7.5 节第 2 条）：test.fake-model 担任 models 位置要在装配清单里点名（--assembly），照同一份脚本、以服务商 scripted 回话；
- * test.scripted-model 登记在扩展点 model_provider 上；test.fake-reviewer / test.fake-subagent 登记 reviewer、subagent_provider（P2-11）；
- * --test-tools 再加测试工具。
+ * testkit Plugin for the replacement (02 Section 7.5 Article 2): test.fake-model Appointments models Places to be named in the assembly list (--assembly) Follow the same script to serve the vendor scripted Answers;
+ * test.scripted-model Register at Extension model_provider (a) Up; test.fake-reviewer / test.fake-subagent Registration reviewer, subagent_provider (P2-11);
+ * --test-tools And then the test tool.
  */
 export function devPlugins(script: ModelScript, testTools = false): BuiltinPlugin[] {
   return [
@@ -228,7 +228,7 @@ export function devPlugins(script: ModelScript, testTools = false): BuiltinPlugi
   ];
 }
 
-/** 交给产品入口的参数：默认单独运行，端口不给就由系统分配。 */
+/** Parameters to be given to product entry: the default is to run alone, the port is to be distributed by the system without giving it to it.*/
 export function serviceArgv(args: Extract<DevArgs, { ok: true }>): string[] {
   return [
     '--data-dir', args.dataDir, '--mode', args.mode ?? 'standalone',
@@ -255,7 +255,7 @@ export async function run(argv: readonly string[]): Promise<number> {
     try {
       script = loadModelScript(repoRoot, args.modelScript, scriptVarsFor(args, repoRoot, args.modelScript));
     } catch (error) {
-      // 预期失败：脚本不在、格式不对、变量没给值，按参数不对报。
+      // Expected failure: absence of script, incorrect format, variable not given, non-reporting by parameters.
       process.stderr.write(`假模型脚本 ${args.modelScript} 用不了：${error instanceof Error ? error.message : String(error)}\n`);
       return 2;
     }
@@ -292,7 +292,7 @@ export async function run(argv: readonly string[]): Promise<number> {
   }
 }
 
-/** 开发时用 F 的开发平台清单，应用目录当仓库根：builtin.policy、runtime 和文件工具才装得上。 */
+/** Use in development F The list of development platforms, which apply the directory as the repository root: builtin.policy, runtime It's not enough to get it on.*/
 export function devPlatformManifest(root: string): string {
   return path.join(root, 'packaging', 'macos', 'platform.dev.json');
 }

@@ -1,13 +1,13 @@
-// sandbox 位置交出的对象（02 第 5.1 节，担任者一个对象同时实现 SandboxLauncher 和 HelperClient）。
-// 常驻 HelperClient 仍待阶段 5（P5-02）：state 恒为 'down'；除 img.convert 外 call 以 unsupported 拒绝。
-// img.convert：照 sandbox-probe 惯例每次起 product-helper img-convert 子进程，一行 JSON 进、一行 JSON 出。
+// sandbox The object whose location is surrendered (Section 5.1 02, one of the addressees is accomplished simultaneously)SandboxLauncher and HelperClient).
+// Permanent HelperClient Still pending 5(P5-02): state Constant as 'down';except img.convert External call Here.unsupported Reject.
+// img.convert# I'm not sure I'm gonna be able to do this #sandbox-probe Every time we start product-helper img-convert Subprocess, line JSON Go, one line.JSON Out.
 import { spawn } from 'node:child_process';
 import type { HelperArgs, HelperClient, HelperError, HelperErrorCode, HelperResult, SandboxLauncher } from '@product/contracts';
 import {
   integer, object, oneOf, parseJson, string, type HelperCommand, type Schema,
 } from '@product/protocol';
 
-/** HelperClient.call 的拒绝：形状同 HelperError，retryable 恒为 false。 */
+/** HelperClient.call Rejection: The shape is the same HelperError, retryable Constant false. */
 export class HelperUnsupportedError extends Error implements HelperError {
   readonly code = 'unsupported' as const;
   readonly retryable = false;
@@ -30,7 +30,7 @@ export class HelperImgConvertError extends Error implements HelperError {
 }
 
 export interface SandboxSlotOpts {
-  /** product-helper 绝对路径；img.convert 一次性子命令要用。 */
+  /** product-helper Absolute path; img.convert One-time orders are to be used.*/
   helperPath: string;
 }
 

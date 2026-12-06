@@ -1,6 +1,6 @@
-// ModelGateway 的契约用例（03 第 14 节；00 E-12）：模型接入本体配 ScriptedModel、FakeModelGateway 跑同一组。
-// 每条用例给一份脚本和一个只认一个假密钥的脱敏器，实现方按它们搭好一个可调用的模型接入交回来。
-// I-22 的“片段拼起来等于完整回复”要读片段文字（CR-12），这里只核对偏移连续；拼接由 replay-check 核对。
+// ModelGateway* The present document was not edited before being sent to the United Nations translation services.E-12: Model access to the body configuration ScriptedModel, FakeModelGateway Run the same team.
+// Each example is given to a script and a dissensitizer that recognizes only one false key, and the realization is that they are connected to a usable model and returned to them.
+// I-22 It's"Snippets are complete."Read Snippet Text(CR-12) here only check the deviations; the ciphers are replay-check Check.
 import assert from 'node:assert/strict';
 import type { Journal, ModelGateway, ModelRequest, Redacted, RedactStream, SecretHit, SecretRedactor } from '@product/contracts';
 import type { BlobRef, EventEnvelope, JsonValue, ModelRef } from '@product/protocol';
@@ -18,7 +18,7 @@ export type GatewayFactory = (script: ModelScript, opts: { redactor: SecretRedac
 const SECRET = fakeSecret('contract-model-key');
 const CAPS: ScriptedModelDef['caps'] = { contextWindow: 64_000, maxOutput: 4_000, tools: true, images: false };
 
-/** 只认 SECRET 的脱敏器；流式时留住结尾 L−1 个字符。 */
+/** Only admit it.SECRET Dissensitizers; end-of-life during flow L-1 characters*/
 export function contractRedactor(secret = SECRET): SecretRedactor {
   const label = '[已隐去]';
   const redact = (text: string): Redacted<string> => {
@@ -77,7 +77,7 @@ async function setup(factory: GatewayFactory, env: ContractEnv, turns: ScriptedM
 
 async function drive<T>(env: ContractEnv, p: Promise<T>, stepMs = 50): Promise<T> {
   let settled = false;
-  void Promise.allSettled([p]).then(() => { settled = true; }); // 只用来停下面的推进循环，结果与错误由 return p 交出
+  void Promise.allSettled([p]).then(() => { settled = true; }); // It's only for the back-scraping cycle, the result and the error.return p Hand it over.
   for (let i = 0; i < 4_000 && !settled; i += 1) await env.clock.advance(stepMs);
   return p;
 }

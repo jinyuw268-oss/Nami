@@ -1,36 +1,36 @@
-// 本人确认通道上的两条消息（结构归 02 第 8.2 节，分帧归 08 第 9.2 节）和“哪些管理操作走这条通道”的种类表。
+// I confirm two messages from the channel (structure 02, section 8.2, frame 08, section 9.2) and a list of types of "which manage to walk the channel".
 //
-// 线上的消息是通用的：只有标题、正文、级别、到期时间，不带“是为了哪种操作”。种类只在本机服务里用（留痕事件
-// `service.owner_confirm_declined` 的 `purpose`、对话框的级别），所以放在一张表里：08、02 正在修订，要删一种，
-// 删 OWNER_CONFIRM_KIND_NAMES 里的名字和 OWNER_CONFIRM_KINDS 里的一行，编译器会指出别处还在用它的地方。
-// 现在只剩三种：换受保护位置的担任者、认可被改过的装配清单、清空全部历史（08 第 7.5 节 e52b445）。
+// Online messages are common: only titles, text, level, maturity, not "for which operation". The kind is used only in this machine service (striking events).
+// `service.owner_confirm_declined`It's...`purpose`, the level of the dialogue box) so it's in one table: 08,02 is being revised, one is being deleted.
+// Delete OWNER_CONFIRM_KIND_NAMES The name and...OWNER_CONFIRM_KINDS One line in it, the compiler will point out where it's still being used.
+// There are only three remaining types: change of protected positions, approval of modified assembly lists, and clean-up of history (Section 7.5)e52b445).
 import { integer, literal, named, oneOf, array, object, string, type Schema } from '../schema.js';
 
 export type ConfirmLevel = 'normal' | 'high' | 'highest';
 /**
- * busy：启动者已有一个确认框开着，这个没有送到人面前（02 第 8.2 节 0e4850d；08 第 7.5、9.2 节 ec5987d）。
- * 服务回 409 owner_confirm_busy，不写 service.owner_confirm_declined。
+ * busy: the starter has a confirmation box open and this is not delivered to you (02 Section 8.2)0e4850d;Section 7.5,9.2 ec5987d).
+ * Service call back, 409.owner_confirm_busy No, I don't.service.owner_confirm_declined.
  */
 export type ConfirmDecision = 'confirmed' | 'declined' | 'expired' | 'busy';
 
-/** 本机服务 → 启动者（外壳或终端）。`id` 是字符串（02 第 8.2 节）；pickFolders 已去掉（02）。 */
+/** This machine service → Starter (shell or terminal).`id`is a string (02 § 8.2); pickFolders Removed (02).*/
 export interface OwnerConfirmRequest {
   type: 'owner_confirm'; id: string;
-  title: string;                 // 系统生成，不含模型写的文字
-  body: string[];                // 内核生成的段落，原样显示
-  level: ConfirmLevel;           // high 起要勾选“我明白”；highest 的默认按钮是“取消”
-  expiresAt: number;             // EpochMs，5 分钟后作废，按拒绝处理
+  title: string;                 // System generation, without modeled text
+  body: string[];                // kernel generated paragraphs, as they are
+  level: ConfirmLevel;           // high- I'm gonna pick out "I understand" for you.highest The default button is "Close."
+  expiresAt: number;             // EpochMs It's gonna be out in five minutes.
 }
 
 /**
- * 启动者 → 本机服务。folders 已去掉（02）。
- * 没有 confirmId：本人确认的标识（service.owner_confirm_declined 的 confirmId）就是请求的 `id`（02 第 14 节），外壳原样回传 id 就行。
+ * Starter po-service.folders Removed (02).
+ * No, I'm not.confirmId: Identified marking (I)service.owner_confirm_declined It's...confirmId It's a request.`id`(02 Section 14), original shell returns id Just do it.
 */
 export interface OwnerConfirmResult {
   type: 'owner_confirm_result'; id: string; decision: ConfirmDecision;
 }
 
-/** 本人确认的请求自发出起这么久没人回答就作废，按拒绝处理（02 第 8.2 节：5 分钟）。 */
+/** The request I confirmed was cancelled after this long absence of a response (02 Section 8.2:5 minutes).*/
 export const OWNER_CONFIRM_TTL_MS = 300_000;
 
 const identifier = string({ minLength: 1, maxLength: 128 });
@@ -46,17 +46,17 @@ export const ownerConfirmResult: Schema<OwnerConfirmResult> = named('OwnerConfir
   type: literal('owner_confirm_result'), id: identifier, decision: confirmDecision
 }));
 
-/** 单独运行时，终端里要输入的确认字；输入别的内容或到期都按取消（08 第 7.5 节 e52b445）。 */
+/** When running alone, the confirmation to be entered in the terminal; the other content or expiry is cancelled (08 Section 7.5)e52b445). */
 export const OWNER_CONFIRM_TERMINAL_WORD = '确认';
 
-/** 种类的名字：内核里的用途；`command` 是 08 第 7.5 节里对应的命令。 */
+/** Type of name: use in kernel;`command`It's an 08, the corresponding order in Section 7.5.*/
 export const OWNER_CONFIRM_KIND_NAMES = Object.freeze(['replace_slot', 'accept_assembly', 'journal_clear_all'] as const);
 export type OwnerConfirmKind = (typeof OWNER_CONFIRM_KIND_NAMES)[number];
 
 export interface OwnerConfirmKindEntry {
-  command: string;                          // 08 第 7.5 节的命令名
-  level: ConfirmLevel | 'by_caller';       // by_caller：级别由调用方给（管理操作取预览的 AdminPreview.level，02）
-  basis: string;                            // 依据，出处和裁决号
+  command: string;                          // 08 Order name of Section 7.5
+  level: ConfirmLevel | 'by_caller';       // by_caller: Levels given by caller (managing operations to take previews)AdminPreview.level,02)
+  basis: string;                            // Basis, origin and award number
 }
 
 export const OWNER_CONFIRM_KINDS: Readonly<Record<OwnerConfirmKind, OwnerConfirmKindEntry>> = Object.freeze({

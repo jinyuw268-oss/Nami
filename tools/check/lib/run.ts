@@ -1,5 +1,5 @@
-// 跑一个检查：runCheck 算出 CheckReport（不打印）；main 当命令行跑（11 第 3.1 节的输入输出）。
-// 每个检查文件末尾：if (import.meta.main) process.exitCode = await main(check);
+// Run a check: runCheck Calculate CheckReport (not printed); main When the command runs (11 input output of Section 3.1).
+// End of each check file: if (import.meta.main) process.exitCode = await main (check);
 import fs from 'node:fs';
 import path from 'node:path';
 import { applyAllowList } from './allow.js';
@@ -59,7 +59,7 @@ export async function main(def: CheckDefinition, argv: readonly string[] = proce
   try {
     options = parseCheckArgs(argv, repoRoot);
   } catch (error) {
-    // 预期失败：命令行参数写错，按“脚本自己出错”报。
+    // Expected failure: error in command line parameters, reporting by Script Error by Yourself.
     print(`ERROR ${messageOf(error)}`);
     print(`CHECK ${def.name} FAIL findings=0 allow_used=0`);
     return 2;

@@ -13,7 +13,7 @@ const CTX: Omit<ToolExecContext, 'signal'> = {
 const EDIT = { op: 'modify', path: '/w/a.txt' } as const;
 const done = (text: string, extra: Partial<ToolOutcome> = {}): ToolOutcome => ({ ok: true, content: [{ kind: 'text', text }], effectsComplete: true, ...extra });
 
-/** 等工具在自己的 signal 上被叫停，叫停后交回已做的改动。 */
+/** Waiting for the tools to be in your own hands.signal The top is stopped, the stop is stopped and the changes made are returned.*/
 const stoppable = (): ((args: unknown, ctx: ToolExecContext) => Promise<ToolOutcome>) => (_args, ctx) => new Promise((resolve) => {
   ctx.signal.addEventListener('abort', () => resolve(done('停了', { effects: [EDIT] })), { once: true });
 });
@@ -58,7 +58,7 @@ test('等派发批准时停表：holdTimeout 到恢复之间不算，恢复后�
   const tool = fakeTool('web_click', {
     interrupt: 'abort', timeoutMs: 3000,
     execute: (args, ctx) => {
-      void clock.sleep(1000, new AbortController().signal).then(() => { resume = ctx.holdTimeout?.(); }); // 不等：模拟 06 在执行途中挂起
+      void clock.sleep(1000, new AbortController().signal).then(() => { resume = ctx.holdTimeout?.(); }); // Different: Simulation 06 Hanging on execution
       return stoppable()(args, ctx);
     },
   });

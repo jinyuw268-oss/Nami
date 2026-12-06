@@ -1,11 +1,11 @@
-// 推送帧：语义归 01 第 8.2 节，编码归 08 第 8.2 节（sse.ts）。帧上不认识的字段忽略（响应可以加字段，08 第 2.1 节），
-// 帧里的事件信封照 01 严格查。hello 带的组件报告是 02 第 9.2 节的类型：client 要校验它，可 contracts 依赖 protocol、
-// 反过来不行，所以它的线上形状放在这里（与 TrustLevel 放进信封同理）。
+// *Syntax: symmetric 01 Section 8.2, code 08 Section 8.2 (Appendix 1.2.sse.ts...fields unknown on the frame are ignored (responses can add fields, 08 Section 2.1),
+// The envelope of events in the frame is 01, strictly checked.hello The component report with the 02 Section 9.2 type: client To verify it, but...contracts Dependency protocol,
+// And it's not going to work, so it's got a line shape here.TrustLevel Put it in the envelope.
 import { eventEnvelope, trustLevel, type EpochMs, type EventEnvelope, type Seq, type TrustLevel } from '../envelope.js';
 import { id, pluginId, type ComputerSessionId, type DeviceId, type PluginId } from '../ids.js';
 import { array, boolean, integer, literal, named, number, object, optional, string, union, type Checked, type Schema } from '../schema.js';
 
-/** hello.protocol：帧格式的版本。 */
+/** hello.protocol: version of frame format.*/
 export const STREAM_PROTOCOL = 1;
 
 export type StreamTransport = 'sse' | 'poll' | 'ws';
@@ -18,7 +18,7 @@ export interface ComponentEntry {
 export interface ComponentsReport { components: ComponentEntry[]; assembly: { source: 'data_dir' | 'cli'; revision: number; drift: boolean } }
 
 export interface LiveChannel { kind: 'browser_view'; computerSessionId: ComputerSessionId }
-export interface LiveFrame { at: EpochMs; mime: 'image/jpeg' | 'image/png'; width: number; height: number; data: string }   // data 为 base64
+export interface LiveFrame { at: EpochMs; mime: 'image/jpeg' | 'image/png'; width: number; height: number; data: string }   // data Yes base64
 
 export type StreamFrame =
   | { kind: 'hello'; protocol: number; serverTime: EpochMs; headSeq: Seq; projectionVersion: string;
@@ -33,7 +33,7 @@ export type StreamFrame =
   | { kind: 'live'; channel: LiveChannel; afterSeq: Seq; frame: LiveFrame }
   | { kind: 'resync'; reason: 'too_far_behind' | 'projection_changed' | 'segment_removed' };
 
-/** 长轮询的响应体（08 第 8.5 节）。 */
+/** Response to long-duration queries (Section 8.5.08).*/
 export interface PollResponse { frames: StreamFrame[]; cursor: Seq }
 
 const IGNORE_UNKNOWN = { unknownKeys: 'ignore' } as const;
@@ -55,7 +55,7 @@ export const componentsReport: Schema<ComponentsReport> = named('ComponentsRepor
   assembly: object({ source: union(literal('data_dir'), literal('cli')), revision: integer({ min: 0 }), drift: boolean() }, IGNORE_UNKNOWN),
 }, IGNORE_UNKNOWN));
 
-/** 也是 stream.live 请求体里的项，所以不认识的字段算错。 */
+/** Yeah.stream.live The requested entries, so the unknown fields are wrong.*/
 export const liveChannel: Schema<LiveChannel> = named('LiveChannel', object({ kind: literal('browser_view'), computerSessionId: id('cps') }));
 
 const liveFrame = object({
@@ -82,7 +82,7 @@ export const streamFrame: Schema<StreamFrame> = named('StreamFrame', union(
 
 export const pollResponse: Schema<PollResponse> = named('PollResponse', object({ frames: array(streamFrame), cursor: seq }, IGNORE_UNKNOWN));
 
-/** 查询串里的临时频道（08 第 8.1 节的 live 参数）：browser_view:<会话标识>。 */
+/** Temporary channel in query string (08 Section 8.1)live Parameters: browser_view: Session Identification.*/
 export function liveChannelParam(channel: LiveChannel): string {
   return `${channel.kind}:${channel.computerSessionId}`;
 }

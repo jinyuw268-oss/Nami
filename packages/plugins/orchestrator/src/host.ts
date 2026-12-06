@@ -1,5 +1,5 @@
-// 交给子 Agent 提供者的回调入口（04b 第 8、14 节 SubAgentHost）：已绑定到一次委派，谁、哪个委派不由调用方自报。
-// P2-03：拟方案 / 开工后修订已接；P2-05：子任务 complete、return_for_revision 已接；report_status 由 runtime 代写 agent.status_claimed。
+// Give it to me.Agent Provider ' s Returning Access (04b Section 8, 14 SubAgentHost: A single assignment has been made, and who is not the one to report.
+// P2-03: Proposed programme / revised completed; P2-05: Submission complete, return_for_revision Achieved; report_status By runtime Substitute agent.status_claimed.
 import type { AssignmentJob, CollabResult, DeclaredOutput, PlanChangeInput, SubAgentHost } from '@product/contracts';
 import type { ArtifactId, MessageId, PlanItemInput, TaskId } from '@product/protocol';
 

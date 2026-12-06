@@ -1,4 +1,4 @@
-// return_for_revision（04b 第 6.6 节；P2-05 切片 B）：退回已完成的上游，同批写 task.reopened 与新委派，调用方 yield 等上游。
+// return_for_revision (04b Section 6.6; P2-05 Slice B: Revert completed upstream, same batch task.reopened With the new assignment, caller yield Wait up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { PlanId, PlanItemInput, TaskId } from '@product/protocol';
@@ -73,7 +73,7 @@ test('return_for_revision：主管退回已完成子任务，同批写 reopened 
   assert.equal(result.ok, true, result.text);
   assert.deepEqual(result.yield?.on, { kind: 'upstream', taskIds: [childTaskId] });
   const written = await events(r.journal, head + 1);
-  // 退回同批写到 assignment.created；席位空时调度随后写 assignment.started（04b 第 5.2 节），不计入本批断言。
+  // Back to the same batch as assignment.created;spaced hours and scheduling followed by assignment.started (04b Section 5.2, does not include the present instalment.
   const batch = types(written).filter((t) => t !== 'tool.call_requested' && t !== 'tool.call_started' && t !== 'assignment.started');
   assert.deepEqual(batch, ['task.reopened', 'assignment.created']);
   const reopened = only(written, 'task.reopened').data;
@@ -88,7 +88,7 @@ test('return_for_revision：主管退回已完成子任务，同批写 reopened 
   assert.equal(created.inheritsFrom, member.job.assignmentId);
   assert.equal(created.attempt, 2);
   assert.equal(created.trigger, only(written, 'task.reopened').seq);
-  // 退回后任务先 ready；调度随后 assignment.started，推算成 running（与 complete 同批后开工一致）。
+  // Back to the mission first.ready;after dispatch assignment.started I'm guessing.running (with complete (As agreed to, work began on the same basis)
   assert.equal(r.journal.view().tasks[childTaskId]?.status.value, 'running');
   assert.equal(r.journal.view().tasks[childTaskId]?.returnCount, 1);
   leadRun.end('completed');
@@ -114,7 +114,7 @@ test('return_for_revision：已退回 3 次后再退回被拒', async () => {
   const scope = {
     rootTaskId: leadRun.job.rootTaskId, taskId: childTaskId, agentId: member.job.agent.agentId, assignmentId: member.job.assignmentId,
   };
-  // 把 returnCount 推到 3，并保持任务仍是 completed（04b 第 6.6 节第 4 次拒绝）。
+  // - Put it on.returnCount Push to three and keep the mission still.completed (04b Section 6.6 4 Rejected 4 times). 6
   for (const n of [1, 2, 3]) {
     await r.journal.append([
       {

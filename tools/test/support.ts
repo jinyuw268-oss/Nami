@@ -1,4 +1,4 @@
-// tools 自己的测试用：临时目录只建在仓库的 out/tmp/ 下（CR-15）。
+// tools Use of your own test: temporary catalogues are only built in warehouses out/tmp/Down (%1)CR-15).
 import fs from 'node:fs';
 import path from 'node:path';
 import { tempDir } from '@product/testkit';
@@ -7,7 +7,7 @@ import { repoRoot } from '../check/lib/files.js';
 import type { CheckDefinition, CheckReport } from '../check/lib/report.js';
 import { runCheck } from '../check/lib/run.js';
 
-// 每次都由系统新建一个不重名的目录：进程号会被重用，不能按“进程号加计数”拼名字。测试退出时由 testkit 删掉。
+// Each time a new unnamed directory is created by the system: the process number will be reused and no names will be given by the "process number plus number".testkit Delete it.
 export function makeTempDir(label: string): string {
   const dir = path.join(tempDir(`tools-test-${process.pid}`), label);
   fs.mkdirSync(dir, { recursive: true });
@@ -26,7 +26,7 @@ export function fixtureDir(check: string, kind: 'pass' | 'fail'): string {
   return path.join(repoRoot, 'tools', 'check', 'fixtures', check, kind);
 }
 
-// 对一个样例目录跑检查，与 expect: 标记比：mismatch 为空串表示不漏报、不多报；rulesCovered 是期望里出现过的规则号。
+// Run a running check on a sample directory, with expect: Tag ratio: mismatch (a) The blank string is not reported missing, but is not reported; rulesCovered It's the rule number that appears in the expectation.
 export async function runFixture(def: CheckDefinition, check: string, kind: 'pass' | 'fail'): Promise<{ report: CheckReport; mismatch: string; rulesCovered: string[] }> {
   const root = fixtureDir(check, kind);
   const report = await runCheck(def, root, { kind: 'all' });

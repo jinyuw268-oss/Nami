@@ -1,7 +1,7 @@
-// ST-1.5 界面那一半（10 SR-55；08 第 1.1 节第 8 步；07 第 3.3、5.4 节；12 第 4.5 节）：先存一个假密钥（testkit 的 fakeSecret）。
-// “交代新任务”贴进去：命令被拒（422 secret_in_text），表单上显示“你写的文字里有已保存的密钥……”，任务没建出来。
-// 回答框（发 message.send 的输入框）写进去：同样提示没有发出，提问仍在等，记录里没有这次回答。
-// 存密钥在页面里用页面自己的会话凭据发（commandInPage），凭据不出页面，测试只拿回状态码。假密钥只由 fakeSecret 生成，不读用户的密钥文件。
+// ST-1.5 Half of the interface.SR-55; Section 1.1 step 8; 07 Section 3.3, 5.4; 12 Section 4.5: one false key () is stored first testkit It's...fakeSecret).
+// "New mission" posted: orders denied (422)secret_in_text The form says "You have saved key in the text..." and the mission was not created.
+// Answer Box (Face)message.send The same reminder was not sent, the question was still waiting, and there was no answer in the record.
+// Save key in page with page own session to document (commandInPage) The test only takes back the state code without a page. The false key is only used to get the fakeSecret Generate, unread user key files.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fakeSecret, processRegistry } from '@product/testkit';
@@ -11,7 +11,7 @@ import { startUiService } from '../service.js';
 
 const SLOT = 'provider:deepseek';
 const SECRET_IN_TEXT = '你写的文字里有已保存的密钥，没有发出；请删掉后再发';
-/** 脚本 1-ask 的第一轮要求用户那句话里有 greeting.txt。 */
+/** Scripts 1-ask The first round of the user's statement was that greeting.txt. */
 const ASK_REQUEST = '在工作文件夹里新建 greeting.txt，写一句英文问候';
 
 test('[ST-1.5] 把已保存的密钥贴进“交代新任务”：命令被拒，表单上说明“有已保存的密钥，没有发出”，没建出任务', async () => {

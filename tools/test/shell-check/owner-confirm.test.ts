@@ -1,5 +1,5 @@
-// 本人确认框的种子和判定（K：第一次启动前在数据目录放带第三方插件的 assembly.json，全新记录算漂移；
-// POST /assembly/accept 走本人确认。这里不弹框、不起外壳）。
+// Seeds and determinations in ICVBs (IQD)K: a third-party plugin with a data directory before the first start assembly.json, the new record counts drift;
+// POST /assembly/accept Make sure you're sure. It's not a frame, it's not a shell.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

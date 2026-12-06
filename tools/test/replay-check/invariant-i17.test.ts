@@ -1,7 +1,7 @@
-// I-17 密钥不进记录（01 第 10 节；10 的 SR-52、SR-53；11 第 6.2 节）：用已知的假密钥（testkit 的 fakeSecret()）跑一遍，
-// 记录全文、文本类大块内容里都检索不到它；拆在两段输出之间的也要查出来。假密钥由 --secrets 给；没给就是没查（not_checked，验收算失败）。
-// 好记录：一条消息、一次有三段文字片段的模型调用、两路工具输出，造完用 I-02、I-22 核过。变异（mutations/I-17.ts）各只让 I-17 报出，序号准确，
-// 并且报告里不出现假密钥本身（报告会存档、会进日志，只写第几个密钥、在哪条哪个字段）。
+// I-17 Key is not recorded (01 §10; 10)SR-52, SR-53;11 Section 6.2: With known false keys (testkit It's...fakeSecret ( ) Run again,
+// The full text of the record, which is not retrieved in large sections of the text class; the same thing to be found between the two outputs... the false key is--secrets Here, no, no, no.not_checked I'm not sure I'm gonna make it.
+// Good record: one message, three text clips at a time, two-way tool output, finished.I-02, I-22 Quite a bit.mutations/I-17.ts♪ I'm just gonna let you go ♪I-17 Report, the serial number is correct,
+// And the report does not contain a false key itself (reports will be archived, logs will be entered, only the first key will be written, which field).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';

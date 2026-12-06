@@ -1,7 +1,7 @@
-// 显示状态导出 DisplayStateProbe 最小版（07 第 15 节）：自动化测试（Playwright）经它读“画面当前算出来的是什么”，不靠截图猜。
-// 只读：不含凭据，不含画面上没有的业务数据，不能发命令。地址片段带 probe=1 才挂出（15.3），代码始终编进去，不带时没人造它、不记帧、不占内存。
-// 帧 = 状态容器换出一份新快照的那一刻（画面时钟的一帧）。帧里有“等你处理”（07 第 8.1、15.1 节）。
-// 场景相关的字段、动作日志仍没有（阶段 1 没有动作，motions 恒为空；场景是阶段 3）。
+// Show Status Export DisplayStateProbe Minimum version (07 sect. 15): Automation testing (Playwright It says, "What's the picture now?" It doesn't depend on the screenshot.
+// Read-only: No proof, no business data on the image, no orders. Address clips probe=1 to hang (15.3), code always goes in, nobody makes it, no frame, no memory.
+// Frame = the moment the state container replaced a new snapshot. The frame has "Wait for your processing."
+// The scene-related fields, the action log is still missing (phase 1 does not move, motions Constantly empty; scene is stage 3).
 import type { ConnectionState } from '@product/client';
 import { inboxItems, type InboxItem, type Projected, type WorldState } from '@product/projection';
 import type { AgentId, ApprovalId, AssignmentId, EpochMs, MessageId, Seq, TaskId, ToolCallId } from '@product/protocol';
@@ -15,15 +15,15 @@ import { probeAgents, type ProbeAgent } from './activity.js';
 
 export type { ProbeAgent, ProbeActivityKind } from './activity.js';
 
-/** 15.3：留最近 600 帧。 */
+/** 15.3: Keep the nearest 600 frames.*/
 export const PROBE_CAPACITY = 600;
 
 export interface ProbeFrame {
-  /** 从 1 起，每帧加 1。 */
+  /** From 1, add 1.*/
   readonly frameId: number;
-  /** 这一帧用的 now（服务器时间）。 */
+  /** It's for this frame.now (server time)*/
   readonly at: EpochMs;
-  /** 画完时的本地时间（页面起点的系统时间加单调时间，毫秒）。 */
+  /** Local time at the end of the drawing (system time at the beginning of the page plus single-moderation time, millisecond).*/
   readonly wallAt: number;
   readonly headSeq: Seq;
   readonly mode: 'live' | 'replay';
@@ -33,9 +33,9 @@ export interface ProbeFrame {
   readonly rootTaskId: TaskId | null;
   readonly selection: { readonly agentId?: AgentId; readonly taskId?: TaskId };
   readonly agents: readonly ProbeAgent[];
-  /** 页面上这一刻的横幅（07 第 4 节），顺序和页面一致；折叠成“还有 N 条”之前的全部。没有就是空数组。 */
+  /** This is the banner of the moment on the page (07 Section 4), in the same order as the page; fold "and N"All before the strip. Nothing is empty.*/
   readonly banners: readonly ProbeBanner[];
-  /** 这一刻的“等你处理”（07 第 8.1 节），顺序与推算一致。 */
+  /** This moment, "Wait till you take care of it," is the same order as the extrapolation.*/
   readonly inbox: readonly InboxItem[];
 }
 
@@ -43,37 +43,37 @@ export type ProbeBanner = Pick<Banner, 'id' | 'tone' | 'text' | 'closable'> & { 
 
 export interface ProbeChatEntry {
   readonly kind: ChatEntry['kind'];
-  /** 条目的稳定键（和界面里的 key 一致）。 */
+  /** The stability key for the entry (and in the interface)key Unanimously.*/
   readonly key: string;
-  /** 条目依据的执行记录序号。 */
+  /** The number of the execution record on which the entry is based.*/
   readonly seqs: readonly Seq[];
   readonly toolCallId?: ToolCallId;
   readonly approvalId?: ApprovalId;
   readonly messageId?: MessageId;
   readonly assignmentId?: AssignmentId;
-  /** 补充指示：Agent 看到了没有（第一次被列进模型调用的输入就算看到）。 */
+  /** Additional instructions: Agent See?*/
   readonly seen?: boolean;
-  /** 工具调用、委派、消息、审批当前的状态（系统的状态名，不是模型写的字）。 */
+  /** Tool calls, assignment, message, approval of current status (system status, not modeled words).*/
   readonly status?: string;
 }
 
 export interface DisplayStateProbe {
   readonly version: 1;
-  /** 最近一次画的帧；还没画过（登录前、第一份快照前）是 null。 */
+  /** The frame of the last painting; it's not done yet.null. */
   current(): ProbeFrame | null;
-  /** 等 frameId 比 afterFrameId 大的第一帧画完；已经有就立刻给（要的帧已被挤出缓冲就给最老的新帧）；超时拒绝。 */
+  /** Wait.frameId- Yeah.afterFrameId The first frame is finished; the frame is already ready; the second frame is ready; the second frame is over.*/
   next(afterFrameId: number, timeoutMs: number): Promise<ProbeFrame>;
-  /** 等画面时钟空闲（没有排着的帧、不在动画），给最近一帧；超时拒绝。 */
+  /** When the time is free, give the nearest frame; refuse.*/
   settled(timeoutMs: number): Promise<ProbeFrame>;
-  /** 页面打开以来开始过的动作；阶段 1 没有动作，恒为空。 */
+  /** Actions that have started since the page was opened; Stage 1 does not have actions, is always empty.*/
   motions(): readonly never[];
-  /** 当前根任务已载入的对话条目，按显示顺序。 */
+  /** The dialogue entries that are already included in the current root mandate, in order of display.*/
   chatEntries(): ProbeChatEntry[];
 }
 
 export type RunningProbe = DisplayStateProbe & { stop(): void };
 
-/** 地址片段里有没有 probe=1（只认这一种写法）。 */
+/** Did you get any of that in the address footage?probe= 1.*/
 export function probeRequested(hash: string): boolean {
   return parseFragment(hash).extra.some(([key, value]) => key === 'probe' && value === '1');
 }
@@ -101,9 +101,9 @@ export interface ProbeOptions<S> {
   readonly store: Pick<UiStore<S>, 'getSnapshot' | 'subscribe'>;
   readonly clock: Pick<FrameClock, 'isIdle' | 'onSettled'>;
   readonly env: Pick<ClockEnv, 'localNow' | 'setTimer' | 'clearTimer'>;
-  /** 把推算出的世界取成 WorldState（真实的应用里就是它本身，测试用的玩具世界不提供探针）。 */
+  /** Take the world as it was.WorldState The real application is itself, and the test toy world does not provide probes.*/
   readonly worldOf: (world: Readonly<Projected<S>>) => WorldState;
-  /** 横幅文字里的绝对时间（“最后更新 …”）的写法，和页面用同一个。 */
+  /** The exact time in the banner text is the same as the page.*/
   readonly formatTime: (at: EpochMs) => string;
   readonly capacity?: number;
 }
@@ -169,7 +169,7 @@ export function createDisplayStateProbe<S>(options: ProbeOptions<S>): RunningPro
       const latest = current();
       if (latest !== null && clock.isIdle()) return Promise.resolve(latest);
       return waitWithTimeout<ProbeFrame>('等画面时钟空闲', timeoutMs, (done) => {
-        // 空闲回调只用一次：那一帧还没有帧记下来（登录前）就接着等下一次空闲。
+        // The free call is only once: the frame is not written down (before login) and then wait for the next free time.
         let off: () => void = () => undefined;
         let active = true;
         const arm = (): void => {

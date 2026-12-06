@@ -5,7 +5,7 @@ import { HEAD_BYTES, OutputWindow, TAIL_BYTES, headAndTail, parseEnvProbe } from
 const bytes = (text: string): Uint8Array => new TextEncoder().encode(text);
 const text = (data: Uint8Array): string => new TextDecoder().decode(data);
 
-// 06 第 3.4 节：cmd_run 结果里的输出是头 4 KB 加尾 12 KB，按 UTF-8 解码，无效字节替换。
+// Section 3.4: cmd_run The output in the result is the head four.KB Add 12 KB Press UTF-8 Decoding, invalid bytes replacement.
 test('[06-3.4] headAndTail：不超过 16 KB 原样给出，没有截断', () => {
   const result = headAndTail(bytes('hello'));
   assert.deepEqual(result, { head: 'hello', tail: '', omittedBytes: 0, truncated: false });
@@ -84,8 +84,8 @@ test('[06-3.4] OutputWindow：窗口大小要正整数', () => {
   assert.throws(() => new OutputWindow(1.5), RangeError);
 });
 
-// 06 第 3.4 节“环境变量：整份继承”：探测命令（平台清单 shell.envProbeArgs，macOS 是 env -0）的输出以 NUL 分隔“名=值”。
-// 白名单没有了，整份都留；值里带换行的变量不会拆错。
+// Section 3.4 "Environmental variables: whole inheritance": detection orders (platform list)shell.envProbeArgs, macOS Yes.env The output of the NUL Separate "name = value".
+// The white list is gone, the whole copy is left; the variable with the change in the value is not broken.
 test('[06-3.4] parseEnvProbe：按 NUL 拆成“名=值”，整份都留，值里的换行原样保留', () => {
   const out = parseEnvProbe('PATH=/a/b:/c\0MULTI=line1\nline2\nX=1\0LANG=zh_CN.UTF-8\0');
   assert.deepEqual([...out], [['PATH', '/a/b:/c'], ['MULTI', 'line1\nline2\nX=1'], ['LANG', 'zh_CN.UTF-8']]);
@@ -103,7 +103,7 @@ test('[06-3.4] parseEnvProbe：最后一项没有结尾的 NUL（输出被截断
   assert.deepEqual([...parseEnvProbe('A=1\nB=2\n')], [['A', '1\nB=2\n']]);
 });
 
-// 06 第 3.4 节“后台进程”：cmd_output 的偏移按字节，返回的片段可能从半个字开始，解码时无效字节替换。
+// 06 Section 3.4 "Resource Process": cmd_output. The bytes can be replaced by the bytes when decoded.
 test('[06-3.4] OutputWindow.readText：下次读的起点不落在半个字上——末尾不完整的字留到下次，nextOffset 退到字的开头', () => {
   const window = new OutputWindow(1024);
   const data = bytes('a字');

@@ -9,12 +9,12 @@ import { buildSamplePreview } from '../../dev-ui.js';
 import { repoRoot } from '../../check/lib/files.js';
 import { buildSample } from '../../ui-sample/sample-data.js';
 
-// P1-25：带样例数据的预览。样例世界是真的事件经 MemoryJournal 按核心目录校验、盖章、用 B 的推算规则推出来的；
-// 内容明显是假的；样例数据和预览入口只进预览包，不进正式构建（dist-web）。构建产物写进 out/tmp/。
+// P1-25: preview with sample data. Sample world is a real event.MemoryJournal Check the core, stamp, use B The rules of extrapolation are being introduced;
+// The content is clearly false; the sample data and preview entry is only for preview packages and not for formal construction (see figure II).dist-web)...to write in the construction products out/tmp/.
 
 const MARK = '【样例】';
 
-/** esbuild 默认把非 ASCII 字符写成 \uXXXX：原样和转义后的两种写法都查。 */
+/** esbuild Default to ASCII Characters \uXXXX: both the original and the transliterated.*/
 function mentions(js: string, text: string): boolean {
   const escaped = Array.from(text).map((ch) => (ch.charCodeAt(0) > 127 ? `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}` : ch)).join('');
   return js.includes(text) || js.toLowerCase().includes(escaped.toLowerCase());

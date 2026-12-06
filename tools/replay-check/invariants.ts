@@ -1,7 +1,7 @@
-// 不变量表（01 第 10 节）：编号、起检阶段。语义和“怎么检查”以 01 为准，这里只登记 verify 报告要用的元数据。
-// 起检阶段写“4、5”的四条（桌面在阶段 4、5 才有）取 4：早查只会多出 not_applicable，不会漏查。
+// Table of non-variant (01 Section 10): Number, start-up phase. Semantic and "how to check" is 01, only registered here verify The metadata for reporting.
+// Four of the four entries written at the pre-check phase are: not_applicable No leaks.
 
-/** 01 第 10 节表上方的版本字符串；表一改就升，报告据此看出用哪一版规则查的。 */
+/** 01 Version string above section 10; the table is lifted as soon as it is changed, and the report shows which version of the rule was used.*/
 export const INVARIANTS_VERSION = '4';
 
 export interface InvariantSpec { id: string; fromStage: number; title: string }

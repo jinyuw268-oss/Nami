@@ -1,9 +1,9 @@
-// 本人确认与选文件夹（08 第 7.5、9.2、9.4 节；02 第 8.2 节）：内核向启动者（桌面模式是外壳，单独运行是终端）要一个人的回答。
-// 同一时间最多一个等待中的确认（02 第 8.1 节）；到期没人答，自己按 expired 处理，不靠外壳一定会回。
-// 结果里的 busy、unavailable 是“没有送到你面前”，调用方回 409 owner_confirm_busy、owner_confirm_unavailable（或
-// dialog_unavailable），也不写 service.owner_confirm_declined（02 第 8.2 节）。
-// busy 有两种来源：这里已经有一个在等（立即返回），或外壳那边已有对话框开着而回了 busy（0e4850d）；对调用方是一回事。
-// 单独运行时终端里要输入的字固定是“确认”，别的内容或到期都按取消（08 第 7.5 节 e52b445）。
+// I confirm that a person's answer is required for the kernel starter (the desktop mode is the shell and the stand-alone is the terminal).
+// Up to one confirmation pending at the same time (02 § 8.1); no answer due, press yourself expired Deal with it. It's not the shell.
+// In the end, busy, unavailable It's "not delivered to you." Call the phone.owner_confirm_busy, owner_confirm_unavailable (or
+// dialog_unavailable♪ And I don't write ♪service.owner_confirm_declined (02 Section 8.2)
+// busy There are two sources: one is waiting (go right back), or the dialogue box is open on the outer shell.busy (0e4850d- It's one thing to call.
+// The word to be entered in the separate running time terminal is fixed as "confirm" and all other contents or expirys are cancelled (08 Section 7.5)e52b445).
 import type { Clock } from '@product/contracts';
 import {
   OWNER_CONFIRM_TERMINAL_WORD, OWNER_CONFIRM_TTL_MS, PICK_FOLDER_HOLD_MS,
@@ -11,23 +11,23 @@ import {
 } from '@product/protocol';
 
 export interface OwnerConfirmAsk {
-  title: string;                // 内核生成，不含模型写的文字
+  title: string;                // kernel generation, without modeled text
   body: string[];
   level: ConfirmLevel;
-  ttlMs?: number;               // 默认 5 分钟
+  ttlMs?: number;               // Default 5 Minutes
 }
 
 /**
- * confirmId：这次确认的标识，写进 service.owner_confirm_declined 的 confirmId，就是这次请求的 id（02 第 14 节），
- * 所以每个结果都有：外壳回的、自己到期、终端确认、输入关闭用请求发出时的 id；busy、unavailable 没弹出框，
- * 也各取一个新的（不写事件，只供日志对上）。
+ * confirmId: This confirmation mark, write in service.owner_confirm_declined It's...confirmId This is the request.id (02 Section 14),
+ * So each result is: the shell returns, it's due, the terminal confirms, the one entered when the request was sent for the shutdown.id; busy, unavailable I'm not gonna pop up.
+ * Take a new one.
 */
 export type ConfirmOutcome = { kind: 'confirmed' | 'declined' | 'expired' | 'busy' | 'unavailable'; confirmId: string };
 export type PickOutcome = { kind: 'picked'; paths: string[] } | { kind: 'cancelled' } | { kind: 'unavailable' };
 export interface PickFolderOptions {
-  /** 调用方先不要了（网关那边请求断了、先到了时限）：按取消返回并清掉。信号发出之前就已取消的，不发 pick_folder。 */
+  /** Caller not first. (Gun's request is broken, time is reached): Undo it and clear it.pick_folder. */
   signal?: AbortSignal;
-  /** 最长等多久；默认 PICK_FOLDER_HOLD_MS（和网关一样）。 */
+  /** maximum length; default PICK_FOLDER_HOLD_MS Same as the gateway.*/
   ttlMs?: number;
 }
 export type FolderPicked = Extract<ShellToService, { type: 'folder_picked' }>;
@@ -35,11 +35,11 @@ export type FolderPicked = Extract<ShellToService, { type: 'folder_picked' }>;
 export interface DialogsOptions {
   mode: RunMode;
   clock: Clock;
-  /** 写一条管道消息（标准输出）；只在桌面模式用。 */
+  /** Write a conduit message (standard output); only in desktop mode.*/
   send(message: ServiceToShell): void;
-  /** 给坐在终端前的人看的文字（标准错误）；只在单独运行时用。 */
+  /** Text for people sitting in front of the terminal (standard error); only for stand-alone running.*/
   notice(text: string): void;
-  /** 标准输入连着终端吗；只对单独运行有意义。 */
+  /** Standard input attached to terminal; meaningful only for stand-alone operations.*/
   hasTerminal: boolean;
 }
 
@@ -59,7 +59,7 @@ const SETTLED_CONFIRMS_KEPT = 64;
 export class Dialogs {
   readonly #opts: DialogsOptions;
   readonly #picks = new Map<number, PendingPick>();
-  /** 刚结束的确认的 id（有界）：迟到或重复的回话认得出是“发过的”，不是编造的。 */
+  /** Just the end of the confirmation.id (Broadside): Late or repeated responses recognize "done" and not made up.*/
   readonly #settledConfirms = new Set<string>();
   #confirm: PendingConfirm | undefined;
   #confirmSeq = 0;
@@ -73,7 +73,7 @@ export class Dialogs {
   }
 
   ownerConfirm(ask: OwnerConfirmAsk): Promise<ConfirmOutcome> {
-    // 每次调用都取一个标识（没送出去的也取），带上创建时刻：换一次启动序号从头数也不会和执行记录里旧的撞上。
+    // Every call is marked (and not sent out) with a creation date: a start number is changed from the top to the old crash in the execution record.
     this.#confirmSeq += 1;
     const id = `oc-${String(this.#bootMs)}-${String(this.#confirmSeq)}`;
     const reachable = !this.#closed && (this.#opts.mode === 'desktop' || this.#opts.hasTerminal);
@@ -89,7 +89,7 @@ export class Dialogs {
     } else {
       this.#opts.notice([`【需要你本人确认】${ask.title}`, ...ask.body, `请输入“${OWNER_CONFIRM_TERMINAL_WORD}”并回车确认；输入其他内容取消；到期没有回答也按取消。`].join('\n'));
     }
-    // void：结果经上面的 promise 交出；sleep 因确认已结束而 abort 是正常结束，别的原因拒绝是缺陷，让它成为未处理的拒绝。
+    // void: Results passed above promise (a) Handing over; sleep As of the confirmation of closure abort It's normal. It's not because it's flawed. It's not a valid rejection.
     void this.#opts.clock.sleep(ttlMs, abort.signal).then(
       () => this.#settleConfirm(id, 'expired'),
       (error: unknown) => {
@@ -99,12 +99,12 @@ export class Dialogs {
     return outcome;
   }
 
-  /** 外壳回的结果；id 不认识（已结束、已过期、编造的）返回 false。 */
+  /** (b) The result of the shell return; id No. (over, out, made up)false. */
   onOwnerConfirmResult(result: OwnerConfirmResult): boolean {
     return this.#settleConfirm(result.id, result.decision);
   }
 
-  /** 单独运行时终端里来的一行：有确认在等就是它的答案（返回 true），否则不归这里。 */
+  /** A line from the stand-alone running time terminal: confirmation is the answer.true I'm not going back here.*/
   onTerminalLine(line: string): boolean {
     const pending = this.#confirm;
     if (pending === undefined) return false;
@@ -112,8 +112,8 @@ export class Dialogs {
   }
 
   /**
-   * 请外壳弹文件夹选择框。到时限（默认 PICK_FOLDER_HOLD_MS）、调用方给的信号取消、同一时间已经挂着一个（外壳同样只开一个，
-   * 新的回取消），都按 cancelled 返回；单独运行、输入已关闭按 unavailable。
+   * Please select the shell folder box. to the time limit (default)PICK_FOLDER_HOLD_MS The caller's signal is canceled, and one has been hung at the same time (the shell is also open only one,
+   * New Cancel) Press cancelled returns;run alone, enter closed press unavailable.
    */
   pickFolder(purpose: string, multiple: boolean, options: PickFolderOptions = {}): Promise<PickOutcome> {
     if (this.#closed || this.#opts.mode !== 'desktop') return Promise.resolve({ kind: 'unavailable' });
@@ -130,29 +130,29 @@ export class Dialogs {
       this.#settlePick(id, { kind: 'cancelled' });
     };
     signal?.addEventListener('abort', cancel, { once: true, signal: abort.signal });
-    // void：结果经上面的 promise 交出；sleep 因选择已结束而 abort 是正常结束，别的原因拒绝是缺陷，让它成为未处理的拒绝。
+    // void: Results passed above promise (a) Handing over; sleep♪ 'Cause the choice is over ♪abort It's normal. It's not because it's flawed. It's not a valid rejection.
     void this.#opts.clock.sleep(options.ttlMs ?? PICK_FOLDER_HOLD_MS, abort.signal).then(cancel, (error: unknown) => {
       if (!abort.signal.aborted) throw error;
     });
     return outcome;
   }
 
-  /** 外壳回的选择结果；序号不认识（已结束、编造的）返回 false。 */
+  /** Select results of shell return; serial number unknown (over, made up) returns false. */
   onFolderPicked(message: FolderPicked): boolean {
     return this.#settlePick(message.id, message.paths === null ? { kind: 'cancelled' } : { kind: 'picked', paths: message.paths });
   }
 
-  /** 这个序号发出过选文件夹的请求、现在已经结束：外壳迟到或重复的回话，不是编造的。 */
+  /** This serial number sends out a request for a folder that is now over: the response to the late or repeated shell is not made up.*/
   isLatePick(id: number): boolean {
     return Number.isInteger(id) && id >= 1 && id <= this.#pickSeq && !this.#picks.has(id);
   }
 
-  /** 这个确认刚结束不久：外壳迟到或重复的回话。 */
+  /** This confirmation was just over: the shell was late or repeated.*/
   isLateConfirm(id: string): boolean {
     return this.#settledConfirms.has(id);
   }
 
-  /** 输入关了（外壳不在了、终端关了）：等着的确认按拒绝结束，等着的选择框按不可用结束，之后都不可用。 */
+  /** Input off (shell gone, terminal off): Waiting for confirmation to end by refusal, waiting for the selection box to end by not being available, then not being available.*/
   inputClosed(): void {
     this.#closed = true;
     const pending = this.#confirm;

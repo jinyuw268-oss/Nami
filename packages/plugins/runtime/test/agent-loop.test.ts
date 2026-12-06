@@ -1,5 +1,5 @@
-// 做事循环（04 第 3.2 至 3.4、4.7 节）：一步 = 一次模型调用；带工具调用的走八步管线、结果回填进下一次调用；
-// 只写文字的提醒两次、第 3 次失败；模型调用失败、步数用完、判定卡住都结束委派。委派的结束事件由协作编排写，循环只交出原因。
+// (iv) Business cycle (04 Sections 3.2 to 3.4, 4.7): one step = one call for a model; eight steps with tools to move and then back to the next call;
+// Two text-only reminders, three failed; models failed to call, the number of steps was exhausted, the assignment was terminated.... The end of the assignment was programmed in collaboration and the cycle was only given for the reason.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Tool, ToolOutcome } from '@product/contracts';
@@ -67,7 +67,7 @@ test('连续两步写同样的文字：写 text_only 提醒', async () => {
   assert.deepEqual(loops, ['text_only']);
 });
 
-/** 第一次运行写一条 sandbox.denied、以退出码 1 结束；沙箱外重跑（新的 toolCallId）做完。 */
+/** First run write sandbox.denied end of exit code 1; runback outside sandbox (new)toolCallId Done.*/
 function deniedOnce(rig: () => LoopRig, runs: ToolCallId[]): Tool {
   return fakeTool('cmd_run', {
     category: 'cmd', readOnly: false,

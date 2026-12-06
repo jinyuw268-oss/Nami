@@ -1,10 +1,10 @@
-// I-14 停止后不再动（01 第 10 节；04b 第 10.3 节；11 第 6.2 节）：intervention.stop_requested 或 assignment.cancelled 之后，
-// 这个委派下没有新的 model.call_started、tool.call_started。
-// 委派从哪一条起算停：它自己的 assignment.cancelled；或更早一条 intervention.stop_requested 的目标盖住了它。
-// 暂定（照 04b 第 10 节的表）：停一个任务盖住这个任务未结束的干活委派；停一个 Agent 盖住它未结束的委派（目标带根任务时只算这个根任务里的）；
-// 停整个任务盖住这个根任务未结束的委派。未结束按写入前的推算。
-// 调用属于哪个委派：事件 scope 的 assignmentId；工具调用没带时取推算里这个调用的委派（提出时它占着的席位）。
-// 部分导出：停止在范围之前的看不到，不报。
+// I-14 Do not move after stopping (01 § 10; 04b Section 10.3;11 Section 6.2: intervention.stop_requested or assignment.cancelled The blogger says:
+// There's no new assignment.model.call_started, tool.call_started.
+// From which date does the assignment stop: its own assignment.cancelled;or earlier intervention.stop_requested The target covers it.
+// Provisional (suppleted)04b Table for section 10: discontinuation of one assignment to cover the uncompleted assignment of work; discontinuation of one Agent Covering its uncompleted assignment (the target is only included in this root mission);
+// Stop the entire mission and cover the assignment that has not ended.
+// Call for which assignment: event scope It's...assignmentId; the call assignment is taken from the extrapolation when the tool is called without the tape (the seat it occupied at the time of the presentation).
+// Partially exported: stop seeing things before range, not reporting.
 import { createWorldProjection, type Projected, type WorldState } from '@product/projection';
 import { isPlainObject, type Seq } from '@product/protocol';
 import type { InvariantCheck } from '../../invariant.js';
@@ -13,7 +13,7 @@ import { field, replay, text } from './lookup.js';
 
 const ENDED: ReadonlySet<string> = new Set(['completed', 'failed', 'cancelled']);
 
-/** stop_requested 的目标盖住的、写入前还没结束的委派。 */
+/** stop_requested The target is covered, and it's on the assignment.*/
 function covered(target: unknown, world: Projected<WorldState>): string[] {
   if (!isPlainObject(target)) return [];
   const { kind, taskId, agentId, rootTaskId } = target;

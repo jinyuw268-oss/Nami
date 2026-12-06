@@ -1,5 +1,5 @@
-// 场景 2-provider（12 第 5.5 节 2-16；04b 第 8 节）：FakeSubAgentProvider 接入 subagent_provider
-// 方案项 provider=fake，不改其他模块即可分派并回传（started / progress_reported / completed / reported）。
+// Scene 2-provider (12 Section 5.5 2-16; 04b Section 8: FakeSubAgentProvider Access subagent_provider
+// Programme provider=fake, the module can be assigned and returned without change (started / progress_reported / completed / reported).
 import fs from 'node:fs';
 import path from 'node:path';
 import { json, parseJson, type EventEnvelope, type PlanId, type TaskId } from '@product/protocol';
@@ -16,7 +16,7 @@ export async function confirmFirst(s: Scenario, planId: PlanId): Promise<void> {
   await s.orchestrator().confirmPlan(planId, 1, USER);
 }
 
-/** 读 fixtures/scripts/2-provider.provider.json。 */
+/** Read it.fixtures/scripts/2-provider.provider.json. */
 export function loadFakeProviderScript(root: string): ProviderScript {
   const text = fs.readFileSync(path.join(root, 'fixtures', 'scripts', '2-provider.provider.json'), 'utf8');
   const parsed = parseJson(text, json());
@@ -24,12 +24,12 @@ export function loadFakeProviderScript(root: string): ProviderScript {
   return loadProviderScript(parsed.value);
 }
 
-/** 场景装配用的 FakeSubAgent 插件（扩展点 subagent_provider，id=fake）。 */
+/** It's for the scenery.FakeSubAgent Plugin (extension point)subagent_provider, id=fake). */
 export function fakeProviderPlugin(root: string) {
   return fakeSubAgentPlugin({ script: loadFakeProviderScript(root), id: 'fake' });
 }
 
-/** 子任务 itemId=ext → taskId。 */
+/** Submission itemId=ext → taskId. */
 export function childTask(events: readonly EventEnvelope[], rootTaskId: TaskId): TaskId {
   for (const e of events) {
     if (!isEvent(e, 'task.created') || e.data.parentId !== rootTaskId) continue;
@@ -47,13 +47,13 @@ function initialWork(events: readonly EventEnvelope[], taskId: TaskId): EventEnv
   return undefined;
 }
 
-/** 替身已回传：对应 initial 干活委派有 started、progress、completed、reported。 */
+/** The double has been returned: initial I have a job assignment.started, progress, completed, reported. */
 export function fakeDelivered(events: readonly EventEnvelope[], rootTaskId: TaskId): boolean {
   let childId: TaskId;
   try {
     childId = childTask(events, rootTaskId);
   } catch (error) {
-    // 预期失败：子任务还没写出，until 继续等。
+    // The project is not yet written, but it is not yet written.until Keep waiting.
     if (error instanceof Error && error.message === '缺子任务 ext') return false;
     throw error;
   }
@@ -67,7 +67,7 @@ export function fakeDelivered(events: readonly EventEnvelope[], rootTaskId: Task
   return started && progress && completed && reported;
 }
 
-/** 2-16 journal：provider=fake 的委派走替身回传；工作文件夹有产出；内置模型未替它干活。 */
+/** 2-16 journal: provider=fake The assignment is sent back to the person; the work folder is produced; the built-in model is not working for it.*/
 export function judgeProvider(
   events: readonly EventEnvelope[],
   rootTaskId: TaskId,

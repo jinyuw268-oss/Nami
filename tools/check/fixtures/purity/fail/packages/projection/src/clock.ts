@@ -1,4 +1,4 @@
-// E-11：读时钟、随机数、做 I/O 的各种写法，每行一处。
+// E-11: Read the clock, count random, do it I/O All the writings, one in every row.
 export function now(): number {
   return Date.now(); // expect: E-11
 }

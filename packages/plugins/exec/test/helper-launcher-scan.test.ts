@@ -1,5 +1,5 @@
-// 启动器第 0 步（06 第 4.5 节；10 SR-56）：要交给子进程的命令行和环境里有本产品自己的令牌就不启动。
-// 辅助程序用脚本替身：它一被运行就写一个标记文件，用来证明包装进程起没起。
+// (f) Step 0 of the starter (06 Section 4.5; 10); SR-56 The command line to hand over to the subprocess and the environment has its own tokens.
+// The auxiliary program is scripted: it runs and writes a tag file to prove that the packaging process is not started.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

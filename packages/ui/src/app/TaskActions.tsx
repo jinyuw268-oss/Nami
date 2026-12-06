@@ -1,6 +1,6 @@
-// 子任务卡片上的介入（07 第 8.4、6.4 节）：停止这一个任务或这一个 Agent、重试、取消、改派。
-// 改派可选已有 Agent，或在框里新建（名字、岗位、模型、层）。上一任改过的文件来自 tool.call_finished，不回滚（04b 第 10.2 节）。
-// 新 Agent 的上限由服务端 ceilingForNewAgent 算，界面不算。
+// Intervention on sub-mission cards (07 Section 8.4, 6.4): Stop this mission or this one Agent Try again, cancel, reassign.
+// Options already available for reassignment Agent, or create a new one in the box (name, post, model, layer). The last re-placed file is from tool.call_finished, do not roll back (04b Section 10.2.
+// New Agent Maximum limit by service ceilingForNewAgent No, the interface doesn't count.
 import { useEffect, useState } from 'react';
 import type { AgentId, CommandMap, Layer, ModelRef, TaskId, TextField } from '@product/protocol';
 import { useStore, useStoreSelector } from '../store/react.js';
@@ -50,7 +50,7 @@ export function reassignTask(
   return store.send('task.reassign', { taskId, fromAgentId, to, carryOver }, `task.reassign.${taskId}`);
 }
 
-/** 改派对话框：文件清单、已有 Agent 或新 Agent、带不带上一任的情况。 */
+/** Reassignment dialogue box: list of documents, available Agent Or new.Agent I don't want to take the last one.*/
 export function ReassignForm({ taskId, agents, files, models, onSubmit, onClose }: {
   readonly taskId: TaskId; readonly agents: readonly ReassignAgent[]; readonly files: readonly ChangedFile[];
   readonly models: readonly ReassignModel[];
@@ -107,7 +107,7 @@ export function ReassignForm({ taskId, agents, files, models, onSubmit, onClose 
   );
 }
 
-/** 进行中的能停；出错或已停下的能重试、取消；有负责人的能改派。 */
+/** Stopping in progress; retrying and cancelling if wrong or stopped; reassignment of responsible persons.*/
 export function CardActions({ card, rootTaskId, agents }: {
   readonly card: TaskCardModel; readonly rootTaskId: TaskId; readonly agents: readonly ReassignAgent[];
 }) {
@@ -120,12 +120,12 @@ export function CardActions({ card, rootTaskId, agents }: {
   useEffect(() => {
     if (!open || from === undefined) return undefined;
     let live = true;
-    // 不等：清单取不到就留空，抛出来的只会是缺陷。
+    // It's not the same: if you can't get the list, you leave it empty. It's just a flaw.
     void store.taskFiles(from, card.taskId).then((next) => { if (live) setFiles(next); });
     return () => { live = false; };
   }, [open, from, store, card.taskId]);
   const stop = (run: () => Promise<unknown>): void => {
-    // 不等：预期失败写在 pending 里，抛出来的只会是缺陷。
+    // Different: Expected failure written in pending Lee, it's just a flaw.
     void run();
   };
   return (

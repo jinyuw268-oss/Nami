@@ -11,7 +11,7 @@ import { writeFiles } from '../support.js';
 
 const REPORT = 'verify-20261111-100000-000.json';
 
-// 照 computeDigest 现生成一份 verify 报告写进 out/reports/，返回摘要前 8 位。
+// Photo computeDigest Now generate a copy verify Report in out/reports/, return 8 bits in front of the summary.
 function writeVerify(root: string, overrides: Record<string, unknown> = {}, name = REPORT): string {
   const digest = computeDigest(root);
   const report = { kind: 'verify', mode: 'full', profile: 'local', result: 'pass', digest, ...overrides };

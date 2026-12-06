@@ -1,7 +1,7 @@
-// 预算状态（03 第 12 节 BudgetState）：usage.budget_set、budget_warned、budget_reached 和 usage.recorded 的折算，开着 I-04 依据检查推。
-// 预算的“已花”始终是算出来的：这个根任务按币种的花费合计 × 现在的汇率，每来一条用量、每改一次预算都重算，不存初值、不逐笔累加
-// 没算进去的分三样记：没价格、没给用量（计数），没汇率（按币种记金额）。
-// 03 没写清的几处（改上限清提醒标记、没汇率不累加等）这里的测试就是暂定的写法，见 src/rules/usage.ts 开头。
+// Budget status (Section 12)BudgetState): usage.budget_set, budget_warned, budget_reached and usage.recorded The conversion, it's open.I-04 Based on the tests.
+// The budget "disbursed" is always calculated: the task is combined in currency x the current exchange rate, and every change in the budget is recosted, not in starting value, not added up.
+// The three-spectrums that were not included: no price, no amount of use (count), no exchange rate (value in currency).
+// 03 The tests here are provisional.src/rules/usage.ts Start.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { A, ROOT, ROOT2, price, recorded, budgetSet, warned, reached, run } from './support/usage.js';

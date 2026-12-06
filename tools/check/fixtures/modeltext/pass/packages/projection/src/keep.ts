@@ -1,4 +1,4 @@
-// 推算里对 ModelText 只整体转交：转交、判断有没有、构造、名字相近的别的类型都不报。
+// In the calculations, yes.ModelText Only transfer in whole: transfer, judgment, absence, construction, no other type of close name.
 import { modelText, type BlobRef, type ModelText } from '@product/protocol';
 
 interface Data { summary?: ModelText; reason: ModelText; count: number }

@@ -1,6 +1,6 @@
-// 内置插件 builtin.runtime（02 第 5.1、5.4、7.2 节）：担任 runtime 位置；装配管线、登记处、collab、read_result、模型接入、审批、脱敏器
-// recover 补在途的工具调用和等待（01 第 9.1 节第 4 步）。装配级的一条：testkit 的替身模型插件 + 本插件 + 一个照协作编排写法的替身，
-// 从建任务走到 deliver（装置见 plugin-rig.ts）。
+// Inline Plugins builtin.runtime (02 Section 5.1, 5.4, 7.2): Appointments runtime location; assembly line, registry, collab, read_result Model access, clearance, dissensitizers.
+// recover The tool in transit calls and waits (01 Section 9.1, step 4). One of the assembly levels: testkit The double model plugin + this plugin + a co-formulation-based double,
+// From the construction mission to the deliver (See the device.plugin-rig.ts).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CollabResult, ModelRequest, SubAgentHost } from '@product/contracts';

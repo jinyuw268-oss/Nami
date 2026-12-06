@@ -1,5 +1,5 @@
-// 固定文案（07 第 4、8.5、12.1 节）。所有写给人看的固定文字集中在这里，换文案只改这一处；
-// 带变量的写成函数。产品名是暂定的（命名还没定稿，P1-25 计划第 2 节），只在 PRODUCT_NAME 一处出现。
+// (b) Fixed writing (07 Section 4,8.5, 12.1). All the fixed writings are concentrated here, and the exchange of letters is only this place;
+// The name of the product is provisional (name not yet finalized, but not yet available).P1-25 Section 2 of the plan)PRODUCT_NAME One place.
 import type { SlotId } from '@product/protocol';
 import type { ConnectionState } from '@product/client';
 
@@ -10,7 +10,7 @@ export const SLOT_NAMES: Readonly<Record<SlotId, string>> = Object.freeze({
   gateway: '本机接口', models: '模型接入', runtime: 'Agent 运行时', orchestrator: '协作编排',
 });
 
-/** 02 第 9.2 节：受保护位置不是产品自带时横幅后接的后果（SlotSpec.consequence）。只有受保护的五个位置有。 */
+/** Section 9.2: Protected location is not the consequence of the product being carried by a banner (art.SlotSpec.consequence...only five protected places.*/
 export const SLOT_CONSEQUENCES: Readonly<Partial<Record<SlotId, string>>> = Object.freeze({
   journal: '画面是否对应真实执行，不再由本产品保证',
   policy: '哪些操作先问你、能不能拦下，不再由本产品保证',
@@ -61,7 +61,7 @@ export const TEXTS = Object.freeze({
   modelCollapse: '收起',
   modelTruncatedHint: '内容很长，已截断',
   modelFetchingFull: '正在取全文…',
-  /** 视图名；阶段 1 只有对话，场景、任务随阶段 2、3。 */
+  /** View name; Stage 1 only dialogue, scenes, tasks with phase 2, 3.*/
   viewChat: '对话',
   viewTasks: '任务',
   settings: '设置',

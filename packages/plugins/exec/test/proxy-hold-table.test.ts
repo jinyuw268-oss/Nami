@@ -5,7 +5,7 @@ import { HoldTable, type HoldVerdict } from '../src/proxy/hold.js';
 import { ProxyRuns } from '../src/proxy/runs.js';
 import { deniedOf, eventsOf, fakeCore, must, resolvedOf, waitFor } from './support/proxy-fakes.js';
 
-// 06 第 4.3 节：挂起记录的生命——05 回话（放行、拒绝、作废）、挂着的连接走光、开始时在跑的运行都结束，各自怎么收尾。
+// Section 4.3: Hanging up the life of the record -- 05, answering (Lay, Refuse, Disable), hanging up the connection, leaving the running behind, starting with the running, ending each.
 
 function setup(): ReturnType<typeof fakeCore> & {
   table: HoldTable; runs: ProxyRuns; agentId: ReturnType<ProxyRuns['ownerOf']>['agentId']; rootTaskId: ReturnType<ProxyRuns['ownerOf']>['rootTaskId']; settled(): Promise<unknown>;
@@ -73,8 +73,8 @@ test('[06-4.3] HoldTable：挂着的连接一条条走，最后一条走了才�
   const hold = open(s, run);
   const first = new AbortController();
   const second = new AbortController();
-  void s.table.join(hold, first.signal); // 连接走了以后这个 Promise 不再有人等：记录作废时它以“拒绝”收场
-  void s.table.join(hold, second.signal); // 同上
+  void s.table.join(hold, first.signal); // This one after the connection.Promise No one's waiting: when the record is scrapped, it ends with a "no"
+  void s.table.join(hold, second.signal); // Ibid.
   const asked = await s.policy.intercepted();
   first.abort();
   assert.equal(s.table.list()[0]?.connections, 1);

@@ -1,7 +1,7 @@
-// 1-4 的第二个版本：有 Agent 在工作时强杀本机服务。用 K 的 dev:service --model-script 1-restart：第一个模型 stream
-// 慢慢输出（每 4 个字隔 1 秒），交代任务后等显示状态导出里有 Agent 在工作，再按进程号强杀。判定和 disconnect.ui.ts 一样：
-// 页面时钟 5 秒内画出断开的帧，全部 Agent 的活动为未知（杀之前在工作的那个也在里面）；横幅写“与本机服务断开 · 最后更新于 …”，
-// 整屏冻结，页面上没有“工作中”。名字不带 disconnect：验收 1-4 的条目按名字挑用例，要恰好挑中一个文件。
+// Second version of 1-4: yes Agent I'm gonna kill my own machine service at work.K It's...dev:service --model-script 1-restart: first model stream
+// Output slowly (1 second after 4 words) and in the display of the condition after the task is given Agent At work, and then kill by process.disconnect.ui.ts Same:
+// Page clock Draws a broken frame in 5 seconds, all Agent The event is unknown (the one who worked before the killing was also inside); the banner "disconnected from the service and last updated on...",
+// The whole screen is frozen, there's no "work" on the page. No names.disconnect: Take a name for the entries of 1-4 and select one file.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { processRegistry } from '@product/testkit';
@@ -12,10 +12,10 @@ import { startUiService } from '../service.js';
 const LIMIT_MS = 5000;
 const WAIT_MS = 60_000;
 const REQUEST = '在工作文件夹里新建 notes.txt，写入三行今天的待办';
-/** 显示状态导出里算“在工作”的活动（01 第 7.3 节 deriveDisplay 的几种）。 */
+/** Shows the activity "in work" in the state export (01 § 7.3 deriveDisplay- How many?*/
 const WORKING: readonly string[] = ['awaiting_model', 'streaming', 'running_tool', 'working', 'awaiting_approval'];
 
-/** 在页面里一帧一帧等，直到有 Agent 的活动是 kinds 里的一种，返回那一帧。 */
+/** It's a frame in the page, and it's a frame until there's a frame.Agent The event is...kinds One of them, back to that frame.*/
 async function firstWorking(arg: { readonly kinds: readonly string[]; readonly timeoutMs: number }): Promise<ProbeFrameView> {
   const probe = (globalThis as ProbeGlobal).__displayStateProbe;
   if (probe === undefined) throw new Error('页面上没有显示状态导出（地址片段没带 probe=1？）');
@@ -24,7 +24,7 @@ async function firstWorking(arg: { readonly kinds: readonly string[]; readonly t
   return frame;
 }
 
-/** 在页面里从 afterFrameId 往后一帧一帧等，返回第一个断开的帧。 */
+/** From Page afterFrameId One frame back, one frame back, and back to the first frame to be broken.*/
 async function firstDisconnected(arg: { readonly afterFrameId: number; readonly timeoutMs: number }): Promise<ProbeFrameView> {
   const probe = (globalThis as ProbeGlobal).__displayStateProbe;
   if (probe === undefined) throw new Error('页面上没有显示状态导出（地址片段没带 probe=1？）');

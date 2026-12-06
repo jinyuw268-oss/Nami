@@ -1,11 +1,11 @@
-// avatar 领域的事件（01 第 3.9 节；完整数据归 09 第 11.1 节）：归 09、产生者 avatars、observed、durable，没有任务范围、不带 corr。
-// 导入成功写 avatar.pack_imported（同 id 替换时只写它，replaced=true）；删除写 avatar.pack_removed；校验失败不写事件（09 第 6 节）。
-// 本文件只管事件的数据格式，不碰形象素材：assets/locked/ 下的 7 张立绘、DeepSeek 四姿势合图、豆包定稿 DOUBAO.png 只可抠图、缩放、翻转，不得重画。
+// avatar Events in the field (01 Section 3.9; complete data in 09 Section 11.1): in 09, generator avatars, observed, durable No mission, no.corr.
+// Imported successfully written avatar.pack_imported (Same)id Replace it with only it.replaced=true;delete writing avatar.pack_removed;failure to write events (09 §6).
+// This document only deals with the data format of events without touching on images: assets/locked/The next seven Zhang Li, DeepSeek Four positions, four legs, final bean bag.DOUBAO.png Just swipe, zoom, flip, don't redraw.
 import { defineEvents } from '../catalog.js';
 import { array, boolean, named, object, oneOf, optional, string, type Schema } from '../schema.js';
 import { packId, sha256Hex, type PackId } from './shared.js';
 
-/** 姿势名（09 第 3 节 PoseName）：基础四个、标准五个、可选五个。清单里不认识的姿势名导入时忽略并提示，所以事件里只会有这些。 */
+/** Position Name (09 §3 PoseName: Four bases, five standards, and five options....The names of positions unknown in the list are ignored and suggested, so that's all there is to it.*/
 export const POSE_NAMES = [
   'typing', 'raise_hand', 'walk_carry', 'error',
   'idle', 'think', 'operate', 'wait', 'done',
@@ -14,7 +14,7 @@ export const POSE_NAMES = [
 export type PoseName = (typeof POSE_NAMES)[number];
 export const poseName: Schema<PoseName> = named('PoseName', oneOf(POSE_NAMES));
 
-/** 导入警告码（09 第 5 节）：一经定下不改名、不改含义，新增只加不改（那时升版本）。 */
+/** Import warning code (09 Section 5): Once a name is fixed, no name changes, no meaning changes, no new text is added (as it is then in the version).*/
 export const AVATAR_WARNING_CODES = [
   'base_pose_missing', 'pose_unknown', 'pose_extra_frames', 'unlisted_file', 'portrait_white_background', 'brand_without_comparison',
   'brand_not_cleared', 'ai_tool_unknown', 'rects_overlap',
@@ -24,13 +24,13 @@ export type AvatarWarningCode = (typeof AVATAR_WARNING_CODES)[number];
 const LICENSE_KINDS = ['cc0', 'cc_by', 'permissive', 'custom', 'user_declared', 'unknown'] as const;
 const CLEARANCES = ['not_checked', 'cleared', 'not_cleared'] as const;
 const DISTRIBUTIONS = ['bundled', 'local_only'] as const;
-// 语义化版本 主.次.修订，可带预发布后缀（09 第 2.2 节 version；写法同 02 第 2.1 节）。
+// Semantic version Main... sub., modified with pre-published suffix (Section 09 2.2)version Section 2.1)
 const SEMVER = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 
 /**
- * 09 第 11.1 节：license 取 LicenseInfo 的 kind 和 summary；brand 取 company 和 clearance，没有品牌就不写；
- * contentHash 是 `.verified` 的 SHA-256（64 位小写十六进制）；warnings 是警告码列表。
- * 暂定：distribution 取清单写的值，两种都收（导入的包一律按 local_only 对待，09 第 2.5 节，是导入逻辑的事，不在事件里卡）。
+ * Section 11.1: license Remove LicenseInfo It's...kind and summary; brand Remove company and clearance- No branding;
+ * contentHash Yes.`.verified`It's...SHA-256 (64-bit lowercase hexadecimal); warnings It's a warning code list.
+ * Provisional: distribution Take the list of values, both of which are accepted (all imported packages are by local_only Treatment, 09 Section 2.5, is a matter of import logic, not of events.
  */
 export interface AvatarPackImportedData {
   packId: PackId;
@@ -59,7 +59,7 @@ export const avatarPackImportedData: Schema<AvatarPackImportedData> = named('Ava
   warnings: array(oneOf(AVATAR_WARNING_CODES)),
 }));
 
-/** reason 现在只有 user（09 第 11.1 节）。 */
+/** reason There's only one thing left.user (09 Section 11.1)*/
 export interface AvatarPackRemovedData { packId: PackId; reason: 'user' }
 export const avatarPackRemovedData: Schema<AvatarPackRemovedData> = named('AvatarPackRemovedData', object({
   packId, reason: oneOf(['user']),

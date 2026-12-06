@@ -1,2 +1,2 @@
-// 不在清单目录里：用时钟不归 check:purity 管。
+// Not in the inventory directory: not with the clock check:purity What?
 export const engine = Date.now();

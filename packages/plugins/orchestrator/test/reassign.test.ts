@@ -1,4 +1,4 @@
-// 用户改派（04b 第 10 节）：不写 task.updated。停下的子任务改派后，retry 派给新人。
+// User reassignment (%1)04b Section 10: Do not write task.updated The day after the day, the children who stopped were reassigned.retry Send it to the new guy.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AgentId, PlanId, PlanItemInput } from '@product/protocol';

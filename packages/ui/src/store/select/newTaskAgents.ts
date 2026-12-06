@@ -1,11 +1,11 @@
-// “交给某个 Agent”的候选（07 第 5.4 节、第 5.6 节“默认 Agent”）：在职的 Agent 列表、默认选谁、每个 Agent 的模型怎么写。
-// 默认选中：在职的、origin 为 'default' 的那个（默认 Agent）；没有就选列表里第一个。
-// 模型的写法：具体模型照写；modelRef 为 null 的写“跟随默认模型”，后面跟现在的默认模型（WorldState.defaultModel），还没设写“还没设”。
-// 模型名写显示名（如“DeepSeek V4”）：取 models.list 的 ModelSummary.displayName，按服务商和模型两个标识对；取不到才退回模型标识。
+// "To someone.Agent"Counterground (07 Section 5.4, Section 5.6) " Default Agent": In-service Agent list, choose who by default, each Agent What do you write about the model?
+// Default selection: active, origin- Yes.default' (default)Agent;select the first in the list without.
+// Modelling: specific modeling; modelRef Yes null"Follow the default model", and then the default model.WorldState.defaultModel It's not written yet.
+// Model name display name (e. g.)DeepSeek V4": Take it.models.list It's...ModelSummary.displayName, by service provider and model; return of model logos only if not available
 import type { AgentId, ModelRef, ModelSummary, TextField } from '@product/protocol';
 import type { WorldState } from '@product/projection';
 
-/** 一个 Agent 用哪个模型：自己的（text 是模型名），或跟随默认模型（current：现在的默认模型名；null 表示还没设默认模型）。 */
+/** One.Agent Which model: own text is the model name, or follows the default model (current: the current default model name; null The default model is not yet in place.*/
 export type AgentModelView =
   | { readonly kind: 'own'; readonly text: string }
   | { readonly kind: 'follow'; readonly current: string | null };
@@ -22,18 +22,18 @@ export const MODEL_TEXTS = Object.freeze({
   notSet: '还没设',
 });
 
-/** 模型这一栏写什么（07 第 5.6 节）：跟随默认模型 · DeepSeek V4；还没设默认模型：跟随默认模型 · 还没设。 */
+/** Models in this column (07 Section 5.6): Following default models DeepSeek V4; not default model: follow default model not set.*/
 export function modelText(model: AgentModelView): string {
   if (model.kind === 'own') return model.text;
   return `${MODEL_TEXTS.follow} · ${model.current === null ? MODEL_TEXTS.notSet : model.current}`;
 }
 
-/** 模型的显示名；models.list 里没有（还没取到、或这个模型已不在列表里）就写模型标识。 */
+/** (a) The displayed name of the model; models.list It's not in there. It's not in the list.*/
 export function modelDisplayName(ref: ModelRef, models: readonly ModelSummary[]): string {
   return models.find((entry) => entry.ref.providerId === ref.providerId && entry.ref.modelId === ref.modelId)?.displayName ?? ref.modelId;
 }
 
-/** 现在的默认模型名；还没设是 null。 */
+/** Default model name for the current; not yet set null. */
 export function readDefaultModel(world: WorldState, models: readonly ModelSummary[] = []): string | null {
   const ref = world.defaultModel.value;
   return ref === null ? null : modelDisplayName(ref, models);
@@ -50,7 +50,7 @@ export function selectNewTaskAgents(world: WorldState, models: readonly ModelSum
   });
 }
 
-/** 默认选谁：isDefault 的那个；没有 Agent 返回 undefined。 */
+/** Default selection of whom: isDefault The one; no.Agent Back undefined. */
 export function defaultAgentId(agents: readonly NewTaskAgent[]): AgentId | undefined {
   return agents.find((agent) => agent.isDefault)?.agentId;
 }

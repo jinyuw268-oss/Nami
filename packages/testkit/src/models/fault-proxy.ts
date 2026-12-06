@@ -1,6 +1,6 @@
-// 故障代理 FaultProxy（11 第 7.1 节）：夹在被测的客户端与夹具服务器之间，让真实的 HTTP 与 SSE 路径走一遍断网、报错、限速、断流。
-// 按 TCP 连接取故障：第 n 条连接用 faults[n]，超出的照常转发；客户端复用连接时几个请求共用一条（V-11-12 要实测客户端的表现）。
-// 只听 127.0.0.1（10 的 SR-82）。等待只经注入的 Clock（CR-08）；close() 取消还在等的计时。
+// Fault agent.FaultProxy (11) Section 7.1: between the detected client and the device server, to make the real HTTP and SSE The path goes through the grid, wrongs, speed limits, cut.
+// Press TCP Connection failure: No.n Bar Connection faults[n], excess forwarding as usual; several requests were shared when the client re-interconnected (V-11-12 To measure client performance.
+// 127.0.0.1 for only SR-82 Waiting for only injections Clock (CR-08); close () Cancel the waiting time.
 import { STATUS_CODES } from 'node:http';
 import { connect, createServer, type AddressInfo, type Socket } from 'node:net';
 import type { Clock } from '@product/contracts';
@@ -13,33 +13,33 @@ export type CutEnd = 'close' | 'reset';
 
 export type Fault =
   | { readonly kind: 'pass' }
-  | { readonly kind: 'reset' }                                                    // 连上就重置
-  | { readonly kind: 'blackhole' }                                                // 收下不回，也不转发
-  | { readonly kind: 'cut_after'; readonly bytes: number; readonly end?: CutEnd } // 转发前 bytes 个回复字节（含响应头）后断开
-  | { readonly kind: 'cut_after'; readonly ms: number; readonly end?: CutEnd }    // 从第一个回复字节起等 ms 后断开
+  | { readonly kind: 'reset' }                                                    // Reset the connection.
+  | { readonly kind: 'blackhole' }                                                // I'll take it back. I'll never forward it.
+  | { readonly kind: 'cut_after'; readonly bytes: number; readonly end?: CutEnd } // Before forwarding bytes Disconnect after a byte (with response head)
+  | { readonly kind: 'cut_after'; readonly ms: number; readonly end?: CutEnd }    // From the first byte of the response ms Disconnected from the back
   | { readonly kind: 'slow'; readonly bytesPerWrite: number; readonly gapMs: number }
-  // 回复体转到第 afterBodyBytes 个字节（回复更短就转完）后插入 frame 并断开；响应头去掉分块编码，改为读到连接关闭
+  // Reply to the first afterBodyBytes Insert byte after (respond to shorter and then complete)frame;reverse the section code to read the connection closed
   | { readonly kind: 'stream_error'; readonly afterBodyBytes: number; readonly frame: string }
   | { readonly kind: 'status'; readonly status: number; readonly body?: string; readonly headers?: Readonly<Record<string, string>> };
 
 export interface FaultProxyOptions {
-  readonly target: { readonly port: number };   // 夹具服务器，在 127.0.0.1 上
+  readonly target: { readonly port: number };   // Plugin server, on 127.0.0.1
   readonly faults: readonly Fault[];
   readonly clock: Clock;
 }
 
 export interface ProxyConnection {
   readonly fault: Fault['kind'];
-  fromClient: number;   // 收到的请求字节数
-  toClient: number;     // 交给客户端的回复字节数
-  clientError?: string; // 客户端那一侧的连接错误（多半是被测的客户端自己断开）
+  fromClient: number;   // Bytes of requests received
+  toClient: number;     // Number of bytes of responses given to client
+  clientError?: string; // The connection error on the other side of the client (mostly the detected client itself disconnected)
 }
 
 export interface FaultProxy {
   readonly url: string;
   readonly port: number;
   readonly connections: readonly ProxyConnection[];
-  /** 第 index 条连接收到至少 bytes 个请求字节时兑现。 */
+  /** I'm sorry.index At least the link is received bytes A byte on the request.*/
   received(index: number, bytes: number): Promise<void>;
   close(): Promise<void>;
 }
@@ -53,7 +53,7 @@ function cut(client: Socket, upstream: Socket | undefined, end: CutEnd | undefin
   else client.end();
 }
 
-// 请求头读完、按 content-length 读完请求体后再回，免得客户端还在写就被关掉。
+// Please finish your first reading. Press.content-length Read the request and return it before the client closes.
 function requestComplete(seen: Buffer): boolean {
   const headEnd = seen.indexOf(HEAD_END);
   if (headEnd < 0) return false;
@@ -69,7 +69,7 @@ function statusResponse(fault: Extract<Fault, { kind: 'status' }>): Buffer {
   return Buffer.concat([Buffer.from(`${head}\r\n\r\n`, 'latin1'), body]);
 }
 
-type Handle = ((piece: Buffer) => Promise<boolean>) & { readonly atEnd?: () => void };   // false：不再转发；atEnd 在夹具服务器关闭回复时调
+type Handle = ((piece: Buffer) => Promise<boolean>) & { readonly atEnd?: () => void };   // false_: not to be forwarded; atEnd Tune when the plugin is off the server
 
 function forwardHandle(fault: Fault, client: Socket, upstream: Socket, stats: ProxyConnection, sleep: (ms: number) => Promise<void>): Handle {
   const deliver = (piece: Buffer): void => {
@@ -94,8 +94,8 @@ function forwardHandle(fault: Fault, client: Socket, upstream: Socket, stats: Pr
       return async (piece) => {
         if (!started) {
           started = true;
-          void sleep(fault.ms).then(() => { fired = true; cut(client, upstream, fault.end); }, (error: unknown) => {   // 不等：到点在旁边断开，转发照常进行
-            client.destroy(error instanceof Error ? error : new Error(String(error)));   // 代理关闭取消了计时，连接本来也要断
+          void sleep(fault.ms).then(() => { fired = true; cut(client, upstream, fault.end); }, (error: unknown) => {   // Different: point is disconnected, retransmitting is routine
+            client.destroy(error instanceof Error ? error : new Error(String(error)));   // The agent shut down the clock. The connection was to be cut off.
           });
         }
         if (!fired) deliver(piece);
@@ -161,7 +161,7 @@ function relay(client: Socket, port: number, fault: Fault, stats: ProxyConnectio
   });
   upstream.on('data', (piece: Buffer) => {
     upstream.pause();
-    void handle(piece).then((go) => { if (go) upstream.resume(); }, (error: unknown) => {   // 不等：事件回调里排队处理，处理完才 resume，顺序由 pause 保证
+    void handle(piece).then((go) => { if (go) upstream.resume(); }, (error: unknown) => {   // Different: Incidents are being queued back and processed only after resume by pause Promise.
       client.destroy(error instanceof Error ? error : new Error(String(error)));
     });
   });

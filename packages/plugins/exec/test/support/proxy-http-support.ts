@@ -1,4 +1,4 @@
-// 过滤代理 HTTP 测试的公用件：回环上的假 HTTP 上游，和对代理发绝对地址形式请求的客户端。
+// Filtering Proxy HTTP Public use for testing: false on loop HTTP Upstream, and client requesting absolute address for agent.
 import http from 'node:http';
 import net from 'node:net';
 import { closeServer, listenOnLoopback, type Upstream } from './proxy-harness.js';
@@ -7,7 +7,7 @@ export interface SeenRequest { method: string; url: string; headers: http.Incomi
 
 export interface HttpUpstream extends Upstream { readonly seen: SeenRequest[] }
 
-/** 回环上的 HTTP 服务器：记下每个请求，按 respond 回话。 */
+/** Back to the ring.HTTP Server: Write down every request, press respond Come in.*/
 export async function startHttp(respond: (req: http.IncomingMessage, res: http.ServerResponse, body: string) => void): Promise<HttpUpstream> {
   const sockets = new Set<net.Socket>();
   const seen: SeenRequest[] = [];
@@ -34,7 +34,7 @@ export async function startHttp(respond: (req: http.IncomingMessage, res: http.S
 export interface ViaProxyOptions { method?: string; headers?: Record<string, string>; body?: string | readonly string[] }
 export interface ViaProxyResult { status: number; headers: http.IncomingHttpHeaders; body: string }
 
-/** 对代理发绝对地址形式的请求（url 是完整的 http://主机:端口/路径）。 */
+/** Request for an absolute address form for the agent (in English)url It's complete.http://Host: Port/path)*/
 export function viaProxy(proxyPort: number, url: string, options: ViaProxyOptions = {}): Promise<ViaProxyResult> {
   return new Promise((resolve, reject) => {
     const request = http.request({ host: '127.0.0.1', port: proxyPort, method: options.method ?? 'GET', path: url, headers: options.headers });

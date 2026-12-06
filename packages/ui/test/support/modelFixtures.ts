@@ -1,4 +1,4 @@
-// 设置里“模型”一页测试用的预置服务商和模型摘要：手写的字面量，形状照 protocol 的 CatalogProviderOffer、ModelSummary。
+// Pre-servicers and model summaries for the one page of Models in the settings: handwritten text volume, shape photographs protocol It's...CatalogProviderOffer, ModelSummary.
 import type { ModelSummary } from '@product/protocol';
 import type { Offer } from '../../src/app/ModelSettingsView.js';
 

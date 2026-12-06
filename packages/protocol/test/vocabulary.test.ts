@@ -1,11 +1,11 @@
-// 三份取值表：照文档另抄一份核对，不从被测代码里取，两边对不上就是抄错了或文档改了。
+// Three extract tables: a separate check from the document, not from the code, or a wrong copy or a changed document.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   ACTION_CATEGORIES, APP_STRICTNESS_LEVELS, PERMISSION_KINDS, actionCategory, appStrictness, oneOf, permissionKind,
 } from '../src/index.js';
 
-// 05 第 3.3 节 ActionCategory 的类型块，按出现顺序。
+// 05 Section 3.3 ActionCategory Type blocks, in order of appearance.
 const CATEGORIES_05 = [
   'collab', 'internal', 'self_permission', 'product_protected', 'fs_read', 'fs_write', 'fs_delete',
   'discard_changes', 'fs_outside', 'auto_exec_config', 'catastrophic', 'sandbox_escape', 'cmd', 'cmd_opaque',
@@ -13,7 +13,7 @@ const CATEGORIES_05 = [
   'credential_entry', 'send', 'publish', 'submit', 'payment', 'mcp_connect', 'mcp_read', 'mcp_write', 'plugin_tool',
   'desktop_observe', 'desktop_input', 'desktop_app', 'unknown',
 ];
-// 05 第 10.2 节 AppStrictness；06b 第 4.3 节 PermissionKind。
+// 05 Section 10.2 AppStrictness; 06b Section 4.3 PermissionKind.
 const STRICTNESS_05 = ['never', 'every_action', 'outward', 'normal'];
 const PERMISSIONS_06B = ['accessibility', 'screen_recording', 'post_events', 'input_monitoring'];
 

@@ -70,7 +70,7 @@ function dataDir(name: string): string {
   return dir;
 }
 
-/** 受保护位置缺担任者现在拒绝启动。gateway 由 runService 自己装；policy、sandbox 这里放空壳。 */
+/** The vacant position is now refusing to start.gateway By runService (a) Self-assembly; policy, sandbox It's empty here.*/
 function protectedShell(id: 'builtin.policy' | 'builtin.exec', slot: 'policy' | 'sandbox'): BuiltinPlugin {
   return {
     manifest: {

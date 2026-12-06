@@ -6,8 +6,8 @@ import { beginSession, createAuthState, type AuthPhase } from '../src/auth/sessi
 import { fakeFragment } from './support/storeHarness.js';
 import { createFakeClient } from './support/fakeClient.js';
 
-// 07 第 3.1 节第 1 条：桌面窗口的片段带 login= 时用 client.login 换桌面会话，随即把它从地址里抹掉；
-// 没有登录码就用已有的凭据问一次 whoami；都不行就进登录说明页。
+// 07 Section 3.1 Article 1: Snippet of desktop window login= Time used client.login Change desktop sessions and then erase them from the address;
+// You can ask them with the evidence you already have without the login code.whoami- I can't.
 
 const CODE = `lgc_${'A'.repeat(43)}`;
 const unexpected = (): Promise<never> => Promise.reject(new Error('不该被调用'));

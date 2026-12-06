@@ -24,7 +24,7 @@ function envelope(seq: number): EventEnvelope {
   };
 }
 
-// 08 第 8.2 节的例子（after=1840，当前末尾 1841），省略号处按 01 第 8.2 节补全。
+// 08 Example of section 8.2 (after=1840, at the end of the current period, 1841), with ellipsis mark completed by 01 Section 8.2.
 const FRAMES: readonly StreamFrame[] = [
   {
     kind: 'hello', protocol: STREAM_PROTOCOL, serverTime: 1790000000000, headSeq: 1841, projectionVersion: 'p1', transport: 'lan_plain',

@@ -10,9 +10,9 @@ import { loadBundleConfig, type BundleConfig } from '../../package/config.js';
 import { buildBundles, findMissingInputs } from '../../package/stage.js';
 import { makeTempDir } from '../support.js';
 
-// 本机服务的产品入口（K：packages/service/src/entry/main.ts）打成 service/service.mjs，放进应用包的 Contents/Resources/service/（11 第 9.2 节）。
-// 这里不启动 Electron、不开窗口：用 Node 直接跑打好的单文件，看它认外壳给的参数、按裁决 的退出码退出。
-// 外壳（packages/shell）发的参数在它的 launch.test.ts 里钉死；下面 SHELL_ARGS 与它是同一份写法，两边任何一边改了都会有测试变红。
+// Product portals for this machine (in thousands of US dollars)K: packages/service/src/entry/main.ts♪ I'll take it ♪service/service.mjs Put it in the application bag.Contents/Resources/service/(11 Section 9.2)
+// It's not started here.Electron, do not open the window: use Node Run straight through the single file, see the parameters it gave to the shell, and exit by the number of the verdict.
+// Shell (Cyclical)packages/shell) The parameters are in it launch.test.ts The inside's nailed; down there.SHELL_ARGS The same way it's written, it turns red on either side.
 
 function config(): BundleConfig {
   const loaded = loadBundleConfig(repoRoot);
@@ -58,7 +58,7 @@ test('[Z-411] 页面目录：打包配置把界面的构建产物放到 layout.u
 
 let built: { stage: string; outfile: string; inputs: string[]; imports: string[] } | undefined;
 
-// 外部引用从 esbuild 元数据文件的 outputs[*].imports 里取 external 的那些：在打包结果的文本里找 from "…"，会把数据里的 "from": "09:00" 也认成外部包。
+// External Reference From esbuild Metadata File outputs[*].imports Intake external Those: in the packaged text.from"..." will be in the data.from"0-9" also recognizes the outside package.
 const metafileSchema = object({
   outputs: record(object({ imports: array(object({ path: string(), external: optional(boolean()) }, { unknownKeys: 'ignore' })) }, { unknownKeys: 'ignore' })),
 }, { unknownKeys: 'ignore' });
@@ -69,8 +69,8 @@ function externalImports(metafile: string): string[] {
   return Object.values(parsed.value.outputs).flatMap((output) => output.imports.filter((item) => item.external === true).map((item) => item.path));
 }
 
-// 打在拼出来的应用包里（Contents/Resources/ 下，和平台清单的 runtime.service 对得上），并像真包一样放辅助程序：
-// 本机服务按自己所在的位置推应用根，推不出来不启动，没有辅助程序 builtin.exec 起不来。
+// In a spelled application kit (Contents/Resources/Under, and on the platform list runtime.service I'm not going to be able to do this.
+// This machine service is rooting in its own position, unable to do so without starting, without supporting programs builtin.exec Can't get up.
 async function buildService(): Promise<{ stage: string; outfile: string; inputs: string[]; imports: string[] }> {
   if (built !== undefined) return built;
   const cfg = config();
@@ -95,11 +95,11 @@ test('[SR-82] 打出来的 service.mjs：输入里没有 packages/testkit/、too
   assert.ok(out.inputs.includes('packages/service/src/entry/main.ts'));
 });
 
-// ——— 真起一个进程（只有 Node，没有 Electron，没有窗口）———
+// - Real process (only)Node No, I don't.Electron, no window)--
 
 const SHELL_ARGS = (dataDir: string, manifest: string, uiDir: string): string[] => ['--data-dir', dataDir, '--mode', 'desktop', '--platform-manifest', manifest, '--ui-dir', uiDir];
 
-// 外壳交的页面目录：应用包里的 Contents/Resources/ui，这里造一个只有 index.html 的替身。
+// Page directory for shell-off: in application package Contents/Resources/ui♪ Here's a place ♪index.html The double.
 function makeUiDir(): string {
   const dir = makeTempDir('service-ui');
   fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>ui</title>\n');
@@ -114,7 +114,7 @@ interface Run {
   waitFor(type: ServiceToShell['type'], ms?: number): Promise<ServiceToShell>;
 }
 
-// HOME 换成临时目录：本机服务启动时在沙箱里起登录 shell 取环境（06 第 3.4 节），不让它读你自己的 shell 配置。
+// HOME Change to temporary directory: log in the sandbox when the service starts shell Take the environment (06 Section 3.4) and not let it read your own.shell Configure.
 function launch(script: string, args: readonly string[]): Run {
   const env = { PATH: process.env['PATH'] ?? '', HOME: makeTempDir('service-home') };
   const child = spawn(process.execPath, [...NODE_REQUIRED_ARGS, script, ...args], { stdio: ['pipe', 'pipe', 'pipe'], env });
@@ -230,7 +230,7 @@ test('[Z-388] 外壳的参数加 boot 行：starting、ready（桌面模式）�
     assert.equal('firstLoginCode' in ready, false);
     await run.waitFor('components');
     assert.ok(fs.existsSync(dataDir), '数据目录在');
-    // 页面目录交过去了：回环地址上 GET / 拿到那份 index.html（08 第 6.2 节 static.get；只连本机，没有窗口）。
+    // Page directory turned over: Back to the ring address.GET/ Get that one index.html (08 Section 6.2 static.get; only local, no windows)
     const page = await fetch(`http://127.0.0.1:${ready.type === 'ready' ? ready.port : 0}/`);
     assert.equal(page.status, 200);
     assert.match(await page.text(), /<title>ui<\/title>/);
@@ -243,7 +243,7 @@ test('[Z-388] 外壳的参数加 boot 行：starting、ready（桌面模式）�
   }
 });
 
-// ——— file-worker（06 第 3.2 节：随应用发布的文件工作进程脚本；：源文件是 entry/main.ts）———
+// --- file-worker (06 Section 3.2: Scripts of the working process of the document issued with the application; source document is entry/main.ts)---
 
 test('[Z-401] bundle.json 里有 file-worker：入口是 entry/main.ts，产物放在 layout.service 目录下，打出来的单文件只引用 node: 内置模块、不带测试替身', async () => {
   const cfg = config();

@@ -1,4 +1,4 @@
-// 直接读世界状态的查询（08 第 6.2 节表）：workspace.listUsed 读 WorldState.usedWorkspaces（01 第 7.2 节），新的在前、不碰文件系统。
+// Read directly the world status query (08 sect. 6.2 table): workspace.listUsed Read it.WorldState.usedWorkspaces (01 Section 7.2), new front, untouched file system.
 import { array, usedWorkspace } from '@product/protocol';
 import { asJson, ok, type QueryRoutes } from './outcome.js';
 

@@ -1,6 +1,6 @@
-// 任务的推算规则（04b 第 3.2 节的表和根任务的图；形状照 04b 第 15 节 TaskState）。
-// 根任务“拟方案中”的出入照图上的事件：plan.confirmed 进入进行中并记下 planId，plan.discarded 取消；前提与方案规则同一条（confirmable）。
-// 拟方案中被重启中断（已暂停）时确认，只记下 planId，同一批的 task.resumed 再让它进入进行中（04b 第 13 节）。
+// Debiting rules for tasks (in thousands of US dollars)04b Table and root task of Section 3.2; shape photographs 04b Section 15 TaskState).
+// The following events occurred on the map of the entry and exit of the mission "programmed": plan.confirmed Enter in progress and write down planId, plan.discarded Cancel; premised on the same rule as programme rules (A/AC.254/5/Add.1 and Corr.1).confirmable).
+// Confirm when the proposed programme is interrupted (suspended) and only recorded planId Same one.task.resumed And let it go into the middle of the process.04b Section 13)
 import   type {
   AgentId, ArtifactId, AssignmentId, EpochMs, EventEnvelope, ExpectedOutput, PlanId, Seq, TaskId, TeamRef, TextField, UserAttachment,
 } from '@product/protocol';
@@ -17,22 +17,22 @@ export type PauseReason = 'budget' | 'interrupted' | 'user';
 export interface RootInfo {
   request: string; workspace: string; team: TeamRef; start: 'plan_first' | 'workflow' | 'solo'; leadAgentId: AgentId;
   maxParallel: number; planId?: PlanId; paused: Tracked<PauseReason | null>;
-  /** 这个根任务里你给过的全部附件，按 ref 查（04b 第 2.6 节）。 */
+  /** All the attachments you gave me on this mission. Press.ref Cha (in %)04b Section 2.6.*/
   userAttachments?: Record<string, UserAttachment>;
-  /** 发起时那一条上的附件。后面汇进来的不放这里，对话里的原话气泡只用这份（07 第 5.6 节）。 */
+  /** The attachment on the article at the time of launch. The one that came in behind the dialogue was only this one.*/
   openedWith?: UserAttachment[];
 }
 
 export interface TaskState {
   taskId: TaskId; parentId: TaskId | null; rootTaskId: TaskId; title: TextField; planItemId?: string;
-  /** 创建它的 task.created 的序号和时间（像 MessageState 的 seq、ts）：界面的对话行按它排，不随状态变化跳动。 */
+  /** Create it.task.created Serial number and time (like MessageState It's...seq, ts): The interface dialogue line is rowed in rows, without the state of the state.*/
   seq: Seq; ts: EpochMs;
-  /** task.created、task.updated 的 set.assigneeAgentId、intervention.reassigned 的 toAgentId；依据是进入这个值的那条事件。 */
+  /** task.created, task.updated It's...set.assigneeAgentId, intervention.reassigned It's...toAgentId;based on the event that entered this value.*/
   assigneeAgentId: Tracked<AgentId | null>;
-  /** 最近一次改派的上一任（intervention.reassigned 的 fromAgentId）；没改派过就没有。 */
+  /** Last reassigned (in thousands of United States dollars)intervention.reassigned It's...fromAgentId- No, no, no, no.*/
   reassignedFrom?: Tracked<AgentId>; dependsOn: Tracked<TaskId[]>; expectedOutputs: Tracked<ExpectedOutput[]>;
   status: Tracked<TaskStatus | RootStatus>;
-  /** 子任务从方案项解出来的附件全文（04b 第 2.6 节）。根任务的全表在 root.userAttachments。 */
+  /** The full text of the annexes decoded from the programme (in thousands of United States dollars)04b Section 2.6. The full list of the root tasks is given in the table below.root.userAttachments. */
   userAttachments?: UserAttachment[];
   openWork: Tracked<AssignmentId | null>; workCount: number; returnCount: number;
   artifacts: Tracked<ArtifactId[]>; blockedBy: Tracked<TaskId[]>;
@@ -186,7 +186,7 @@ function byRef(list: readonly UserAttachment[]): Record<string, UserAttachment> 
   return out;
 }
 
-/** 指示和回答里的附件汇进根任务，按 ref 查。已经有的同一份不换对象。 */
+/** The attachments in the instructions and answers are sent to the root. Press ref Check. The same one that's been in place.*/
 function mergeAttachments(tasks: Tasks, rootTaskId: TaskId | undefined, list: readonly UserAttachment[] | undefined): Tasks {
   if (rootTaskId === undefined || list === undefined || list.length === 0) return tasks;
   const task = tasks[rootTaskId];
@@ -204,7 +204,7 @@ function mergeAttachments(tasks: Tasks, rootTaskId: TaskId | undefined, list: re
   return patch(tasks, rootTaskId, { ...task, root: { ...task.root, userAttachments: next } });
 }
 
-/** blockedBy：上游处于失败、停下、取消时列出（04b 第 3.2 节）；依据是那些上游当前状态的依据。 */
+/** blockedBy: Upstream failure, stop, when cancelled (04b Section 3.2: Basis for those current upstream states*/
 function refreshBlocked(tasks: Tasks, e: EventEnvelope): Tasks {
   let next = tasks;
   for (const task of sortedValues(tasks)) {

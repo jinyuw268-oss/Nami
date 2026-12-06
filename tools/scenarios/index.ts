@@ -1,6 +1,6 @@
-// 场景清单：确定性自测、C 的验收条目都从这里取。两次运行在两个不同的目录里（11 第 5.6 节），compare 决定怎么比：
-// hash 比最后一条的 hash（只有记录里不出现路径的场景能这样比）；normalized 比规范化后的序列（碰真实文件、进程的场景）。
-// 两者都和黄金文件 fixtures/golden/<名>.events.jsonl 比规范化序列。
+// The scene list: certainty self-measurement, C And the acceptance entries are taken from here... twice in two separate directories (11, section 5.6), compare How to decide:
+// hash- It's the last one.hash (Only the scenes of the record that do not show the path can be compared to this); normalized Compared to a regular sequence.
+// Both of them and the gold files.fixtures/golden/- Your name.events.jsonl More than regularized sequences.
 import { askThenDeliver } from './1-ask.js';
 import { notes } from './1-notes.js';
 import type { OpenOptions, Scenario } from './harness.js';
@@ -14,7 +14,7 @@ export interface ScenarioDef {
   script: string;
   tier: 'T3a' | 'T3b';
   compare: 'hash' | 'normalized';
-  /** open 之前装场景自己的工具。run-one 每个进程只跑一个场景。 */
+  /** open Before you put the scene in your own tool.run-one Each process is only one scene.*/
   mount?(): Pick<OpenOptions, 'providers'>;
   run(s: Scenario): Promise<unknown>;
 }

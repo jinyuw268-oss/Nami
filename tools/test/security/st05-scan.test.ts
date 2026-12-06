@@ -68,7 +68,7 @@ test('[ST-0.5] 探针：scanTree：since 之前就没动过的文件不读；符
   const stats = result.roots[root];
   assert.equal(stats?.symlinksSkipped, 1);
   assert.equal(result.hits.some((hit) => hit.path.endsWith('a/hit.log')), false);
-  assert.equal(stats?.skippedLarge, 2, JSON.stringify(stats)); // 两个只含值的文件超过 20 字节；12 字节的 miss.log 照读
+  assert.equal(stats?.skippedLarge, 2, JSON.stringify(stats)); // Two files with only value exceeding 20 bytes; 12 bytes miss.log Read it.
   const noLimit = await scanTree({ roots: [root], needles, since: Date.now() - 60_000 });
   assert.deepEqual(noLimit.hits.map((hit) => path.relative(root, hit.path)), ['b/deep/hit.txt', 'skip/hit.txt']);
 });

@@ -4,7 +4,7 @@ import { PICK_FOLDER_HOLD_MS, type ServiceToShell } from '@product/protocol';
 import { FakeClock } from '@product/testkit';
 import { Dialogs, type PickOutcome } from '../../src/channel/dialogs.js';
 
-// 选文件夹的时限与取消：内核这一边和网关用同一个时限，到点按取消返回并清掉挂着的序号。
+// The time limit for the selection of folders is the same as for the cancellation: the kernel side and the gateway is the same time limit, and the number of the registered serial number is cancelled and removed by point.
 function rig(): { dialogs: Dialogs; clock: FakeClock; sent: ServiceToShell[] } {
   const clock = new FakeClock();
   const sent: ServiceToShell[] = [];
@@ -14,7 +14,7 @@ function rig(): { dialogs: Dialogs; clock: FakeClock; sent: ServiceToShell[] } {
 
 function track<T>(promise: Promise<T>): { value: () => T | undefined } {
   let result: T | undefined;
-  // void：结果存进 result 由测试读；这些 promise 不会拒绝，拒绝了就是缺陷，让它成为未处理的拒绝。
+  // void: result in result Read by the test; these promise No, no, no. It's a flaw. Make it an unprocessed rejection.
   void promise.then((value) => {
     result = value;
   });

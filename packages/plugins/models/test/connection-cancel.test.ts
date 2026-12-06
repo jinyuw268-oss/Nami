@@ -1,5 +1,5 @@
-// 连接测试可以取消（03 第 10.1 节）：本机接口把停服务的信号传进来。中止以后不再发下一项、不写
-// provider.connection_tested，返回 { cancelled: true }；正在进行的那次调用照常以 cancelled 记失败。不带信号的照旧跑完才返回。
+// Connection test can be cancelled (03 Section 10.1): this interface sends the stop service signal in. No more messages will be sent after aborting, no more writing
+// provider.connection_tested, return {cancelled: true;the call is on the way cancelled I'm not gonna make it. I'm not gonna make it back until I'm done with the signal.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Contributed, ModelProvider, SecretRedactor, SecretStore } from '@product/contracts';
@@ -46,7 +46,7 @@ async function all(journal: MemoryJournal): Promise<EventEnvelope[]> {
   return out;
 }
 
-/** 等到记录里有这一类事件；只让出事件循环，不推进假时钟。 */
+/** Wait until there's a record of this kind of event; just let the event go, not push the fake clock.*/
 async function until(journal: MemoryJournal, type: string): Promise<void> {
   for (let i = 0; i < 1_000; i += 1) {
     if ((await all(journal)).some((e) => e.type === type)) return;

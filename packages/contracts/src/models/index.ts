@@ -1,5 +1,5 @@
-// 模型接入（03）：内部消息格式、两面接口、写法适配器、能力、目录与价格来源。
-// 嵌在事件数据里的类型（ModelCapabilities、Usage、ProviderConfig 等）在 protocol，这里不转出。
+// Model access (03): internal message formats, two-face interfaces, writing adapters, capabilities, catalogues and price sources.
+// Type embedded in event data (in ModelCapabilities, Usage, ProviderConfig Wait protocol It doesn't turn out here.
 export type {
   ContentPart, ImagePart, JsonSchemaObject, ModelCallMeta, ModelMessage, ModelRequest, ModelToolDef, ReasoningReplay,
   SegmentLabel, TextPart,

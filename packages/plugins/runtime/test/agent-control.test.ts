@@ -1,6 +1,6 @@
-// 暂停、停止（04 第 3.6 节）：暂停取消进行中的模型调用（cancelReason pause）、正在执行的工具让它做完、还没开始的写 by: paused，
-// 继续后下一次调用写明“因暂停未执行”；停止取消模型调用（cancelReason stop），正在执行的按工具的打断方式处理。
-// 暂停不经管线的 AbortSignal（那会打断正在执行的工具），只经写 tool.call_started 时的前提检查。
+// Pause, stop (04 Section 3.6): Pause the cancellation of ongoing model calls (04 Section 3.6.cancelReason pause The tools are being implemented to finish it, not yet started.by: paused,
+// Continue next call after stating "not implemented due to suspension"; stop cancelling the model call (cancelReason stop) In progress, treated as a tool interruption.
+// Hold off the line without the pipe.AbortSignal (That would interrupt the tool in progress)tool.call_started Time check.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ToolOutcome } from '@product/contracts';
@@ -38,7 +38,7 @@ test('停止于本机服务退出：done 是 interrupted', async () => {
   assert.deepEqual(await run.done, { outcome: 'interrupted' });
 });
 
-/** 等审批的停止原来会一直挂着：给个时限，挂住就当场失败，不拖到整套检查的上限。 */
+/** The suspension of approval would have been on hold: a time limit, a hang-up, an on-site failure, without dragging the entire inspection to a maximum.*/
 const UNSTUCK = { timeout: 10_000 };
 
 test('关本机服务时有审批挂着：不再等，这条和同一批后面的都不写结束事件，StopOutcome 报 not_started（Z-496）', UNSTUCK, async () => {
@@ -144,7 +144,7 @@ test('停止打断的工具自己报了结果：StopOutcome 照管线的细分�
   assert.deepEqual(outcome.tools.map((t) => t.outcome), ['not_done']);
 });
 
-/** 推算里的一条指示。urgent 用赋值放上：循环按序号读它，不从通知参数里取（04 第 4.3 节）。 */
+/** A sign from the calculations.urgent Put it on the grant: cycle read it by serial number, not taken from the notification parameter (04 Section 4.3).*/
 function putInstruction(r: ReturnType<typeof loopRig>, seq: number, urgent: boolean): void {
   const item = { seq, ts: 0, kind: 'instruction' as const, agentId: JOB.agent.agentId, taskId: JOB.taskId, text: urgent ? '马上改' : '等这轮说完' };
   Object.assign(item, { urgent });

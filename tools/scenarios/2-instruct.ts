@@ -1,5 +1,5 @@
-// 场景 2-instruct（12 第 5.5 节 2-13；04b 第 10.1 节）。给子任务一条带目标的补充指示
-// 下一次模型调用的 includes.instructions 列出它的序号。urgent 只记在事件上。对话视图 T4 等 P2-14。
+// Scene 2-instruct (12 Section 5.5 2-13; 04b Section 10.1. Additional instructions to the child mission with objectives
+// Next Model Call includes.instructions List its serial number.urgent Just remember on events. Dialogue view.T4 Wait.P2-14.
 import type { AgentId, AssignmentId, EventEnvelope, Seq, TaskId } from '@product/protocol';
 import { startAdhoc, waitProposed } from './2-plan.js';
 import { isEvent, USER, type Scenario } from './harness.js';
@@ -31,14 +31,14 @@ export async function reachGatedChild(s: Scenario): Promise<{
   return { rootTaskId, taskId: created.data.taskId, agentId: created.data.assigneeAgentId, assignmentId };
 }
 
-/** 对着这个委派写一条“立即”指示。工具还在闸门里，没有进行中的模型调用，urgent 只记标记。 */
+/** Write an "immediate" instruction to this assignment. The tools are still in the gate. There's no ongoing model call.urgent Marks only.*/
 export async function instructChild(s: Scenario, agentId: AgentId, assignmentId: AssignmentId): Promise<Seq> {
   return s.orchestrator().addInstruction({
     agentId, text: INSTRUCT_TEXT, target: { assignmentId }, urgent: true,
   }, USER);
 }
 
-/** 2-13 journal：指示带目标且 urgent；该委派之后的模型调用把序号列进 includes.instructions。 */
+/** 2-13 journal: Indicts to be targeted and urgent;the model after this assignment calls for serial numbers includes.instructions. */
 export function judgeInstruct(
   events: readonly EventEnvelope[], assignmentId: AssignmentId, seq: Seq,
 ): { notes: string[]; problems: string[] } {

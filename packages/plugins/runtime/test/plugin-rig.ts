@@ -1,5 +1,5 @@
-// builtin.runtime 装配级测试共用的装置：一个最小的“内核”（位置表、各插件各盖各的章）、真推算、照协作编排 solo 写法建任务开工的替身。
-// 真的协作编排接上本插件的那一段由 B 的端到端场景（tools/scenarios/）和 K 的生产装配覆盖：runtime 不依赖 orchestrator。
+// builtin.runtime Installation of a class test common device: a minimum kernel (location table, individual plugins, chapters), calculated and organized in a collaborative manner solo The replacement for the construction mission.
+// The part that really works on the plugin is by B End to End scene (tools/scenarios/and K Production assembly coverage: runtime No dependent orchestrator.
 import assert from 'node:assert/strict';
 import type { AgentRuntime, AssignmentJob, CollabResult, Journal, ModelRequest, PluginContext, SubAgentHost, ToolProvider, ToolRegistry } from '@product/contracts';
 import {
@@ -17,13 +17,13 @@ export const USER: ActorRef = { kind: 'user' };
 export const MODEL = { providerId: 'fake', modelId: 'm' } as const;
 export const SPEC = { ...AGENT, modelRef: MODEL };
 export const ORCH_ACTOR: ActorRef = { kind: 'system', module: 'orchestrator' };
-/** 测试自己写的事件（建任务、开工、交付、提问、回答）照协作编排的章盖。 */
+/** Test the events you write yourself (construction, start, delivery, questions, answers) by the stamp of collaboration.*/
 const ORCHESTRATOR = { plugin: 'builtin.orchestrator', version: '0.1.0' } as const;
 
 export type Facade = AgentRuntime & ToolRegistry;
 const isFacade = (x: unknown): x is Facade => typeof x === 'object' && x !== null && 'start' in x && 'toolsetFor' in x && 'register' in x;
 
-/** 内核给每个插件的写入口各盖各的章（02 第 5.4 节）。 */
+/** kernel for each plugin contains separate chapters of the writing mouth (02 Section 5.4).*/
 export function boundTo(journal: MemoryJournal<WorldState>, plugin: PluginId): Journal<WorldState> {
   const source = { plugin, version: '0.1.0' };
   return {
@@ -40,7 +40,7 @@ export interface Assembly {
   journal: MemoryJournal<WorldState>; ids: SeededIds; clock: FakeClock; provided: Map<string, unknown>; ctxFor(id: PluginId): PluginContext; tools: ToolProvider[];
 }
 
-/** 位置表里先放执行记录、脱敏器、假判定；扩展点 tool 只放测试给的。 */
+/** The execution log, the de-sensitizer, the false determination; the extension point tool It's just for testing.*/
 export function assembly(): Assembly {
   const clock = new FakeClock();
   const ids = new SeededIds({ seed: 31, clock });
@@ -71,7 +71,7 @@ export function facadeOf(a: Assembly): Facade {
   return runtime;
 }
 
-/** 替身模型插件（按回合回话）+ builtin.runtime，各自 start；返回替身模型插件，测试读它记下的请求。 */
+/** Plugin for the double model (turnback)+builtin.runtime Each one.start;go back to the double model plugin and test the request it wrote down.*/
 export async function startPlugins(a: Assembly, replies: ScriptedReply[], opts: RuntimePluginOptions = {}): Promise<{ model: ReturnType<typeof fakeModelPlugin>; plugin: ReturnType<typeof createRuntimePlugin> }> {
   const model = fakeModelPlugin({
     script: {
@@ -91,7 +91,7 @@ export async function startPlugins(a: Assembly, replies: ScriptedReply[], opts: 
 
 export interface Solo { taskId: TaskId; assignmentId: AssignmentId; scope: Scope; job: AssignmentJob }
 
-/** 照 builtin.orchestrator 的 solo 写法：建 Agent、根任务和委派，再开工（assignment.started）。 */
+/** Photo builtin.orchestrator It's...solo Written: Agent- Root tasks and assignments, start work on it.assignment.started). */
 export async function soloStarted(a: Assembly, request = '把笔记按月份整理'): Promise<Solo> {
   const taskId: TaskId = a.ids.next('tsk');
   const assignmentId = a.ids.next('asg');
@@ -106,7 +106,7 @@ export async function soloStarted(a: Assembly, request = '把笔记按月份整�
   return { taskId, assignmentId, scope, job };
 }
 
-/** 协作编排一侧的替身（04b 第 7 节的写法）：ask 写提问（message.sent，问用户的不带期限）并要求等待；deliver 写完成。 */
+/** Substitutes on the collaborative side (in the case of 04b Section 7 ask Write questions (in English)message.sent, ask the user for no duration) and ask for a wait; deliver Done.*/
 export function orchestratorHost(a: Assembly, solo: Solo, asked: MessageId[]): SubAgentHost {
   const agent = { kind: 'agent' as const, agentId: SPEC.agentId };
   return {

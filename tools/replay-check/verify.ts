@@ -1,5 +1,5 @@
-// replay-check verify 跑一遍：读来源，跑选中的不变量，出 11 第 6.2 节的报告。没有对应模块的不变量记 not_checked。
-// --secrets 的文件一行一个假密钥（11 第 6.2 节），读进 record.secrets 给 I-17；给了却读不了是工具出错。
+// replay-check verify Run once: Read the source, run the selected nonvariant, and report out of Section 6.2. There is no nonvariant for the corresponding module.not_checked.
+// --secrets the file is a fake key (11 Section 6.2), read in record.secrets Here.I-17 It's a mistake to give it to someone who can't read it.
 import fs from 'node:fs';
 import type { VerifyOptions } from './args.js';
 import type { InvariantCheck } from './invariant.js';
@@ -11,7 +11,7 @@ function readSecrets(file: string): { ok: true; secrets: string[] } | { ok: fals
   try {
     return { ok: true, secrets: parseSecretsFile(fs.readFileSync(file, 'utf8')) };
   } catch (error) {
-    // 预期失败：文件不在、读不了，作为工具出错报出（退出码 2），不当成没给。
+    // Expected failure: absent, unable to read, misreported as a tool (exit code 2), not considered as missing.
     return { ok: false, message: `--secrets 的文件读不了：${error instanceof Error ? error.message : String(error)}` };
   }
 }

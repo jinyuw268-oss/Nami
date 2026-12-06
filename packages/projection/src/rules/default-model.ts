@@ -1,4 +1,4 @@
-// 默认模型（01 第 7.2 节 defaultModel；03 第 8.7 节）：初值 null，没有事件作依据；provider.default_model_set 的 modelRef 为 null 表示取消。
+// Default Model (01 § 7.2)defaultModel;03 Section 8.7: beginning value null (b) There is no basis for the incident; provider.default_model_set It's...modelRef Yes null- That means we're done.
 import type { ModelRef } from '@product/protocol';
 import type { Projector } from '../projection.js';
 import { track, type Tracked } from '../tracked.js';

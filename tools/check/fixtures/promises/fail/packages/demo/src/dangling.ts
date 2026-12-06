@@ -1,4 +1,4 @@
-// 悬空的异步调用：类型是 Promise，却不是 await、return、void
+// Suspended fare call: Type Promise But it's not.await, return, void
 declare function load(): Promise<number>;
 declare function maybe(): Promise<void> | undefined;
 declare const flag: boolean;

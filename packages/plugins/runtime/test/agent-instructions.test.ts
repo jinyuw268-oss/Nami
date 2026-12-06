@@ -1,5 +1,5 @@
-// 用户的指示进上下文（04 第 4.3、4.8 节）：进这个委派的下一次模型调用的 inbox，列进 includes.instructions，推算记下 includedIn
-// 只给对着这个任务或委派说的；重试、改派、退回的新委派开头带上这个任务以前看过的全部指示。装配级：替身模型插件 + builtin.runtime + 真推算。
+// User's instructions are in context (04 Section 4.3, 4.8): next call to this assigned model inbox, Row includes.instructions Let's see.includedIn
+// Only for this task or assignment; retry, reassignment, return to the assignment with all the instructions that have been seen before the mission.builtin.runtime- That's a good guess.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AssignmentId, ModelCallStartedData, TaskId } from '@product/protocol';
@@ -10,7 +10,7 @@ import {
 
 const DELIVER = { name: 'deliver', args: { summary: '整理好了' } };
 
-/** scope 和目标一致（推算先取 scope 的任务）。 */
+/** scope and the same goals (presumably first taken)scope Tasks). */
 async function instruct(a: Assembly, solo: Solo, text: string, target: { assignmentId: AssignmentId } | { taskId: TaskId }): Promise<number> {
   const scope = 'taskId' in target ? { rootTaskId: solo.taskId, taskId: target.taskId, agentId: SPEC.agentId } : solo.scope;
   await a.journal.append([draft('intervention.instruction_added', { agentId: SPEC.agentId, text, target, urgent: false }, USER, scope)]);

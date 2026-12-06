@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { FakeClock, SeededIds } from '@product/testkit';
 import { ProxyRuns } from '../src/proxy/runs.js';
 
-// 06 第 4.3 节“认到哪次调用”：同一个 Agent 并行的几条命令共用一个端口；联网记录写进每一次，挂起的审批绑定最早开始的那次。
+// 06 Section 4.3 "When Called": same Agent A few parallel orders shared a port; the network logs were written every time, the suspension of the approval was tied to the first time.
 
 const ids = new SeededIds({ seed: 11, clock: new FakeClock() });
 const agentA = ids.next('agt');
@@ -30,7 +30,7 @@ test('[06-4.3] ProxyRuns：运行结束就不再出现在 ownerOf 里，ended �
   const first = runs.begin(start());
   const second = runs.begin(start());
   let settled = false;
-  void first.run.ended.then(() => { settled = true; }); // 测试里观察 ended 什么时候兑现，不会悬空：下面的 await 会等到它
+  void first.run.ended.then(() => { settled = true; }); // Watching in the test.ended When will it be? It won't be suspended: below.await It'll wait for it.
   await Promise.resolve();
   assert.equal(settled, false, '结束之前 ended 不兑现');
   first.end();

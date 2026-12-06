@@ -1,5 +1,5 @@
-// check:catalog 的“通过”样例：目录与文档互为子集；停用的类型代码里还留着；v2 有 upcast 和测试；联合、数组里的 ModelText 路径走得通；
-// string | ModelText（04 第 2.1 节的 TextField）也算 ModelText 字段。
+// check:catalog"Adoption" example: catalogues and documents are sub-sets; code of decommissioned type is still in the code; v2 Yes.upcast and test; in combination, in arrays ModelText (a) The path is clear;
+// string | ModelText Section 2.1 TextField I'm not sure.ModelText Fields.
 import { either, list, modelText, obj, text } from './schema.js';
 
 const base = { v: 1, owner: '01', producers: ['journal'], provenance: ['observed'], scope: [], corr: 'none', modelText: [], blobs: 'none', durable: true };

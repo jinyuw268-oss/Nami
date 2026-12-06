@@ -4,7 +4,7 @@ import type { AgentId, PlanItem } from '@product/protocol';
 import { leadMarks } from '../src/store/select/leadMarks.js';
 import type { PlanFact } from '../src/store/select/planCard.js';
 
-// 07 第 6.1 节：只有主管生效的修订给卡片打角标。r 是那次 plan.confirmed 的修订号。
+// Section 6.1: Cards are marked only by amendments in force by the supervisor.r It was that time.plan.confirmed Revision number of the article.
 
 const AGENT = 'agt_0123456789ABCDEFGHJKMNPQRS' as AgentId;
 const NEXT = 'agt_22222222222222222222222222' as AgentId;

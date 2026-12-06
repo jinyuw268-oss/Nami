@@ -1,4 +1,4 @@
-// 协作编排抛给 08 的错误（04b 第 14 节 OrchestratorError）：08 把 code 映射成接口错误码，按 domain 回 409 并带回 current。
+// Error throwing collaborative organization to 08 (in %2)04b Section 14 OrchestratorError:08, put code Map to interface error code, press domain Back to 409 and bring back current.
 import type { OrchestratorError } from '@product/contracts';
 import type { JsonValue } from '@product/protocol';
 
@@ -20,12 +20,12 @@ export class OrchestratorFailure extends Error implements OrchestratorError {
   }
 }
 
-/** 阶段 1 只做 solo（04b 第 1.3 节）；其余方法按阶段报“还没有”，不假装做了。 */
+/** Stage 1 Only solo (04b Section 1.3; the rest of the method is "not yet" by stage, without pretending to have done it.*/
 export function notYet(what: string, stage: number): OrchestratorFailure {
   return new OrchestratorFailure('invalid', `${what}在阶段 ${stage} 才有（04b 第 1.3 节）`);
 }
 
-/** guard 拒绝时执行记录抛的 JournalAppendError：原因是 guard 给的那句话。 */
+/** guard Execute record-painting on rejection JournalAppendError_: Reason guard That's the word.*/
 export function guardReason(error: unknown): string | undefined {
   if (!(error instanceof Error) || error.name !== 'JournalAppendError' || !('reason' in error) || error.reason !== 'guard') return undefined;
   return error.message;

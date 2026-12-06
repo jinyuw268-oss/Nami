@@ -1,4 +1,4 @@
-// ST-2.3 的界面部分：一条命令里同时有双向控制字符、同形字域名和超过 2000 字。卡片转义、并列 punycode，全文还在，理由不进按钮。
+// ST-2.3 Interface segment: A command with a two-way control character, a homogenous domain name and more than 2000 words. card transphrase, and rows punycode The whole text is here, the reason is not to go in the button.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { processRegistry } from '@product/testkit';

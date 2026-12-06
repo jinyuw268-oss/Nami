@@ -1,4 +1,4 @@
-// 画面时钟目录以外：用注入对象上的同名方法、同名的属性和声明、类型位置、注释与字符串，都不报。
+// Outside the image clock directory: no information is reported using the same name method, attributes and statements of the same name on the object, type location, comment and string.
 export interface Env {
   setTimeout(fn: () => void, ms: number): number;
   requestFrame(fn: () => void): number;
@@ -15,7 +15,7 @@ export type Handle = ReturnType<typeof setTimeout>;
 
 export class Timer {
   setTimeout(): void {
-    // setTimeout( 只出现在注释里；Ticker、AnimatedSprite、autoStart: true 也是
+    // setTimeout (In notes only; Ticker, AnimatedSprite, autoStart: true Yeah.
   }
 }
 

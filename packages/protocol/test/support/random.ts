@@ -1,4 +1,4 @@
-// 性质测试用的确定的随机源（mulberry32）与生成器：同一个种子得到同一串值，失败时按种子重现。不用 Math.random（CR-08）。
+// Established random source for nature testing (mulberry32) with generator: the same torrent gets the same string value and repeats it by torrent when it fails.Math.random (CR-08).
 import type { JsonValue } from '../../src/index.js';
 
 export interface Rng {
@@ -37,7 +37,7 @@ export function text(r: Rng, maxLength = 8): string {
   return out;
 }
 
-// 任意 JSON 值：不含 -0（JSON 往返会变成 0），不含 __proto__ 键。
+// Any JSON Value: Does not contain -0 (JSON# Returning to #0, no__proto__Keys.
 export function jsonValue(r: Rng, depth = 3): JsonValue {
   switch (r.int(depth > 0 ? 7 : 5)) {
     case 0: return null;
@@ -58,7 +58,7 @@ class Thing {
   readonly label = 'thing';
 }
 
-// 任意值：JSON 值之外再加 undefined、NaN、无穷大、bigint、symbol、函数、Map、类的实例、空位数组。
+// Any value: JSON Add value to value undefined, NaN Infinite, bigint, symbol function, function, Map, class examples, empty arrays.
 export function anyValue(r: Rng): unknown {
   const odd: readonly (() => unknown)[] = [
     () => undefined, () => Number.NaN, () => Number.POSITIVE_INFINITY, () => 10n, () => Symbol('s'),

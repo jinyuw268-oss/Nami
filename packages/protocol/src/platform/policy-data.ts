@@ -1,17 +1,17 @@
-// PolicyPlatformData（05 第 12.4 节）：与系统有关的判定数据，放在平台清单的 policy 一栏里，判定时就是 PolicyView.platform。
-// 五项照 05 第 12.4 节写，没有加字段：判定还要用的敏感读位置、系统保护位置、本产品软件标识走 PolicyView.machine
-// （05 第 4.1 节），由本机服务从平台清单的 sandbox、helper 两栏展开后交给判定，不在这里另抄一份。
+// PolicyPlatformData (05 Section 12.4 ): determination data relating to the system, if placed on the Platform list policy In the column, when you decide.PolicyView.platform.
+// Five in Section 12.4 without fields: determination of sensitive reading positions to be used, system protection positions, and identification of the product software PolicyView.machine
+// (05 Section 4.1 ), by which the aircraft services from the Platform list sandbox, helper When the two columns are spread out, they're not copied here.
 import { array, integer, named, object, optional, string, type Schema } from '../schema.js';
 import { actionCategory, appStrictness, type ActionCategory, type AppStrictness } from '../vocabulary.js';
 import { pathTemplate } from './template.js';
 
 export interface PolicyPlatformData {
-  /** 命令规则（05 第 3.5 节）。args 从程序名后第一个参数起逐个对位比，只认 * 一种通配；keyArity 是命令键一共几个词，含程序名。 */
+  /** Order rules (Section 3.5).args (a) A logarithmic ratio from the first parameter after the name of the application, with only one matching *; keyArity It's a command key. It's a couple of words, including a program name.*/
   commandRules: { program: string; args?: string[]; category: ActionCategory; keyArity: number; impliesSites?: string[] }[];
-  credentialPaths: string[];            // 钥匙串等凭据位置（可用 06b 第 9 节的变量）
-  systemConfigPaths: string[];          // 登录项、偏好设置等配置位置
-  appCatalog: { appId: string; strictness: AppStrictness; why: string }[];   // 05 第 10.2 节
-  safeShortcuts: string[];              // 05 第 10.3 节的安全清单，如 "Primary+C"；Primary 按 desktop.shortcutModifier 展开
+  credentialPaths: string[];            // Keyline, etc. certificate location (available)06b Section 9 Variables)
+  systemConfigPaths: string[];          // Login Item, Prefer Settings, etc.
+  appCatalog: { appId: string; strictness: AppStrictness; why: string }[];   // 05 Section 10.2
+  safeShortcuts: string[];              // 05 Section 10.3 security list, e.g. "Primary+C"; Primary Press desktop.shortcutModifier Expand
 }
 
 const nonEmpty = string({ minLength: 1 });

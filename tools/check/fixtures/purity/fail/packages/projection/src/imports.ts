@@ -1,4 +1,4 @@
-// CR-09：只引用 protocol、contracts 和清单目录里的文件。
+// CR-09: References only protocol, contracts And the documents in the inventory.
 import fs from 'node:fs'; // expect: CR-09
 import { kernel } from '@product/kernel'; // expect: CR-09
 import type { Plugin } from '@product/kernel'; // expect: CR-09

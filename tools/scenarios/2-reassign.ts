@@ -1,5 +1,5 @@
-// 场景 2-reassign（12 第 5.5 节 2-12；04b 第 10.2 节）：进行中的子任务改给新 Agent。
-// 原委派按改派取消，新委派 reason=reassigned；不写 task.updated。任务视图 T4 等 P2-14。
+// Scene 2-reassign (12 Section 5.5 2-12; 04b Section 10.2: Ongoing sub-tasks to new Agent.
+// Original reassignment cancelled, new assignment reason=reassigned;does not write task.updated. Task View T4 Wait.P2-14.
 import type { AgentId, EventEnvelope, TaskId } from '@product/protocol';
 import { startAdhoc, waitProposed } from './2-plan.js';
 import { settles } from './2-pause.js';
@@ -29,7 +29,7 @@ export async function reachRunningChild(s: Scenario): Promise<{ rootTaskId: Task
   return { rootTaskId, taskId: created.data.taskId, fromAgentId: created.data.assigneeAgentId };
 }
 
-/** 进行中改给新 Agent。改派要等正在跑的工具被停止信号打断，所以推着假时钟等它返回。 */
+/** Renumbering in progress to new Agent The re-assignment is waiting for the running vehicle to be stopped, so push the fake clock and wait for it to return.*/
 export async function reassignToNew(s: Scenario, taskId: TaskId, fromAgentId: AgentId): Promise<void> {
   const running = s.orchestrator().reassign({
     taskId, fromAgentId, carryOver: 'none',
@@ -41,7 +41,7 @@ export async function reassignToNew(s: Scenario, taskId: TaskId, fromAgentId: Ag
   await settles(s, running, '改派');
 }
 
-/** 2-12 journal：改派链、原委派取消、新委派交给 toAgentId，没有 task.updated。 */
+/** 2-12 journal: Reassigned chain, original assignment cancelled, new assignment given toAgentId No, I don't.task.updated. */
 export function judgeReassign(
   events: readonly EventEnvelope[], taskId: TaskId,
 ): { notes: string[]; problems: string[] } {

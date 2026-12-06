@@ -1,6 +1,6 @@
-// 外壳的入口（打包时 esbuild 打成 app/main.js，electron 不打进去：bundle.json 的 bundles）。
-// 顺序：读平台清单 → ready 之前改路径 → 等 ready → 启动本机服务、开窗口（app-start.ts 固定了这个顺序，有测试）。
-// 数据目录：`--data-dir <绝对路径>`；没给就用 Electron 本来的应用数据目录加应用名（暂定，待 00 第 3.7 节写明，见交付说明）。
+// The entrance to the shell (when packed)esbuild Done.app/main.js, electron No, no, no, no, no.bundle.json It's...bundles).
+// Order: Read the list of platforms ready Before rerouting, wait ready• Start the service, open the window (app-start.ts I've got a set order.
+// Data catalogue: `-data-dir < absolute path '; useful if not given Electron Original application data catalogue with application name (tentative, to be specified in section 3.7, see delivery notes).
 import fs from 'node:fs';
 import path from 'node:path';
 import { app, dialog } from 'electron';
@@ -24,13 +24,13 @@ function readManifest(file: string): ReturnType<typeof parseJson<PlatformManifes
 
 async function main(): Promise<void> {
   const productName = app.getName();
-  // 应用根目录 = .app（bundle.json 的 layout 都相对它）；--app-root 给开发运行用。
+  // Apply root directory =..app (bundle.json It's...layout and all of them are relative to it, app-root For development operations.
   const appRoot = argValue('--app-root') ?? path.resolve(process.resourcesPath, '..', '..');
   const manifestPath = argValue('--platform-manifest') ?? path.join(process.resourcesPath, 'platform.json');
   const checked = readManifest(manifestPath);
   if (!checked.ok) throw new Error(`平台清单不合格：${checked.issues.map((issue) => issue.path).join('、')}`);
   const manifest = checked.value;
-  // 页面目录：打包后是 Contents/Resources/ui；开发运行用 --ui-dir 给（dev:shell 替你填界面包的构建产物目录）。
+  // Page Directory:After packing. Contents/Resources/ui;development of running--ui-dir Here.dev:shell The building catalogue for your bread.
   const uiDir = argValue('--ui-dir') ?? defaultUiDir(process.resourcesPath);
   const dataDir = argValue('--data-dir') ?? path.join(app.getPath('appData'), productName);
   const timers = createRealTimers();
@@ -49,21 +49,21 @@ async function main(): Promise<void> {
         }),
         quitApp: () => app.exit(0),
       });
-      // 关掉最后一个窗口不退出（macOS 习惯）；点图标回来（macOS 才有的事件，写在 platform/macos.ts）；退出走 stop 收尾。
+      // Turn off the last window and do not quit (macOS used to; dot icon back (macOS It's just an event. It's written here.platform/macos.ts;out of the way stop End of the line.
       app.on('window-all-closed', () => undefined);
       registerMacosActivation(app, () => shell.activate());
       app.on('before-quit', (event) => {
         if (shell.state.kind === 'stopped') return;
         event.preventDefault();
-        void shell.quit('user'); // 不等：退出完成时由 quitApp 真正退出
+        void shell.quit('user'); // Different: by exit completed by quitApp Really quit.
       });
-      process.on('SIGTERM', () => void shell.quit('signal')); // 不等：同上
+      process.on('SIGTERM', () => void shell.quit('signal')); // Different: Idem
       return shell;
     },
   });
 }
 
-// 不等：失败走下面的回调（弹一个错误框后退出），成功就一直跑到退出。
+// The difference is: failure goes down the back.
 void main().catch((error: unknown) => {
   dialog.showErrorBox('启动失败', error instanceof Error ? error.message : '未知错误');
   app.exit(1);

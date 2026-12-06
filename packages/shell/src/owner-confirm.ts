@@ -1,12 +1,12 @@
-// 本人确认（08 第 9.2 节 owner_confirm ↔ owner_confirm_result；02 第 8.2 节）：
-// 弹系统对话框，文字原样显示；结果按 id 回给发请求的那一次运行。
-// 日志只记 id、级别和结果，不记标题和正文（正文是内核生成的预览，可能带路径）。
+// I confirm (Section 9.2)owner_confirm ↔ owner_confirm_result;02 Section 8.2:
+// Blast System Dialogue box, text as it is; result press id The one that sent the request back to run.
+// Log Only id, level and result, without title and body (the body is a preview of kernel generation, possibly with path).
 import type { ConfirmDecision, ConfirmLevel, OwnerConfirmRequest } from '@product/protocol';
 import type { Clock, ShellLog, TimerId, Timers } from './deps.js';
 import type { ConfirmSpec, Dialogs } from './dialogs.js';
 import type { ServiceHandle } from './supervisor.js';
 
-// busy：已有一个确认框开着，这个没送到人面前；内核回 409 owner_confirm_busy、不写 service.owner_confirm_declined。
+// busy: A confirmation box is open, this is not in front of anyone; kernel 409 owner_confirm_busy No, I don't.service.owner_confirm_declined.
 export type FinalDecision = ConfirmDecision;
 
 export interface OwnerConfirmDeps {
@@ -74,7 +74,7 @@ export class OwnerConfirmCoordinator {
     };
     this.#active = active;
     log.info(`本人确认 ${request.id}：弹出对话框（级别 ${request.level}）`);
-    // 不等这个 Promise：结果和出错都在下面两个回调里处理，不会有没人接的错误。
+    // Wait for this.Promise: The results and the errors are handled in two reverses, and there are no errors left unaccepted.
     void dialogs.confirm(confirmSpecFor(request), controller.signal).then(
       (answer) => {
         const confirmed = answer?.button === 'confirm' && (!active.needsAcknowledge || answer.acknowledged);
@@ -87,7 +87,7 @@ export class OwnerConfirmCoordinator {
     );
   }
 
-  /** 本机服务没了（退出、重启）：关掉对话框，不再回复。 */
+  /** This machine service is gone (exit, restart): Turn off the dialogue box and don't reply.*/
   abortAll(): void {
     const active = this.#active;
     if (active === undefined) return;

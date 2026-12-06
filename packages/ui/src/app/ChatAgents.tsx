@@ -1,4 +1,4 @@
-// 对话里的联系人（07 第 5.1、10 节）：点一下选中这个 Agent，并清掉选中的任务。方向键在他们之间移动，Esc 清除。
+// Contact in the dialogue (07 Section 5.1, 10): Click this Agent, and clear the selected task... the key moves between them, Esc Clear.
 import type { AgentId } from '@product/protocol';
 import { useStore, useStoreSelector } from '../store/react.js';
 import { isWorldState } from '../store/select/approvals.js';

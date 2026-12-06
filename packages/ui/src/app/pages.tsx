@@ -1,4 +1,4 @@
-// 整页的静态说明（07 第 12.1 节）：正在连接、需要登录、登录失效、界面与本机服务版本不一致。没有转圈，只有静态文字（07 第 2.4 节）。
+// The entire page of static statements (07 Section 12.1): Connecting, requiring login, login invalid, interface inconsistent with the version of the machine service... No loop, only static text (07 Section 2.4).
 import type { UnauthenticatedReason } from '@product/protocol';
 import { unauthenticatedText } from '../text/errors.js';
 import { TEXTS } from '../text/texts.js';
@@ -13,7 +13,7 @@ export function ConnectingPage() {
   );
 }
 
-/** 不知道自己是桌面窗口还是单独运行（holder 要登录后才知道），所以两种办法都写出来（计划第 2 节第 7 条）。 */
+/** Do not know if you are a desktop window or whether you run alone (holder It's not until we log in, so both ways are written.*/
 function LoginHints() {
   return (
     <ul className="c-page__hints">

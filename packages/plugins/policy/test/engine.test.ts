@@ -1,4 +1,4 @@
-// 引擎：判定写事件、审批没有期限、回答只生效一次、手机按发起者校验。
+// Engine: Issued the incident, no time limit for clearance, only once the answer is valid, mobile phone checked by the sponsor.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PolicySettings } from '@product/protocol';

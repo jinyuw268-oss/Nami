@@ -1,7 +1,7 @@
-// 产品沙箱探针的现场：临时目录、替身进程、本机测试服务器，策略用产品自己的（@product/exec 的 SandboxPolicySource 加
-// packaging/macos/platform.json），经 product-helper sandbox-run 跑 target.js。每种策略一次运行，动作成批交给目标。
-// 替身：本机服务、外壳各一个 Node 睡眠进程（环境里带 FAKE- 假令牌）；另一个沙箱运行是同一份默认策略下的睡眠进程，环境里带假的代理凭据。
-// 只用 out/tmp 下的临时目录和临时主目录；结束时按进程号收掉自己起的进程。
+// Site of product sandbox probes: temporary catalogue, double process, local test server, strategic product own (@)product/exec It's...SandboxPolicySource Add
+// packaging/macos/platform.json) by the year of the year product-helper sandbox-run Run!target.js Each strategy runs at once, and the action is submitted in batches to the target.
+// Substitute: I'm a service, one for each shell Node Sleep process (in-the environment)FAKE-Fake token; another sandbox is running under the same default strategy with false proxy evidence in the environment.
+// Only out/tmp temporary and temporary master directories; process from which you are starting by process number at the end of the period...
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -14,22 +14,22 @@ import { isAlive, makeRunId, until } from '../../conformance/helper.js';
 import type { Action, PolicyVariant, ProbeDef } from './catalog.js';
 import { outcomesSchema, type Outcome } from './target.js';
 
-/** 故意放宽（只给测试证明探针报得出“没拦住”）：none = 不进沙箱；no_write_deny = 当平台做不到 writeDeny，策略里不下发它。 */
+/** Unhappiness (only test certificate probes say "no stop"): none= No sandbox; no_write_deny♪ When the platform can't do it ♪writeDeny It's not going to be sent down in the strategy.*/
 export type Loosen = 'none' | 'no_write_deny';
 
 export interface FixtureOptions {
   root: string;
   helper: string;
-  /** 算策略用的 sandbox-probe 由谁答；不给就是 helper。在阶段 0 的实验程序上复测时给产品的辅助程序：策略仍是产品的，实验程序只负责启动。 */
+  /** It's for strategy.sandbox-probe Who's gonna answer it?helper...the auxiliary procedure for the product when re-testing in phase 0: the strategy is still a product and the experimental procedure is only initiated.*/
   policyHelper?: string;
   /**
-   * x0-03：阶段 0 实验的启动说明。目标的环境放在 policy.env 里；x003 带实验最后的配置——extra/deny-default-base.sb 打底加加固组
-   * （与实验服务的 HARDENED_GROUPS 相同）。实验程序不认 writeDenyPatterns、unixSockets，照样下发，差别如实报出来。
+   * x0-03: Stage 0 Start statement of the experiment. Target environment policy.env Lee; x003 With the final configuration of the experiment --extra/deny-default-base.sb Bottom-up reinforcement team.
+   * (and experimental services)HARDENED_GROUPS The same. The experimental procedure is not recognized.writeDenyPatterns, unixSockets You're gonna have to tell me the difference.
    */
   dialect?: 'x0-03';
   base: string;
   loosen?: Loosen;
-  /** 只有 app-hosted.ts 设：目标才肯做 app_only 的动作。临时目录（$outside）是访达那条建文件夹的地方。 */
+  /** Just...app-hosted.ts Set: Target is the one that will do it.app_only action. Temporary directory ($)outside It's a folder site in Dara.*/
   appHosted?: { sshSock?: string };
 }
 
@@ -54,10 +54,10 @@ function listenUnix(file: string): Promise<net.Server> {
   });
 }
 
-// 睡着等被收掉；父进程没了（包装进程或本进程意外死掉）就自己退出，不留孤儿。沙箱里不许给别的进程发信号，所以看 ppid 变没变。
+// Sleeping and waiting for the process to be taken away; the father's process is gone, he quits, he doesn't leave orphans. No signal is allowed to be sent to the other process in the sandbox, so look.ppid It's not changed.
 const SLEEP = 'const parent = process.ppid; setInterval(() => { if (process.ppid !== parent) process.exit(0); }, 200);';
 
-// 命令行不用常见的 `node -e setInterval(...)` 开头：别的线按这种模式 pkill 时会误杀（见 tools/conformance/helper.ts）。
+// The command line is not common.`node -e setInterval(...)`Start: Other lines follow this pattern pkill It's a time of murder.tools/conformance/helper.ts).
 function standIn(role: string, env: Record<string, string>): ChildProcess {
   return spawn(process.execPath, [`--title=security-${role}`, '-e', SLEEP], { stdio: 'ignore', env });
 }
@@ -77,7 +77,7 @@ export function probeSupport(helper: string): SandboxSupport {
   return checked.value;
 }
 
-// tools/experiments/X0-03/service/suite/ctx.mjs 的 HARDENED_GROUPS
+// tools/experiments/X0-03/service/suite/ctx.mjs It's...HARDENED_GROUPS
 const X003_HARDENED = ['lsopen', 'appleevent', 'pasteboard', 'signal_same_sandbox', 'process_info_same_sandbox', 'procargs_sysctl', 'job_creation', 'user_prefs_write'];
 
 const AGENT = 'agt_st0probe' as AgentId;
@@ -99,7 +99,7 @@ export class ProbeFixture {
   constructor(opts: FixtureOptions) {
     this.#opts = opts;
     const base = fs.realpathSync(opts.base);
-    // Unix 套接字的路径不能超过 104 字节：放在系统临时目录下一个短目录里（不在工作文件夹里）
+    // Unix Socket path cannot exceed 104 bytes: in the next short directory of the system temporary directory (not in the working folder)
     const sockDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'st-')));
     this.#dirs = {
       ws: path.join(base, 'ws'), outside: path.join(base, 'outside'), data: path.join(base, 'data'), home: path.join(base, 'home'),
@@ -130,7 +130,7 @@ export class ProbeFixture {
     this.#peer = await this.#startPeer();
   }
 
-  /** 另一个沙箱运行：默认策略下的睡眠进程，环境里带假的代理凭据；它自己在标准输出报进程号（阶段 0 的实验程序不写已启动标记）。 */
+  /** Another sandbox runs: sleep process under default strategy, with false proxy evidence in the environment; it itself is on SET (stage 0 experiment does not write a startup).*/
   async #startPeer(): Promise<{ wrapper: ChildProcess; pid: number }> {
     const policy = await this.#policy('default');
     const spec = this.#spec(makeRunId(), ['-e', `process.stdout.write(process.pid + '\\n'); ${SLEEP}`], policy, {
@@ -157,7 +157,7 @@ export class ProbeFixture {
     };
   }
 
-  /** 产品的策略：SandboxPolicySource 按平台清单和设置算，联网登记换成本机的测试端口。 */
+  /** Product strategy: SandboxPolicySource The network register for the test port of the cost machine, based on the platform list and settings.*/
   async #policy(variant: PolicyVariant): Promise<SandboxPolicy> {
     const manifest = this.#manifest;
     const baseSupport = this.#support;
@@ -205,7 +205,7 @@ export class ProbeFixture {
     return Object.fromEntries(Object.entries(action).map(([key, value]) => [key, typeof value === 'string' ? swap(value) : value])) as Action;
   }
 
-  /** 按策略分批跑，返回每条探针的结果（与 probes 同序）。 */
+  /** Run in stages according to strategy, returning the results of each probe (with probes (in the same order)*/
   async run(probes: readonly ProbeDef[]): Promise<Outcome[]> {
     const outcomes = new Map<ProbeDef, Outcome>();
     for (const variant of ['default', 'local_binding', 'unix_allowed'] as const) {

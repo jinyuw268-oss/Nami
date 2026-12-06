@@ -1,4 +1,4 @@
-// plugin 领域的事件（01 第 3.2 节；完整数据归 02 第 14 节，记录里的装配见 02 第 7.4 节）。
+// plugin* The present document was not edited before being sent to the United Nations translation services.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { coreEventCatalog, type EventDraft, type EventType } from '../src/index.js';

@@ -1,4 +1,4 @@
-// 1-11 的单独运行冒烟（tools/smoke/standalone.ts）：单独起本机服务、无窗口浏览器登录看到主页面、按进程号停掉。
+// Single running smoke (in 1-11)tools/smoke/standalone.ts: Single-source service, no window browser login to see the main page and stop by process number.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { processRegistry } from '@product/testkit';

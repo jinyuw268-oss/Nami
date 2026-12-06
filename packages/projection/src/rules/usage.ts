@@ -1,16 +1,16 @@
-// 用量与预算的推算规则（03 第 11.5 节 UsageState、第 12 节 BudgetState）：只由 usage.* 事件推算；不读价格表，费用已由写事件的一方按币种算好（cost.amountMicros）。
-// 03 没写清、这里暂定的几处（回复里另列，等架构师定）：
-// ① 一次调用归哪个根任务：事件 scope 的根任务，没有就取 scope 里委派所属的、再没有就取这个 Agent 当时占着的席位所属的；都没有就只进 byAgent。
-// ② purpose 为 test（连接测试）只进 tests；发起者是插件（actor.kind=plugin）的只进 byPlugin；这两种都不进任务、Agent、预算。
-// ③ 没有价格（cost 为 null）记 unpriced，服务商没给用量（quality=missing 或 costMissing=usage_missing）记 usageMissing，两者不重叠。
-// ④ 预算的“已花”始终是算出来的：这个根任务（byRootTask）按币种的花费合计 × 现在的汇率，同币种汇率为 1；每来一条用量、每改一次预算
-//    （上限、币种、提醒线、汇率）都重算，不存初值、不逐笔累加；合计以后再乘汇率，所以逐笔取整的误差不存在。
-//    uncovered 分三样：unpriced、usageMissing（取这个根任务已有的两个计数）、noFxRate（没有汇率的币种，按币种记金额）。
-// ⑤ 改了上限或币种，warnedAt、reachedAt 清掉（03：改了上限后可以再次提醒、再次到达）；只改提醒线或汇率的保留。
-// ⑥ 外币折算：金额 × 汇率 ÷ 1_000_000，四舍五入到整数（按币种的合计算一次）。
-// ⑦ spentMicros 的依据放两条：这个根任务最近一条计入的 usage.recorded，加最近一条改预算的事件（设预算、改上限、改币种、改提醒线
-//    改汇率都是 usage.budget_set）；还没有用量时只有后者。每次重算都换依据；值没变，since 不动。changedAt 记最近一条改预算的事件。
-// ⑧ UsageTotals.last 的值 0 表示还没有用量（tests 的初值）。
+// Rule of calculation for volume versus budget (03 Section 11.5 UsageState, 12 BudgetState: Only by usage.:: The event is calculated; the price sheet is not read and the cost has been calculated by the party writing the event in the currency (see table).cost.amountMicros).
+// 03 Undefined. Here are the provisional places (refer to separate text, until the architect determines):
+// 1 Call to which root task: event scope The root mission, if not the mission.scope I'm not the one who sent you this.Agent The seats that were occupied were owned by none of them, but in the first place.byAgent.
+// ② purpose Yes test (connecting test) Only in tests;the initiator is a plugin (actor.kind=plugin♪ I'm just going in ♪byPlugin I'm not sure if I'm going to do anything.Agent Budget. 23
+// 3 No price (no price)cost Yes null Remember unpriced, the service provider does not give the amount (quality=missing or costMissing=usage_missing Remember usageMissing There's no overlap.
+// 4 The budget "sprung" is always calculated: this is the root mission.byRootTask) Total in currency x current exchange rate, equivalent to 1; per usage, change in budget
+//    (ceiling, currency, alarm line, exchange rate) are recalculated without opening value and not added up; the exchange rate is then multiplied, so the error in the rounding is not present.
+//    uncovered Three different lines: unpriced, usageMissing The blogger says that the project is not a project of the government, but that it is a project of the government.noFxRate (currency without exchange rate, amount in currency)
+// 5 Changed the ceiling or currency, warnedAt, reachedAt Clear (03: change of ceiling to again to again alert to reach again); change only to the alert line or to the reservation of the exchange rate...
+// 6 Foreign currency translation: amounts x exchange rate ÷ 1_000_000 rounded to the integer (one in all currencies).
+// ⑦ spentMicros The basis of this is two: the most recent entry of this mission.usage.recorded+ the latest budget change (budget, cap, currency change, alarm line)
+//    I'm changing the exchange rate.usage.budget_set); only the latter when they have not yet been used... every recalculation changes the basis; the value remains the same.since Don't move.changedAt I'm writing about the latest budget change.
+// ⑧ UsageTotals.last Value 0 means the amount not yet used (tests)
 import { isPlainObject, type AgentId, type AssignmentId, type EpochMs, type EventEnvelope, type Micros, type PluginId, type Seq, type TaskId, type UsageRecordedData } from '@product/protocol';
 import type { Projector } from '../projection.js';
 import { track, type Tracked } from '../tracked.js';
@@ -22,23 +22,23 @@ export interface UsageTokens { input: number; output: number; cacheRead: number;
 
 export interface UsageTotals {
   calls: number; tokens: UsageTokens;
-  /** 按币种分别累计。 */
+  /** Cumulative in currencies.*/
   cost: Record<string, Micros>;
-  /** 没有价格的调用次数、服务商没给用量的调用次数。 */
+  /** Number of calls without price, number of calls not given by the service provider.*/
   unpriced: number; usageMissing: number;
-  /** 依据：最近一条 usage.recorded；值 0 = 还没有。 */
+  /** Mandate: Latest usage.recorded;value 0 = not yet.*/
   last: Tracked<Seq>;
 }
 
 export interface BudgetState {
   limitMicros: Micros; currency: string; warnPermille: number; fxRates: Record<string, Micros>;
-  /** 已折算进预算币种的累计。 */
+  /** Cumulative amount converted to budget currency.*/
   spentMicros: Tracked<Micros>;
-  /** 没算进去的，分开记：没有价格的调用次数、服务商没给用量的调用次数、外币没设汇率的金额（按币种，该币种的原单位）。 */
+  /** Uncounted, separate: no price calls, no service provider calls the amount of the amount of the exchange rate (in currency, the original unit of the currency).*/
   uncovered: { unpriced: number; usageMissing: number; noFxRate: Record<string, Micros> };
-  /** 最近一条改预算的 usage.budget_set 的序号（spentMicros 的依据之一）。 */
+  /** The last one to change the budget.usage.budget_set, and then click the spentMicros The basis of the project.*/
   changedAt: Seq;
-  /** 当前这个上限下，累计第一次达到提醒线、上限的 usage.budget_warned、usage.budget_reached 的序号。 */
+  /** This is the first time that this ceiling has reached the threshold.usage.budget_warned, usage.budget_reached The serial number.*/
   warnedAt?: Seq; reachedAt?: Seq;
 }
 
@@ -46,15 +46,15 @@ export interface PluginUsage { total: UsageTotals; byUtcDay: Record<string, Usag
 
 export interface UsageState {
   byRootTask: Record<TaskId, UsageTotals>;
-  /** Agent 的全部历史。 */
+  /** Agent All history.*/
   byAgent: Record<AgentId, UsageTotals>;
-  /** 任务视图按 Agent 分。 */
+  /** Task View Press Agent Minutes.*/
   byRootTaskAgent: Record<TaskId, Record<AgentId, UsageTotals>>;
-  /** 连接测试。 */
+  /** Connection testing.*/
   tests: UsageTotals;
-  /** 不存在 = 不设上限（03 第 12 节），不分怎么来的。 */
+  /** = No ceiling (03 § 12), no matter how it comes.*/
   budgets: Record<TaskId, BudgetState>;
-  /** 以插件名义的调用；日期是 YYYY-MM-DD，按 UTC 切分，推算与时区无关。 */
+  /** Call as plugin; date is YYYY-MM-DD Press UTC Cut, extrapolation is irrelevant to the time zone.*/
   byPlugin: Record<PluginId, PluginUsage>;
 }
 
@@ -71,7 +71,7 @@ function missingUsage(d: UsageRecordedData): boolean {
   return d.costMissing === 'usage_missing' || d.quality === 'missing';
 }
 
-/** 数据格式不对（没有 tokens、cost，是 I-02 的事）时按零用量、没价格算，推算不因此出错（I-04 要能推完整份记录）。 */
+/** Data format is not correct (no tokens, cost Yes.I-02 It's not a miscalculation.I-04 I'm gonna need a complete record.*/
 function numberAt(record: unknown, key: string): number {
   const value = isPlainObject(record) ? record[key] : undefined;
   return typeof value === 'number' ? value : 0;
@@ -102,7 +102,7 @@ function accumulate(totals: UsageTotals | undefined, d: UsageRecordedData, e: Ev
   };
 }
 
-/** 公历日期 YYYY-MM-DD（UTC）：不用 Date，纯整数运算（推算不读时钟，也不依赖运行环境的时区）。 */
+/** Calendar date YYYY-MM-DD (UTC: No need Date, pure integer calculation (calculation does not read the clock, does not depend on the operating environment of the time zone).*/
 export function utcDay(ts: EpochMs): string {
   const z = Math.floor(ts / 86_400_000) + 719_468;
   const era = Math.floor(z / 146_097);
@@ -123,12 +123,12 @@ function rootOf(d: UsageRecordedData, e: EventEnvelope, before: Before): TaskId 
   return assignmentId === undefined ? undefined : before.assignments[assignmentId]?.rootTaskId;
 }
 
-/** 外币折成预算币种：金额 × 汇率 ÷ 1_000_000，四舍五入；用 BigInt 免得大金额乘出浮点误差。 */
+/** Foreign currency converted into budget currency: Amount x Exchange rate ÷1_000_000 rounded; used BigInt I'm not gonna get a big one to use the float.*/
 function convert(amountMicros: Micros, rate: Micros): Micros {
   return Number((BigInt(amountMicros) * BigInt(rate) + 500_000n) / 1_000_000n);
 }
 
-/** 已花和未计入：由这个根任务按币种的合计和预算的币种、汇率算出来。 */
+/** Expensed and uncounted: exchange rates calculated by the sum of the sum of the currency and the budget of the mission.*/
 function settle(budget: BudgetState, totals: UsageTotals | undefined, e: EventEnvelope): BudgetState {
   const lastUsage = totals === undefined || totals.calls === 0 ? [] : [totals.last.value];
   const noFxRate: Record<string, Micros> = {};

@@ -1,4 +1,4 @@
-// Agent 详情（07 第 7 节；验收 2-18）：岗位、模型、当前状态、本根任务里经手的任务。模型写法同 07 第 5.4 节。
+// Agent Details (07 Section 7; acceptance 2-18): Job, Model, Current Status, Tasks in this Root Task. Models are identical to Section 5.4.
 import type { AgentId, EpochMs, ModelSummary, TaskId, TextField } from '@product/protocol';
 import { deriveDisplay, type ConnectionView, type WorldState } from '@product/projection';
 import type { ConnectionState } from '@product/client';
@@ -19,9 +19,9 @@ export interface AgentDetailModel {
   readonly role: TextField;
   readonly model: string;
   readonly status: string;
-  /** 正在忙的是别的根任务时，那个任务的标题。 */
+  /** It's about the other mission, the title of the mission.*/
   readonly elsewhere?: TextField;
-  /** 选中的 Agent 不在当前根任务的团队里（07 第 10 节）。 */
+  /** Selected Agent Not in the current mission team (07 § 10).*/
   readonly absent: boolean;
   readonly tasks: readonly HandledTask[];
 }
@@ -78,7 +78,7 @@ function handled(world: WorldState, agentId: AgentId, rootId: TaskId): HandledTa
   }).sort((a, b) => (world.tasks[a.taskId]?.seq ?? 0) - (world.tasks[b.taskId]?.seq ?? 0));
 }
 
-/** 没有这个 Agent、或已归档，返回 undefined。没有根任务时不算“不在团队里”，经手的任务为空。 */
+/** There's no such thing.Agent, or archived, return undefined Not "not in the team" without a root.*/
 export function selectAgentDetail(
   world: WorldState, agentId: AgentId, rootId: TaskId | undefined, now: EpochMs, models: readonly ModelSummary[], connection: ConnectionState,
 ): AgentDetailModel | undefined {

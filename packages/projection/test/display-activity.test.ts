@@ -1,5 +1,5 @@
-// 显示活动（01 第 7.3 节）：每个 Agent 一种活动，带依据；阶段 1 验收 1-3（断网出错）、1-4（断开不显示在工作）、1-8（重启后已中断）、等批准、等回答。
-// 推算开着 I-04 依据检查；断言里的序号是事件序号（第 i 条 = 序号 i）。暂定的几处见 src/display-activity.ts 开头。
+// Display activity (01 s 7.3): Each Agent One activity, with basis; Stage 1 Acceptance 1-3 (fault), 1-4 (disconnection does not show work), 1-8 (broken after restart), etc., and so forth.
+// It's a good thing.I-04 Based on the examination; the serial number in the assertion is the event number (No.i Article = Serial number i)...and see the provisional places src/display-activity.ts Start.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope } from '@product/protocol';

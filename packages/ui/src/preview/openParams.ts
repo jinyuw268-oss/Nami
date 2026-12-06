@@ -1,6 +1,6 @@
-// 预览入口的地址参数（只在 --preview --sample 的预览包里生效；正式构建的入口 ../entry.ts 不引用本文件，样例预览和样例数据同样处理）。
-// 用途：无窗口的浏览器截图点不了东西，靠地址直接打开：?open=basis:<序号> 展开依据面板；?open=newtask 打开新任务表单；?intro=0 收起第一次打开的安全说明。
-// 别的参数、写错的值一律忽略。
+// Preview of the address parameters of the entry (only --)preview --sample. /entry.ts The sample preview and sample data are processed in the same way as in the case of this document.
+// Purpose: No window-free browser screenshots do not point anything, are they directly open by address:?open=basis:(a) <Serial > Expands on the panel; open=newtask Open new task forms; intro= 0 for first-opened security note.
+// Other parameters, misspelled values are ignored.
 import type { Seq } from '@product/protocol';
 import { SAFETY_INTRO_BASIS, SAFETY_INTRO_KEY } from '../safety/items.js';
 import { NEW_TASK_OPEN } from '../app/NewTaskPane.js';

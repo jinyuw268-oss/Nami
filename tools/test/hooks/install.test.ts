@@ -6,7 +6,7 @@ import { installHooks } from '../../hooks/install.js';
 import { makeRepo } from '../git-support.js';
 import { assertOwnHooksDir, copyHooks, hooksDirOf } from './hook-support.js';
 
-// 一次性仓库里放一份 tools/hooks/，装进它自己的 .git/hooks/；先确认 hooks 目录在这个仓库里面，免得装进外面的真仓库。
+// Put one in the one-time warehouse.tools/hooks/Put it in itself.git/hooks/;confirming first hooks The catalogue is in this warehouse before it's loaded into the real warehouse outside.
 function repoWithHooks(label: string): string {
   const root = makeRepo(label);
   copyHooks(root);

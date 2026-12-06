@@ -1,5 +1,5 @@
-// 一个事实文件（01 第 6.1、6.2 节）：建表、按批写原始行、按序号读、取末尾、核对触发器。
-// 只管存取已经盖好章的行；序号、哈希、校验由适配层负责（01 第 6.7 节），这里不算哈希链。
+// A fact file (01 Section 6.1, 6.2): Form, cross-written original line, read by serial number, take the end, check trigger.
+// Just access to the line that is stamped; serial number, Hash, verification is done by the appropriate level (01 sect. 6.7), not here.
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import type { Seq } from '@product/protocol';
 import { ROW_COLUMNS, type EventRow, type StoredRow } from './row.js';
@@ -11,13 +11,13 @@ export interface ReadRange { afterSeq: Seq; untilSeq?: Seq; limit: number }
 
 const INSERT = `INSERT INTO events (${ROW_COLUMNS.join(', ')}) VALUES (${ROW_COLUMNS.map(() => '?').join(', ')})`;
 
-// killWhen 这类只读读取器在文件刚出现时就打开。没设等待时 SQLite 立刻回 database is locked，
-// 建表或写入失败，1-restart 的子进程以退出码 1 结束。等对方把这次短锁放开。
+// killWhen This reading-only reader opens when the file appears.SQLite Now!database is locked,
+// Forming or writing failed, 1-restart The subprocess is to exit code one, and it ends.
 const BUSY_TIMEOUT_MS = 5_000;
 
-// walTryBeginRead 争用 wal 索引锁时自己重试约 100 次（合计不到 10 秒），然后抛 SQLITE_PROTOCOL
-// （locking protocol）。这不是 busy_timeout 能等来的 SQLITE_BUSY：对方多半只是在拿锁的那几微秒被换出。
-// 整段操作再做一次就能拿到。只再试有限次数，锁一直不放仍抛出去，不是把错误盖住。
+// walTryBeginRead Competition wal Retry the index lock about 100 times (less than 10 seconds in total) and then throw it SQLITE_PROTOCOL
+// (locking protocol It's not.busy_timeout I can wait.SQLITE_BUSY The other one was probably replaced with the few seconds of the lock.
+// The whole operation can be taken once more. Only a limited number of more. The locks are still being thrown, not the mistakes covered.
 const PROTOCOL_TRIES = 3;
 
 function isLockProtocol(error: unknown): boolean {
@@ -49,7 +49,7 @@ export class FactsFile {
     this.db = db;
   }
 
-  /** 新建一个分段文件；文件已有 events 表时只打开，不重建。 */
+  /** New Sub-document; file already available events The watch is open, not rebuilt.*/
   static create(file: string, opts: { firstSeq: Seq }): FactsFile {
     return withLockProtocolRetry(() => {
       const db = openDatabase(file, false);
@@ -74,7 +74,7 @@ export class FactsFile {
     });
   }
 
-  /** 只读打开：WAL 下可与写入者同时读（重启核对、离线检查）。 */
+  /** Read-only Open: WAL Read down at the same time as the writer (restart check, offline check).*/
   static openReadOnly(file: string): FactsFile {
     return new FactsFile(openDatabase(file, true));
   }
@@ -88,7 +88,7 @@ export class FactsFile {
     });
   }
 
-  /** 一批全写或全不写；被触发器拦下、磁盘写满等都作为结果返回。 */
+  /** A batch of all or nothing; stopped by a trigger, disks full, etc. returned as a result.*/
   insert(rows: readonly EventRow[]): InsertResult {
     try {
       return withLockProtocolRetry(() => {
@@ -104,7 +104,7 @@ export class FactsFile {
         return { ok: true };
       });
     } catch (error) {
-      // 预期失败：SQLite 拒绝了这批写入（触发器、约束、只读、磁盘满、I/O）。node:sqlite 的这类错误都带 code。
+      // Expected failure: SQLite The batch was rejected (trigger, constraint, read-only, disk full, I/O).node:sqlite I've been taking all these mistakes.code.
       if (!(error instanceof Error) || !('code' in error)) throw error;
       const errstr = 'errstr' in error && typeof error.errstr === 'string' ? error.errstr : undefined;
       return { ok: false, message: error.message, code: errstr ?? String(error.code) };
@@ -116,7 +116,7 @@ export class FactsFile {
     return withLockProtocolRetry(() => this.db.prepare('SELECT * FROM events WHERE seq > ? AND seq <= ? ORDER BY seq LIMIT ?').all(range.afterSeq, until, range.limit));
   }
 
-  /** 末尾的序号和哈希（十六进制）；空文件是 { seq: 0, hash: undefined }。 */
+  /** The serial number and the Hashi (hexadecimal) at the end; the empty file is {or]seq: 0, hash: undefined }. */
   tail(): { seq: Seq; hash: string | undefined } {
     return withLockProtocolRetry(() => {
       const row = this.db.prepare('SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1').get();
@@ -127,7 +127,7 @@ export class FactsFile {
     });
   }
 
-  /** 三个只追加触发器里不在的（01 第 6.3 节：不在就拒绝启动，不自动补建）。 */
+  /** Three additional triggers not present (01 Section 6.3: no start-up without automatic re-establishment).*/
   missingTriggers(): string[] {
     return withLockProtocolRetry(() => {
       const present = new Set(

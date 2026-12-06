@@ -1,11 +1,11 @@
-// check:access（11 第 3.2 节；规则 CR-10；10 的 SR-30、SR-51）：只有指定模块能碰指定东西，允许的位置写在 tools/check/access.json。
-//   sqlite：引用 node:sqlite（import、export from、import()、require、类型里的 import）。
-//   journal-file：字符串（含模板字符串的各段）里出现 journal-<数字>.db 文件名，或 INSERT INTO events（不分大小写）。
-//   envelope：构造 EventEnvelope，即对象字面量同时带 seq 和 hash 两个属性（含简写、带引号的键），且 seq 的类型是数。
-//   stdio：取 process 的 stdin、stdout、stderr（属性、按键、解构，以及从 node:process 具名导入）；认 process 靠类型（NodeJS.Process），
-//          所以起了别名的也认，子进程的 child.stdout、局部变量起名 process 的不认。
-//   secret-*：SecretStore 的 use、findByDigest、readPluginSecret（调用、取出、解构）；认 SecretStore 靠类型名。
-// 范围是 packages/ 下的.ts、.tsx（含 test/）；tools/ 不查（CR-10：tools/ 只读校验除外）。没有豁免清单，改 access.json 要架构师同意。
+// check:access (11) Section 3.2; Rules CR-10 10 of SR-30, SR-51: Only specified modules can touch specified items, and the permitted position is in tools/check/access.json.
+//   sqlite: Reference node:sqlite (import, export from, import (), require type import).
+//   journal-file: appear in string (parts with templates)journal-Numbers.db file name, or INSERT INTO events (Doesn't matter.)
+//   envelope: Construct EventEnvelope, that is, the object font is also carried seq and hash Two properties (with a short-cut, quote key), and seq The type is number.
+//   stdio: Take process It's...stdin, stdout, stderr (Reasons, keys, deconstruction, and from node:process Name import; recognition process Type of dependency (%)NodeJS.Process),
+//          So I'm gonna call it an alias, the sub-process.child.stdout Local variable name process I don't recognize it.
+//   secret-*: SecretStore It's...use, findByDigest, readPluginSecret (calling, extracting, deconstructing); recognize SecretStore By type.
+// The range is...packages/Down.ts,.tsx (Incl.test/); tools/Not Check CR-10: tools/Except for reading and verification only.. No list of exemptions, modified access.json To the architect.
 import ts from 'typescript';
 import { isTsFile } from './lib/ast.js';
 import { lineColAt } from './lib/files.js';
@@ -37,13 +37,13 @@ const JOURNAL_TEXT: readonly RegExp[] = [/journal-\d+\.db/, /\binsert\s+into\s+e
 
 type Allow = Readonly<Record<RuleName, readonly string[]>>;
 
-// 信封的 seq 是数；protocol 里 object({ seq: positive, hash: … }) 那样的格式定义不是构造信封。
+// Envelope.seq Yes; protocol Lee.object ({ seq: positive, hash: That kind of format definition is not an envelope.
 function isNumberLike(type: ts.Type): boolean {
   if (type.isUnion()) return type.types.every(isNumberLike);
   return (type.flags & ts.TypeFlags.NumberLike) !== 0;
 }
 
-// 读清单：{ "rules": { <规则>: { "allow": ["packages/…/"], "ref": "<出处>" } } }，七条规则一条不少、一条不多。
+// Read list: {)"rules": {Rules <: {) "allow": ["packages/.../"], "ref"The "outside" is a lot of rules, a lot of rules.
 function loadList(ctx: CheckContext, found: RawFinding[]): Allow | undefined {
   const complain = (at: { line: number; col: number }, message: string, hint: string): void => {
     found.push({ rule: 'CR-10', file: ACCESS_LIST, ...at, message, hint });

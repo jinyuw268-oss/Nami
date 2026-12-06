@@ -1,14 +1,14 @@
-// 地址片段的读写（07 第 2.3 节）：选中和视图写进地址，刷新后还在：`#/<视图>?agent=…&task=…`。
-// 桌面窗口的登录码也在片段里（`#login=lgc_…`，08 第 9.4 节），换会话后马上抹掉。
-// 片段里不认识的参数（如 15.3 的 probe=1）原样保留，顺序不变；不认识的视图、格式不对的标识当作没写。
-// 纯函数：不碰 `location`，调用方把 `location.hash` 传进来、把结果写回去。
+// Read and write address clip (07 Section 2.3): Select and view to address and update to: `#/ < View>? angent=... &task=... `..
+// The login code for desktop windows is also in the clip (in the text box).`#login=lgc_…`I'll erase it as soon as I change the conversation.
+// Parameters not known in the clip (e. g. 15.3)probe= 1) Keep as it is, in the same order; unknown view, not in the wrong format mark as not written.
+// Pure function: Not touch `location`Call the guy.`location.hash`Send it in. Write the results back.
 import { id, type AgentId, type TaskId } from '@product/protocol';
 import type { ViewKind } from './local.js';
 
 export interface FragmentState {
   view?: ViewKind;
   selection: { agentId?: AgentId; taskId?: TaskId };
-  /** 不认识的参数，按出现的顺序。 */
+  /** I don't know parameters, in the order in which they appear.*/
   extra: [string, string][];
 }
 
@@ -48,7 +48,7 @@ export function parseFragment(hash: string): ParsedFragment {
   return parsed;
 }
 
-/** 写出片段；login 永远不写出。 */
+/** (b) Write a clip; login Never write.*/
 export function formatFragment(state: FragmentState & { view: ViewKind }): string {
   const params = new URLSearchParams();
   if (state.selection.agentId !== undefined) params.set('agent', state.selection.agentId);
@@ -58,7 +58,7 @@ export function formatFragment(state: FragmentState & { view: ViewKind }): strin
   return query === '' ? `#/${state.view}` : `#/${state.view}?${query}`;
 }
 
-/** 抹掉 login 参数；没有 login 就原样返回；抹完什么都没剩（不带路径时）返回空串。 */
+/** Erase it.login parameters;no login Return as it is; remove nothing (without path) and return empty strings.*/
 export function withoutLogin(hash: string): string {
   const { path, params } = split(hash);
   if (!params.has('login')) return hash;

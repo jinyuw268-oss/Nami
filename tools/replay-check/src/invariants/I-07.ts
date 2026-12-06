@@ -1,8 +1,8 @@
-// I-07 不重复派活（01 第 10 节；04b 第 5.3 节）：只看 purpose 为 work 的 assignment.created。每个任务 reason 为 initial 的至多一条；
-// 其余每条的 trigger 指向一条不同的、同一任务的 intervention.reassigned、intervention.retry_requested 或 task.reopened
-// （条数不超过 1 加这些事件的条数由此而来，不另数）；同一任务任一时刻未结束的干活委派至多一个。
-// 暂定（01 没写细）：reason 与 trigger 的类型要对得上（reassigned↔改派、retry↔重试、reopened↔退回）；interrupted 的委派还能续上，算没结束。
-// 部分导出：trigger 在范围之前的不核类型；范围之前开始的委派看不到，不算进“未结束”。
+// I-07 No repetition of work (Section 10 of 01; 04b Section 5.3: read only purpose Yes work It's...assignment.created...every mission reason Yes initial Up to one article of the Protocol;
+// The rest of each.trigger Pointing to a different, same mission.intervention.reassigned, intervention.retry_requested or task.reopened
+// (No more than 1 rule plus the number of incidents, no more than one; no more than one job is assigned to be performed at any one point in the same assignment.
+// Provisional (01 undetailed): reason and trigger The type is right (reassigned The Zephyr is a new leader.retry Try again.reopened (a) Return of the twilight; interrupted The assignment is going to be renewed. It's not over.
+// Partially exported: trigger Non-nuclear types prior to scope; assignments that began before scope are not visible and do not count as "uncompleted".
 import type { Seq } from '@product/protocol';
 import type { InvariantCheck } from '../../invariant.js';
 import type { Violation } from '../../verify-report.js';

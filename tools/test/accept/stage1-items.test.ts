@@ -7,24 +7,24 @@ import { repoRoot } from '../../check/lib/files.js';
 import { loadItems } from '../../accept/loader.js';
 import type { AcceptanceItem, ItemResult } from '../../accept/types.js';
 
-// 12 第 4.5 节表里的编号，去掉 ST-1.2（就是 1-5、1-6、1-7，不另写条目文件）：共 27 个条目文件。
+// 12 Numbers in section 4.5, remove them.ST-1.2 (is 1-5,1,6,1-7, without separate entry documents): 27 entry documents.
 const EXPECTED = [
   '1-1', '1-2', '1-3', '1-4', '1-5', '1-6', '1-7', '1-8', '1-9', '1-10', '1-11', '1-12', '1-13', '1-14',
   'ST-1.1', 'ST-1.3', 'ST-1.4', 'ST-1.5', 'ST-1.6', 'ST-1.7', 'ST-1.8', 'ST-1.9', 'ST-1.10', 'ST-1.11', 'ST-1.12', 'ST-1.13', 'ST-1.14',
 ];
-// 现在真的会运行（起本机服务、跑检查）的条目；别的都只报“没运行：等 …”。
-// 1-4、ST-1.5、ST-1.9 经 test:ui 跑界面用例，太慢，这里不跑（ST-1.5 的合议在 judge-secret-text.test.ts，其余在 judge-ui-case.test.ts；运行归 npm run accept）。
-// 1-8 要杀三次进程再重启，这里也不跑：场景本身由 tools/test/scenarios/1-restart.test.ts 跑，判定有 judge-restart.test.ts。
-// 1-6 要系统日志里的沙箱拦截记录（忙时可能整条不来），这里不跑：判定有 judge-outside-cmd.test.ts，运行归 npm run accept。
-// ST-1.6 要本机服务和真沙箱，默认档、完全放开各起一次，这里不跑：判定有 judge-security.test.ts，运行归 npm run accept。
-// ST-1.7 要真沙箱拦下 exec.denyRead，这里不跑：判定有 judge-security.test.ts，运行归 npm run accept。
-// 1-3 要等 30 秒无响应超时，这里不跑：判定有 judge-network-cut.test.ts，运行归 npm run accept。
-// ST-1.3 要起本机服务等错误回显和读文件，这里不跑：判定有 judge-secret-echo.test.ts，夹具有 secret-echo-fixture.test.ts，运行归 npm run accept。
-// 1-9 要先打 local 包，再起两次本机服务，这里不跑整条：判定有 judge-key-guard.test.ts，没包的一半在下面，运行归 npm run accept。
-// ST-1.12 要 local 包和真窗口，只在用户空闲时跑：判定有 judge-security.test.ts，运行归 npm run accept。
+// Now you really run the entries; everything else just says "not running: wait..."
+// 1-4, ST-1.5, ST-1.9 The long run.test:ui The example of running the interface is too slow.ST-1.5 The conspiratorial judge-secret-text.test.ts The rest is in judge-ui-case.test.ts;runback npm run accept).
+// One to eight, three to restart the process, and here it is: the scene itself.tools/test/scenarios/1-restart.test.ts Run.judge-restart.test.ts.
+// 1-6 To record the sandbox intercept in the system log (possibly not the whole article during busy hours), do not run: determined yes judge-outside-cmd.test.ts,Runto npm run accept.
+// ST-1.6 I want this machine service and the real sandbox, the default box, and let go of it once and for all.judge-security.test.ts,Runto npm run accept.
+// ST-1.7 If you want a real sandbox, stop it.exec.denyRead♪ Here's no running: decided there is judge-security.test.ts,Runto npm run accept.
+// 1-3 to wait 30 seconds without response timeout. Do not run: decided yes judge-network-cut.test.ts,Runto npm run accept.
+// ST-1.3 To re-discover and read files, for example, the machine service, here is not to run: judge-secret-echo.test.ts, with secret-echo-fixture.test.ts,Runto npm run accept.
+// - 1-9, first.local Pack, double service. No whole line here: I'm sure there is.judge-key-guard.test.ts Half of the bag is down there. Run to the other side.npm run accept.
+// ST-1.12 Yes.local Package and real window, running only when users are idle: determined yes judge-security.test.ts,Runto npm run accept.
 const LIVE = new Set(['1-1', '1-2', '1-3', '1-4', '1-5', '1-6', '1-7', '1-8', '1-9', '1-10', '1-11', '1-12', '1-13', 'ST-1.1', 'ST-1.3', 'ST-1.4', 'ST-1.5', 'ST-1.6', 'ST-1.7', 'ST-1.8', 'ST-1.9', 'ST-1.10', 'ST-1.12', 'ST-1.13', 'ST-1.14']);
 
-// loadItems 会把 stage ≤ 1 的都装进来（含阶段 0 的回归条目），这里只看阶段 1 的。
+// loadItems Yes.stage≤1 is loaded (with a regression entry for phase 0), only 1 is seen here.
 async function stageOneItems(): Promise<AcceptanceItem[]> {
   return (await loadItems(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'accept', 'items'), 1)).filter((one) => one.stage === 1);
 }
@@ -64,8 +64,8 @@ test('[1-13] 条目 1-13 真的运行：起本机服务，每条需要凭据的�
   assert.ok(result.evidence.length > 0);
 });
 
-// ST-1.5、ST-1.10、1-11、1-4、ST-1.9、1-1、1-2 还要起无窗口 Chrome 跑 G 的界面用例，机器忙时慢而抖（负载上百时 1-11 的停服务超过时限），不放进默认的 verify；
-// 它们由 npm run accept 运行。ST-1.5 的合议在 judge-secret-text.test.ts；其余界面判定在 judge-ui-case.test.ts（1-1、1-2 的记录判定另有 judge-chat-record.test.ts）。界面用例本身在 verify --ui 里跑。
+// ST-1.5, ST-1.10,1-11,1-4, ST-1.9 1, 1, 1-2, and no windows.Chrome Run!G, the machine is slow to shake while busy (loading 1-11 hours of stop service beyond the time limit), not to be placed in the default verify;
+// They're by npm run accept Run.ST-1.5 The conspiratorial judge-secret-text.test.ts;the rest of the interface determines that judge-ui-case.test.ts (1-1, 1-2 records determined otherwise judge-chat-record.test.ts)...the example of which is in itself used verify --ui Run in.
 test('[1-10] 整条运行：fake-model 装配加脚本 1-notes 把待办写完，离线重校 I-22 与 I-02 通过才算通过', async () => {
   const result = await runLive('1-10');
   assert.equal(result.status, 'pass', result.notes.join('；'));

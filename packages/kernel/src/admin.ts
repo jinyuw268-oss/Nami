@@ -1,6 +1,6 @@
-// 管理操作里走本人确认通道的三种（02 第 8.1、8.2 节；PluginAdmin 由内核实现）：换受保护位置的担任者、认可漂移的清单、清空全部历史。
-// 对话框的标题和正文由这里生成，末尾都带“没发起就点取消”；拒绝、过期写 service.owner_confirm_declined
-// 关联号取这次命令的 commandId；没送到你面前的（busy、unavailable）不写事件，由本机接口回 409。
+// Three types of route for management operations using the self-identified channel (02 Section 8.1, 8.2; PluginAdmin It's done by the kernel: change of the protected position, approval of the drift list, clean up the history.
+// dialogue box title and body are generated here, with "Close without start" at the end; denied, expired service.owner_confirm_declined
+// The connection number is for this order.commandId; not delivered to you (busy, unavailable Do not write the event, go back to the interface 409.
 import type { Journal, JournalCore } from '@product/contracts';
 import type {
   ActorRef, AdminActionKind, AssemblyDifference, AssemblyStamp, ConfirmLevel, ConfirmedVia, PluginAssemblyDriftData, PluginId, PluginRef,
@@ -8,7 +8,7 @@ import type {
 } from '@product/protocol';
 import type { ConfirmOutcome, OwnerConfirmAsk } from './channel/index.js';
 
-/** 失败的原因即 08 回的码（409）；unsupported 是这次没做的管理操作。 */
+/** The reason for failure is the 08 back code (409); unsupported It's a management operation that didn't happen.*/
 export type AdminFailure =
   | 'owner_declined' | 'owner_confirm_expired' | 'owner_confirm_busy' | 'owner_confirm_unavailable' | 'root_tasks_running'
   | 'insufficient_scope' | 'assembly.no_drift' | 'assembly.read_only' | 'assembly.unknown_provider' | 'unsupported';
@@ -16,26 +16,26 @@ export type AdminResult = { ok: true } | { ok: false; reason: AdminFailure };
 
 export interface AdminContext { actor: ActorRef; commandId?: string }
 
-/** 内核手上的装配，管理操作经它读和改。 */
+/** The kernel's hand assembly, the management operation is read and modified.*/
 export interface AdminAssembly {
   drift(): PluginAssemblyDriftData | null;
-  /** 认可时按 RecordedAssembly 的形状从装配清单取（02 第 7.4 节）。 */
+  /** Press on confirmation RecordedAssembly The shape is taken from the assembly list (Section 7.4 of 02).*/
   recorded(): RecordedAssembly;
-  /** plugin.assembly_accepted 落盘后：放行扣留的，组件报告不再标漂移。 */
+  /** plugin.assembly_accepted After the drop: Release the hold, component report no longer drift.*/
   release(): void;
-  /** 位置现在的担任者、要换上的担任者；换上的不在生产清单里、或没声明这个位置是 undefined。 */
+  /** The current incumbent, the replacement; the replacement is not on the production list, or does not state that the position is undefined. */
   current(slot: SlotId): { ref: PluginRef & { trust: TrustLevel }; protected: boolean; title: string };
   candidate(slot: SlotId, to: PluginId): (PluginRef & { trust: TrustLevel }) | undefined;
-  /** 装配清单是 --assembly 给的（只读）时为 false。 */
+  /** The assembly list is--assembly For (read-only)false. */
   writable(): boolean;
-  /** 写回装配清单（修订号加一），返回新的戳；下次启动生效。 */
+  /** Write back the assembly list (modified plus I) and return the new stamp; next launch effective.*/
   replace(slot: SlotId, to: PluginId): AssemblyStamp;
 }
 
 export interface AdminDeps {
   readonly mode: RunMode;
   confirm(ask: OwnerConfirmAsk): Promise<ConfirmOutcome>;
-  /** 内核绑好 builtin.kernel 的写入口。 */
+  /** kernel strapped.builtin.kernel The writing mouth.*/
   readonly journal: Pick<Journal, 'append'>;
   readonly clearAll: JournalCore['clearAll'];
   readonly assembly: AdminAssembly;
@@ -60,7 +60,7 @@ export class OwnerAdmin {
     this.#deps = deps;
   }
 
-  /** ctx：是谁做的、本机接口这次命令的 commandId（PluginAdmin.execute 的第三个参数）。 */
+  /** ctx: Who did it? This is the machine's interface.commandId (PluginAdmin.execute- The third parameter.*/
   async execute(action: OwnerAction, session: { scope: string }, ctx: AdminContext): Promise<AdminResult> {
     if (session.scope !== 'desktop') return fail('insufficient_scope');
     switch (action.kind) {
@@ -98,7 +98,7 @@ export class OwnerAdmin {
   async #replace(slot: SlotId, to: PluginId, ctx: AdminContext): Promise<AdminResult> {
     const { assembly } = this.#deps;
     const current = assembly.current(slot);
-    // TODO(P1-13-10)：不受保护的位置在桌面窗口里确认、不经本通道（8.1），plugin.slot_replaced 的 confirmedVia 却必填；阶段 8 做插件页时定，现在回 unsupported。
+    // TODO (P1-13-10: Unprotected position confirmed in desktop window without this channel (8.1)plugin.slot_replaced It's...confirmedVia but must be filled; Stage 8 is set for plugin pages, now go back unsupported.
     if (!current.protected) return fail('unsupported');
     if (!assembly.writable()) return fail('assembly.read_only');
     const next = assembly.candidate(slot, to);

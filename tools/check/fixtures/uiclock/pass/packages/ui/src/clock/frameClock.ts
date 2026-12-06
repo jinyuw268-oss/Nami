@@ -1,4 +1,4 @@
-// 画面时钟目录：计时和逐帧回调只在这里，怎么写都放行。
+// Video clock catalogue: The clock and frame-by-frame is here, and it's all written.
 export function schedule(fn: () => void): number {
   requestAnimationFrame(fn);
   requestIdleCallback(fn);

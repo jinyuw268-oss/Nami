@@ -1,5 +1,5 @@
-// 常驻日志流 sandbox-watch（06b 第 6.5 节）：读真的系统日志，按规则里带的运行标记交 WatchedDenial。
-// 只读日志，不需要系统授权（V-06-2）。每条用例结束时核对 sandbox-watch 和它起的 log stream 都不在了。
+// Permanent Log stream sandbox-watch (06b Section 6.5: Read the real system log and hand over the run tags in the rules WatchedDenial.
+// Read only logs without system authorization (%2)V-06-2...and check at the end of each example sandbox-watch And it started.log stream It's gone.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,7 +24,7 @@ after(() => {
   assert.deepEqual(left, [], '漏下了 sandbox-watch 或 log stream 进程');
 });
 
-// 自检记录和别的记录一样会被系统丢掉：sandbox-watch 自检等不到时以 69 退出（06b 第 6.5 节），这时换一个重起。
+// Self-checking records, like other records, can be thrown out of the system: sandbox-watch Exit at 69 when waiting for self-inspection 06b Section 6.5, then replace the reboot.
 async function watch(t?: TestContext): Promise<WatchHandle> {
   for (let attempt = 1; ; attempt += 1) {
     try {
@@ -38,7 +38,7 @@ async function watch(t?: TestContext): Promise<WatchHandle> {
   }
 }
 
-// 只管起停的用例不等自检：从进程表拿 log stream 的进程号。
+// Only the use of the stoppage does not include self-censorship: take it from the schedule log stream The process number.
 async function watchUnready(): Promise<WatchHandle> {
   const handle = await startWatch(helper, false);
   started.push(handle.pid, handle.logPid);
@@ -46,8 +46,8 @@ async function watchUnready(): Promise<WatchHandle> {
 }
 
 const KEYS = ['at', 'op', 'operation', 'pid', 'runId', 'target'];
-// 系统日志流会悄悄丢记录（机器忙、别处成批出拒绝时，实测丢整批），所以每次运行后先等栅栏：栅栏到了还没来的就是丢了，
-// 换一个运行号再触发一次。交来的每一条都必须认对（认错立刻失败）；四种都至少认对过一次才算过。
+// The system log stream is silently lost (mechanical, when the machine is busy, when the rejection is done elsewhere, the whole batch is lost), so the fence is first set up every time it runs: the fence is missing before it comes.
+// Every one of the lines must be right; all four have been right at least once.
 const ATTEMPTS = 5;
 
 function assertShape(record: JsonRecord): void {
@@ -132,7 +132,7 @@ test('标记不是运行号的记录丢弃，别的运行号的照交', async (t
   }
 });
 
-// sandbox-watch 退出前先收掉 log stream（等它退出，不等就强杀再等）：自己退出时 log stream 已经不在，不用再等。
+// sandbox-watch Take it away before you quit.log stream When it quits, it kills again. When it quits.log stream I'm not here anymore. Don't wait.
 test('停下时 log stream 一并结束', async () => {
   const handle = await watchUnready();
   assert.ok(isAlive(handle.logPid));
@@ -141,7 +141,7 @@ test('停下时 log stream 一并结束', async () => {
   assert.ok(!isAlive(handle.logPid), 'log stream 还在');
 });
 
-// 整组强杀时 log stream 和它同时被杀，只是要等收养它的进程收尸：僵尸算已经结束。
+// When the whole group was killed log stream It was killed at the same time, just waiting for the adoption process to collect the body: the zombies are over.
 test('它自己是进程组长：对整组强杀，log stream 一并结束', async () => {
   const handle = await watchUnready();
   process.kill(-handle.pid, 'SIGKILL');
@@ -150,7 +150,7 @@ test('它自己是进程组长：对整组强杀，log stream 一并结束', asy
 });
 
 test('起它的进程（本机服务）不在了，它自己退出，log stream 一并结束', async () => {
-  // 中间进程起 sandbox-watch，从进程表等到它起了 log stream，把两个进程号转给这里，然后自己退出。
+  // Intermediate Process Start sandbox-watch From the schedule to the rise.log stream Transfer two process numbers here and exit.
   const relay = `const { spawn, spawnSync } = require('node:child_process');
 const w = spawn(process.argv[1], ['sandbox-watch'], { stdio: 'ignore' });
 const look = () => {

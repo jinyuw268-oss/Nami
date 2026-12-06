@@ -1,6 +1,6 @@
-// I-22 的坏记录（11 第 6.3 节）：从含完整模型调用（call_started、片段、call_finished）的好记录出发，只破坏“片段拼起来与完整回复一致”这一条。
-// 丢一段、重复一段要改序号：删或插一条后，后面的 seq 和 cause 整体平移，记录仍然序号连续、哈希链完整、cause 指向前面（I-01、I-03 照样过）。
-// 好记录里要有一个至少两段片段的 text 部件（造法见 tools/test/replay-check/model-calls.ts），没有就抛，不悄悄造不出来。
+// I-22..of the record (11 section 6.3): Call from a complete model (call_started Snippets, call_finished The good record goes, only the "snipes together and answer in full".
+// Drop a paragraph, repeat a paragraph to change the serial number: delete or insert a paragraph after seq and cause The whole flat, the records are still serial numbers, the Hash chain is intact, cause Point to the front (in %1)I-01, I-03- Yeah.
+// There's at least two clips in the good record.text Parts (see figure)tools/test/replay-check/model-calls.ts I can't do it without it.
 import { isPlainObject, type EventEnvelope } from '@product/protocol';
 import { reseal, type Mutation } from '../../mutate.js';
 
@@ -43,20 +43,20 @@ function replaceData(good: readonly EventEnvelope[], index: number, data: Record
   return reseal(good.map((event, i) => (i === index ? { ...event, data } : event)), index);
 }
 
-/** 把事件的 seq 和 cause 都按 shift 平移。 */
+/** To put the event seq and cause Press both shift Diverse.*/
 function shifted(event: EventEnvelope, shift: (seq: number) => number): EventEnvelope {
   const { cause, ...rest } = event;
   return { ...rest, seq: shift(event.seq), ...(cause === undefined ? {} : { cause: shift(cause) }) };
 }
 
-/** 删掉下标 removed 那条，后面的 seq 减一、cause 跟着平移（指向被删那条的改指前一条）。 */
+/** Delete subscript removed That one. Back there.seq Less one, cause Follow the squared.*/
 function removeAt(good: readonly EventEnvelope[], removed: number): EventEnvelope[] {
   const gone = eventAt(good, removed).seq;
   const shift = (seq: number): number => (seq < gone ? seq : seq - 1);
   return reseal(good.filter((_, index) => index !== removed).map((event) => shifted(event, shift)), removed);
 }
 
-/** 在下标 source 那条后面插入它的一份拷贝，后面的 seq 加一、cause 跟着平移；拷贝的 cause 指它的原件。 */
+/** Underscript source One copy of that one, back of it.seq One.cause Move along; copy cause It's the original.*/
 function duplicateAfter(good: readonly EventEnvelope[], source: number): EventEnvelope[] {
   const original = eventAt(good, source);
   const shift = (seq: number): number => (seq <= original.seq ? seq : seq + 1);

@@ -1,5 +1,5 @@
-// 开发入口的域名解析表（06 第 4.3 节）：只由 tools/dev-service.ts 传给过滤代理。
-// 表里没有的名字直接失败，不落到系统解析，免得测试碰到公网。
+// Development of domain name resolve sheets for access (06 Section 4.3): only by tools/dev-service.ts To the filter agent.
+// The name that was not on the table failed to go straight to the system, so the test didn't hit the public web.
 import type { HostResolver } from '@product/exec';
 import net from 'node:net';
 
@@ -7,7 +7,7 @@ const HOST = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,6
 
 export type DnsMap = readonly (readonly [string, readonly string[]])[];
 
-/** 解析 `--dns-map 主机=地址[,地址]`。地址必须是 IP。 */
+/** `-dns-map Host = address[, address] `... address must be IP. */
 export function parseDnsMapEntry(value: string): { host: string; addresses: readonly string[] } | string {
   const eq = value.indexOf('=');
   const host = eq === -1 ? '' : value.slice(0, eq);

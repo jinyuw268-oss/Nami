@@ -1,4 +1,4 @@
-// 预算的规则码与开工预算的草稿（05 第 8.5 节；03 第 12 节；01 第 3.3 节）。
+// Draft rules and regulations for the budget and the budget for the start of work (Section 8.5; Section 12; Section 3.3).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {

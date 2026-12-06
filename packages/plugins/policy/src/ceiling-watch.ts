@@ -1,6 +1,6 @@
-// 权限压回写入（05 第 7.2 节）：在 plan.confirmed、agent.created、agent.updated、
-// intervention.reassigned 之后重算受影响的“Agent × 根任务”，有压回就写 policy.ceiling_applied
-// （同一组合、同一结果只写一次）。判定用 effectiveCeiling，不依赖这条事件（I-15 只作记录）。
+// Permission to return writing (05 § 7.2): In plan.confirmed, agent.created, agent.updated,
+// intervention.reassigned"and then recalculate the impact."Agent X root mission. Write when you have pressure.policy.ceiling_applied
+// (Same combination, one-time only)effectiveCeiling, does not depend on the event (I-15 Only for the record.
 import type {
   AgentCreatedData, AgentId, AgentUpdatedData, EventEnvelope, InterventionReassignedData,
   PermissionCeiling, PlanConfirmedData, TaskId,
@@ -43,7 +43,7 @@ function pairsFor(core: Core, event: EventEnvelope): Pair[] {
       const out: Pair[] = [];
       const parent = core.deps.agents.parentOf?.(agentId);
       for (const rootTaskId of rootsForChild(core, parent)) out.push({ agentId, rootTaskId });
-      // 负责人自己的上限变了：旗下子 Agent 都要重算
+      // The top limit for the head changed: Agent We're all gonna have to recost it.
       const children = core.deps.agents.childrenOf?.(agentId) ?? [];
       for (const rootTaskId of rootIds(core)) {
         if (core.deps.agents.lead(rootTaskId) !== agentId) continue;
@@ -96,7 +96,7 @@ async function writeClipped(core: Core, seen: Map<string, string>, pair: Pair): 
   remember(seen, pair, mark);
 }
 
-/** 订阅触发事件；把已写过的组合记在 seen 里，避免同一结果重复写。 */
+/** subscription trigger;keeping written combinations in seen Lee, avoid repeating the same result.*/
 export function watchCeiling(core: Core): void {
   const seen = new Map<string, string>();
 
@@ -111,7 +111,7 @@ export function watchCeiling(core: Core): void {
     if (!TRIGGERS.has(event.type)) return;
     const pairs = pairsFor(core, event);
     if (pairs.length === 0) return;
-    // 不等：触发事件的推算已落定，压回写入进串行队列；写不进去只可能是别处先写了同一结果
+    // Different: The trigger event extrapolation is set and then re-written into the line line; failure to write may be the result written elsewhere first
     void core.serial(async () => {
       for (const pair of pairs) await writeClipped(core, seen, pair);
     }).catch((error: unknown) => {

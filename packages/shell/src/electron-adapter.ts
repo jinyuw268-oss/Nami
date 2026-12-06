@@ -1,7 +1,7 @@
-// Electron 的适配：把窗口宿主、系统对话框、打开外部链接接到 Electron 上。这里只做“一对一翻译”，决定都在别处：
-// 窗口设置在 window-policy.ts，导航和外部链接的规则在 window-manager.ts，对话框的内容在 owner-confirm.ts 等。
-// 自动测试不碰这个文件（不弹真窗口、不弹真对话框）；它由 H-3 的冒烟在真实应用里验证。
-// 用到的 Electron 接口只在 macOS 上有的，要登记进 tools/check/electron-platform-apis.json（架构师同意）。
+// Electron Fitness: connect window host, system dialogue box, open external link Electron Go. Here's "one-on-one translation" and the decisions are all over the place:
+// Window set in window-policy.ts, the rules for navigation and external links are window-manager.ts, the contents of the dialogue box are in owner-confirm.ts Wait.
+// Automatic testing does not touch this file (no-fired windows, no-fired dialogue box); it is by H-3 The smoke is verified in the real application.
+// I used it.Electron Interface only macOS Yes, I do. I need to sign in.tools/check/electron-platform-apis.json (Adviser agrees)
 import { BrowserWindow, dialog, session, shell } from 'electron';
 import type { ShellLog } from './deps.js';
 import type { AlertSpec, ConfirmAnswer, ConfirmSpec, Dialogs, PickFolderSpec } from './dialogs.js';
@@ -20,7 +20,7 @@ export function createWindowHost(log: ShellLog): WindowHost {
     if (configured.has(partition)) return;
     configured.add(partition);
     const target = session.fromPartition(partition);
-    // 页面不能要摄像头、麦克风、定位、通知等任何权限（11 第 9.6 节）。
+    // Pages cannot be subject to any access to cameras, microphones, positioning, notification, etc. (11 Section 9.6).
     target.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
     target.setPermissionCheckHandler(() => false);
   };
@@ -42,12 +42,12 @@ export function createWindowHost(log: ShellLog): WindowHost {
         spec.onBlocked(url);
         return { action: 'deny' };
       });
-      // 窗口标题由外壳控制：页面改 document.title 不影响窗口标题（SR-32、ST-1.12）。
+      // Window title controlled by shell: Page change document.title Do not affect window title (SR-32, ST-1.12).
       win.on('page-title-updated', (event) => event.preventDefault());
       win.on('closed', onClosed);
       return {
         load(url) {
-          // 不等：加载失败只记一笔（不含地址），页面自己会显示断开。
+          // Different: The loading failed only in one (without address) and the page itself shows a disconnect.
           void win.loadURL(url).catch(() => log.warn('窗口加载没有成功'));
         },
         setTitle(title) {
@@ -81,7 +81,7 @@ export function createDialogs(): Dialogs {
       if (spec.multiple) properties.push('multiSelections');
       const options = { title: spec.title, properties };
       const parent = parentWindow();
-      // 选择框没有 signal 选项：signal 触发后结果作废（调用方已经不要了），框本身由你关。
+      // Selection box not available signal Options: signal The trigger is disabled, and you turn the box off.
       const result = parent === undefined ? await dialog.showOpenDialog(options) : await dialog.showOpenDialog(parent, options);
       if (signal.aborted || result.canceled) return null;
       return result.filePaths;
@@ -99,7 +99,7 @@ export function createDialogs(): Dialogs {
 export function createExternalOpener(log: ShellLog): ExternalOpener {
   return {
     open(href) {
-      // 不等：打开结果不影响外壳；失败（没有默认浏览器）只记一笔，不含地址。
+      // Different: Opening does not affect the shell; failure (no default browser) only takes one note, without address.
       void shell.openExternal(href).catch(() => log.warn('没能用系统浏览器打开外部链接'));
     },
   };

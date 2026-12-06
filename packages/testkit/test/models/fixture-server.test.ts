@@ -25,7 +25,7 @@ function post(url: string, body: string, onData?: (piece: Buffer) => void): Prom
 
 const noWait = (log: number[]) => async (ms: number): Promise<void> => { log.push(ms); };
 
-// 测试只看要等多久、什么时候放行，now 用不到。
+// The test only depends on how long it takes, when it's released.now I can't.
 const clockOf = (sleep: (ms: number) => Promise<void>): Clock => ({ now: () => 0, sleep: (ms) => sleep(ms) });
 
 test('parseCaptureLines：每行 {t, chunk, b64?}，b64 的块按 base64 解成字节', () => {

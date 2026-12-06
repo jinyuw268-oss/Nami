@@ -1,5 +1,5 @@
-// 内置插件 builtin.policy（02 第 5.1、5.4 节）：担任“审批与权限”位置；启动时从记录推回审批状态，重启时把还在等的补写作废
-// （cause 由内核指向 service.started）；Agent 的上限、根任务的负责人从推算里读；代审用时从扩展点取。
+// Inline Plugins builtin.policy (02 Section 5.1, 5.4): taking the position of "approval and authority"; de-advertising the remaining writings at the time of commencement from the record back to the approval status and at the time of restart
+// (cause Pointed from kernel service.started); Agent The ceiling for the root mission is read from the extrapolation; the extension point is taken from the proxy.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Contributed, ImplOf, PluginContext, PolicyEngine, Reviewer } from '@product/contracts';

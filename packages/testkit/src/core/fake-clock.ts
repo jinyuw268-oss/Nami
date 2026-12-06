@@ -1,18 +1,18 @@
-// FakeClock（11 第 4.2、7.2 节）：实现 contracts 的 Clock。now() 可以 jump（模拟回拨、休眠唤醒）；sleep() 只随 advance 前进：
-// 已排定的等待按虚拟的经过时间算，回拨不会让它晚到，前跳也不会让它早到（CR-08；I-21 的测试靠它）。
+// FakeClock (11 Section 4.2,7.2) Achieved contracts It's...Clock.now () Yes jump ( simulated callback, hibernation awakening); sleep () Only with advance Forward:
+// Scheduled waiting times are based on virtual time lapses, and callbacks will not make it late or early before jumping (CR-08; I-21 The test is on it.
 import type { Clock } from '@product/contracts';
 import type { EpochMs } from '@product/protocol';
 
 interface Sleeper { readonly due: number; readonly order: number; readonly wake: () => void }
 
-/** 默认起点：一个固定的毫秒时间，测试之间可比。 */
+/** Default starting point: a fixed millisecond time, comparable between tests.*/
 export const FAKE_CLOCK_START: EpochMs = 1_790_000_000_000;
 
 function finite(what: string, value: number): void {
   if (!Number.isFinite(value)) throw new RangeError(`${what}要是有限数，实际是 ${value}`);
 }
 
-// 让出到下一轮事件循环：被唤醒的代码只做内存里的事时，它的后续（含新排的 sleep）在这之前都跑完了。不是按时间等，不经 Clock。
+// Let's go out to the next cycle of events: when the awakening code is only about what's in the memory, it's the follow-up.sleep It's all over before that. Not by time, no.Clock.
 const nextTurn = (): Promise<void> => new Promise((resolve) => {
   setImmediate(resolve);
 });
@@ -32,18 +32,18 @@ export class FakeClock implements Clock {
     return this.#offset + this.#elapsed;
   }
 
-  /** 只改 now()，已排定的等待不动。 */
+  /** Change only now () Scheduled waiting.*/
   jump(deltaMs: number): void {
     finite('jump 的时长', deltaMs);
     this.#offset += deltaMs;
   }
 
-  /** 还在等的 sleep 个数。 */
+  /** We're waiting.sleep Numbers.*/
   pending(): number {
     return this.#sleepers.length;
   }
 
-  /** 最早一个还在等的 sleep 离现在还有多少毫秒（按虚拟的经过时间，jump 不影响）；没有在等的为 undefined。快进时一步拨到它。 */
+  /** The first one is still waiting.sleep How many milliseconds are left (by virtual passage)?jump Not affected; not waiting for undefined..to move it in one step.*/
   nextDue(): number | undefined {
     if (this.#sleepers.length === 0) return undefined;
     return Math.min(...this.#sleepers.map((sleeper) => sleeper.due)) - this.#elapsed;
@@ -72,7 +72,7 @@ export class FakeClock implements Clock {
     });
   }
 
-  /** 虚拟时间前进 ms：到期的等待按到期先后（同时到期按排定先后）逐个放行，放行时 now() 是它的到期时刻。 */
+  /** Virtual Time Forward ms: the waiting period is released individually in the order of expiry (and in the order of expiry) and on the occasion of release now ( ) It's due.*/
   advance(ms: number): Promise<void> {
     finite('advance 的时长', ms);
     if (ms < 0) throw new RangeError(`advance 不能倒退，实际是 ${ms}；回拨用 jump`);

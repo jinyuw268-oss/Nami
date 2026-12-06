@@ -1,4 +1,4 @@
-// tools/ 测试共用的样例：Agent 定义、工具集上下文、按需改字段的假工具、假脱敏器、记日志的 Logger。
+// tools/Test common sample: Agent Definition, context of the tool set, fake tools for changing fields as required, false desensitizers, log entries Logger.
 import type { AgentSpec, Logger, Redacted, RedactStream, SecretHit, SecretRedactor, Tool, ToolOutcome, ToolsetContext } from '@product/contracts';
 import type { JsonValue, RedactionOutlet } from '@product/protocol';
 
@@ -37,7 +37,7 @@ export function fakeTool(name: string, over: Partial<Tool<{ text?: string }>> = 
   };
 }
 
-/** 把 SEKRIT-<字母数字> 当作已保存的密钥（密钥位 provider:deepseek）换成 [已隐去]；流式的一半假定密钥不被切开。 */
+/** - Put it on.SEKRIT-< Letter Numbers > as Saved Keys (Keys)provider:deepseek) Replace [implicited]; half of the flow is not cut.*/
 export class FakeRedactor implements SecretRedactor {
   readonly version = 'fake-1';
   readonly outlets: RedactionOutlet[] = [];

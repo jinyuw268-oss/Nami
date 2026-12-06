@@ -1,4 +1,4 @@
-// 根任务的状态和“继续”“停止”的固定文字（07 第 8.4、12.2 节）。全是系统写的字；位置和样子随第二轮设计再调。
+// The root mission's state and the fixed word "continue" (07, sect. 8.4, 12.2) are all system-written; position and appearance are re-tuned with the second design.
 import type { RootPhase } from '../store/select/rootTask.js';
 
 export const TASK_TEXTS = Object.freeze({
@@ -26,15 +26,15 @@ export const TASK_TEXTS = Object.freeze({
   layerFs: '文件',
   layerBrowser: '浏览器',
   layerDesktop: '桌面',
-  // 停止整个任务不可恢复，要再确认一次（07 第 8.4 节）。
+  // No resumption of the entire mission, subject to confirmation (Section 8.4 of 07).
   stopAsk: '停止整个任务？停止以后不可恢复。',
   stopConfirm: '确定停止',
   stopCancel: '不停了',
-  // 置灰的写法（07 第 2.2 节）。
+  // Ash (07 Section 2.2).
   notYet: '（还没开放）',
 });
 
-// 07 第 6 节任务状态的叫法：停止整个任务以后是“已取消”，“已停下（等你处理）”是另一种。
+// 07 Section 6 mission state called: "Closed" after the whole mission, "Stop" is the other.
 const PHASE_TEXT: Readonly<Record<Exclude<RootPhase, 'interrupted'>, string>> = Object.freeze({
   running: '进行中',
   paused: '已暂停',
@@ -44,7 +44,7 @@ const PHASE_TEXT: Readonly<Record<Exclude<RootPhase, 'interrupted'>, string>> = 
   cancelled: '已取消',
 });
 
-/** 子任务卡片上的状态（07 第 6.2 节）。 */
+/** Status on sub-mission card (Section 6.2 of 07).*/
 export const CARD_STATUS: Readonly<Record<'pending' | 'ready' | 'running' | 'completed' | 'failed' | 'stopped' | 'cancelled', string>> = Object.freeze({
   pending: '等上游',
   ready: '就绪',
@@ -72,7 +72,7 @@ export const TASK_BOARD_TEXTS = Object.freeze({
   answer: '答',
 });
 
-/** 标题旁的状态：已中断的写中断的时间（at 是写好的时间）。 */
+/** State of the place next to the title: Interrupted writing breaks (at It's time to write.*/
 export function phaseText(phase: RootPhase, at: string): string {
   return phase === 'interrupted' ? TASK_TEXTS.interrupted(at) : PHASE_TEXT[phase];
 }

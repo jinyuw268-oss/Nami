@@ -1,15 +1,15 @@
-// check:catalog（11 第 3.2 节；规则 CR-11；01 第 5 节）：事件目录与文档里的类型清单互为子集，目录里每种类型的说明齐全。没有豁免。
-// 代码侧：把被查仓库 packages/protocol/src/ 的源文件逐个转译（ts.transpileModule，不做类型检查）到 out/tmp/ 下的临时目录再动态导入，
-// 取转出的 CORE_EVENT_SPECS；不依赖 dist/ 有没有编译，也不在编译期引用 @product/protocol。每种类型查：归属章、产生者（01 第 2.5 节的模块名）、
-// 来源性质、必填关联、关联号、校验规则（有 check 与 shape）、blobs、durable 齐全且取值合法；modelText 的每条路径按 shape 走得通、
-// 走到的写法里有 ModelText（04 第 2.1 节的 TextField 是 string | ModelText，也算；检查自己走，不用被查代码里的函数）；
-// 命名合 01 第 5.1 节，领域在 01 第 3.1 节的领域表里；核心目录里没有 ext.*；
-// v 大于 1 的，每个旧版本都有 upcast，packages/protocol/test/ 里有一行同时写着这个类型和 v<旧版本号>（暂定：11 没定测试怎么认）。
-// 文档侧：docs/02-开发文档/*.md 里表头一列含“类型”、一列是“产生者”的表，第一列反引号里的名字；ext. 开头的和第一列写了“停用”的两边都不比。
-// 表头有以“中文名”开头的一列时（01 第 3 节），一格按“ ”拆开、和第一列的类型逐个对应，与转出的 EVENT_TYPE_LABELS 逐个比
-// 文档里没有这一列就不比。
-// 05 第 3.3 节的三张名称表（表头“类别 | 中文名 | 类别 | 中文名”，识别方式、规则同样写法）与转出的同名表逐个比，两边多出或缺的也报
-// 名字后面带裁决号的括注（如“（8.5）”）是出处，不算名字。
+// check:catalog (11) Section 3.2; Rules CR-11;01 Section 5: The catalogue of events is a subset of the types in the document, each of which is fully described in the catalogue. No exemption.
+// Code side: Put the warehouse under inspection packages/protocol/src/, and then the source file is translated (ts.transpileModule, do not type check) to out/tmp/, and then the temporary directory re-enacts.
+// Removed from CORE_EVENT_SPECS;no dependent dist/Is it compiled or not quoted during the compilation @product/protocol...for each type of identification: the chapter of attribution, the generator (one of the modules in Section 2.5),
+// Source nature, required connection, connection number, verification rules (Yes)check and shape), blobs, durable The following is a list of the most recent articles: modelText, and then press every path.shape It's a good way to go.
+// It's written in the way it went.ModelText Section 2.1 TextField Yes.string | ModelText, also count; check yourself out without the function in the code;
+// #01 Section 5.1, field in the field table in Section 3.1; not in the core directory ext.*;
+// v Each older version is available upcast, packages/protocol/test/There's a line in it that says this type and v@old version number.
+// Document side: docs/02-dev-docs/*.md The first column of the table contains the "type", the first column is the "generator" table, and the first column is the inverted name; ext.It's not like the first column with the "deactivated" side.
+// The table starts with a column with a Chinese name (01, sect. 3), with a row by which the first column is opened, and the first column is broken up, and the first column is broken down, and the first column is changed.EVENT_TYPE_LABELS Compared to each other.
+// It's not like this column is in the document.
+// 05 The three lists of names in Section 3.3 (header of the table, category, Chinese name, category, Chinese name, identification mode, same rule) are compared to the lists of names transferred, and the number of names on either side is reported as well.
+// The brackets behind the name with the award number (e.g. "(8.5)") are source, not name.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -23,8 +23,8 @@ const RULE = 'CR-11';
 const SRC = 'packages/protocol/src/';
 const INDEX = `${SRC}index.ts`;
 const TESTS = 'packages/protocol/test/';
-const DOCS = 'docs/02-开发文档/';
-const DOMAIN_DOC = `${DOCS}01-执行记录与事件.md`;
+const DOCS = 'docs/02-dev-docs/';
+const DOMAIN_DOC = `${DOCS}01-execution-log-and-events.md`;
 const POLICY_DOC = `${DOCS}05-审批与权限.md`;
 const OPEN_ITEMS = 'tools/check/open-items.json';
 const NAME_TABLES: Readonly<Record<string, string>> = { 类别: 'ACTION_CATEGORY_LABELS', 识别方式: 'RECOGNITION_LABELS', 规则: 'RULE_CODE_LABELS' };
@@ -54,7 +54,7 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-// ---- 代码侧：转译、导入、定位 ----
+// - Code side: translation, import, positioning -
 
 async function loadSpecs(ctx: CheckContext, sources: readonly string[]): Promise<{ specs: unknown; labels: unknown; exports: Loose } | { error: string }> {
   const parent = path.join(repoRoot, 'out', 'tmp');
@@ -73,14 +73,14 @@ async function loadSpecs(ctx: CheckContext, sources: readonly string[]): Promise
     const loaded: unknown = await import(pathToFileURL(path.join(dir, 'index.js')).href);
     return { specs: isLoose(loaded) ? loaded['CORE_EVENT_SPECS'] : undefined, labels: isLoose(loaded) ? loaded['EVENT_TYPE_LABELS'] : undefined, exports: isLoose(loaded) ? loaded : {} };
   } catch (error) {
-    // 预期失败：被查的目录代码有语法错或导入时抛错，按问题报，不算检查自己出错。
+    // Expected failure: grammatical errors in the numeric code or errors in the import, report as a problem, not check for errors.
     return { error: messageOf(error) };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
 
-// 每个类型名在源文件里第一次以字符串出现的位置（领域文件里说明表的键）。
+// The first time each type name appears in the source file with a string (keys in the field file indicating the table).
 function typeLocations(ctx: CheckContext, sources: readonly string[]): Map<string, Place> {
   const found = new Map<string, Place>();
   for (const file of sources.filter((f) => f.endsWith('.ts'))) {
@@ -93,7 +93,7 @@ function typeLocations(ctx: CheckContext, sources: readonly string[]): Map<strin
   return found;
 }
 
-// ---- 按 shape 走字段路径（与 catalog.ts 的写法相同：点号分段，段尾 [] 是数组元素，* 是键任意的对象的值） ----
+// - by shape Take Field Path (with catalog.ts Same: dot, end of paragraph [ ] is the number of array elements,* the value of any object with the key) -
 
 function shapeOf(schema: unknown): Loose | undefined {
   return isLoose(schema) && isLoose(schema['shape']) ? schema['shape'] : undefined;
@@ -133,7 +133,7 @@ function schemasAt(payload: unknown, fieldPath: string): unknown[] {
   return current;
 }
 
-// ---- 一种类型的说明 ----
+// - A type of description -
 
 function inSet(value: unknown, allowed: ReadonlySet<unknown>): boolean {
   return allowed.has(value);
@@ -181,7 +181,7 @@ function specProblems(spec: Loose, type: string, domains: ReadonlySet<string>, t
   return problems;
 }
 
-// ---- 文档侧 ----
+// - Document side -
 
 interface DocTables {
   names: Map<string, Place>; stopped: Set<string>; domains: Set<string> | undefined;
@@ -189,8 +189,8 @@ interface DocTables {
   values: { types: string[]; field: string; values: string[]; mentioned: string[]; at: Place }[];
 }
 
-// “关键数据”里字段后面的括注：第一个“；”或“，”之前全是“值 / 值”（少两个）才算取值清单，别的括注是说明。
-// 清单里的值代码里都得有；代码多出来的值，括注后面的说明里提到了（“06 另加 …”“… 预留”）就不算缺。
+// The brackets after the "Key Data" field: first ";" or "before "values/ values" are all added to the list of values, and the other brackets are notes.
+// The values in the list must be in there; the values in the code are not missing, but the notes after the note mention.
 const VALUE_NOTE = /`([A-Za-z_][\w.]*)`\??（([^（）]*)）/g;
 const VALUE = /^[a-z][a-z0-9_]*$/;
 
@@ -257,7 +257,7 @@ function readDocs(ctx: CheckContext, docs: readonly string[]): DocTables {
   return tables;
 }
 
-// ---- 合起来 ----
+// Together,
 
 async function run(ctx: CheckContext): Promise<RawFinding[]> {
   const all = ctx.allFiles();
@@ -310,7 +310,7 @@ async function run(ctx: CheckContext): Promise<RawFinding[]> {
 
 const HINT_VALUES = '取值由 01 第 3 节“关键数据”一列的括注定（Z-442）；改 packages/protocol/src/events/ 里那个字段的取值清单跟上，或先改文档';
 
-// 字段按名字找：本层没有就往对象、数组元素、键任意的对象里找，取最浅的一层。
+// Fields by name: The layer is not looking for objects, arrays, keys, whatever objects, to take the shallowest layer.
 function fieldsNamed(schema: unknown, name: string, depth = 0): unknown[] {
   if (depth > 8) return [];
   const inner = alternatives(schema).map((s) => shapeOf(unwrap(s)));
@@ -336,8 +336,8 @@ function literalsOf(schema: unknown, into: Set<string>): void {
   }
 }
 
-// 01 第 3 节“关键数据”里列了取值的字段，与代码里这个字段的字符串字面量逐个比。一行几种类型的，字段在哪种上就比哪种。
-// 暂时对不上的登记在 open-items.json，条目多写一栏 "catalog": "<类型> <字段>"（位置照常指向代码里的待办标记，check:placeholders 管）。
+// 01 Section 3 "Key data" lists the fields to which the values are to be taken, as compared to the string of the field in the code.
+// The registration that's not right for the moment is in.open-items.json, write an extra column for the entry "catalog": "type" < field" (location to-do tags in code as usual, check:placeholders What the hell?
 function waivedValues(text: string | undefined): Map<string, { id: string; at: Place }> {
   const waived = new Map<string, { id: string; at: Place }>();
   if (text === undefined) return waived;
@@ -383,7 +383,7 @@ function checkValues(tables: DocTables, specs: readonly unknown[], openItems: st
 
 const HINT_LABEL = '名字由 01 第 3 节的“中文名”一列定（Z-400）；改 packages/protocol/src/labels.ts 的 EVENT_TYPE_LABELS 跟上，或先改文档';
 
-// 01 第 3 节“中文名”一列与代码里的名称表：文档里写了名字的、代码里登记了的类型逐个比。
+// 01 Section 3 "Chinese Name" column to the name list in the code: If the name is in the document, the type of code is compared to the type in the code.
 function checkLabels(tables: DocTables, labels: unknown, codeTypes: ReadonlySet<string>, fallback: Place, add: (at: Place, message: string, hint: string) => void): void {
   for (const problem of tables.labelProblems) add(problem.at, problem.message, HINT_LABEL);
   if (tables.labels.size === 0) return;
@@ -400,7 +400,7 @@ function checkLabels(tables: DocTables, labels: unknown, codeTypes: ReadonlySet<
 
 const HINT_NAME_TABLE = '名字由 05 第 3.3 节的三张表定（Z-373、Z-407）；改 packages/protocol/src/labels.ts 跟上，或先改文档';
 
-// 05 第 3.3 节的三张名称表与 protocol 的 ACTION_CATEGORY_LABELS、RECOGNITION_LABELS、RULE_CODE_LABELS。
+// 05 Three name lists for section 3.3 protocol It's...ACTION_CATEGORY_LABELS, RECOGNITION_LABELS, RULE_CODE_LABELS.
 function checkNameTables(text: string, exports: Loose, fallback: Place, add: (at: Place, message: string, hint: string) => void): void {
   let table: { name: string; at: Place; seen: Set<string> } | undefined;
   const finish = (): void => {

@@ -6,7 +6,7 @@ import { buildUi, defaultOptions, workspaceAlias, type BuildUiOptions } from '..
 import { repoRoot } from '../../check/lib/files.js';
 import { makeTempDir, writeFiles } from '../support.js';
 
-// 07 第 2.4 节：带内容摘要的 JS 与 CSS，index.html 不带内联脚本和样式，产物里没有 eval。构建的是临时目录里的小样例，产物写进 out/tmp/。
+// Section 2.4: Summary of the contents JS and CSS, index.html No interconnected scripts and styles. Not in the product.eval It's a small sample of a temporary catalogue.out/tmp/.
 
 function fixture(): { root: string; options: BuildUiOptions } {
   const root = makeTempDir('build-ui');

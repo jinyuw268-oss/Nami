@@ -128,7 +128,7 @@ test('真的 curl 从回环服务器取文件：内容一致；404 当失败，�
     const bad = await ensureVerifiedFile({ url: `http://127.0.0.1:${port}/nope.bin`, sha256: DIGEST, file: path.join(dir, 'bad', 'nope.bin'), fetcher });
     assert.ok(!bad.ok && bad.reason.includes('22'), JSON.stringify(bad));
     assert.deepEqual(leftovers(path.join(dir, 'bad')), []);
-    // 默认只许 https：同一个明文地址，默认的取法要拒绝
+    // Default only https: Same address, default withdrawal to be rejected
     const refused = await ensureVerifiedFile({ url: `http://127.0.0.1:${port}/pkg.bin`, sha256: DIGEST, file: path.join(dir, 'plain', 'pkg.bin'), fetcher: curlFetcher({ curl: loaded.config.tools.curl }) });
     assert.equal(refused.ok, false);
     assert.deepEqual(leftovers(path.join(dir, 'plain')), []);

@@ -4,8 +4,8 @@ import { parsePreviewOpen } from '../src/preview/openParams.js';
 import { defaultLocalState } from '../src/store/local.js';
 import { INTRO_SAFETY_KEY, applyPreviewOpen } from '../src/preview/openParams.js';
 
-// 预览入口的地址参数（只在 --preview --sample 的预览包里生效，正式构建的入口不引用）：给无窗口截图用，不能点的东西靠地址直接打开。
-// ?open=basis:<序号> 打开依据面板；?intro=0 收起第一次打开的安全说明。别的参数、写错的值一律忽略。
+// Preview of the address parameters of the entry (only --)preview --sample: For windowless screenshots, the unorthodox is opened directly by the address.
+// ?open=basis: Open the panel on which it is based < Serial >?intro= 0 to close the first open security statement. Other parameters, misspelled values are ignored.
 
 test('[E-01] open=basis:<序号>：打开依据面板，只认正整数', () => {
   assert.deepEqual(parsePreviewOpen('?open=basis:14'), { basisSeq: 14, hideIntro: false });

@@ -1,4 +1,4 @@
-// confirm / revise / discard（04b 第 4.2 节；P2-03 切片 C）：开工前确认一次写入，修订仍待确认，放弃取消拟方案与根任务。
+// confirm / revise / discard (04b Section 4.2; P2-03 Slice C: Confirmation of writing once before start of work, revision pending confirmation, cancellation of proposed programme and root tasks.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope, EventType, PlanId, PlanItemInput } from '@product/protocol';

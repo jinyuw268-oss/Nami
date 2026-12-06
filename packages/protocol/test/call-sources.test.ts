@@ -1,4 +1,4 @@
-// model.call_started 的 sources 从清单的 externalSources 收成最多 5 条短名；没有就省略。
+// model.call_started It's...sources From the list.externalSources A maximum of 5 short names for harvest; no omissions.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { modelCallStartedData, summarizeCallSources } from '../src/index.js';

@@ -1,31 +1,31 @@
-// 密钥脱敏 SecretRedactor（10 第 4.4 节）。接口归 10；内置实现由担任“密钥库”位置的插件提供，因为只有它握有密钥值。
+// Key desensitization SecretRedactor (10 Section 4.4). Interfaces are 10; the inner realization is provided by the plugin that is the key repository position, as it is the only one holding the key.
 import type { JsonValue, RedactionOutlet, SecretLeakBlockedData, SecretSlot } from '@product/protocol';
 
 export interface SecretRedactor {
-  /** 密钥集合或规则一变就变；不含任何密钥信息。 */
+  /** Key collection or rules change as soon as they are made; no key information is included.*/
   readonly version: string;
-  /** 只报告，不改动。 */
+  /** Just report, don't change.*/
   check(text: string): SecretHit[];
   redact(text: string, outlet: RedactionOutlet): Redacted<string>;
-  /** 遍历每个字符串，含键名。 */
+  /** Walk through every string, with key names.*/
   redactJson(value: JsonValue, outlet: RedactionOutlet): Redacted<JsonValue>;
-  /** 流式输出用，见 10 第 4.4 节规则 4。 */
+  /** For current output, see section 4.4 rule 4.*/
   stream(outlet: RedactionOutlet): RedactStream;
 }
 export interface RedactStream {
-  /** 返回已确定安全、可以放出的部分；结尾可能留下一小段。 */
+  /** Return to the part that has been determined safe and can be released; a small part may be left at the end.*/
   push(chunk: string): string;
-  /** 输出结束时放出余下的部分。 */
+  /** The rest of the output is released at the end.*/
   flush(): string;
   readonly hits: SecretHit[];
 }
 export interface Redacted<T> { value: T; hits: SecretHit[] }
 export interface SecretHit {
-  /** 与 secret.leak_blocked 的 kind 同一份取值（stored、product_token）。 */
+  /** and secret.leak_blocked It's...kind Same value (%2)stored, product_token). */
   kind: SecretLeakBlockedData['kind'];
-  /** kind=stored 时是哪个密钥位（03 第 9.3 节）；永远不含值。 */
+  /** kind=stored; never containing value.*/
   slot?: SecretSlot;
   match: 'full' | 'fragment';
-  /** 原文里的位置（UTF-16 下标），只在进程内用，不写进事件。 */
+  /** Location in original (%1)UTF-16 Subscript) is only used in process, not in event.*/
   start: number; end: number;
 }

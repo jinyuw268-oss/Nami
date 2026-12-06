@@ -1,5 +1,5 @@
-// SubAgentProvider 契约（11 第 4.4 节；04b 第 8 节）：本前半只跑 FakeSubAgentProvider。
-// 内置提供者同一组用例：orchestrator 测试不能引用 runtime，等架构师定放哪（P2-11 前半交接）。
+// SubAgentProvider (a) The contract (11 § 4.4; 04b Section 8: First half of the book is running only FakeSubAgentProvider.
+// Examples of built-in providers in the same group: orchestrator Tests cannot be quoted runtime Wait for the architect to set it up.P2-11 First half of the line.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import type { AssignmentJob, CollabResult, DeclaredOutput, SubAgentHost, SubAgentProvider } from '@product/contracts';

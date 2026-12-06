@@ -22,7 +22,7 @@ interface Recorded extends TransportSink {
   framesSoFar(count: number): Promise<void>;
 }
 
-/** 记下传输交来的一切；accept 决定 frame() 的返回值。 */
+/** (a) Record all the transmissions; accept Decision frame () Return value*/
 function recorder(accept: (frame: StreamFrame) => boolean = () => true): Recorded {
   const frames: StreamFrame[] = [];
   const ids: string[] = [];

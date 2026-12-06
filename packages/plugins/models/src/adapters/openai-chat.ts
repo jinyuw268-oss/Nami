@@ -1,4 +1,4 @@
-// OpenAI Chat Completions 写法的请求（03 第 4.1 节）；流的解析在 openai-chat-stream.ts。
+// OpenAI Chat Completions Request for writing (03 Section 4.1); analysis of flow in openai-chat-stream.ts.
 import type { ContentPart, ImagePart, ModelMessage, ModelProvider, ModelRequest, ResolvedImages, ResolvedTarget, TextPart, WireRequest } from '@product/contracts';
 import type { JsonValue, ModelFailureKind } from '@product/protocol';
 import { maxOutputTokensOf } from '../wire.js';
@@ -40,7 +40,7 @@ function assistantMessage(m: ModelMessage, target: ResolvedTarget): Msg {
   return msg;
 }
 
-// 4.1：工具结果只放文字；其中的图片另起一条 user 消息，紧跟在这批 tool 消息之后。
+// 4.1: The results of the tool are text only; the pictures are included in a separate article user Message, follow this batch.tool After the news.
 function toolMessages(m: ModelMessage, images: ResolvedImages): Msg[] {
   const out: Msg[] = [];
   const pictures: Msg[] = [];
@@ -63,7 +63,7 @@ function messagesOf(req: ModelRequest, target: ResolvedTarget, images: ResolvedI
       const parts = m.content.filter((p: ContentPart): p is TextPart | ImagePart => p.type === 'text' || p.type === 'image');
       const content = userContent(parts, images);
       const last = out[out.length - 1];
-      // 2.1 规则 5：连续两条 user 合并；两边都是字符串就接起来，否则都转成部件数组。
+      // 2.1 Rule 5: Two consecutive articles user Merge; both strings are attached or all are converted to widget arrays.
       if (last?.role === 'user' && typeof last['content'] === 'string' && typeof content === 'string') last['content'] = `${last['content']}\n${content}`;
       else if (last?.role === 'user') last['content'] = [...asParts(last['content']), ...asParts(content)];
       else out.push({ role: 'user', content });
@@ -86,12 +86,12 @@ function toolChoiceOf(req: ModelRequest, target: ResolvedTarget): JsonValue | un
   const c = req.toolChoice;
   if (c === undefined) return undefined;
   const value: JsonValue = typeof c === 'string' ? c : { type: 'function', function: { name: c.name } };
-  // DeepSeek 开着思考时 tool_choice 只能 auto 或 none（03 第 4.1 节）；暂定以 reasoningField=reasoning_content 认出这类服务，降为 auto。
+  // DeepSeek When I was thinking.tool_choice Only auto or none (03 Section 4.1); tentatively issued reasoningField=reasoning_content Recognize this service and down to auto.
   if (target.compat.reasoningField === 'reasoning_content' && thinkingOn(req) && c !== 'auto' && c !== 'none') return 'auto';
   return value;
 }
 
-// 暂定：DeepSeek 一类（reasoningField=reasoning_content）用 thinking:{type} 关思考，其余用 reasoning_effort:none。
+// Provisional: DeepSeek Category I (Class I)reasoningField=reasoning_content)thinking:{type♪ Turn off thinking, the rest reasoning_effort:none.
 function reasoningOf(req: ModelRequest, target: ResolvedTarget): JsonObject {
   const r = req.reasoning;
   if (r === undefined) return {};
@@ -107,7 +107,7 @@ export function buildChatRequest(req: ModelRequest, target: ResolvedTarget, imag
     messages = messagesOf(req, target, images);
   } catch (e) {
     if (!(e instanceof MissingImage)) throw e;
-    // 预期失败：images 里没有这张图
+    // Expected failure: images There's no picture.
     return { error: { kind: 'invalid_request', message: `图片 ${e.hash} 的内容没有取到` } };
   }
   const tools = (req.tools ?? []).map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } }));

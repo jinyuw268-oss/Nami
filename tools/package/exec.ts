@@ -1,4 +1,4 @@
-// 打包与安装工具跑子进程的唯一入口：参数数组，不经 shell（CR-02）；退出码非 0 不抛错，由调用方判断（CR-06）。
+// Single entry for the tool running process: argument array, without shell (CR-02; exit code is not 0, without error, as judged by the caller (CR-06).
 import { execFile } from 'node:child_process';
 
 export interface RunResult { code: number; stdout: string; stderr: string }
@@ -8,7 +8,7 @@ export function run(command: string, args: readonly string[], options: RunOption
   return new Promise((resolve) => {
     execFile(command, [...args], { maxBuffer: 64 * 1024 * 1024, ...options }, (error, stdout, stderr) => {
       if (error === null) return resolve({ code: 0, stdout: String(stdout), stderr: String(stderr) });
-      // 程序起不来（找不到、没有执行权限）时 error.code 是字符串，把原因并进 stderr，退出码记 1。
+      // When the program does not start (not found, no enforcement permission)error.code It's a string. Put the cause in line.stderr, exit code 1.
       const spawnFailure = typeof error.code === 'string' ? `${error.message}\n` : '';
       return resolve({ code: typeof error.code === 'number' ? error.code : 1, stdout: String(stdout), stderr: `${String(stderr)}${spawnFailure}` });
     });

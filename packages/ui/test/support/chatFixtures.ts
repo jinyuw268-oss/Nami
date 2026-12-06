@@ -1,4 +1,4 @@
-// 对话视图测试用的世界片段：手写的状态字面量（界面的测试不依赖 testkit，也不手造事件信封，CR-10），只填对话视图读的那几块。
+// World Snippet for Dialogue View Test: Handwritten state font (interface tests are not dependent on testkit The blogger says that the government is not responsible for the incident.CR-10) Fill out the pieces that you read in the dialogue view.
 import type { AgentId, ApprovalRequest, AssignmentId, MessageId, TaskId, ToolCallId } from '@product/protocol';
 import type { ApprovalState, AssignmentState, AssignmentStatus, InstructionState, MessageState, TaskState, ToolCallState, WorldState } from '@product/projection';
 import { createWorldProjection } from '@product/projection';
@@ -72,7 +72,7 @@ export function world(parts: Partial<Pick<WorldState, 'agents' | 'tasks' | 'assi
   return { ...createWorldProjection().initial(), ...parts };
 }
 
-/** 你给 Agent 的补充指示（04b 第 15 节 InstructionState）；includedIn 有就是 Agent 看到了。 */
+/** You give it to me.Agent Additional Directives 04b Section 15 InstructionState); includedIn Yes, I do.Agent I see it.*/
 export function instruction(seq: number, text: string, extra: Partial<InstructionState> = {}): InstructionState {
   return { seq, ts: seq * 1000, kind: 'instruction', agentId: ids.agent, taskId: ids.root, rootTaskId: ids.root, text, urgent: false, ...extra };
 }

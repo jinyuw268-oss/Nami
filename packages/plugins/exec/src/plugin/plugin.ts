@@ -1,7 +1,7 @@
-// 内置插件 builtin.exec（02 第 5.1、5.4 节；06 第 1 至 4 节）：担任 sandbox 位置，并在扩展点上交出第一层工具（tool）和本机电脑（computer）。
-// 启动时装配：辅助程序启动器（探测一次本机支持什么）、过滤代理和端口池、命令运行的策略来源、文件工作进程的执行器、后台进程、事件写入。
-// 要先就绪的位置：journal（写事件、大块内容库）、policy（执行边界、联网判定）。要由装配根（K）给的东西见 ExecPluginOptions。
-// 受保护部件：沙箱起不来（找不到辅助程序、探测失败）就让启动失败，不退回不加规则运行（06b 第 10.1 节）。
+// Inline Plugins builtin.exec (02 Section 5.1, 5.4; 06 Sections 1 to 4): sandbox Position and hand over the first layer tool on the extension point (tool) and HAB computer ()computer).
+// Start-up time assembly: helper starter (detect what the machine supports), filtering agents and port pools, strategic source for command running, file work process implementer, back-office process, event writing.
+// You have to get ready first: journal (writing events, large content library), policy (Enforce boundary, network determination)...and must be based on assembly roots.K I'll see you at the table.ExecPluginOptions.
+// Protected parts: failure to lift sandboxes (no supporting program, no detection failed) allows start-up failure and no back-up of unruled operation (no back-up of the system)06b Section 10.1.
 import { realpath, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -30,44 +30,44 @@ export const EXEC_PLUGIN_ID = 'builtin.exec';
 const VERSION = '0.1.0';
 
 export interface ExecPluginOptions {
-  /** 平台清单（已校验）。里面的相对路径都以 appRoot 为基准；开发清单可以写绝对路径。 */
+  /** Platform list (verified). Relative path in all of them.appRoot Benchmarks; development of inventories can write absolute paths.*/
   manifest: PlatformManifest;
-  /** 应用根目录：打包后是应用包里的资源目录，开发时是工作树根目录。 */
+  /** Application root directory: a resource directory in the application package after packing, and a work tree root directory when developed.*/
   appRoot: string;
-  /** 用户主目录的真实路径。 */
+  /** The true path to the user home directory.*/
   home: string;
-  /** 本机服务自己的环境（命令的环境底子，06 第 3.4 节）；装配根取一份传进来，插件不自己读进程环境。 */
+  /** This machine serves its own environment (the environmental base of the order, 06 Section 3.4); the assembly root is sent in, and the plugin does not read the process environment itself.*/
   env: Readonly<Record<string, string | undefined>>;
-  /** 这一刻的四个执行设置（exec.denyRead 等）；只对以后启动的运行生效，所以每条命令现取。 */
+  /** Four execution settings for this moment (in thousands of US dollars)exec.denyRead etc.); only effective for operations that are subsequently started, so each command is now available.*/
   settings(): ExecSettings;
-  /** 本产品自己监听的端口（本机服务、界面）：设置允许命令监听回环时仍要拒绝这些（06 第 4.3 节）；监听起来以后才知道，所以是函数。 */
+  /** Ports of this product listening to itself (in-house service, interface): These are still rejected when setting up a command loop (06 Section 4.3); the monitor will not know until it sounds, so it is a function.*/
   productPorts?(): readonly number[];
-  /** 本机服务的进程号；包装进程监视它，它不在了就结束整棵树。默认当前进程。 */
+  /** The process number of the machine service; the packaging process monitors it, and it ends the whole tree without it. Default the current process.*/
   servicePid?: number;
-  /** 系统临时目录；默认取系统给的，然后取真实路径。草稿区、shell 快照放在它下面。 */
+  /** System temporary directory; default access system, then real path... Draft area, shell Put the picture under it.*/
   tempRoot?: string;
-  /** 以下只给测试和开发入口：换掉辅助程序、文件工作进程的位置、登录 shell 的探测、域名解析、端口池大小。 */
+  /** The following is for testing and development only: changing the support program, location of the file work process, login shell The detection, the interpretation of domain names, the size of the port pool.*/
   helperPath?: string;
   worker?: { node: string; script: string };
   probe?: ProbeRunner | 'skip';
   resolve?: HostResolver;
   ports?: { initial?: number; max?: number };
-  /** 等“已启动”标记拿进程号的次数；时钟不走的测试里给 1。 */
+  /** Wait until "started" marks the number of times the process number is taken; in the test of the clock is not gone, 1.*/
   markerTries?: number;
-  /** 只给测试：给 false 就不起常驻的 sandbox-watch（它读系统日志，起来要几秒）；产品里不传。 */
+  /** For testing only: Here false I can't afford to stay here.sandbox-watch It's a few seconds to read the system log; it's not in the product.*/
   watch?: boolean;
-  /** 启动后把草稿区管理交出来，停止时交 undefined（06 第 4.2 节 scratch.status、scratch.clear）。 */
+  /** Hand over the draft area management after startup and stop it.undefined (06 Section 4.2 scratch.status, scratch.clear). */
   onScratch?(admin: LocalScratchAdmin | undefined): void;
 }
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
 
-/** 清单里的程序位置：相对路径以应用根为基准，绝对路径（开发清单）原样用。 */
+/** Program location in the List: Relative path is based on the application root and absolute path (development of the List) is used as it is.*/
 function located(appRoot: string, path: string): string {
   return resolve(appRoot, path);
 }
 
-/** 文件工作进程的入口脚本放在本机服务入口旁边（打包配置 bundle.json 的 file-worker 输出：service/file-worker.mjs）。 */
+/** Enter the entry script for the file work process next to the server service entrance (packaged configuration)bundle.json It's...file-worker Output: service/file-worker.mjs). */
 function defaultWorker(manifest: PlatformManifest, appRoot: string): { node: string; script: string } {
   return {
     node: located(appRoot, manifest.runtime.node),
@@ -75,7 +75,7 @@ function defaultWorker(manifest: PlatformManifest, appRoot: string): { node: str
   };
 }
 
-/** 01 第 9.1 节第 4 步本领域的那一行：重启时还标着在跑的后台进程，写 computer.process_exited（service_restart）；cause 由内核指向 service.started。 */
+/** Section 9.1. 4 Line in the step field: When restarting, it also marks the running backstage process, writing computer.process_exited (service_restart); cause Pointed from kernel service.started. */
 export function recoverDrafts(view: unknown): EventDraft[] {
   if (!isRecord(view) || !isRecord(view['processes'])) return [];
   const drafts: EventDraft[] = [];
@@ -105,10 +105,10 @@ interface Running {
 type Assembled = { running: Running; launcher: SandboxLauncher; provider: FsToolProvider; computers: LocalComputerProvider; helperPath: string; scratch: LocalScratchAdmin };
 
 async function assemble(ctx: PluginContext, opts: ExecPluginOptions): Promise<Assembled> {
-  // 本产品起的程序一律用绝对路径、不经 PATH 找（10 SR-19，ST-1.14）：Node、辅助程序按应用根拼成绝对路径，shell 由清单直接写
+  // The procedure started with this product is always absolute and without PATH Search (10)SR-19, ST-1.14): Node, the secondary program is encoded as an absolute path by the application root.shell Written directly from the list
   const shell = opts.manifest.shell.program;
   if (!isAbsolute(shell)) throw new Error(`平台清单的 shell.program 要写绝对路径（现在是“${shell}”）：本产品起的程序不经 PATH 找（10 SR-19）`);
-  // 常驻的 sandbox-watch（第 2 档）：先起它，探测才知道有没有系统日志这一档；起不来不是错误（只剩第 1、3 档），但辅助程序本身找不到会在后面的探测里报错
+  // Permanent sandbox-watch (Stage 2: First, detection begins to know if there is a system log; not wrong at first (six 1, 3 only), but the auxiliary program itself cannot be reported in the back.
   const helperPath = opts.helperPath ?? located(opts.appRoot, opts.manifest.helper.executable);
   const watch = new SandboxWatch({ helperPath, clock: ctx.clock, log: ctx.log });
   if (opts.watch !== false) await watch.start();
@@ -140,7 +140,7 @@ async function assembleWith(ctx: PluginContext, opts: ExecPluginOptions, watch: 
   });
   const support = await launcher.probe();
 
-  // 过滤代理：命令联网的唯一出口。端口池里的每个端口一个监听，按“连进来的是哪个端口”认出是哪个 Agent、哪次运行
+  // Filter agent: Command the only exit to the network. A listening at each port in the port pool, press "Who's the port that's coming in?" to identify the one.Agent Which one is it?
   const runs = new ProxyRuns();
   const holder: { proxy?: EgressProxy } = {};
   const pool = new ProxyPortPool({
@@ -163,7 +163,7 @@ async function assembleWith(ctx: PluginContext, opts: ExecPluginOptions, watch: 
   const policySource = new SandboxPolicySource({ manifest, machine, tempRoot, settings: opts.settings, support, broker });
   const fsWorkerPolicy = new SandboxFsWorkerPolicySource({ manifest, machine, tempRoot, settings: opts.settings, support });
 
-  // 登录 shell 的环境和 shell 设置快照：取不到都不是错误（06 第 3.4 节）
+  // Login shell Environment and shell Setup snapshot: Failure to access is not an error (06 Section 3.4)
   const runner = opts.probe === 'skip' ? undefined : opts.probe ?? new LauncherProbeRunner({ launcher, policy: policySource, ids: ctx.ids, clock: ctx.clock, tempRoot });
   const serviceEnv = Object.fromEntries(Object.entries(opts.env).flatMap(([name, value]) => (value === undefined ? [] : [[name, value] as const])));
   const probed = runner === undefined ? undefined : await probeLoginEnvironment(runner, manifest.shell, serviceEnv);
@@ -184,10 +184,10 @@ async function assembleWith(ctx: PluginContext, opts: ExecPluginOptions, watch: 
     agentHints: manifest.desktop.agentHints, reportDenials: (toolCtx, records) => events.reportDenials(toolCtx, records), clock: ctx.clock,
   }, fs);
 
-  // 根任务结束收回它名下的代理端口；这个 Agent 离开这个根任务时收回它自己的端口（06 第 4.3 节）。
-  // 委派结束同时结束这个 Agent 的后台进程、收掉它的文件工作进程。
+  // Repossess the proxy port under its name after the root mission; this Agent Take back its own port when you leave this mission (06 Section 4.3).
+  // The assignment is over and this is over.Agent The back-stage process, the process of taking away its documentation.
   const endedAgent = (agentId: AgentId): void => {
-    // 不等：收尾在后台走，失败只记日志（进程自己也会随服务结束）
+    // Different: finish in the back and fail only by logging (process itself ends with service).
     void fs.processes.endAll(agentId, 'assignment_ended').then(() => executor.release(agentId)).catch((error: unknown) => {
       ctx.log.error('委派结束时收尾后台进程失败', { agentId, reason: error instanceof Error ? error.message : String(error) });
     });

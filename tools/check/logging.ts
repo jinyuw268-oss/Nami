@@ -1,11 +1,11 @@
-// check:logging（11 第 3.2 节；规则 CR-13；10 SR-79）：packages/ 下的 .ts、.tsx、.mts、.cts（含 test/）：
-// 1 不用 console：名字 console 指向全局的就报（经 globalThis、window、self、global 取，解构也算）；自己起名叫 console 的变量不报。
-// 2 交给日志方法的参数里不放整个请求头、请求对象、鉴权头、cookie：标识符或成员取值的最后一段是 headers、rawHeaders、req、request、
-//   authorization、cookie、cookies，或 .get('authorization') 一类（不分大小写）。往参数里的对象字面量、数组、展开、模板字符串、拼接、
-//   条件表达式、函数调用的参数（JSON.stringify(req)）里找；取其中一项（headers['user-agent']、req.url）不报。
-// 3 交给日志方法的参数里不放 computer.input 的请求体：名为 body 的值，或类型含 ForwardedInput 的表达式（06 第 5.6 节）。
-// “日志方法”：Logger 定下的是 debug、info、warn、error（P1-13，kernel 的 createLogger），另认 trace、fatal、log 防别的写法，
-// 接收者是名为 log、logger 的标识符或成员（ctx.log.info），或类型名为 Logger。豁免：tools/check/allow/logging.json（现在没有，加条目要架构师同意）。
+// check:logging (11) Section 3.2; Rules CR-13;10 SR-79): packages/Down...ts,.tsx,.mts,.cts (Incl.test/):
+// One, no.console: Name console Report to the whole world (Preliminary)globalThis, window, self, global Take it, decomposition it; name it.console The variables are not reported.
+// 2 The parameters given to the log method do not include the entire header, the subject, the header, cookie: the last paragraph of the identifier or the value taken by the member is headers, rawHeaders, req, request,
+//   authorization, cookie, cookies Or...get ('authorization Category (in case of case)... the number of objects in the parameter, arrays, spread, template strings, fusion,
+//   conditional expression, parameters to be used in function (JSON.stringify (req) in the search; take one of these ()headers['user-agent'], req.url No report.
+// 3 Do not leave the parameters in the log method computer.input of the United Nations: name body, or type containing ForwardedInput and the expression (Section 5.6)
+// "Log method": Logger It's a deal.debug, info, warn, error (P1-13, kernel It's...createLogger), adjudges trace, fatal, log The other way around.
+// The recipient is named log, logger Identification of the member(ctx.log.info) or type of name Logger Exemption: tools/check/allow/logging.json (Not now, add the entries to the framer's permission)
 import ts from 'typescript';
 import { isTsFile, startOf, visit } from './lib/ast.js';
 import { underAny } from './lib/files.js';
@@ -24,7 +24,7 @@ const HINT_CONSOLE = 'packages/ 里的日志只经 Logger（02 的 PluginContext
 const HINT_SENSITIVE = '只记需要的一项（方法、路径、状态码），不记整个请求头、请求对象、鉴权头和 cookie（08 第 1.1 节）';
 const HINT_BODY = 'computer.input 的请求体（转发的按键、文字）不进日志（10 SR-79；06 第 5.6 节）';
 
-// 标识符、成员取值、字面量键的元素取值的最后一段名字。
+// Identifier, member take value, last name of element take value of a word key.
 function lastName(expr: ts.Expression): string | undefined {
   if (ts.isIdentifier(expr)) return expr.text;
   if (ts.isPropertyAccessExpression(expr)) return expr.name.text;
@@ -62,7 +62,7 @@ function isLogCall(checker: ts.TypeChecker, call: ts.CallExpression): boolean {
 
 type Leak = { node: ts.Node; message: string; hint: string };
 
-// 参数里往下找：对象字面量的值、数组元素、展开、模板字符串、拼接与条件的两边、函数调用的参数；成员取值不往里找（那是取其中一项）。
+// Searching down in parameters: value of object font, array elements, extension, template string, both sides of the ligation and condition, parameters to be used for functions; members not to search in-side (that is the one).
 function leaks(checker: ts.TypeChecker, expr: ts.Expression, found: Leak[], depth = 0): void {
   if (depth > MAX_DEPTH) return;
   const e = unwrapExpr(expr);
@@ -104,7 +104,7 @@ export const check: CheckDefinition = {
   allow: true,
   run(ctx) {
     const { program, checker, sourceOf } = analyse(ctx, SCOPE);
-    // 名字指向的是不是全局（语言自带或 @types 里的声明），而不是项目里自己的变量。
+    // Is the name pointing to the global context (language & @types Not your own variable in the project.
     const isGlobal = (node: ts.Identifier): boolean => {
       const declarations = checker.getSymbolAtLocation(node)?.declarations ?? [];
       return declarations.length > 0 && declarations.every((declaration) => {

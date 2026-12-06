@@ -1,4 +1,4 @@
-// I-05、I-07（01 第 10 节）：好记录全过；每个变异只让它那一条报出，序号准确（11 第 6.3 节）；部分导出里前面看不到的不算违规。
+// I-05, I-07 (01 Section 10): Good record is over; each variation only gives it the exact serial number (11 Section 6.3); not to be in violation of the law if the missing in the other part of the export is not visible.
 import { test } from 'node:test';
 import { assertGoodPasses, assertMutationsCaught, assertTailClean } from './collab-record.js';
 

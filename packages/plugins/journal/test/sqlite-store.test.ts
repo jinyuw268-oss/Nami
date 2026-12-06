@@ -77,8 +77,8 @@ test('[I-01] SqliteJournalStore：不合信封格式的整批拒绝；空批不�
   assert.ok(fs.existsSync(path.join(dir, 'journal', 'journal-000001.db')));
 });
 
-// 1-restart 的 killWhen 在事实文件刚出现时就只读打开。建表那一瞬间两边抢锁，SQLite 立刻回 database is locked，
-// 子进程以退出码 1 结束。每个分段用新文件：删掉读取器还映射着的库会让进程收到 SIGBUS，不是在测产品。
+// 1-restart It's...killWhen The fact that the fact that the documents were in the first place was only read to open the...the moment the watch was created, the moment the locks were being held, the moment the documents were made, the moment the documents were opened, the moment the documents were opened, the moment the documents were opened, the moment the documents were opened, the moment the documents were opened, the moment the documents were opened, the moment the documents were opened, the moment the documents were opened, the moment the documents were opened, the time the document were opened, the time the document were opened, the time the time the document was opened, the time the time the document was opened, the time the time the person was locked, the time the person was locked, the time the document was opened, the time the document was opened, the time the time the person was in the first place, the time the document was in the event of the events, the time the fact was opened.SQLite Now!database is locked,
+// Subprocess to exit code 1. End of each segment with a new file: delete the library that the reader returns to the process SIGBUS Not the product.
 const POLL_READER = `
 import { parentPort, workerData } from 'node:worker_threads';
 import { DatabaseSync } from 'node:sqlite';

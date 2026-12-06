@@ -1,5 +1,5 @@
-// 这一次调用获批的路径。契约字段 onceWritable / onceReadable 由 E 加在 ExecBoundary 上
-// 这边按字段名读：还没加的时候这两项就是没有，加了以后名字对上就能用，不用再改执行这一侧。
+// This time call the approved path. Compact field onceWritable / onceReadable By E Add ExecBoundary Go, go, go!
+// Read this by field: these two are not here before they are added, and they can be used with the name on the top, without changing the side.
 import type { ExecBoundary, PathRule } from '@product/contracts';
 
 function rulesOf(value: unknown): PathRule[] {
@@ -13,7 +13,7 @@ function rulesOf(value: unknown): PathRule[] {
   return rules;
 }
 
-/** 边界上这一次调用多出来的可写、可读路径。字段不在、或不是路径规则，就当没有。 */
+/** This time, the multiple-trip, readable paths... fields are not here, or not path rules, so let's just say no.*/
 export function oncePaths(boundary: ExecBoundary): { writable: PathRule[]; readable: PathRule[] } {
   const found = new Map<string, unknown>();
   for (const [key, value] of Object.entries(boundary)) found.set(key, value);

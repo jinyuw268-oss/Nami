@@ -1,6 +1,6 @@
-// 2-5 界面那一半（12 第 5.5 节；04b 第 6.3、6.4 节）：声称完成的轮次要等子任务标识出来才能追加，
-// 静态脚本写不了。先在进程内把场景 2-claim 跑到追加 report_status（和验收的记录那一半同一套动态脚本），
-// 停掉服务但留下数据目录，再用无头浏览器打开任务视图：卡片仍是失败，主管的说法另起一行。
+// 2-5 Half of the interface (12 § 5.5; 04b Section 6.3, 6.4: the additional function of a secondary plasma that is claimed to have been completed,
+// Static scripts cannot be written.claim Run to Supplement report_status (and the same dynamic script as the acceptance record)
+// Stop the service but leave a directory of data and open the task view with a headless browser: the card is still a failure, and the supervisor's statement is in a different line.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { EventEnvelope, TaskId } from '@product/protocol';

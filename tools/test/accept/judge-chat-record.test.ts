@@ -10,7 +10,7 @@ function ev(seq: number, type: string, data: unknown = {}): RecordedEvent {
   return { seq, type, data };
 }
 
-/** 一次正常的 1-1：模型调用 → 写文件 → 结果 → 模型调用 → 交付 → 任务完成 → 答复。 */
+/** It's normal once. 1-1:Model Call → Write a file → Result → Model Call → Delivery → Mission accomplished. → Response. */
 function good(): RecordedEvent[] {
   return [
     ev(1, 'task.created', { taskId: 'tsk_1' }),

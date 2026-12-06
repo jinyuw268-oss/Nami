@@ -1,5 +1,5 @@
-// 成品自检（11 第 9.3 节第 7 步）：codesign --verify、各角色的签名与 entitlements（按 X0-01 第 8 节的表）、Info.plist 的键、熔断位、体积。
-// 子进程靠传进来的 run，单元测试用假的；实际打包用 exec.ts 的 run。
+// Self-check of finished products (11 Section 9.3 step 7): codesign --verify, the signatures of the players and entitlements (Pushed)X0-01 Section 8 of the Constitution)Info.plist Keys, melt-out, volume.
+// The subprocess is passed through.run, module tests are fake; actually packaged exec.ts It's...run.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isRecord, parseJsonObject } from '../check/lib/json.js';
@@ -36,7 +36,7 @@ export function signatureProblems(label: string, facts: SignatureFacts, expected
 
 interface Target { key: string; label: string; relative: string; expected: ExpectedSignature }
 
-// Electron 框架没有自己的 entitlements、标识是 Electron 官方的；Helper 的标识是 <bundle id>.helper（packager 改的）。
+// Electron The frame doesn't have its own entitlements The mark is...Electron Official; Helper The mark is <bundle id>.helper (packager I'm not.
 function targets(config: BundleConfig, names: AppNames): Target[] {
   const hardened = config.modes.local.hardenedRuntime;
   return [

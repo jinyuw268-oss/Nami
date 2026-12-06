@@ -1,5 +1,5 @@
-// 脚本化假模型 ScriptedModel（03 第 14 节；脚本格式与选轮规则见 11 第 5.1、5.2 节）：一个只实现 stream() 的 ModelProvider，
-// 写法标识 test.scripted。时间走调用方给的 Clock；重试（同一个 ModelRequest 再来一次）不动游标，取下一项 attempts。
+// Script-based false model ScriptedModel (03 Section 14; script format and rotation rules see section 5.1, 5.2): One is achieved only stream ()ModelProvider,
+// Writing Identification test.scripted Time from caller Clock;retrying (same)ModelRequest One more time) Don't move the sign. Take the next one.attempts.
 import type { EffectiveCapabilities, ModelProvider, ModelRequest, ProviderStreamEvent, ResolvedTarget } from '@product/contracts';
 import type { CompatFlags, EpochMs, JsonValue, ModelFailureKind, ProviderConfig, StopReason, Usage } from '@product/protocol';
 
@@ -38,7 +38,7 @@ export type RequestMatcher = { lastToolResult: { ok: boolean; contains?: string 
 export type RequestAssertion = { messageContains: string; role?: 'user' | 'assistant' | 'tool' } | { systemContains: string }
   | { toolsInclude: string[] } | { hasImage: boolean } | { includesInstructions: 'any' | number };
 
-/** 脚本自己的错：断言不满足、脚本用完、工具参数不合定义。与被测代码的失败分开报（11 第 5.2 节第 4 条）。 */
+/** Scripts are their own fault: claims are unsatisfactory, scripts are exhausted, tool parameters are not defined... separate from failure of the detected code (11, section 5.2, article 4).*/
 export class ScriptViolation extends Error {
   override readonly name = 'ScriptViolation';
 }
@@ -103,7 +103,7 @@ function violated(a: RequestAssertion, req: ModelRequest): string | undefined {
   return (a.includesInstructions === 'any' ? n > 0 : n === a.includesInstructions) ? undefined : `纳入的指示有 ${n} 条`;
 }
 
-/** 只查 required 与顶层 type: object（11 第 5.2 节第 5 条的最小做法，暂定）。 */
+/** Just check.required With Top Layer type: object (11) Minimum practice in Article 5.2 5, provisional.*/
 function argsProblem(req: ModelRequest, name: string, args: JsonValue): string | undefined {
   const def = (req.tools ?? []).find((t) => t.name === name);
   if (def === undefined) return `请求里没有工具 ${name}`;
@@ -132,7 +132,7 @@ function expandReply(r: ScriptedReply): ScriptedEvent[] {
   return out;
 }
 
-/** 给模型接入本体用的目标：服务商固定为 scripted，地址 scripted://local（11 第 5.2 节第 1 条）。 */
+/** Target for model access: fixed by service provider scripted Address scripted://local (11 Section 5.2, Article 1). 12*/
 export function scriptedTarget(script: ModelScript, modelId: string): ResolvedTarget {
   const def = script.models[modelId];
   if (def === undefined) throw new ScriptViolation(`脚本 ${script.name} 里没有模型 ${modelId}`);
@@ -151,7 +151,7 @@ export function scriptedTarget(script: ModelScript, modelId: string): ResolvedTa
   return { providerId: 'scripted', modelId, baseUrl: 'scripted://local', compat, caps };
 }
 
-/** 03 第 8.3 节末的测试用配置：写法 test.scripted、地址 scripted://local、不要密钥；能力放进 caps.catalog。 */
+/** 03 Test configuration at the end of section 8.3: test.scripted Address scripted://local, do not use keys; capacity in caps.catalog. */
 export function scriptedConfig(script: ModelScript, providerId = 'scripted'): ProviderConfig {
   return {
     providerId, displayName: `脚本 ${script.name}`, kind: 'other', enabled: true, origin: 'custom', brand: 'other', defaultAvatar: null,
@@ -231,7 +231,7 @@ export class ScriptedModel implements ModelProvider {
       yield { t: 'error', info: { kind: 'network', message: plan.connect === 'refuse' ? '连不上' : '连上就断开' } };
       return;
     }
-    // 对不上的在送出第一份数据之前就报：HTTP 的脚本服务器才能回 500，而不是回到一半断开。
+    // The wrong one is reported before the first data is sent: HTTP The script server is going back to 500, not half-disconnected.
     for (const ev of plan.stream) {
       const problem = 'tool' in ev ? argsProblem(req, ev.tool.name, ev.tool.args) : undefined;
       if (problem !== undefined) this.#violate(`第 ${turn.id} 轮：${problem}`);

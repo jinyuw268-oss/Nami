@@ -1,6 +1,6 @@
-// 检查脚本的样例（11 第 3.1 节）：tools/check/fixtures/<名>/pass/、fail/。应报的那一行写 “expect: <规则号>”，
-// 一行几条就用逗号隔开；写不了注释的文件在样例根目录的 expect.json 里列：{ "findings": [{ file, line, rule }] }。
-// 漏报、多报都算失败，所以比较按次数算。
+// Check sample of scripts (11 Section 3.1): tools/check/fixtures/- Your name.pass/, fail/...the line of reporting "expect:"Rule number,"
+// Comma-separated lines in one line; documents that cannot be commented on are in sample root directories expect.json Rillon: {)findings": [{ file, line, rule }] }.
+// Understatement, overstatement is a failure, so it's a matter of number.
 import fs from 'node:fs';
 import path from 'node:path';
 import { listFiles } from './files.js';
@@ -58,7 +58,7 @@ export function compareWithExpected(expected: readonly Expected[], findings: rea
   return { missing, unexpected };
 }
 
-// 给断言用：一条一行，便于在失败输出里直接看出漏了哪条、多了哪条。
+// For the assertion: a line that allows you to see which one is missing directly in the failed output, which one is missing.
 export function describeMismatch(result: { missing: Expected[]; unexpected: Finding[] }): string {
   return [
     ...result.missing.map((e) => `漏报 ${e.file}:${e.line} ${e.rule}`),

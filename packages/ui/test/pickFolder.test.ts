@@ -6,7 +6,7 @@ import { pickFolder } from '../src/store/pickFolder.js';
 import { createFakeClient } from './support/fakeClient.js';
 import { cmdId, flush } from './support/storeHarness.js';
 
-// 07 第 5.4 节：桌面窗口里“选择…”发 dialog.pickFolder，paths 为 null 是你取消了；单独运行时回 409 dialog_unavailable，只能手填路径。
+// 07 Section 5.4: "Select..." hair in desktop windows dialog.pickFolder, paths Yes null You canceled; back on your own 409 dialog_unavailable I can only fill the path with my hands.
 
 const applied = (data: unknown): CommandResult => ({ commandId: cmdId(1), status: 'applied', data });
 
@@ -20,7 +20,7 @@ test('[E-01] 选了文件夹：交出路径，命令带上用途', async () => {
 
 test('[E-01] 要多选：把 multiple 带上', async () => {
   const client = createFakeClient();
-  void pickFolder(client, 'work_folder', true); // 只看发出的参数；挂起的请求测试结束就丢
+  void pickFolder(client, 'work_folder', true); // Only see the parameters sent; hung-up request test is complete and dropped
   await flush();
   assert.deepEqual(client.sent[0]?.params, { purpose: 'work_folder', multiple: true });
 });

@@ -1,4 +1,4 @@
-// F3 的过滤代理要的三处：本机别名的地址判对、代理挂起的连接回判定、挂起的对象先结束时审批作废。
+// F3 The filter agent's location is correct, the connection is closed and the object is disabled.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FACT_KIND_LABELS, type SandboxDeniedData } from '@product/protocol';
@@ -43,7 +43,7 @@ test('代理挂起的连接（op net、held）回判定：公网网站要问，�
   assert.deepEqual([privateAddress.verdict.decision, privateAddress.verdict.rule], ['ask', 'C-40.3']);
 });
 
-/** denyReadEntry由执行比对后填，只有读的记录会带。 */
+/** denyReadEntry By the executive match, only reading records will be taken.*/
 function blockedRead(target: string, n: number, denyReadEntry?: string): Interception {
   const denial: SandboxDeniedData = {
     denialId: `dny_0000000000000000000000000${n}`, subject: { kind: 'tool_call', toolCallId: 'tcl_00000000000000000000000901', agentId: 'agt_00000000000000000000000001' },

@@ -1,4 +1,4 @@
-// 做事循环把清单里的外来内容收成短名，交给模型调用；没有就省略。
+// The job cycle gives the outside content of the list short names to the model for call; it's not omitted.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ContextIncludes } from '@product/protocol';

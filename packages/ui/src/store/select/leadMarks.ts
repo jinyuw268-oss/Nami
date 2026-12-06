@@ -1,5 +1,5 @@
-// 任务卡片上的「主管中途加/删/改了 · 第 r 版」（07 第 6.1 节）。
-// r 只取 by 为 lead 的 plan.confirmed。改了只认负责人或依赖；你自己的修订不标。
+// "In the middle of the mission card, the supervisor added/deleted/changed."r Version "(07 Section 6.1).
+// r Only by Yes lead It's...plan.confirmed...and change the person responsible or dependent; your own revision is not.
 import type { TextField } from '@product/protocol';
 import type { PlanFact } from './planCard.js';
 
@@ -30,7 +30,7 @@ function columnOf(itemId: string, items: readonly { itemId: string; dependsOn: r
   return depth(itemId, new Map(items.map((item) => [item.itemId, item.dependsOn])), new Map());
 }
 
-/** 每项只留最后一次让它变成现在这样的主管修订。删掉后又回到方案里的，不再标删。 */
+/** Each one is left to be changed for the last time to become the kind of manager that is now... and then removed and returned to the program without deleting.*/
 export function leadMarks(facts: readonly PlanFact[]): LeadMark[] {
   const revised = new Map(facts.filter((fact) => fact.type === 'plan.revised').map((fact) => [fact.revision, fact]));
   const marks = new Map<string, LeadMark>();

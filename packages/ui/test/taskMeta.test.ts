@@ -16,7 +16,7 @@ import { ids, question, task, tracked, world } from './support/chatFixtures.js';
 import { createFakeEnv } from './support/fakeEnv.js';
 import { cmdId, flush, messageId, taskId } from './support/storeHarness.js';
 
-// 07 第 6.1、6.2、6.4 节：根任务上的主管修订次数、用量费用，以及 Agent 之间的消息。
+// Section 6.1, 6.2, 6.4: Number of revisions to the mandate by the head of the mission, volume costs, and Agent The news between us.
 
 const OTHER = `agt_${'2'.padStart(26, '0')}` as AgentId;
 

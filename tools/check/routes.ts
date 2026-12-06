@@ -1,12 +1,12 @@
-// check:routes（11 第 3.2 节）：08 第 6 节各张路由表与 packages/protocol/src/api/routes.ts 的 ROUTES 逐条比名字、方法、路径、权限。
-// 文档侧：08 第 6 节里表头以“名字 | 方法与路径”开头的表。第一格反引号里的是名字；“方法与路径”一格按“；”分段，与名字依次对应；
-// 一段里“PUT、DELETE `/x`”是几个方法共用一条路径，“POST `/a/b`、`/c`”是同一方法、后一条只写了末段（换掉前一条的末段）；
-// 查询串（? 之后）和全角括注不算路径。权限有“权限”一栏的按它认（公开…→ public、桌面 → desktop、设备… → device），
-// 没有这一栏的（6.4）名字格里有“设备也可”是 device，否则 desktop。分段后与名字个数对不上、一段里既有几个方法又有几条路径的，
-// 这一行的名字只算“文档里有”，四样不比（如 static.get），不误报。请求和响应的形状不比。
-// 代码侧：把 routes.ts 单独转译（ts.transpileModule）到 out/tmp/ 下再导入，取转出的 ROUTES。
-// 暂时对不上的登记在 open-items.json，条目多写一栏 "routes"：一个或一组 "<名字> <missing|method|path|permission>"；
-// 位置照常指向待办标记（check:placeholders 管）。登记了却已对上的要报，好删掉。
+// check:routes (11 Section 3.2): 08 Section 6 by route chart and packages/protocol/src/api/routes.ts It's...ROUTES By name, method, path, permission.
+// Document side: 08 The table in section 6 starts with "names, mosaics, methods and paths". The first inverted sign is the name; the "methods and paths" is the one-size-size-fits-all; the "sub-section" corresponds to the name;
+// "A little bit."PUT, DELETE `/x`"is a few ways to share a path,"POST `/a/b`,`/c`" is the same method, with the latter paragraph only having the last paragraph (replacing the last paragraph of the previous article);
+// Query string (? ) and full-angled not count paths. Permissions are accepted by the "Authentities" column.public Desktop desktop The device...device),
+// - No, no, no, no.device Or else desktop...and not the number of names, with several methods and paths in one paragraph,
+// This line is only "in the file" and it's not like that.static.get), do not miss out...the request and response are in no different shape.
+// Code side: Put routes.ts Separate translation (in %2)ts.transpileModule Present out/tmp/Imported and removed ROUTES.
+// The registration that's not right for the moment is in.open-items.json, write an extra column for the entry "routes": one or groups " < name <missing|method|path|permission>";
+// Position to-do tags as usual (check:placeholders I'm registered, but I'm in the right place, so I can delete it.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,7 +17,7 @@ import type { CheckContext, CheckDefinition, RawFinding } from './lib/report.js'
 import { main } from './lib/run.js';
 
 const RULE = 'check:routes';
-const DOC = 'docs/02-开发文档/08-本机服务接口与手机端.md';
+const DOC = 'docs/02-dev-docs/08-本机服务接口与手机端.md';
 const CODE = 'packages/protocol/src/api/routes.ts';
 const OPEN_ITEMS = 'tools/check/open-items.json';
 const METHOD = '(?:GET|HEAD|POST|PUT|PATCH|DELETE)';
@@ -52,7 +52,7 @@ function permissionOf(cell: string): string | undefined {
   return undefined;
 }
 
-// “方法与路径”一格展开成 (方法, 路径) 对；认不出返回 undefined。
+// Expand the "Methods and Paths" grid to "Methods, Paths"undefined.
 function pairsOf(cell: string): { method: string; path: string }[] | undefined {
   const pairs: { method: string; path: string }[] = [];
   for (const segment of cell.replace(/（[^（）]*）/g, '').split('；')) {
@@ -118,7 +118,7 @@ async function loadRoutes(ctx: CheckContext): Promise<unknown[] | { error: strin
     const routes = isLoose(loaded) ? loaded['ROUTES'] : undefined;
     return Array.isArray(routes) ? routes : { error: 'routes.ts 没有转出 ROUTES 数组' };
   } catch (error) {
-    // 预期失败：被查的 routes.ts 有语法错或导入时抛错，按问题报，不算检查自己出错。
+    // Expected failure: detected routes.ts If you have a grammatical error or an import error, you can report it as a problem, not check yourself.
     return { error: `导入 routes.ts 失败：${messageOf(error)}` };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

@@ -1,4 +1,4 @@
-// 附件条（07 第 5.6 节）：上传中不能发送，失败的一行标出来，去掉的不发出。
+// Annex Article (07 Section 5.6): Unsendable upload, failed line marked, unspattled.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement } from 'react';

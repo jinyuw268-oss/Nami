@@ -1,5 +1,5 @@
-// 开流之前的那几道（08 第 8.1 节、8.3 节第 7、8 步，5.3 节的条数上限）：游标、cursor_ahead、条数、会话结束就关、服务停止全关。
-// 过了 dispatch 的第 1 至 7 步才到这里；返回的是错误响应，或一条还没开始写的流（响应头由监听器先写）。
+// The tracks before the opening (08 Section 8.1, 8.3 Section 7, 8 Steps, the maximum number of articles in 5.3): the cursor, cursor_ahead Numbers, close the session, complete service.
+// Pass.dispatch 1 to 7 steps to get here; return is a wrong response, or a stream that has not yet started (the response head is first written by the listening device).
 import type { Clock, ConnContext, IdGenerator, Principal } from '@product/contracts';
 import { parseStreamAfter, STREAM_LIMITS, STREAM_PROTOCOL, type StreamId } from '@product/protocol';
 import type { DesktopAuth } from '../auth/desktop.js';
@@ -12,11 +12,11 @@ export interface StreamHubDeps {
   readonly host: GatewayHost;
   readonly auth: DesktopAuth;
   readonly ids: IdGenerator;
-  /** hello.projectionVersion：projection 包的版本。 */
+  /** hello.projectionVersion: projection The package version.*/
   readonly projectionVersion: string;
-  /** hello.warnings：启动时查数据目录权限得出（08 第 8.3 节第 1 步）。 */
+  /** hello.warnings: Checking data directories on startup to arrive (08 Section 8.3 step 1).*/
   readonly warnings: () => 'data_dir_permissions'[];
-  /** 08 第 8.5 节 stream.primeBytes，默认 0。 */
+  /** 08 Section 8.5 stream.primeBytes, Default.*/
   readonly primeBytes?: number;
 }
 
@@ -32,7 +32,7 @@ export interface OpenedStream {
   readonly streamId: StreamId;
   readonly headers: Readonly<Record<string, string>>;
   start(writer: FrameWriter): Promise<StreamEnd>;
-  /** 响应头没写成（连接先断了）时放掉占的名额。 */
+  /** The response head is not written.*/
   cancel(): void;
 }
 
@@ -79,7 +79,7 @@ export class StreamHub {
     };
   }
 
-  /** 服务停止：不再接新流，开着的全关（08 第 8.3 节第 8 步；宽限期由监听器管）。 */
+  /** Service stop: no new stream, full level on-line (08 Section 8.3 step 8; grace period is wired by listening device).*/
   stopAll(): void {
     this.#stopping = true;
     for (const slot of [...this.#slots]) {

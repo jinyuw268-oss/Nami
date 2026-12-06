@@ -1,4 +1,4 @@
-# 与 check:text 一致（11 第 3.2 节）：UTF-8、LF、末尾换行、行尾不留空白。
+# and check:text Convergence (11 § 3.2): UTF-8, LF, line break, line end without blank.
 root = true
 
 [*]
@@ -7,7 +7,7 @@ end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-# 检查脚本的样例故意含 CRLF、BOM、行尾空白，编辑器不要替它们改掉。
+# Checking scripts for samples is intentional.CRLF, BOM End blanks, editor don't change them.
 [tools/check/fixtures/**]
 charset = unset
 end_of_line = unset

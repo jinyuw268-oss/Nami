@@ -1,6 +1,6 @@
-// 设置页的最小版（07 第 11.1 节）：阶段 1 有“模型”（只在桌面会话里，ModelSettings）、“命令的沙箱”四项和“安全说明”。四项经 settings.set 发出（不做乐观更新），只对以后启动的命令生效
-// 现在生效的值取 WorldState.settings（B4 的 commandSandboxSettings，没改过的是默认值）：输入框没改过就是它，每项下面写“现在生效：…”。
-// 改过（改成空也算）的记一个标记，草稿是空的时候也不退回现在的值。
+// Sets the smallest version of the page (07 Section 11.1): Stage 1 has a "model" (only in desktop sessions, ModelSettings Four "order sandboxes" and "security statements".settings.set Issued (no optimistic updates), effective only for subsequent start-up
+// Values now valid WorldState.settings (B4 It's...commandSandboxSettings, the default value is unchanged: the input box is the one that is not changed, and each one says "now effective:..."
+// A mark that was changed, and the draft was empty and it did not return to its current value.
 import { commandSandboxSettings } from '@product/projection';
 import type { EpochMs, SettingsSetParams } from '@product/protocol';
 import { withDraft, type LocalUiState } from '../store/local.js';
@@ -22,7 +22,7 @@ const draftKey = (key: SandboxKey): string => `settings:${key}`;
 const savedKey = (key: SandboxKey): string => `settings:saved:${key}`;
 const touchedKey = (key: SandboxKey): string => `settings:touched:${key}`;
 
-/** 现在生效的值写成输入框的样子（路径一行一个，开关是 '1' 或 ''）；世界里没有设置这一块时是 undefined。 */
+/** The value now in effect is written as an input box (one in one row, switch '1 ' or ' '); this block is not set in the world undefined. */
 export function currentDraft(world: unknown, key: SandboxKey): string | undefined {
   if (!isWorldState(world)) return undefined;
   const now = commandSandboxSettings(world);
@@ -34,7 +34,7 @@ export function currentDraft(world: unknown, key: SandboxKey): string | undefine
   }
 }
 
-/** 输入框里的值：有草稿用草稿；改成了空的就是空；没改过用现在生效的值。 */
+/** Enter the values in the box: there's a draft; the empty is empty; the values that are now valid have not been changed.*/
 function effectiveDraft(local: LocalUiState, current: string | undefined, key: SandboxKey): string {
   const draft = local.drafts[draftKey(key)];
   if (draft !== undefined) return draft;
@@ -51,7 +51,7 @@ function currentText(kind: SandboxItemText['kind'], current: string): string {
   return paths.length === 0 ? T.currentEmpty : paths.join('、');
 }
 
-/** 一行一个路径：去掉首尾空白和空行，保留顺序。 */
+/** Line one path: remove the blanks and empty lines, keep the order.*/
 export function parsePathList(text: string): string[] {
   return text.split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== '');
 }
@@ -65,7 +65,7 @@ function paramsOf(key: SandboxKey, draft: string): SettingsSetParams {
   }
 }
 
-/** 保存一项：发 settings.set；成功记一笔“已保存”（改草稿时清掉）。 */
+/** Save one: settings.set; successfully recording a "saved" (cleaned out when redrafting).*/
 export async function saveSetting(store: UiStore<unknown>, key: SandboxKey): Promise<CommandOutcome> {
   const snapshot = store.getSnapshot();
   const draft = effectiveDraft(snapshot.local, currentDraft(snapshot.world, key), key);
@@ -100,7 +100,7 @@ function Item({ item }: { readonly item: SandboxItemText }) {
       )}
       {current === undefined ? null : <p className="c-settings__hint" data-test={TEST_IDS.settingsCurrent}>{`${T.current}${currentText(item.kind, current)}`}</p>}
       <div className="c-settings__actions">
-        <button type="button" data-test={TEST_IDS.settingsSave} disabled={status.busy || frozen} onClick={() => { void saveSetting(store, item.key); /* 不等：结果经 pending 和草稿显示在这一项旁边 */ }}>{status.busy ? T.saving : T.save}</button>
+        <button type="button" data-test={TEST_IDS.settingsSave} disabled={status.busy || frozen} onClick={() => { void saveSetting(store, item.key); /* Different: Results pending And the drafts are next to this one.*/ }}>{status.busy ? T.saving : T.save}</button>
         {saved && !status.busy && status.errorText === undefined ? <span className="c-settings__saved" data-test={TEST_IDS.settingsSaved}>{T.saved}</span> : null}
         {status.errorText === undefined ? null : <span className="c-settings__error" role="alert" data-test={TEST_IDS.settingsError}>{status.errorText}</span>}
       </div>

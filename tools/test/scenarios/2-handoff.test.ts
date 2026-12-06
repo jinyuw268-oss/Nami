@@ -1,4 +1,4 @@
-// 2-4 T3a：场景 2-handoff（12 第 5.5 节；04b 第 6.7 节）。甲→丙、乙/丙→主管；产出对上 artifact.recorded；I-26。
+// 2-4 T3a: scene 2-handoff (12 Section 5.5; 04b Section 6.7. Accr., B/C. Manager; output to top artifact.recorded; I-26.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

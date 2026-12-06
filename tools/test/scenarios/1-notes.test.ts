@@ -1,4 +1,4 @@
-// 场景 1-notes 端到端（12 第 4.5 节 1-1）：真的服务、真的做事循环，文件真的写进工作文件夹，记录过 replay-check verify。
+// Circumstances 1-notes End to End (12 Section 4.5 1-1): Really service, really do business, really write files in the work folder, recorded replay-check verify.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

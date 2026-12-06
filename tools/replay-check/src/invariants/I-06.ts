@@ -1,7 +1,7 @@
-// I-06 先确认后开工（01 第 10 节；04b 第 4 节、第 19 节第 2 条；11 第 6.2 节）：由方案项产生的任务（task.created 带 planId、planItemId），
-// 第一条 assignment.started 晚于对应的 plan.confirmed；对应的是按修订号第一次包含这一项的那次确认，修订新增的项不算更早那次。
-// 一版有哪些项取 plan.proposed、plan.revised 的 items（改后的全份）。开工时之前的确认里没有一次包含这一项，就是先开工后确认，或根本没确认。
-// 部分导出：看不到方案的 plan.proposed，就不知道各版有哪些项，这个方案的任务不查。
+// I-06 Confirm and start work (Section 10 of 01; 04b Section 4, Section 19, Article 2;11 Section 6.2: Mandates arising from programme (Section 19)task.created- Yeah.planId, planItemId),
+// Article I assignment.started Later than the corresponding one.plan.confirmed; the amendment is not the earlier one, as the revision number first included this item.
+// Which items are taken in the first edition?plan.proposed, plan.revised It's...items Not one confirmation before the start of work contains this item, either first, then, or at all.
+// Partially exported: no plan is visible plan.proposed I don't know what's in the editions, but the program's mission is not to be checked.
 import { isPlainObject, type EventEnvelope, type Seq } from '@product/protocol';
 import type { InvariantCheck } from '../../invariant.js';
 import type { Violation } from '../../verify-report.js';

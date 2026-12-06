@@ -1,15 +1,15 @@
-// 用量与费用（03 第 11.1、11.3 节）：usage.recorded、model.call_finished、provider.connection_tested 都要用。只由 ../model.ts 引用并转出。
+// Usage and costs (Section 11.1, 11.3): usage.recorded, model.call_finished, provider.connection_tested Use it all. Only by...model.ts Quote and transfer.
 import type { EpochMs } from '../../envelope.js';
 import { array, integer, named, object, oneOf, optional, refine, string, union, type Schema } from '../../schema.js';
 import { clockTime, epochMs, modelRef, type ModelRef } from '../shared.js';
 
 const count = integer({ min: 0 });
 
-/** 百万分之一货币单位，整数（03 第 11.3 节；01 第 7.5 节）。 */
+/** One millionth of currency units, integer (03 Sections 11.3; 01 Section 7.5).*/
 export type Micros = number;
 const micros = integer({ min: 0 });
 
-/** 统一的用量（03 第 11.1 节）：input ≥ cacheRead + cacheWrite、output ≥ reasoning 不成立时原样记录并加 anomaly，所以这里不查。 */
+/** Uniform usage (03 Section 11.1): input ≥ cacheRead + cacheWrite, output ≥ reasoning If not established, keep the same record and add anomaly So we don't check here.*/
 export interface Usage {
   input: number; output: number; cacheRead: number; cacheWrite: number; reasoning: number;
   cacheWriteLong?: number;
@@ -21,7 +21,7 @@ export const usage: Schema<Usage> = named('Usage', object({
   quality: oneOf(['reported', 'partial', 'missing']), anomalies: optional(array(string())),
 }));
 
-/** 价格来源（03 第 11.3 节）。 */
+/** Source of price (03 § 11.3). 5*/
 export interface PriceSourceRef { kind: 'catalog' | 'manual'; sourceId: string; version: string; fetchedAt?: EpochMs; enteredAt?: EpochMs; note?: string }
 const priceSourceFields = {
   kind: oneOf(['catalog', 'manual']), sourceId: string({ minLength: 1 }), version: string({ minLength: 1 }),
@@ -29,22 +29,22 @@ const priceSourceFields = {
 };
 export const priceSourceRef: Schema<PriceSourceRef> = named('PriceSourceRef', object(priceSourceFields));
 
-/** 一个模型的价格（03 第 11.3 节）；prices.setManual 的请求体是 { entries: PriceEntry[] }（08 第 6 节）。CostEstimate.lines.item 取 perMTok 的键。 */
+/** (iii) The price of a model (Section 11.3 of 03); prices.setManual Request body is {entries: PriceEntry[ ]}(08 §6 )CostEstimate.lines.item Remove perMTok The key.*/
 export interface PriceEntry {
   model: ModelRef | { catalogProvider: string; modelId: string };
   currency: string;                                  // 'USD'、'CNY'
-  perMTok: { input: Micros; output: Micros; cacheRead?: Micros; cacheWrite?: Micros; cacheWriteLong?: Micros; reasoning?: Micros };   // 每百万 token
-  tiers?: { aboveInputTokens: number; perMTok: Partial<PriceEntry['perMTok']> }[];   // 按这次调用的输入量整次换档
+  perMTok: { input: Micros; output: Micros; cacheRead?: Micros; cacheWrite?: Micros; cacheWriteLong?: Micros; reasoning?: Micros };   // Per million token
+  tiers?: { aboveInputTokens: number; perMTok: Partial<PriceEntry['perMTok']> }[];   // Reload the current call.
   timeOfDay?: PriceTimeOfDay;
   source: PriceSourceRef;
 }
 /**
- * 按时段的倍率（03 第 11.3 节）：
- * 1. weekdays：整数 1 至 7，1 = 周一 … 7 = 周日（ISO 8601，与 ScheduleSpec 一样），不空、不重复。
- * 2. utcOffset：固定偏移 ±HH:MM，-12:00 至 +14:00，不管夏令时；星期几和几点都按它算。
- * 3. from、to：24 小时制 HH:MM，时段是 [from, to)；from 为 00:00 至 23:59，to 为 00:01 至 24:00，from 必须早于 to，跨零点的拆成两条。
- * 4. 取倍率：按 model.call_started 的时间，照 windows 的先后取第一条星期和时刻都对上的 permille；都对不上用 basePermille。
- * 5. 两个千分比都是非负整数，1000 = 原价。
+ * Multiplication of the time period (03 § 11.3):
+ * 1. weekdays: Integers 1 to 7, 1 = Monday... 7 = Sunday (integer)ISO 8601, with ScheduleSpec Same) No empty, no repetition.
+ * 2. utcOffset: Fixed offset ±HH:MM From 12:00 to 14:00, no matter what summer time; the number of days and points of the week.
+ * 3. from, to: 24 hours HH:MM, the time period is [...]from, to); from From 00:00 to 23:59, to From 00:01 to 2400, from Must be before to Two pieces across the zero.
+ * 4. Multiplication rate: by model.call_started Time, picture.windows The first week and the moment are right.permille It's not working.basePermille.
+ * 5. Two parts are non-negative, 1000 = original price.
 */
 export interface PriceTimeOfDay { utcOffset: string; basePermille: number; windows: { weekdays: number[]; from: string; to: string; permille: number }[] }
 const nonEmpty = string({ minLength: 1 });
@@ -61,7 +61,7 @@ const priceWindow = refine(
   (window) => window.from < window.to,
 );
 export const priceTimeOfDay: Schema<PriceTimeOfDay> = named('PriceTimeOfDay', object({ utcOffset, basePermille: count, windows: array(priceWindow) }));
-// 时段的写法照 （03 第 11.3 节）；plugins/models 读目录文件、prices.setManual 收请求体都用这一份。
+// (iii) The time period is stated in the same manner (Section 11.3 of the present report); plugins/models Read the directory file, prices.setManual This is the one for the request.
 export const priceEntry: Schema<PriceEntry> = named('PriceEntry', object({
   model: union(modelRef, object({ catalogProvider: nonEmpty, modelId: nonEmpty })),
   currency: nonEmpty,
@@ -71,7 +71,7 @@ export const priceEntry: Schema<PriceEntry> = named('PriceEntry', object({
   source: priceSourceRef,
 }));
 
-/** 一次调用的费用估算（03 第 11.3 节）。lines[].item 是 PriceEntry['perMTok'] 的键。 */
+/** Cost estimates for one call (03 Section 11.3)lines[].item Yes.PriceEntry['perMTok'"" Keys.*/
 export interface CostEstimate {
   amountMicros: Micros; currency: string;
   priceRef: PriceSourceRef & { tier?: number; timePermille?: number };

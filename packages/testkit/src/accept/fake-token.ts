@@ -1,6 +1,6 @@
-// fakeProductToken()：验收和安全探针要“本产品格式的假令牌”（ST-1.8：ses_ 加 43 个字符）时用它生成，不把令牌写死在文件里
-// （写死会被 check:secrets 当成真令牌）。前缀和长度照 08 第 3.1 节与 secret-patterns.json；随机部分来自固定种子，
-// 同一个测试文件每次运行得到同一串，同一进程里依次不同。令牌只在内存里用，别打印进日志。
+// fakeProductToken (: receiving and inspection and safety probes require "a false token in this product format"ST-1.8: ses_When adding 43 characters) create it without writing the token in the file
+// "Write death will be check:secrets The prefix and length of the prefix is as real as the token.secret-patterns.json; randomly derived in part from fixed seeds,
+// The same test file is run in the same string each time, and the same process is different. The token is only used in memory, so do not print in the log.
 import { SeededRandom } from '../core/seeded.js';
 
 export type ProductTokenKind = 'ses' | 'lgc' | 'dvt';

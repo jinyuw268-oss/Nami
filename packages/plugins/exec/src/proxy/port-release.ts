@@ -1,5 +1,5 @@
-// 代理端口什么时候收回（06 第 4.3 节）：根任务结束收回它名下全部端口；这个 Agent 在这个根任务里最后一个委派结束，收回它自己的端口。
-// 装配处按 note() 的结果去调端口池。根任务只是停下（task.stopped）不收：任务还可能继续。
+// When will the proxy port be withdrawn (06 Section 4.3): Recover all ports under its name at the end of the root job; this Agent The last assignment in this mission is over, take back its own port.
+// The assembly area presses note () The result is to move to the port pool. The root mission is just to stop.task.stopped No: The mission may continue.
 import type { AgentId, AssignmentId, TaskId } from '@product/protocol';
 
 export interface PortEvent {

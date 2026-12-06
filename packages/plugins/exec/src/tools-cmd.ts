@@ -1,5 +1,5 @@
-// 第一层的命令工具：cmd_run、cmd_start、cmd_output、cmd_stop（06 第 3.3 节）。
-// 结果文字照 06 第 3.3、4.4、4.5 节：退出情况、用时、头尾输出、文件变化、拦截说明；残留进程被一并结束时加一句改用 cmd_start 的话。
+// Command tool for the first tier: cmd_run, cmd_start, cmd_output, cmd_stop (06 Section 3.3 )
+// Result text is as follows: Section 3.3, 4.4, 4.5: exit, when used, head-out, document change, intercept description; residual process is replaced by a sentence at the end of the combination cmd_start If you want.
 import { isAbsolute, join, relative } from 'node:path';
 import type { CommandRun, FsContext, Tool, ToolExecContext, ToolOutcome, ToolResultPart } from '@product/contracts';
 import { id, integer, object, optional, string, type FileEffect, type Infer, type ToolCallFacts } from '@product/protocol';
@@ -23,7 +23,7 @@ const REAPED_HINT = (count: number): string => `命令结束后还有 ${count} �
 const SIGNAL_HINT = '要结束你自己起的后台进程，用 cmd_stop。';
 const DENIED_VERB = { read: '读取', write: '写入', net: '联网访问', exec: '执行或发信号给' } as const;
 
-/** 用 curl、wget 下载后直接交给 shell 运行：给 05 的 downloadsFirst。 */
+/** Use curl, wget After download, give it to me directly.shell Run: for 05 downloadsFirst. */
 function downloadsFirst(commandLine: string): boolean {
   return /\b(curl|wget)\b[^|;&\n]*\|\s*(sudo\s+)?(env\s+\S+\s+)*(ba|z|da|k)?sh\b/.test(commandLine);
 }
@@ -43,7 +43,7 @@ function failed(error: unknown): ToolOutcome {
     const content: ToolResultPart[] = [text(error.message)];
     if (lost && error.output !== undefined) content.push({ kind: 'ref', blob: error.output, note: '失败前收到的输出' });
     return {
-      // 包装进程中途没了：命令可能已经运行、改过文件，没有快照可比，改动没法列全；别的失败都是没起来，什么都没做
+      // The packaging process is out of reach: the order may have been running, the file modified, the change could not be made without a snapshot; the other failures were nothing, nothing was done.
       ok: false, content, effectsComplete: !lost, error: { kind: error.code, message: error.message },
       ...(error.reaped === undefined || error.reaped === 0 ? {} : { reaped: error.reaped }),
       ...(error.leftovers === undefined || error.leftovers.length === 0 ? {} : { leftovers: [...error.leftovers] }),
@@ -61,7 +61,7 @@ function section(lines: string[], title: string, paths: string[], workspace: str
   lines.push(`${title} ${paths.length}：${shown.join('、')}${paths.length > 20 ? ' 等' : ''}`);
 }
 
-/** cmd_run 的结果文字（纯函数，便于测试）。 */
+/** cmd_run.*/
 export function formatCommandResult(input: { result: Finished; summary: HeadAndTail; workspace: string; cancelled: boolean }): string {
   const { result, summary, workspace } = input;
   const lines: string[] = [];
@@ -116,7 +116,7 @@ export function commandTools(deps: ToolDeps, fs: LocalFs): Tool[] {
       stdin: '写给命令标准输入的内容',
     }),
     category: 'cmd', layer: 'fs', readOnly: false, interrupt: 'abort',
-    // 工具管线的超时随 timeoutSec 走（06 第 3.3 节：timeoutSec 加 10 秒）；没给 timeoutSec 时按默认值；精确的超时由 startCommand 自己按 timeoutSec 管。
+    // Timeout for tool lines timeoutSec Go (06 Section 3.3: timeoutSec Add 10 seconds; not given timeoutSec;exact timeout by startCommand Press yourself.timeoutSec What?
     timeoutMs: (DEFAULT_TIMEOUT_SEC + 10) * 1000,
     timeoutFor: (args) => ((args.timeoutSec ?? DEFAULT_TIMEOUT_SEC) + 10) * 1000,
     validate: validateWith(runSchema),
@@ -210,7 +210,7 @@ async function runForeground(deps: ToolDeps, fs: LocalFs, args: Infer<typeof run
     for await (const chunk of run.output) ctx.emitOutput(chunk.stream, decoders[chunk.stream].decode(chunk.bytes, { stream: true }));
   })();
   const stopOnAbort = (): void => {
-    // 不等：停止的结果由 run.result 带回来，下面在等它
+    // Different: the result of the cessation is run.result Bring it back. We're waiting for it down there.
     void run.stop();
   };
   if (ctx.signal.aborted) stopOnAbort();
@@ -226,7 +226,7 @@ async function runForeground(deps: ToolDeps, fs: LocalFs, args: Infer<typeof run
       ...(result.networkHosts.length > 0 ? { netHosts: result.networkHosts } : {}),
       ...(result.exitCode === null ? {} : { exitCode: result.exitCode }),
       ...(sandboxDenied === undefined ? {} : { sandboxDenied }),
-      // 原样取自这次运行的结果，管线写进 tool.call_finished、tool.call_failed；为 0、为空时不写（04 第 5.7 节）
+      // The original is taken from the results of this operation and the pipe is written in.tool.call_finished, tool.call_failed;0, empty (04 Section 5.7)
       ...(result.reaped > 0 ? { reaped: result.reaped } : {}),
       ...(result.leftovers.length > 0 ? { leftovers: result.leftovers } : {}),
     };

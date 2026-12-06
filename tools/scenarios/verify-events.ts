@@ -1,5 +1,5 @@
-// 内存执行记录在 hold 放开、场景收尾之后跑整份 replay-check verify（P2-15）。
-// 计时和检查都在 tools/ 里；导出目录不带大块内容文件（01 第 9.3 节），I-18 对导出不要求文件在。
+// Memory execution record in hold Let go. We'll run the whole thing after the scene.replay-check verify (P2-15).
+// Time and inspection are in place.tools/; export directories without large content files (01 Section 9.3), I-18 No request for files for export in.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ export interface EventsVerify {
   readonly notes: readonly string[];
 }
 
-/** 把已经落盘的事件写成导出，按阶段 2 跑全部不变量。fail 和 not_checked 算没通过。 */
+/** Write down the events that have landed on the disk and run all the variables by stage 2.fail and not_checked It's not working.*/
 export async function verifyEvents(events: readonly EventEnvelope[], stage = 2): Promise<EventsVerify> {
   const dir = tempDir('verify-events');
   fs.mkdirSync(dir, { recursive: true });

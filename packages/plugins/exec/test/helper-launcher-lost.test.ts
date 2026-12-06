@@ -1,6 +1,6 @@
-// 包装进程中途没了（06b 第 6.4 节）：started.json 的四条读法，和没了以后核对进程号、启动时间再收孤儿。
-// 辅助程序用脚本替身：它读完启动说明、按剧本写运行目录里的文件、按剧本留下（或不留）一个自成进程组的孤儿，然后退出。不进真沙箱。
-// 等的都是状态（进程没了、结果出来了）；假时钟只用来推启动器里的宽限和排空。
+// The packaging process is gone.06b Section 6.4: started.json Four readings, and no later check-up process numbers, start-up time, then take in orphans.
+// The auxiliary program is backed by script: it reads the startup instructions, runs the files in the catalogue by script, leaves (or does not leave) an orphan in a self-contained process group, then exits. It does not enter the real sandbox.
+// All waiting is state (process is gone, results are out); fake clocks are used to push the width and drain in the starter.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,18 +13,18 @@ import { tempDir } from './support/fixtures.js';
 
 type Script = 'orphan-matching' | 'orphan-stale-start' | 'orphan-gone' | 'garbage-marker' | 'marker-and-result' | 'tmp-marker-only' | 'nothing';
 
-/** 这个进程号还活着吗（信号 0 只探测）。 */
+/** Is the process number still alive?*/
 function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;
   } catch {
-    // 预期失败：ESRCH，进程已经不在了
+    // Expected failure: ESRCH The process is gone.
     return false;
   }
 }
 
-/** now 是测试里假时钟此刻的时间：标记里的 startedAt 和启动器核对用的是同一个时钟，不碰真实的墙钟。 */
+/** now It's the time of the fake clock in the test: the mark.startedAt The same clock that checks with the trigger, without touching the real wall clock.*/
 function fakeHelper(dir: string, script: Script, now: number): string {
   const file = path.join(dir, 'fake-helper');
   const source = `#!${process.execPath}
@@ -83,12 +83,12 @@ function rig(script: Script, makeProbe?: (clock: FakeClock) => ProcessProbe): Ri
       subject: { kind: 'tool_call', toolCallId: 'tcl_1' as ToolCallId, agentId: 'agt_1' as AgentId },
     }),
     cleanup: () => {
-      // 只收自己起的：替身把孤儿的进程号写在 started.json 里
+      // Only self-generated: double-hatting the orphan's process number.started.json Lee.
       for (const pid of orphans) {
         try {
           process.kill(-pid, 'SIGKILL');
         } catch {
-          // 预期失败：已经被启动器收掉了
+          // Expected failure: already captured by the starter
           continue;
         }
       }
@@ -98,8 +98,8 @@ function rig(script: Script, makeProbe?: (clock: FakeClock) => ProcessProbe): Ri
 }
 
 /**
- * 等这个进程真的不在了。杀掉以后马上查，负载高时内核还没把它收掉，断言会误报“还在”。
- * 按状态等；墙上时间的上限只是防卡死。
+ * When this process is gone, we'll find out when the load is high and the core hasn't taken it off, and we'll be wrongly told "is still there."
+ * By status, etc.; the limit on the wall time is just a stop card.
 */
 async function untilGone(pid: number): Promise<void> {
   const deadline = process.hrtime.bigint() + 30_000_000_000n;
@@ -109,7 +109,7 @@ async function untilGone(pid: number): Promise<void> {
   }
 }
 
-/** 一直推假时钟直到这件事做完（启动器里的排空和收组等待靠时钟）；按状态收尾，不按时间。 */
+/** Pushing the clock until it's done (detonating and grouping in the starter waiting for clocks); ending in state, not time.*/
 async function advancing<T>(clock: FakeClock, work: Promise<T>): Promise<T> {
   let done = false;
   const guarded = work.finally(() => { done = true; });

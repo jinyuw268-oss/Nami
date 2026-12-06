@@ -1,9 +1,9 @@
-// 开发和测试时的依据检查（01 第 7.4 节最后一条，不变量 I-04）：推算器每处理一条事件，值变了的 Tracked 字段，依据里必须有这条事件。
-// 只比较 Tracked 的值，不往值里找；没变的子树是同一个引用，直接跳过。
+// Basis check when developing and testing (01 Section 7.4, last article, no variables I-04: The value of the calculator changes every event it handles Tracked Fields, the basis must be this event.
+// Only compare Tracked The value, not the value; the unchanged subtree is the same reference, skipping directly.
 import { childPath, isPlainObject, type Seq } from '@product/protocol';
 import { isTracked } from './tracked.js';
 
-/** 前后两份状态里，新出现或值变了、依据里却没有第 seq 条的 Tracked 字段的路径；没有就是空数组。 */
+/** In the first two states, new or changed values, and there's no one else in the base.seq The strip.Tracked Path to field; no empty array.*/
 export function basisViolations(before: unknown, after: unknown, seq: Seq): string[] {
   const found: string[] = [];
   walk(before, after, seq, '', found);
@@ -28,7 +28,7 @@ function walk(before: unknown, after: unknown, seq: Seq, at: string, found: stri
   for (const key of Object.keys(after).sort()) walk(previous[key], after[key], seq, childPath(at, key), found);
 }
 
-/** 结构相等：普通对象（键的集合相同，与顺序无关）、数组（按顺序）、原始值；NaN 等于 NaN。 */
+/** Structure equal: normal objects (same collection of keys, unrelated to order), arrays (in order), original values; NaN Equal NaN. */
 export function sameValue(a: unknown, b: unknown): boolean {
   if (a === b || (Number.isNaN(a) && Number.isNaN(b))) return true;
   if (Array.isArray(a) && Array.isArray(b)) {
@@ -42,7 +42,7 @@ export function sameValue(a: unknown, b: unknown): boolean {
   return keys.length === others.length && keys.every((key, i) => key === others[i] && sameValue(a[key], b[key]));
 }
 
-/** 冻住普通对象和数组的每一层，推算规则原地修改上一份状态时立刻抛错。已冻结的不再进去：经这里冻结的子树本来就整棵冻住了。 */
+/** Freeze every layer of the normal object and array, and then reverse the rule as soon as the last state is changed. The frozen one does not go in: the frozen tree is frozen.*/
 export function deepFreeze<T>(value: T): T {
   if (Object.isFrozen(value)) return value;
   if (isPlainObject(value)) {

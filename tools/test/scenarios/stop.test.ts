@@ -1,6 +1,6 @@
-// 停止（04b 第 10.3 节；01 第 4 节）：等批准、等回答、模型正在输出、工具正在运行这四种时候用户点“停止”，
-// 都要在有限步内停下：委派取消、根任务结束，挂着的审批以 aborted 结束、提问作废、进行中的调用写了结束事件，之后没有新的调用。
-// 暂停（04b 第 10 节）等批准时同样要在有限步内停在两步之间：审批以 aborted（paused）结束，任务不结束。
+// Stop (04b Section 10.3; 01 Section 4: Wait for approval, wait for answer, the model is being exported, the tool is running the user point "stop" at these four times,
+// We're gonna stop at a limited pace: de-commission, end of root, end of the process.aborted End of story, question aborted, ongoing call written to end incident, no new call.
+// Pause (04b The same applies to approvals within a limited range of two steps: aborted (paused End of the mission.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -15,11 +15,11 @@ import { isEvent, Scenario, USER } from '../../scenarios/harness.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 
-/** 推着假时钟等 p 落定；推不动（有限步内不落定）就让测试失败，而不是挂住。 */
+/** Pushing a fake clock and waiting.p Set; push (in a limited step) and let the test fail, not hang.*/
 async function settles(s: Scenario, p: Promise<unknown>, what: string): Promise<void> {
   let done = false;
   let failure: unknown;
-  // 不在这里等：p 要靠推假时钟才落定，结果经 done、failure 带出来。
+  // Not here to wait: p It's only a time-out. It's a time-out.done, failure Bring it out.
   void p.then(() => { done = true; }, (error: unknown) => { done = true; failure = error; });
   await s.until(() => done, { virtualMs: 120_000, realMs: 20_000 }).catch((error: unknown) => {
     throw new Error(`${what}在有限步内没有结束：${error instanceof Error ? error.message : String(error)}`);
@@ -27,7 +27,7 @@ async function settles(s: Scenario, p: Promise<unknown>, what: string): Promise<
   if (failure !== undefined) throw failure;
 }
 
-/** 本机服务关得掉（真实时间 10 秒内）。 */
+/** This service can be shut down.*/
 async function closes(s: Scenario): Promise<void> {
   const stop = s.stop();
   const timer = realSleep(10_000).then(() => 'timeout' as const);

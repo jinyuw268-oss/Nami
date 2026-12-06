@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SECRET_PATTERNS } from '@product/protocol';
 import { fakeSecret } from '../../src/core/fake-secret.js';
 
-// 前缀拆开写：源码里不出现一整个像假密钥的串（CR-14）。
+// Prefix open: no whole string of fake keys in the source code (CR-14).
 const PREFIX = 'FAKE' + '-';
 
 test('[CR-14] fakeSecret：带假密钥前缀，整串都被 secret-patterns.json 的 fake-secret 一条命中', () => {

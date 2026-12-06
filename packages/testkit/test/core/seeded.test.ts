@@ -44,7 +44,7 @@ test('[CR-08] SeededIds：标识合乎 01 第 2.1 节的格式，同种子同时
   assert.notEqual(a[0], a[2]);
 });
 
-// 01 第 2.1 节：前缀_ 之后的 10 位是毫秒时间（Crockford Base32，大端）。
+// 01 Section 2.1: Prefix_10 bits of millisecond time after that Crockford Base32- Big end.
 function timeOf(value: string): number {
   const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   return [...value.slice(value.indexOf('_') + 1, value.indexOf('_') + 11)].reduce((acc, ch) => acc * 32 + alphabet.indexOf(ch), 0);

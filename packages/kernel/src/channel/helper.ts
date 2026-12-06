@@ -1,20 +1,20 @@
-// 路线 A′ 的辅助程序启动转发（08 第 9.2 节 start_helper ↔ helper_started；06b 第 2.2 节）。
-// 授权实验 X0-02 有结论之前，外壳对 start_helper 一律回 ok:false、error 为 “unsupported”，这里把它认成 unsupported，
-// 和真的启动失败（failed）分开；真正的启动由外壳做，这里只负责发请求、按序号收结果。
-// 口令（secret）是一次性密钥：只写进管道，不记日志，也不放进任何结果或报告。
+// Route A"Auxiliary process initiated for forwarding" (08 § 9.2)start_helper ↔ helper_started; 06b Section 2.2.
+// Authorisation of experiments X0-02 Before we conclude, the shell is right.start_helper All right, all right.ok:false, error" as "unsupported"Here, you'll recognize it as unsupported,
+// And really startup failed.failed Separate; real start is done by the shell, and only requests are sent here, and results are received by serial number.
+// Password (Class)secret) is a one-time key: write in the conduit, not log, and do not put any results or reports.
 import { HELPER_UNSUPPORTED_ERROR, type RunMode, type ServiceToShell, type ShellToService } from '@product/protocol';
 
 export type HelperOutcome =
   | { kind: 'started'; pid?: number }
-  | { kind: 'unsupported' }                    // 外壳明说不支持（授权实验未结论）
-  | { kind: 'failed'; error: string }          // 外壳试了没起来；error 是外壳给的原因码
-  | { kind: 'unavailable' };                   // 没有外壳可问：单独运行、输入已关闭
+  | { kind: 'unsupported' }                    // The shell is clearly not supported (the authorized experiment is inconclusive)
+  | { kind: 'failed'; error: string }          // - Has the shell tried or not?error It's the shell code.
+  | { kind: 'unavailable' };                   // No shell to ask: run alone, input closed
 
 export type HelperStarted = Extract<ShellToService, { type: 'helper_started' }>;
 
 export interface HelperRequestsOptions {
   mode: RunMode;
-  /** 写一条管道消息（标准输出）；只在桌面模式用。 */
+  /** Write a conduit message (standard output); only in desktop mode.*/
   send(message: ServiceToShell): void;
 }
 
@@ -41,7 +41,7 @@ export class HelperRequests {
     return outcome;
   }
 
-  /** 外壳回的结果；序号不认识（已结束、编造的）返回 false。 */
+  /** Results of shell return; serial number unknown (over, made up) returns false. */
   onHelperStarted(message: HelperStarted): boolean {
     const resolve = this.#pending.get(message.id);
     if (resolve === undefined) return false;
@@ -52,12 +52,12 @@ export class HelperRequests {
     return true;
   }
 
-  /** 这个序号发出过请求、现在已经结束：外壳迟到或重复的回话，不是编造的。 */
+  /** This serial number has been requested and is now over: the response to the late or repeated shell is not made up.*/
   isLate(id: number): boolean {
     return Number.isInteger(id) && id >= 1 && id <= this.#seq && !this.#pending.has(id);
   }
 
-  /** 输入关了（外壳不在了）：等着的按不可用结束，之后都不可用。 */
+  /** Input off: Waiting for the end of the press, not after.*/
   inputClosed(): void {
     this.#closed = true;
     for (const resolve of this.#pending.values()) resolve({ kind: 'unavailable' });

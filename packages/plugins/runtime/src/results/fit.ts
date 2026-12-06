@@ -1,19 +1,19 @@
-// 工具结果放进上下文的那一部分（04 第 4.4 节）。完整结果由管线存成大块内容（tool.call_finished.result），这里只管截取。
+// The part of the tool that is placed in the context (04 Section 4.4). The complete result is stored in large sections by a pipe (04 Section 4.4).tool.call_finished.result This is just the intercept.
 import type { ToolCallId } from '@product/protocol';
 import { utf8Bytes } from '../digest.js';
 import { boundaryAtOrAfter, boundaryAtOrBefore, decode } from './utf8.js';
 
 const KB = 1024;
 
-/** 04 第 3.7 节的默认值。 */
+/** 04 Default value for Section 3.7.*/
 export interface ResultLimits {
-  /** 不超过它原样放进来。 */
+  /** It's not going to be in there as it is.*/
   inline: number;
   head: number;
   tail: number;
-  /** 同一批合计超过它时按比例再压缩。 */
+  /** The same group is then scaled back when it is exceeded.*/
   batch: number;
-  /** 按比例压缩时每个至少保留这么多。 */
+  /** At least that's how much each is kept when the scale is down.*/
   minEach: number;
 }
 
@@ -36,7 +36,7 @@ export function fitToolResult(text: string, toolCallId: ToolCallId | string, lim
   return bytes.length <= limits.inline ? text : truncate(bytes, toolCallId, limits.head, limits.tail);
 }
 
-/** 按原顺序返回同一批每个调用放进上下文的文字。按比例压缩时开头与结尾仍按 3:1 分，都从完整结果里取。 */
+/** Returns the same text in the same order, each call to the context. The beginning and end of the scaling is still 3:1 minutes, taken from the complete result.*/
 export function fitBatch(items: readonly { toolCallId: ToolCallId | string; text: string }[], limits: ResultLimits = RESULT_LIMITS): string[] {
   const fitted = items.map((item) => fitToolResult(item.text, item.toolCallId, limits));
   const sizes = fitted.map((f) => utf8Bytes(f).length);

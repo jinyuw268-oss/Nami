@@ -1,6 +1,6 @@
-// 内置插件 builtin.gateway（02 第 5.1 节；08 第 1.2 节）：把 createGateway 装进 gateway 位置。
-// head、subscribe 取执行记录，会话事件写进执行记录；command、query 和组件报告由装配根给（各领域怎么接归装配根）。
-// start 只建对象；开始监听由装配根在全部 ready 之后调 LocalApi.start（02 第 7.2 节末步，08 第 9.1 节第 3 步）。
+// Inline Plugins builtin.gateway (02 Section 5.1; 08 Section 1.2): createGateway Load gateway Location.
+// head, subscribe (a) Take an execution record and enter a session event into the execution record; command, query And the component reports are given from assembly roots (how are the various fields integrated into assembly roots).
+// start Only create objects; start listening by assembly rooting in all ready Later.LocalApi.start (02 Section 7.2, end of step 08 Section 9.1, step 3)
 import type { BuiltinPlugin, Clock, GatewayHost, IdGenerator, Journal, LocalApi, Logger, SecretRedactor } from '@product/contracts';
 import type { ComponentsReport, JsonValue } from '@product/protocol';
 import type { DeviceTokens } from './auth/desktop.js';
@@ -11,25 +11,25 @@ export interface GatewayPluginOptions {
   readonly version: string;
   readonly projectionVersion: string;
   readonly port?: number;
-  /** 页面目录，启动参数 --ui-dir（08 第 9.3 节）。 */
+  /** Page directory, start parameters --ui-dir (08 I'm sorry 9.3 Section). */
   readonly uiDir?: string;
-  /** 内核按实际装配算出的组件报告（02 第 9.2 节），hello 带出。 */
+  /** (b) the kernel ' s component report based on actual assembly (02 § 9.2), hello Bring it out.*/
   components(): ComponentsReport;
   readonly query: GatewayHost['query'];
   readonly command: GatewayHost['command'];
-  /** 设备令牌要等配对（阶段 7）；缺省一律无效。 */
+  /** Device tokens are matched (phase 7); default is not valid.*/
   readonly devices?: DeviceTokens;
   readonly warnings?: () => 'data_dir_permissions'[];
 }
 
-/** 插件上下文里本机接口用到的几样；journal 是盖好本插件章的那一面（PluginContext.slot('journal')）。 */
+/** (a) The types of interfaces used in the context of the plugin; journal The one with the right box.PluginContext.slot ('journal')). */
 export interface GatewayContext {
   readonly journal: Pick<Journal, 'append' | 'head' | 'subscribe' | 'blobs'>;
   readonly clock: Clock;
   readonly ids: IdGenerator;
   readonly secureRandom: SecureRandom;
   readonly log: Logger;
-  /** 密钥库位置（ctx.slot('secrets')）；给了才查你写的文字（08 第 1.1 节第 8 步）。插件的 requires 里要有 secrets。 */
+  /** Key Library Location (Pilot)ctx.slot ('secrets' ') ') ') '), 'that you were asked to check the text. 'Plugin requires- Yes, sir.secrets. */
   readonly secrets?: Pick<SecretRedactor, 'check'>;
 }
 
@@ -46,7 +46,7 @@ export function gatewayFromContext(cx: GatewayContext, opts: GatewayPluginOption
   return createGateway({
     clock: cx.clock, ids: cx.ids, secureRandom: cx.secureRandom, host, log: cx.log, projectionVersion: opts.projectionVersion,
     record: {
-      // void：会话事件不挡请求；写不进去时执行记录自己按写入失败即停处理（01 第 6.5 节），这里只记一行。
+      // void: Session events do not block requests; execution of the record when not included is suspended if the writing fails (01 Section 6.5), only one line is recorded here.
       record: (draft) => { void cx.journal.append([draft]).catch((error: unknown) => { cx.log.error('会话事件没写进执行记录', { type: draft.type, message: messageOf(error) }); }); },
     },
     settings: { append: (drafts) => cx.journal.append(drafts) },

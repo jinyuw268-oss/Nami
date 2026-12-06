@@ -1,6 +1,6 @@
-// 启动时核对事实库（01 第 9.1 节第 1 步、第 6.3 节）：只读打开，三个触发器都在、最后 1000 条的哈希链接得上。任何一项不通过就
-// 拒绝启动，问题原样交给调用方告诉你，这里不修。装配漂移（02 第 7.4 节）归内核。全量校验归 replay-check 的 I-01。
-// 调用方（B2 的启动流程）先用 SqliteJournalStore.open 建出事实文件，再调这里。
+// Check the fact base on startup (01 Section 9.1 step 1, Section 6.3): read-only open, all three triggers are, finally, 1,000 Hash links. Either does not pass, and then
+// Refuse to start, and the problem is referred to the caller to tell you that there is no repair, assembly drifting (02 Section 7.4) to the core. Full verification.replay-check It's...I-01.
+// Caller (%1)B2- The start process. - Use it first.SqliteJournalStore.open Build the facts and then change here.
 import type { Seq } from '@product/protocol';
 import { verifyChain } from '../chain.js';
 import { openFactsReader, type FactsReader } from '../store/reader.js';
@@ -37,7 +37,7 @@ export function checkFactsAtStartup(dataDir: string, opts: { window?: number } =
   try {
     reader = openFactsReader(dataDir);
   } catch (error) {
-    // 预期失败：没有事实文件。报给调用方，不当作程序错误。
+    // Expected failure: no factual documents. Caller reported, not as a procedural error.
     if (!(error instanceof Error)) throw error;
     return { ok: false, problems: [error.message] };
   }

@@ -1,6 +1,6 @@
-// 默认 Agent（名字“助手”与整套做法暂定）：在职的 Agent 一个都没有时，就绪时由系统写一条 agent.created
-// modelRef 为 null 即跟随默认模型，建分派时取 agent.modelRef ?? 当前默认模型（04b 第 1.1 节）。
-// 形象（04 第 2.2 节，09 第 4 节第 8 条）：avatarRef 永远是实际要显示的那一个；跟随默认模型、没钉形象的，默认模型变了由这里换。
+// Default Agent (name "assist" and "set of practices"): In-service Agent When none of them are ready, write one by the system.agent.created
+// modelRef Yes null This is the default model that follows, which is taken when assigned agent.modelRef♪ Current Default Model (04b Section 1.1.
+// Image (04 Section 2.2, 09 Section 4 Article 8): avatarRef It's always the one that's actually going to show; following the default model, without a nailing image, the default model is changed here.
 import type { ModelSummary } from '@product/contracts';
 import type { AgentId, EventDraft, ModelRef, PackId, ProviderConfiguredData } from '@product/protocol';
 import type { Ctx } from './core.js';
@@ -14,7 +14,7 @@ const LOCAL: PackId = 'builtin.local';
 const sameModel = (a: ModelRef, b: ModelRef): boolean => a.providerId === b.providerId && a.modelId === b.modelId;
 const inService = (world: World): World['agents'][string][] => Object.values(world.agents).filter((a) => !a.archived);
 
-/** 在职的、origin 为 default 的那个（界面“默认选中”的也是它）。 */
+/** In-service, origin Yes default The one that's on the interface.*/
 export function defaultAgentOf(world: World): AgentId | null {
   return inService(world).find((a) => a.spec.value.origin === 'default')?.spec.value.agentId ?? null;
 }
@@ -31,9 +31,9 @@ export function defaultAgentDraft(agentId: AgentId, avatarRef: PackId): EventDra
 }
 
 /**
- * 这次分派实际用的模型。用到默认模型时照 03 第 8.7 节先查：没设、或 models 里它不是 ready，就拒绝，不写任何事件。
- * domain 是 default_model_not_set / default_model_unavailable（本机接口回 409 的码）；用不了的原因在 problems，current 也带一份。
- * problems 只有 no_credentials 时，message 用 03 第 6.1 节的「未配置密钥」（07 第 11.1 节）；别的组合仍是「默认模型现在用不了」。在这里抛出，请求不发出。
+ * This assignment of the actual model... when the default model is used, check first: no, or models It's not.ready No, no, no, no, no, no.
+ * domain Yes.default_model_not_set / default_model_unavailable (Box interface back to code 409); the reason it's not working is problems, current Bring one too.
+ * problems Just...no_credentials The blog is also available.message Use Section 6.1 of 03 "Unallocated Key" (07 Section 11.1); the other combination is still "Default Model Not Used." Throws it out here, requests not sent.
 */
 export function modelFor(world: World, ref: ModelRef | null, models: (() => readonly ModelSummary[]) | undefined): ModelRef {
   if (ref !== null) return ref;
@@ -49,7 +49,7 @@ export function modelFor(world: World, ref: ModelRef | null, models: (() => read
   return model;
 }
 
-/** 服务商最新的配置（provider.configured 每次是完整快照），取 defaultAvatar 和 kind。 */
+/** Service provider 's latest configuration (%2)provider.configured Every time it's a complete snapshot, take it.defaultAvatar and kind. */
 export async function providerConfigs(ctx: Ctx): Promise<Map<string, ProviderConfiguredData>> {
   const out = new Map<string, ProviderConfiguredData>();
   for await (const e of ctx.deps.journal.read({ types: ['provider.configured'] })) {
@@ -59,14 +59,14 @@ export async function providerConfigs(ctx: Ctx): Promise<Map<string, ProviderCon
   return out;
 }
 
-/** 按服务商的 defaultAvatar；没有对应立绘的本地模型用“本地模型”，云服务和自定义接口用“其他模型”；还没设默认模型用“其他模型”。 */
+/** By service provider defaultAvatar; no local model for stand-by drawings, cloud service and custom interfaces, other models; no default model, other models.*/
 export function avatarFor(model: ModelRef | null, configs: ReadonlyMap<string, ProviderConfiguredData>): PackId {
   if (model === null) return OTHER;
   const config = configs.get(model.providerId);
   return config?.defaultAvatar ?? (config?.kind === 'local' ? LOCAL : OTHER);
 }
 
-/** 跟随默认模型、没钉形象、形象和当前默认模型的不一致的，各补一条系统发起的 agent.updated。 */
+/** Following default models, uncruised images, images and current default models, each system is initiated agent.updated. */
 export async function avatarDrafts(ctx: Ctx): Promise<EventDraft[]> {
   const world = ctx.world();
   const want = avatarFor(world.defaultModel.value, await providerConfigs(ctx));

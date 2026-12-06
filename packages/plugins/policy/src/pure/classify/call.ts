@@ -1,5 +1,5 @@
-// 判定输入的四种主体 → 若干个 Found（05 第 4.2 节第 1 步）：工具调用按 3.4 至 3.7、第 10 节，派发前复核按 4.4，拦截按 9.1，首次连接按 3.7。
-// 一个也归不出时用工具的基本类别。
+// Determines the four mains entered.Found (05 Section 4.2 step 1: Tool call is 3.4 to 3.7, section 10, pre-issuance review is 4.4, intercept is 9.1 and first connection is 3.7.
+// A basic category that doesn't fit in the time tools.
 import type { ActionCategory, ClassifiedAction, DeclaredEffect, Recognition, ToolCallFacts } from '@product/protocol';
 import type { DispatchSignals, Interception } from '@product/contracts';
 import { PROGRAM_EXTENSIONS } from '../data.js';
@@ -20,7 +20,7 @@ const act = (category: ActionCategory, target: ClassifiedAction['target'], recog
   ({ category, target, recognizedBy, evidence: [evidence] });
 const base = (call: Call): Found => ({ action: act(call.baseCategory, { kind: 'none' }, 'fact', `工具 ${call.tool} 的基本类别`), ...(call.facts.layer === undefined ? {} : { layer: call.facts.layer }) });
 
-// 文件工具（3.4）：每个路径按访问方式归类，凭据文件和配置位置的写入另叠加
+// File tool (3.4): Each path is classified according to access mode, with the writing of the documented file and the configuration position superseded
 function files(facts: ToolCallFacts, at: CallContext): Found[] {
   const out: Found[] = [];
   const layer = facts.layer ?? 'fs';
@@ -51,7 +51,7 @@ function files(facts: ToolCallFacts, at: CallContext): Found[] {
   return out;
 }
 
-// request_permission（7.3）：申请的内容来自 ToolCallFacts.permission；桌面软件归 desktop_app，任何档位先问
+// request_permission (7.3): The application is based on ToolCallFacts.permission; desktop software returned desktop_app Any slots first.
 function permission(facts: ToolCallFacts, at: CallContext): Found[] {
   const change = facts.permission;
   if (change === undefined) return [];
@@ -73,7 +73,7 @@ function permission(facts: ToolCallFacts, at: CallContext): Found[] {
   }
 }
 
-/** 一次工具调用（开始前，或派发前复核时的那次调用）。 */
+/** A tool call (before start or at pre-referral).*/
 export function classifyCall(call: Call, at: CallContext, signals?: DispatchSignals): Found[] {
   const { facts } = call;
   if (call.providerTrust !== undefined && call.providerTrust !== 'builtin') {
@@ -106,10 +106,10 @@ export function classifyCall(call: Call, at: CallContext, signals?: DispatchSign
   return found.length > 0 ? found : [base(call)];
 }
 
-/** 06 报来的拦截（9.1）；call 是拦下的那次工具调用，求命令键用。 */
+/** 06 Reported interception (9.1); call It's the tool that was stopped calling, asking for the command key.*/
 /**
- * 沙箱拦下的读命中了“沙箱里不能读的位置”（设置 exec.denyRead）的哪一条：执行比对后填在 sandbox.denied 的 denyReadEntry，
- * 照用户写的原样。只有读会带；事实栏的值就是这一条，不另写说明句。
+ * The readout stopped the sandbox and got "where it can't be read."exec.denyRead Which article: the execution match is filled in sandbox.denied It's...denyReadEntry,
+ * As the user wrote. Read only the tape; the value of the fact column is this one, without a separate statement.
 */
 export function denyReadEntryOf(record: Interception): string | undefined {
   if (record.kind !== 'sandbox' || record.denial.op !== 'read') return undefined;

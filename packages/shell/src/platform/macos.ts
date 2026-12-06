@@ -1,14 +1,14 @@
-// macOS 才有的外壳行为：点程序坞里的图标时 Electron 发 `app` 的 `activate` 事件（只在 macOS 有
-// 官方文档 https://www.electronjs.org/docs/latest/api/app#event-activate-macos）。
-// 系统相关的代码集中写在 platform/ 这一个目录里，外壳其余部分不出现这个事件名；
-// tools/check/electron-platform-apis.json 登记了 activate，check:platform 对字符串事件名的检查放行时，这里是唯一该被点名的文件。
-// 不碰 electron：入口把 app 传进来，测试用替身。
+// macOS Only when you're in a shell: when you point the icon in a programyard.Electron Let's go.`app`It's...`activate`Event (only)macOS Yes.
+// Official documents https://www.electronjs.org/docs/latest/api/app#event-activate-macos).
+// The system-related code is in the middle of the list.platform/In this catalogue, the rest of the shell does not appear to have the name of the event;
+// tools/check/electron-platform-apis.json It's registered.activate, check:platform When checking string event names, this is the only file to be named.
+// No, I don't.electron: The entrance to the app Pass it in. Test double.
 
 export interface ActivationSource {
   on(event: 'activate', listener: () => void): unknown;
 }
 
-/** 点程序坞图标：有窗口提到前面，没有就新开一个（由 onActivate 决定）。 */
+/** PointBook Icon: There are windows that refer to the front and no new one (by onActivate Decision*/
 export function registerMacosActivation(source: ActivationSource, onActivate: () => void): void {
   source.on('activate', onActivate);
 }

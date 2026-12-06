@@ -1,5 +1,5 @@
-// 规范化 JSON（01 第 6.3 节“哈希链的算法”；RFC 8785 的做法）。前三条照搬 B 线 journal 的 chain.test.ts（a447be9）
-// 实现挪进 protocol 后 journal、内核（assemblyHash）、运行时（argsHash）共用这一份。
+// Normative JSON (01) Section 6.3 "Alternation of the Hashi chain"; RFC (As used in 8785)B Line journal It's...chain.test.ts (a447be9)
+// Realise the Move protocol Back journal kernel ()assemblyHash), run-time (argsHash We'll share this.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { canonicalJson, json, parseJson } from '../src/index.js';
@@ -13,7 +13,7 @@ function canonical(value: unknown): string {
 
 test('[I-01] 规范化 JSON：键按 UTF-16 码元升序、不留空白、数组保持顺序', () => {
   assert.equal(canonical({ b: 1, a: [3, 'x', { d: null, c: true }] }), '{"a":[3,"x",{"c":true,"d":null}],"b":1}');
-  // RFC 8785 第 3.2.3 节的排序例子：代理对 \ud83d 排在 \ufb33 之前（按码点排就反了）。
+  // RFC 8785 Examples of sorting of section 3.2.3: proxy pair \ud83d Line up \ufb33 Before that.
   const keys = ['\u20ac', '\r', '\ufb33', '1', '\ud83d\ude00', '\u0080', '\u00f6'];
   const order = ['\r', '1', '\u0080', '\u00f6', '\u20ac', '\ud83d\ude00', '\ufb33'];
   const expected = `{${order.map((k) => `${JSON.stringify(k)}:0`).join(',')}}`;
@@ -39,7 +39,7 @@ test('[I-01] 规范化 JSON：字符串不做 Unicode 规范化，NFC 与 NFD �
   assert.notEqual(canonical({ k: nfc }), canonical({ k: nfd }));
 });
 
-// 随机对象按反过来的键序重建：键序不同、内容相同。
+// Random object recreates in reverse type: different sequences, same content.
 function reversedKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(reversedKeys);
   if (typeof value === 'object' && value !== null) {

@@ -1,4 +1,4 @@
-// 详情栏（07 第 4、7 节）：没有选中时写固定的一句；选中 Agent 时写岗位、模型、状态和经手的任务。依据面板打开时盖住详情（9.1）。立绘从阶段 3 起。
+// Details bar (07 Section 4,7): no fixed sentence to be selected; selected Agent Time-writing jobs, models, state and handling tasks. Detailed information is covered when panel is open (9.1). Painting starts at phase 3.
 import type { EpochMs, TextField } from '@product/protocol';
 import { useStoreSelector } from '../store/react.js';
 import { isWorldState } from '../store/select/approvals.js';

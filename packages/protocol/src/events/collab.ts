@@ -1,5 +1,5 @@
-// plan、task、assignment、artifact、handoff、message 六个领域的事件（01 第 3.4 节；完整数据归 04b 第 2、16 节）。
-// 按领域分在 collab/ 下（引用只往一个方向：plan、assignment → common；task → assignment；exchange → common；和别的领域共用的取 shared.ts），这里合成并转出。
+// plan, task, assignment, artifact, handoff, message Events in six areas (01 Section 3.4; complete data breakdown)04b Section 2, 16)
+// By field collab/Down (reference only one direction: plan, assignment → common; task → assignment; exchange → common;and other fields shared shared.ts)..and it's synthesized and turned out.
 import type { EventTypeSpec } from '../catalog.js';
 import { ASSIGNMENT_EVENTS, type AssignmentEventData } from './collab/assignment.js';
 import { EXCHANGE_EVENTS, type ExchangeEventData } from './collab/exchange.js';
@@ -31,7 +31,7 @@ export {
 
 export interface CollabEventData extends PlanEventData, TaskEventData, AssignmentEventData, ExchangeEventData {}
 
-/** 与一次 defineEvents 的结果一样按类型名排序。 */
+/** With one defineEvents The results are sorted by type.*/
 export const COLLAB_EVENTS: readonly EventTypeSpec[] = Object.freeze(
   [...PLAN_EVENTS, ...TASK_EVENTS, ...ASSIGNMENT_EVENTS, ...EXCHANGE_EVENTS].sort((a, b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : 0)),
 );

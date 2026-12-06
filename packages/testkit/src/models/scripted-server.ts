@@ -1,9 +1,9 @@
-// 按脚本回话的 HTTP 假模型（11 第 5.2、7.1 节；1-3 用它加 FaultProxy，20:45 的裁决）：在 127.0.0.1 上冒充一个 Anthropic Messages 写法的服务商，
-// 每个请求解回内部格式交给 ScriptedModel 选轮，回话编成 SSE。被测的是模型接入真实的 HTTP、SSE、超时与重试路径，
-// 所以可以在中间夹 FaultProxy（blackhole、断流、限速）。选 Anthropic 写法是因为它的 tool_result 带 is_error，脚本的 lastToolResult 用得上。
-// 每个回复都带 connection: close，一次调用一条 TCP 连接，FaultProxy 的“第 n 条连接”就是“第 n 次调用”。
-// 限制：请求里没有 meta，按 purpose、includesInstruction 选轮、断言纳入的指示条数的脚本在这里对不上；所有 Agent 共用一个游标。
-// 只听 127.0.0.1（10 的 SR-82）；等待只经注入的 Clock（CR-08）。
+// I'm talking to you in script.HTTP Fake model (11 sections 5.2, 7.1; 1-3 plus)FaultProxy 20:45 award: impersonate one on 127.0.0.1 Anthropic Messages The author of the article is a writer.
+// Every request is returned to internal format and handed over to ScriptedModel Pick the wheel.SSE It's the real model that's being tested.HTTP, SSE, timeout and retrying paths,
+// So you can put it in the middle.FaultProxy (blackhole- No, no, no, no, no.Anthropic It's written because of it.tool_result- Yeah.is_error Script.lastToolResult It's working.
+// I'll take every reply.connection: close♪ Call one at a time ♪TCP Connect, FaultProxy"No. "n"The link" is "the" no.n Call again."
+// Limitation: Not included in request meta Press purpose, includesInstruction Pick the wheel, the script that says the number of points to be included is not right here; all Agent Share a cursor.
+// 127.0.0.1 for only SR-82); waiting for only injections Clock (CR-08).
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Clock, ContentPart, ImagePart, ModelMessage, ModelRequest, ModelToolDef, ProviderStreamEvent, TextPart } from '@product/contracts';
@@ -14,9 +14,9 @@ import { ScriptViolation, ScriptedModel, scriptedConfig, scriptedTarget, type Mo
 
 markTestOnly('@@test-only@@/scripted-server');
 
-/** scriptedHttpConfig 默认用的密钥位；场景里先 secrets.set 一个 fakeSecret() 进去。 */
+/** scriptedHttpConfig default key;first in scene secrets.set One.fakeSecret ( ) Get in.*/
 export const SCRIPTED_HTTP_SLOT: SecretSlot = 'provider:scripted-http';
-/** 脚本对不上时 500 带的 retry-after（秒）：一天，远超模型接入肯自动等的时间。 */
+/** Scripts don't match the time. 500 with the script.retry-after (Secret): One day, the remote model is connected to Ken automatically.*/
 const GIVE_UP_RETRY_AFTER_S = 86_400;
 
 export interface ScriptedServerOptions {
@@ -25,11 +25,11 @@ export interface ScriptedServerOptions {
 }
 
 export interface ScriptedServer {
-  readonly url: string;   // http://127.0.0.1:<端口>，不带结尾斜杠；直接作 baseUrl
+  readonly url: string;   // http://127.0.0.1:< Ports > without end slash; done directly baseUrl
   readonly port: number;
-  /** 收到的每个请求的原文（I-17、1-9 查“没有请求发出去”用）。served：有没有按脚本回。 */
+  /** Original language of each request received (in original language)I-17- "No request sent."served: Did you press scripts to return.*/
   readonly requests: readonly RecordedRequest[];
-  /** 脚本自己的错（断言不满足、用完），与被测代码的失败分开报（11 第 5.2 节第 4 条）。 */
+  /** Scripts are their own errors (assets are not satisfied, used out), separated from failure of the detected code (Section 5.2, Article 4).*/
   readonly violations: readonly string[];
   close(): Promise<void>;
 }
@@ -41,7 +41,7 @@ export interface ScriptedHttpConfigOptions {
   readonly retry?: Partial<RetryPolicy>;
 }
 
-/** 指向 ScriptedServer 的服务商配置：写法 anthropic_messages、要密钥，能力照脚本的 caps。 */
+/** Point ScriptedServer and the service provider: anthropic_messages Keys, scripts.caps. */
 export function scriptedHttpConfig(script: ModelScript, baseUrl: string, opts: ScriptedHttpConfigOptions = {}): ProviderConfig {
   const providerId = opts.providerId ?? 'scripted-http';
   return {
@@ -75,7 +75,7 @@ function leafOf(b: Obj, n: number): TextPart | ImagePart | undefined {
   return { type: 'image', image: { hash: `wire-image-${n}`, size: Math.floor((data.length * 3) / 4), mime: asText(source?.['media_type']) } };
 }
 
-/** 把 Anthropic 写法的请求体解回内部格式，只解选轮和断言用得到的部分；tool_result 单独成一条 tool 消息。 */
+/** - Put it on.Anthropic (a) The writing request is to be physically removed to the internal format only, and only to the extent that the claim is used; tool_result It's a separate article.tool Message.*/
 export function decodeAnthropicRequest(body: Obj): ModelRequest {
   let images = 0;
   const messages: ModelMessage[] = [];
@@ -138,7 +138,7 @@ function usageWire(u: Usage): Obj {
   return { input_tokens: Math.max(0, u.input - u.cacheRead), output_tokens: u.output, cache_read_input_tokens: u.cacheRead };
 }
 
-/** 把 ScriptedModel 的事件编成 Anthropic 的 SSE 帧；部件号就是 content block 的 index。 */
+/** - Put it on.ScriptedModel The event is made up of Anthropic It's...SSE Frame; Part number is content block It's...index. */
 class Encoder {
   readonly #id: string;
   readonly #model: string;
@@ -224,7 +224,7 @@ async function answer(model: ScriptedModel, script: ModelScript, n: number, body
   try {
     for await (const ev of model.stream(req, scriptedTarget(script, req.model.modelId), ctx)) {
       if (!started && ev.t === 'error') {
-        if (ev.info.status === undefined) res.socket?.destroy();   // 脚本的 connect: refuse / reset
+        if (ev.info.status === undefined) res.socket?.destroy();   // Script.connect: refuse / reset
         else reply(res, ev.info.status, errorBody(ev.info.kind, ev.info.message), ev.info.retryAfterMs === undefined ? {} : { 'retry-after': String(Math.ceil(ev.info.retryAfterMs / 1000)) });
         return true;
       }
@@ -239,8 +239,8 @@ async function answer(model: ScriptedModel, script: ModelScript, n: number, body
     }
   } catch (error) {
     if (!(error instanceof ScriptViolation)) throw error;
-    // 预期失败：脚本自己的错（对不上、用完），已记进 violations。立刻回 500、正文写明哪里对不上；retry-after 超过模型接入
-    // 自动等的上限（03 第 6.3 节，120 秒），它就不再重试，被测代码马上以失败收场，不挂到超时。
+    // Expected failure: Scripts own error (not matched, used out), recorded violations...go back 500 at once and say where it doesn't fit; retry-after Over and above model access
+    // The limit of automatic waiting (03 Section 6.3, 120 seconds) it does not retry, and the code is immediately closed to failure and does not hang out.
     if (started) res.destroy();
     else reply(res, 500, errorBody('overloaded', `脚本出错：${error.message}`), { 'retry-after': String(GIVE_UP_RETRY_AFTER_S) });
     return false;
@@ -267,7 +267,7 @@ export async function startScriptedServer(options: ScriptedServerOptions): Promi
       const served = await answer(model, options.script, n, body, res, { signal, clock: options.clock });
       requests[n] = { ...entry, served };
     })().catch((error: unknown) => {
-      // 被测的客户端断开、close() 取消等待都会走到这里：断开这条连接
+      // The detected client is disconnected.close () Cancel waiting and come here: disconnect the connection.
       res.destroy(error instanceof Error ? error : new Error(String(error)));
     });
   });

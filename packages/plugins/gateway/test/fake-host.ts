@@ -1,4 +1,4 @@
-// 假的宿主（08 第 6.6 节 ② 的那组方法）：记下每次 command、query 的调用，按名字给预设的回应；事件走 testkit 的内存执行记录。
+// Fake host(08 Section 6.6 2 methods): note each time command, query Called by name to predefined response; event gone testkit..the memory execution record.
 import type { Clock } from '@product/contracts';
 import type { ComponentsReport, EventDraft, EventEnvelope, JsonValue, Seq } from '@product/protocol';
 import { FakeClock, MemoryJournal, SeededIds } from '@product/testkit';
@@ -52,7 +52,7 @@ export class FakeHost implements GatewayHost {
     };
   }
 
-  /** 写 count 条事件并等它们落盘；推给订阅者要再等一轮（clock.advance(0)）。 */
+  /** Write count events and wait for them to come to a close; push the subscriber to another round (clock.advance (0)). */
   async append(count: number): Promise<void> {
     await this.journal.append(Array.from({ length: count }, () => DRAFT));
   }
@@ -90,7 +90,7 @@ export function dispatchHarness(opts: { pages?: Pages; secrets?: UserTextDeps['s
   return { dispatcher, host, auth, clock, devices, recorder, ...(userText === undefined ? {} : { userText }) };
 }
 
-/** 回环上的请求；headers 的键用小写。 */
+/** Request on the loop; headers The key is in lowercase.*/
 export function request(method: string, url: string, headers: Record<string, string> = {}, body?: JsonValue): ApiRequest {
   const conn = { listener: 'loopback' as const, remoteAddr: '127.0.0.1', localAddr: '127.0.0.1', host: headers['host'] ?? `127.0.0.1:${PORT}`, ...(headers['origin'] === undefined ? {} : { origin: headers['origin'] }) };
   const withType = body === undefined ? headers : { 'content-type': 'application/json', ...headers };

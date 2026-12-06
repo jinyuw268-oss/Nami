@@ -1,6 +1,6 @@
-// 许可证表达式与白名单的比对（11 第 3.2 节 check:allowed）。npm 的 license 字段是 SPDX 表达式：
-// 单个标识（MIT）、OR（取其一）、AND（要全部）、WITH（例外，只加许可，按它前面的标识判断）、括号；AND 比 OR 结合得紧。
-// 标识不分大小写。读不懂的（空、星号、缺操作数、“SEE LICENSE IN …”）一律不放行，原文当作表外项列出来。
+// Matching of licence expression to white list (11 § 3.2)check:allowed).npm It's...license Field is SPDX Expression:
+// Single identifier (%1)MIT), OR (Take I), AND (All of it)WITH (Exception, permission only, as determined by the markings in front of it), brackets; AND- Yeah.OR It's a tight combination.
+// Marks are not case-sensitive.SEE LICENSE IN"...) never let go, in the original form, as an extra-curricular item.
 export interface LicenseVerdict { ok: boolean; outside: string[] }
 
 type Tree = { op: 'id'; id: string } | { op: 'and' | 'or'; left: Tree; right: Tree };
@@ -53,7 +53,7 @@ function parse(expression: string): Tree {
   return tree;
 }
 
-// 不放行时，outside 只列真正挡住的标识：OR 里有一边放行就什么也不挡，AND 里只列不放行的那一边。
+// The blogger says: outside The only real blocking mark is: OR The government has been able to do something about it.AND It's just the one that won't let go.
 function evaluate(tree: Tree, allowed: ReadonlySet<string>): LicenseVerdict {
   if (tree.op === 'id') {
     const ok = [...allowed].some((entry) => entry.toLowerCase() === tree.id.toLowerCase());
@@ -70,7 +70,7 @@ export function checkLicense(expression: string, allowed: ReadonlySet<string>): 
     const verdict = evaluate(parse(expression), allowed);
     return { ok: verdict.ok, outside: [...new Set(verdict.outside)] };
   } catch (error) {
-    // 预期失败：表达式读不懂（空、星号、缺操作数）；按不放行报，其余错误重新抛出。
+    // Expected failure: expression is not readable (space, asterisk, missing operation); press release and the rest is re-screw.
     if (error instanceof Unreadable) return { ok: false, outside: [expression] };
     throw error;
   }

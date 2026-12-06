@@ -1,4 +1,4 @@
-// 不应报的写法：注入的接口、Date 只当类型、同名的局部变量与属性、不涉及随机的 crypto
+// The way it should be written: the interface of injection, the way it is written, the way it is written.Date Only type, local variables and properties with the same name, not random crypto
 import { createHash } from 'node:crypto';
 
 export interface Clock {
@@ -42,7 +42,7 @@ export const hash = createHash('sha256');
 export const holder = { setTimeout: 1, Date: 2 };
 export const limit = holder.setTimeout + holder.Date;
 
-// 别名不涉及随机时不报；别名指向项目自己的对象也不报
+// Alias do not include random reporting; aliases are not reported on the project ' s own subjects
 const MathAlias = Math;
 export const biggest = MathAlias.max(1, 2);
 const webCrypto = globalThis.crypto;

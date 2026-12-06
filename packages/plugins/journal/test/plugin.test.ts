@@ -1,5 +1,5 @@
-// builtin.journal 插件（02 第 5.1、5.4、7.2 节；01 第 9.1 节第 1、2 步）：start 打开数据目录里的记录、核对末尾、接上世界推算和快照缓存，
-// 把带 appendAs 的执行记录 provide 给 journal 位置；重启照样接上；末尾核不过拒绝启动；stop 关掉文件。
+// builtin.journal Plugin (02 Section 5.1, 5.4, 7.2;01 Section 9.1 1, 2 moves): start Opens the records in the data catalogue, checks the end, and then goes to the world's extrapolation and snapshot cache.
+// Take the tape.appendAs Implementation records provide Here.journal location; restarting as it is; no start-up at the end of the sentence; stop Turn off the file.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

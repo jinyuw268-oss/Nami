@@ -34,7 +34,7 @@ function setup(dataDir = tempDir('service')): Setup {
     opts: {
       dataDir, plugins: [
         journalPlugin, secretsPlugin,
-        // 受保护位置缺担任者现在拒绝启动。空壳不记进 calls，已有的启动顺序断言不变。
+        // The vacant position is now refusing to activate.calls The order of commencement is the same.
         plugin('builtin.policy', [], [{ kind: 'slot', slot: 'policy', version: 1 }]),
         plugin('builtin.exec', [], [{ kind: 'slot', slot: 'sandbox', version: 1 }]),
         plugin('builtin.gateway', [], [{ kind: 'slot', slot: 'gateway', version: 1 }]),

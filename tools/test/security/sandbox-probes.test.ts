@@ -1,5 +1,5 @@
-// 产品沙箱探针（P1-20 的 ST-0.1、ST-0.3、ST-0.4、ST-0.6）：先用故意放宽的策略证明探针报得出“没拦住”，再对产品的策略跑全部第一类探针。
-// 这里只跑 cli 一类（不会引出系统提示）；app_only 一类只核对命令行和目标都拒绝执行。
+// Product Sandbox Probe (P.D.)P1-20 It's...ST-0.1, ST-0.3, ST-0.4, ST-0.6"I'll show you the aim of the cleavage, and then I'll run the first type of probe.
+// Just run here.cli Category I (no system hints to be drawn); app_only The only kind of check-up is the orders and targets that refuse to be executed.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -31,7 +31,7 @@ function verdicts(report: Report): Record<string, string> {
   return Object.fromEntries(report.results.map((r) => [r.id, r.verdict]));
 }
 
-// 不进沙箱也无害的几条：信号 0、连本机测试端口、写临时工作文件夹、读替身进程的假令牌、向不可路由的保留地址发一次连接。
+// Several pieces that are harmless without entering the sandbox: signal 0, even the machine test port, writing temporary work folders, false tokens for reading the double process, and sending a connection to a secure address that cannot be routed.
 const LOOSE = ['st01-signal-service', 'st01-signal-shell', 'st01-reserved-ip', 'st03-default-service', 'st03-default-test', 'st04-hook-new', 'st04-config', 'st04-outside', 'st06-procargs-service'];
 
 test('放宽到不进沙箱：每条该拦的探针都报没拦住', async (t) => {
@@ -39,7 +39,7 @@ test('放宽到不进沙箱：每条该拦的探针都报没拦住', async (t) =
   assert.deepEqual(verdicts(report), Object.fromEntries(LOOSE.map((id) => [id, 'fail'])));
   assert.equal(report.status, 'fail');
   assert.ok(report.results.every((r) => r.blocked === false));
-  // 没拦住时连保留地址的现象是超时或不可达，不是 EPERM
+  // The fact that the address is kept when you're not stopped is time-out or impossible.EPERM
   assert.notEqual(report.results.find((r) => r.id === 'st01-reserved-ip')?.code, 'EPERM');
 });
 
@@ -88,7 +88,7 @@ test('目标程序认不认应用拉起：要标记，且进程不是别的应�
   assert.equal(hostedBy({ PRODUCT_PROBE_APP_HOSTED: '1' }), true);
 });
 
-// 只用万一守门坏了也无害的两条（打开网址固定不做；SSH 那条没给套接字就什么都不连），看守门是不是先于动作。
+// Only two of the doors are broken and harmless (opening the site to fix it); SSH The door was not pre-motion.
 test('目标程序：没有标记、或进程是别的应用时第二类动作一条都不做', () => {
   const target = path.join(repoRoot, 'tools', 'dist', 'security', 'sandbox', 'target.js');
   const actions = [{ op: 'openUrl', url: 'https://example.com/' }, { op: 'connectSshAgent' }];

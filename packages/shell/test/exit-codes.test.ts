@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { classifyServiceExit, JOURNAL_WRITE_FAILED, SERVICE_EXIT } from '@product/protocol';
 import { describeExitCode } from '../src/exit-codes.js';
 
-// 的四个退出码；值和分类都取自 protocol，外壳不再自己写一份；tools 里的打包后进程测试对着真的本机服务核对。
+// 4 exit codes; values and classifications taken from protocol (a) The shell is no longer written by itself; tools The post-package process test is checking the real machine service.
 test('说法跟着 protocol 的分类走：protocol 认得的码（SERVICE_EXIT 的四个）都有专门的说法，认不得的只报数字', () => {
   for (let code = 0; code < 256; code += 1) {
     const known = classifyServiceExit(code) !== 'unexpected';

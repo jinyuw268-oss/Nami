@@ -1,8 +1,8 @@
-// 内置插件 builtin.journal（02 第 5.1、5.4、7.2 节）：担任受保护位置 journal，装配时第一个启动、最后一个停。
-// start 照 01 第 9.1 节第 1、2 步：打开数据目录里的记录 → 核对触发器与最后 1000 条的哈希链，不过就拒绝启动、不自动修复 →
-// 从 derived.db 的同版本快照接着推世界状态 → provide 带 appendAs 的执行记录（内核按插件绑 source）。
-// 密钥检查和 blob 出口用 secrets 位置的脱敏器：它在 journal 之后启动（02 第 7.2 节），所以每次写入时再取，取不到就不受理写入。
-// 写入失败即停：onWriteFailed 由装配处给（记日志、以 JOURNAL_WRITE_FAILED.exitCode 退出），插件自己不退进程。
+// Inline Plugins builtin.journal (02 Section 5.1, 5.4, 7.2): To occupy protected positions journal First start when assembly starts, last stop.
+// start Follow Section 9.1, step 1, 2: Open the records in the data directory Check the trigger with the last 1,000 Hash chains, but refuse to start without repairing the th--
+// From derived.db The same version of the snapshot continues to push the state of the world.provide- Yeah.appendAs Implementation records (kernel tied by plugin)source).
+// Key Check and blob Export secrets Position desensitizer: It's in the journal Then it starts (Section 7.2, 02), so it is taken every time it is written, and it is not accepted for writing.
+// Could not close temporary folder: %s onWriteFailed By the assembly office (logbook, to JOURNAL_WRITE_FAILED.exitCode Quit) and the plugin does not back down the process.
 import path from 'node:path';
 import type { BuiltinPlugin, PluginContext, SecretRedactor } from '@product/contracts';
 import { createWorldProjection, worldStateSchema } from '@product/projection';
@@ -13,7 +13,7 @@ import { SqliteJournalStore } from './store/index.js';
 
 export interface JournalPluginOptions {
   onWriteFailed(error: Error): void;
-  /** 担任位置的插件 → 事件产生模块（如 test.fake-model → models），给目录核对产生者用；builtin.、test. 开头的按名字认。 */
+  /** Plugin to serve position → Event Generation Module (e.g.test.fake-model → models (iii) For the creator of the inventory check; builtin., test.First-named.*/
   modules?: Readonly<Record<string, string>>;
   catalog?: EventCatalog;
 }
@@ -22,7 +22,7 @@ const VERSION = '0.1.0';
 
 const ROOT_DONE: ReadonlySet<string> = new Set(['completed', 'failed', 'stopped', 'cancelled']);
 
-/** 有没有进行中的根任务（clearAll 用，01 第 6.6 节）：parentId 为 null、状态还没到终点的。 */
+/** Are there ongoing root tasks (in the future)clearAll With, 01 Section 6.6: parentId Yes null It's not even close yet.*/
 export function worldRootTasksRunning(state: { readonly tasks: Readonly<Record<string, { parentId: string | null; status: { value: string } }>> }): boolean {
   return Object.values(state.tasks).some((task) => task.parentId === null && !ROOT_DONE.has(task.status.value));
 }
@@ -31,7 +31,7 @@ function secretsOf(ctx: PluginContext): SecretRedactor | undefined {
   try {
     return ctx.slot('secrets') ?? undefined;
   } catch {
-    // 预期失败：secrets 位置还没人担任时内核的 slot 抛错（02 第 6.3 节），当作密钥检查没就绪。
+    // Expected failure: secrets The kernel was not in position yet.slot Dropped (02 Section 6.3) and not checked as key.
     return undefined;
   }
 }

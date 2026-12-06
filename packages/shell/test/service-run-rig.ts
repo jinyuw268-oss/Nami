@@ -1,4 +1,4 @@
-// ServiceRun 的测试夹具：一次已经 start 的运行加它的假进程、假时钟、内存日志，和收到的事件。
+// ServiceRun Test kit: one has been tested start And the operation plus it's fake, fake clocks, memory logs, and the events that come in.
 import type { ComponentsReport, OwnerConfirmRequest } from '@product/protocol';
 import { serviceLaunchSpec } from '../src/launch.js';
 import { ServiceRun, type PickFolderRequest, type ReadyInfo, type RunEvents } from '../src/service-run.js';

@@ -1,4 +1,4 @@
-// 纯的写法：同名的属性、声明、类型、注释与字符串都不报；排过序的 Object.keys、只取 .length 不报。
+// Pure writing: properties of the same name, declarations, types, notes and strings not reported; sequenced Object.keys- Just take it.length No report.
 import { schema, type EventEnvelope } from '@product/protocol';
 import type { Port } from '@product/contracts';
 import { helper } from './helper.js';

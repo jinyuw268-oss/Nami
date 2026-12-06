@@ -1,5 +1,5 @@
-// 阶段 2 场景的性能记录（架构师 2026-12-03）：只记数，不设门槛，不进 verify，不决定验收。
-// 计时在 tools/ 里用墙钟。开头核对 Node 等于.node-version，不等就退出码 2（同）。
+// Stage 2 Performance records of scenes (architect 2026-12-03): count only, no threshold set, no entry verify Not to accept.
+// The time is right.tools/It's a wall clock. Check it out.Node Equals.node-version And then you're out of code 2 (same).
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,7 +42,7 @@ export interface PerfReport {
 
 interface ScenarioRun { events: readonly { type: string }[] }
 
-/** modelCalls / toolCalls 数 call_started：真正开始的调用。被拒、没开始的不计入。 */
+/** modelCalls / toolCalls Number call_started- The real start call... - The rejected, the unincorporated.*/
 export function countCalls(events: readonly { type: string }[]): { events: number; modelCalls: number; toolCalls: number } {
   let modelCalls = 0;
   let toolCalls = 0;
@@ -53,7 +53,7 @@ export function countCalls(events: readonly { type: string }[]): { events: numbe
   return { events: events.length, modelCalls, toolCalls };
 }
 
-/** 正在用的 Node 与 .node-version 不一致时的说明；一致则没有。 */
+/** It's working.Node And...node-version Notes in case of inconsistency; no consistency.*/
 export function nodeMismatch(actual: string, pinned: string): string | undefined {
   const version = actual.startsWith('v') ? actual.slice(1) : actual;
   return version === pinned ? undefined : `Node ${actual} 不是 .node-version 的 ${pinned}`;

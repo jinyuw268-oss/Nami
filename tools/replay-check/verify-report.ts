@@ -1,6 +1,6 @@
-// replay-check verify 的报告（11 第 6.2 节 VerifyReport）与退出码（6.1：0 通过，1 有不一致或违规，2 工具出错）。
-// not_applicable：查了但记录里没有涉及的事件；not_checked：没查（检查没跑或缺输入，如没给 --secrets 的 I-17），验收算失败；
-// not_due：起检阶段晚于 --stage，不算失败。
+// replay-check verify Section 6.2 VerifyReport) with exit code (6:0.0 passed, 1 inconsistent or irregular, 2 misdirected).
+// not_applicable• An incident was investigated but not covered by the record; not_checked: No check (check if no running or input, if not -secrets It's...I-17 (iii) Failure to accept or accept;
+// not_due: the start of the examination is later than -stage Not a failure.
 import { INVARIANTS, INVARIANTS_VERSION } from './invariants.js';
 
 type Seq = number;
@@ -8,7 +8,7 @@ type Seq = number;
 export interface VerifyInput {
   kind: 'export' | 'data_dir'; path: string; manifestHash: string; seqRange: [Seq, Seq]; events: number;
   catalogVersion: string; projectionVersion: string;
-  /** 按根任务筛选的导出才有，取自导出清单：只查了这些根任务，I-01 只核段内（01 第 10 节）。 */
+  /** The only way to get the results is to get the results from the root missions, which are the only ones that have been checked.I-01 Only in the section (01 § 10)*/
   rootTaskIds?: string[];
 }
 
@@ -24,7 +24,7 @@ export interface VerifyReport {
   error?: string;
 }
 
-/** 一条不变量查完的结果；没有这一项的不变量记 not_checked。 */
+/** result of a non-variable check; no non-variant log of this item not_checked. */
 export interface InvariantOutcome { checked: number; violations: Violation[] }
 
 export function buildVerifyReport(args: {
@@ -49,7 +49,7 @@ export function exitCodeOf(report: VerifyReport): 0 | 1 | 2 {
   return report.result === 'pass' ? 0 : report.result === 'fail' ? 1 : 2;
 }
 
-/** 给人看的：每处违规一行，没查的、出错的也各一行，末行是总结。 */
+/** It's a show: every line that breaks the rules, no one checks, every line that goes wrong, the last line is a summary.*/
 export function formatVerifyReport(report: VerifyReport): string {
   const lines: string[] = [];
   if (report.error !== undefined) lines.push(`ERROR ${report.error}`);

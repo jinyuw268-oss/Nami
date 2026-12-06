@@ -1,4 +1,4 @@
-// 内核测试用的内置插件替身：每个插件把自己经历的生命周期记进同一个 calls 数组，方便核对顺序。
+// Internal plugin for kernel testing: Each plugin records the life cycle it has experienced in the same way calls The arrays, they're easy to check.
 import type { BuiltinPlugin, PluginContext, PluginManifest, SecretHit, SecretRedactor, SecretStore } from '@product/contracts';
 import type { Contribution, EventDraft, PluginId } from '@product/protocol';
 import { FakeClock, MemoryJournal, SeededIds, SeededRandom, tempDir } from '@product/testkit';
@@ -37,7 +37,7 @@ export function stub(id: PluginId, calls: string[], opts: StubOptions = {}): Bui
 
 export interface Harness { journal: MemoryJournal; clock: FakeClock; journalPlugin: BuiltinPlugin; lines: string[] }
 
-/** 担任执行记录的替身：provide 一个 MemoryJournal（它实现 JournalCore）。 */
+/** As a double in the execution record: provide One.MemoryJournal♪ It's working ♪JournalCore). */
 export function harness(calls: string[]): Harness {
   const clock = new FakeClock(1_000);
   const journal = new MemoryJournal({ clock, ids: new SeededIds({ seed: 1, clock }) });
@@ -48,7 +48,7 @@ export function harness(calls: string[]): Harness {
   return { journal, clock, journalPlugin, lines: [] };
 }
 
-/** 受保护位置的默认担任者。测试只装一部分插件时补上，生命周期不记进用例的 calls（同密钥库替身）。 */
+/** Default holder of protected position. Tests are filled with only a partial plugin and not recorded in the life cycle calls (Same key library double)*/
 const PROTECTED_DEFAULTS = [
   { slot: 'policy', id: 'builtin.policy' },
   { slot: 'sandbox', id: 'builtin.exec' },
@@ -60,9 +60,9 @@ function holds(plugins: readonly BuiltinPlugin[], slot: string): boolean {
 }
 
 /**
- * 密钥库是受保护位置，没有担任者就拒绝启动：清单里没人担任 secrets 时自动加上 secretsStub（它的生命周期不记进 calls），
- * slots 里没指定的 secrets 指给它。要测“没有密钥库”就传 { secrets: false }。
- * policy、sandbox、gateway 同样：没人担任就补默认担任者的空壳，要测“缺了就拒绝启动”就传 { protectedSlots: false }。
+ * The key library is protected, and if you don't, you refuse to start: no one on the list.secrets Auto Add secretsStub (It's not in the life cycle.)calls),
+ * slots There's no specifics in it.secrets Give it to me. We'll check "no key library."secrets: false }.
+ * policy, sandbox, gateway Likewise: no one is appointed to fill the shell of the defaulter, and "no start if you are missing" is to be detected.protectedSlots: false }.
 */
 export function kernelOptions(
   h: Harness, plugins: BuiltinPlugin[], slots: KernelOptions['assembly']['assembly']['slots'] = {},
@@ -85,7 +85,7 @@ export function kernelOptions(
   };
 }
 
-/** 担任密钥库的最小替身：什么都没存，脱敏原样返回（内核只关心位置有没有担任者，02 第 7.2 节）。 */
+/** The smallest double in the key bank: nothing, dissensitized returns (kernel only concerned with the position being held,02 sect. 7.2).*/
 export function memorySecrets(): SecretStore & SecretRedactor {
   const none: SecretHit[] = [];
   return {

@@ -12,8 +12,8 @@ const HOME = '/h/a';
 
 const NOT_FILES: ReadonlySet<string> = new Set(['heredoc', 'string', 'duplicate']);
 
-// 每个简单命令去掉外壳后的参数和重定向目标按它运行时的当前目录解析，含子壳、复合命令、命令替换和 sh -c 里的；
-// cd 自己的参数、here-document 的正文和 <<< 的字符串不是文件目标
+// Each simple command removes the parameters and redirection targets of the shell and interprets them by their current directory at the time of operation, containing subhulls, composite commands, command replacements and sh -c- In there;
+// cd I'm not sure I'm going to be able to do this.here-document The text and string <<< are not the target of the file
 function resolved(text: string): (string | undefined)[] {
   const lexed = lexPosix(text);
   if (!lexed.ok) assert.fail(`${text} 切不开：${lexed.reason}`);

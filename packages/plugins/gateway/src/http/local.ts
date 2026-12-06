@@ -1,10 +1,10 @@
-// gateway 自己处理的路由（08 第 3.2 节、6.2 节）：换会话、登出、再铸登录码、whoami。
+// gateway♪ You're gonna have to take care of your own path (08 Section 3.2, 6.2): Change the session, log out, then cast the login, whoami.
 import type { AuthFailure, ConnContext, Principal } from '@product/contracts';
 import { API_VERSION, type CommandId, type EpochMs, type JsonValue, type RouteSpec } from '@product/protocol';
 import type { DesktopAuth } from '../auth/desktop.js';
 import { failure, jsonResponse, type ApiResponse } from './respond.js';
 
-const WINDOW_CODE_TTL_MS = 60_000;   // 3.1：窗口用的登录码 60 秒
+const WINDOW_CODE_TTL_MS = 60_000;   // 3.1: Login code for windows 60 seconds
 
 export interface LocalCall {
   readonly route: RouteSpec;

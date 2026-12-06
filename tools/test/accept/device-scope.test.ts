@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { judgeDeviceScope } from '../../accept/judge/routes.js';
 import { desktopOnlyRoutes, probeDeviceScope } from '../../security/routes/device-scope.js';
 
-// 进程内、用 gateway 的真分发器：设备会话调只限桌面的路由，每条 403 insufficient_scope，且不会走到宿主。
+// Within process, use gateway: the device to be trans-converted to the desktop only by the path of the desktop, each 403 insufficient_scope And not to the host.
 test('[ST-1.1] 设备会话调只限桌面的路由：全部 403，没有一条走到宿主；对照的 whoami 能用', async () => {
   const run = await probeDeviceScope();
   const names = desktopOnlyRoutes().map((spec) => spec.name);

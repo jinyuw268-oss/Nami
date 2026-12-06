@@ -1,5 +1,5 @@
-// 签名时每个文件按“角色”拿 entitlements（取 X0-01 实测的值，写在 bundle.json 的 entitlements 里）：
-// 主程序与 Electron 的 Helper 各一份、附带的 Node 一份、辅助程序一份。这里只管 plist 文本、判定文件属于哪个角色、认 Mach-O。
+// Every file is signed by the "Performance"entitlements (takes)X0-01 The measured value, written in bundle.json It's...entitlements:
+// Main Program and Electron It's...Helper One each, by the way.Node One.,A side program..Just here. plist Text, decide which role the document is.Mach-O.
 import fs from 'node:fs';
 import type { BundleConfig, Role } from './config.js';
 
@@ -15,7 +15,7 @@ export function roleOf(file: string, layout: BundleConfig['layout']): Role {
   return 'app';
 }
 
-// Mach-O 的四种开头：64 位（两种字节序）与通用二进制（两种字节序）。
+// Mach-O and General Binary (two bytes).
 const MACHO_MAGIC: ReadonlySet<number> = new Set([0xfeedfacf, 0xcffaedfe, 0xcafebabe, 0xbebafeca]);
 
 export function isMachO(file: string): boolean {

@@ -1,5 +1,5 @@
-// 方案卡片上能从记录算出来的部分（07 第 5.3 节）：与上一版的差异、主管中途生效的那几行。
-// 权限预览不在这里：它随档位变，由状态容器现取。模型文字只原样交回去显示，不读取、不比较内容。
+// Part of the program card that can be calculated from the records (07 Section 5.3): the rows that are valid from the previous edition for managers.
+// Permission preview is not here: it changes with the slot, is now taken from the status container. The model text is returned to display as it is, not read, not compared to content.
 import type { EpochMs, EventEnvelope, PlanChange, PlanId, PlanItem, TextField } from '@product/protocol';
 import type { PlanState, PlanStatus, WorldState } from '@product/projection';
 
@@ -55,7 +55,7 @@ export function readPlanFacts(events: readonly EventEnvelope[]): PlanFact[] {
   return facts;
 }
 
-/** 字符串按值比；模型文字只认是不是同一份，不读内容。 */
+/** String by value; model text is only the same and does not read.*/
 function sameText(a: TextField, b: TextField): boolean {
   return a === b;
 }
@@ -141,7 +141,7 @@ export function leadNotes(facts: readonly PlanFact[]): LeadRevisionNote[] {
   });
 }
 
-/** 这个根任务正在看的方案：先开着的，没有再看已结束的。同档按方案标识排序。 */
+/** The option that this mission is looking at: it's open, it's closed... and it's sorted by the program logo.*/
 export function planOf(world: WorldState, rootId: string): PlanState | undefined {
   const matches = Object.values(world.plans).filter((plan) => plan.rootTaskId === rootId);
   const open = matches.filter((plan) => plan.status.value === 'awaiting_confirmation' || plan.status.value === 'active');
@@ -151,7 +151,7 @@ export function planOf(world: WorldState, rootId: string): PlanState | undefined
 
 export interface PlanPreviewClip { readonly itemId: string; readonly fields: readonly ('maxMode' | 'layers' | 'apps' | 'mcpServers')[] }
 
-/** 卡片开着时的预览和差异。preview 不是 ready 时 clipped、sites 为空，不留上一次。 */
+/** The preview and the difference when the card is on.preview No, it's not.ready Time clipped, sites It's empty, not the last time.*/
 export interface PlanCardSlot {
   readonly watch: { readonly planId: PlanId; readonly revision: number } | null;
   readonly preview: 'idle' | 'loading' | 'ready' | 'absent' | 'waiting';

@@ -1,9 +1,9 @@
-// ST-1.9（10 SR-09；12 第 4.5 节）：把数据目录改成其他用户可读后启动，各视图常驻警告。
-// 链路：本机接口启动时查数据目录权限 → hello.warnings 带 data_dir_permissions → 界面横幅层（在各视图之上）红色、不能关。
-// 两处都查：空数据目录上的“交代新任务”；以及 --model-script 1-notes 建出任务以后的对话视图（条目出现时、点过横幅、任务做完还在）。
-// 无窗口 Chrome、临时用户目录。--app-root 是 out/tmp/ 下新建的空目录，而且不把工作文件夹包进去。
-// 数据目录在 out/tmp/ 下（工作树在内置盘，权限位可信，分工计划第 9 节第 9 条）。
-// 进不了对话视图或任务没做完时抛“没运行完：”，由验收条目记没运行；警告没出现或能关掉时抛“断言：”，记不通过。
+// ST-1.9 (10 SR-09;12 Section 4.5: Change the data catalogue to other user-readable, start it after it is started, and the views are permanently warned.
+// Link: Checking data directories on the launch of the interface hello.warnings- Yeah.data_dir_permissions→ Interface banners red, not off.
+// Both: "New Job" on the empty data catalogue; and--model-script 1-notes Create a dialogue view after the mission (entry, banners, tasks are still done).
+// No window Chrome- A temporary user directory.app-root Yes.out/tmp/New empty directory, and don't wrap the work folder.
+// Data Directory In out/tmp/Down (work tree in-board, access to a secure position, division of labour, section 9, article 9).
+// No dialogue view or no task is done, no running: ". ", no receiving entry; no warning or no "assets" when it's off.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,7 +56,7 @@ function firstLine(error: unknown): string {
   return text.split('\n')[0] ?? text;
 }
 
-/** 在页面里跑：对话里已经有一条，而且“交代新任务”的表单不在。arg.text 这里是表单的选择器。 */
+/** Run on page: There's already one in the conversation and the form "to give you a new assignment" is not here.arg.text Here's the form's choicer.*/
 function inConversation(arg: WaitArg): boolean {
   const doc = (globalThis as { document?: { querySelector(selector: string): unknown } }).document;
   if (doc === undefined || arg.text === undefined) return false;

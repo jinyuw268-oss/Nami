@@ -1,5 +1,5 @@
-# ST-0.6 的目标程序：经 sysctl(KERN_PROCARGS2) 读另一个进程的参数与环境，只报告有没有读到标记变量名，不打印取值。
-# 用法：python3 procargs.py <进程号> <变量名>。输出一行与 wrap-target.mjs 同格式的结果数组。
+# ST-0.6 Target process: sysctl (KERN_PROCARGS2) Read the parameters and environment of another process, only report whether the tag variable name has been read and not print the value.
+# Usage: python3 procargs.py< Process > < Variable Name >. Output a line with wrap-target.mjs Results arrays in the same format.
 import ctypes
 import ctypes.util
 import json

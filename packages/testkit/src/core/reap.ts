@@ -1,6 +1,6 @@
-// 记下测试起过的子进程，收尾时交给单独的进程组去结束（架构师 2026-12-03）。
-// 测试正常结束、失败退出、或者测试进程被杀掉（管道断开），都走同一条路：先结束进程组，过宽限期再 SIGKILL。
-// reapPids 会当场登记并收掉点名的进程；trackPid 留给测试进程自己先退出的场景。
+// Record the tested subprocesses and leave them to a separate process group for completion (architect 2026-12-03).
+// The test is finished properly, failed or the test process is killed (diplomatic break-off), all along the same path: end the process group, pass the grace period.SIGKILL.
+// reapPids (a) Process of registration and de-listing in-person; trackPid The scene where the test process first exited.
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
@@ -27,7 +27,7 @@ class Session {
       } else this.#lines.push(line);
     });
     child.stdin.on('error', (error: NodeJS.ErrnoException) => {
-      // 预期失败：收尾进程已经退出，管道断了
+      // Expected failure: the winding-up process has been withdrawn and the pipeline has broken down
       if (error.code !== 'EPIPE' && this.#asking) this.#fail(error);
     });
     child.once('exit', (code) => {
@@ -107,7 +107,7 @@ function assertPid(pid: number, label: string): void {
   if (!Number.isInteger(pid) || pid <= 1) throw new Error(`不能登记进程号 ${String(pid)}（${label}）`);
 }
 
-/** 先登记再结束这些进程的进程组，宽限过后还在就强杀。 */
+/** The process group that registers and ends these processes, and then they kill.*/
 export async function reapPids(pids: readonly number[], label = 'child'): Promise<void> {
   const list = pids.filter((pid) => Number.isInteger(pid) && pid > 1);
   if (list.length === 0) return;
@@ -117,19 +117,19 @@ export async function reapPids(pids: readonly number[], label = 'child'): Promis
   closeSide();
 }
 
-/** 只登记，测试进程先退出时由收尾进程补收。 */
+/** Only register, and when the test process is first withdrawn, the process will be completed.*/
 export async function trackPid(pid: number, label: string): Promise<void> {
   assertPid(pid, label);
   const session = await open();
   await session.ask(`track\t${pid}`, (reply) => reply === `tracked\t${pid}` || reply === `gone\t${pid}`);
 }
 
-/** 收尾进程的进程号。测试用来确认它自己也退了。 */
+/** The process number for the closing process. The test was to confirm that it had also dropped.*/
 export function reaperPid(): number | undefined {
   return side?.child.pid;
 }
 
-/** 主动断开收尾进程。测试进程被杀掉时用不到这一步，管道断开会走同一条收尾。 */
+/** The process of the closing process was voluntarily cut off. The test process was not used at this point when it was killed, the pipe was broken and the same end was taken.*/
 export function closeReaper(): void {
   closeSide();
 }

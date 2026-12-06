@@ -1,4 +1,4 @@
-// FakeSubAgentProvider（11 第 5.4 节；04b 第 8 节）：按 ProviderScript 报告进展、写文件、发消息、complete/fail，停止立即结束。
+// FakeSubAgentProvider (11 Section 5.4; 04b Section 8: Press ProviderScript Report progress, write documents, send messages, complete/fail Stop it and finish it immediately.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
@@ -152,7 +152,7 @@ test('loadProviderScript 认 format 与 jobs', () => {
   assert.ok(first !== undefined && 'progress' in first);
 });
 
-// 多 job 时 planItemId 优先于 agent.name / role.title
+// More job Time planItemId Priority agent.name / role.title
 test('匹配：planItemId 优先于同名的 agent.name', async () => {
   const workspace = tempDir('fake-subagent-itemid');
   fs.mkdirSync(workspace, { recursive: true });

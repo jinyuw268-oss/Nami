@@ -19,9 +19,9 @@ import { createFakeEnv } from './support/fakeEnv.js';
 import { cmdId, flush, messageId, taskId } from './support/storeHarness.js';
 import { ids, task, tracked, world } from './support/chatFixtures.js';
 
-// （07 第 8.4、12.2 节）：重启后被中断的根任务有“继续”“停止”，“等你处理”里有它一项；进行中的任务标题处有“停止”
-// 停下以后写“已取消”。“停止”发 intervention.stop，目标是整个任务，要再确认一次（不可恢复）。
-// “继续”发 task.resume，参数只有根任务标识（请求体没有别的字段）。断开时继续和停止都不能点。
+// Section 8.4, 12.2: The mission that was interrupted after the resumption is "continue" "Stop" and "Wait" has one in the processing; the heading of the ongoing mission is "Stop"
+// Write "Closed." Stop."intervention.stop The target is the whole mission, and it needs to be confirmed again (non-recoverable).
+// Keep going.task.resume, the parameter is only root mission marker (no field in the requesting body). Neither continues nor stops when disconnected.
 
 const fmt = (at: number): string => `T${at}`;
 const lateRoot = `tsk_${'9'.padStart(26, '0')}` as TaskId;
@@ -49,7 +49,7 @@ function mount(state: WorldState) {
   return { env, client, store, stream, html, dispose: () => { store.stop(); clock.dispose(); } };
 }
 
-/** 页面上带这个 data-test 的第一个元素（连同里面的内容）。 */
+/** Put this on the page.data-test The first element.*/
 function element(html: string, testId: string): string {
   const at = html.indexOf(`data-test="${testId}"`);
   assert.notEqual(at, -1, `页面上有 ${testId}`);

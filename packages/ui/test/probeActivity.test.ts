@@ -5,9 +5,9 @@ import type { AgentId, ModelCallId } from '@product/protocol';
 import { probeAgents } from '../src/probe/activity.js';
 import { approval, assignment, ids, task, toolCall, tracked, world } from './support/chatFixtures.js';
 
-// 07 第 15.1 节 ProbeAgent：活动取 projection 的 deriveDisplay（01 第 7.3 节；界面和服务端同一份推算）
-// activity、activityRef、basis 照旧；另带 display（显示活动原样），断网时的“模型连接中断”、重启后的“等你决定”从这里读（G 的 1-3、1-8 用例）。
-// 断开时 activity 一律 unknown、不带引用和依据（07 第 12.1 节；验收 1-4），display 按断开算（在工作的几种变成 unreachable）。
+// 07 Section 15.1 ProbeAgent: Activity projection It's...deriveDisplay (01 Section 7.3; interface and service end same extrapolation)
+// activity, activityRef, basis as usual;other display"Stands out" when the net is off, and "when you decide to" after restart.G the use of the two-year-olds)
+// When disconnected activity All of them.unknown, without reference and basis (07 Section 12.1; acceptance 1-4), display Disconnected (in working groups)unreachable).
 
 const AGENT_B = `agt_${'2'.padStart(26, '0')}` as AgentId;
 const CALL = `mcl_${'1'.padStart(26, '0')}` as ModelCallId;

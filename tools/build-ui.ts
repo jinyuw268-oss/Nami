@@ -1,9 +1,9 @@
-// npm run build:ui（07 第 2.4 节；12 P1-25）：esbuild 把界面打成 index.html 加带内容摘要的 JS、CSS，写进 packages/ui/dist-web/，
-// 由本机服务当静态文件提供（08 的 static.get），打包流水线再把这个目录拷进安装包（packaging/macos/bundle.json）。
-// 页面在 /，脚本和样式在 /assets/（08 第 6.2 节 static.get），引用写绝对路径，页面内路由回退到 index.html 时也不会错。
-// index.html 不带内联脚本和样式（内容安全策略 script-src 'self'，08 第 2.2 节）；产物里不能有 eval。
-// 入口是 packages/ui/src/entry.ts（接真实的时钟、定时器、随机数、地址片段，要 check:injected 的豁免，用户还没同意，P1-25 计划第 3 节），还没有时报清楚缺什么。
-// npm run build:ui 每次打完，把打进包里的源文件的内容摘要记进 out/ui-build.json，verify 和 accept 据此判断要不要重建（tools/verify/ui-build.ts）。
+// npm run build:ui (07 Section 2.4; 12)P1-25): esbuild Turn the interface into one.index.html With a summary.JS, CSS Write packages/ui/dist-web/,
+// Provided as static document by this machine service (08)static.get) Pack the water stream and then copy the directory into the installation package (packaging/macos/bundle.json).
+// Page in /, script and style in /assets/(08 Section 6.2 static.get), citation absolute path, inside page path back to index.html It's not wrong.
+// index.html Without Inline Scripts and Styles (Inline Security Policy)script-src 'self' 08 Section 2.2; not in the product eval.
+// The entrance is...packages/ui/src/entry.ts (to be followed by real clocks, timers, random numbers, address clips, to be used for check:injected The user has not agreed to the exemption.P1-25 Plan, section 3) and there's no time to tell what's missing.
+// npm run build:ui Every time you finish, you'll have to put a summary of the source file in the bag.out/ui-build.json, verify and accept The decision is whether to rebuild (or not).tools/verify/ui-build.ts).
 import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -11,24 +11,24 @@ import { repoRoot } from './check/lib/files.js';
 import { writeUiBuildStamp } from './verify/ui-build.js';
 
 export interface BuildUiOptions {
-  /** 仓库根（路径都相对它）。 */
+  /** The warehouse roots.*/
   readonly root: string;
   readonly entry: string;
   readonly styles: string;
   readonly outDir: string;
   readonly title: string;
-  /** 包名到源码入口的别名：打包时直接读各包的源码，不依赖先 tsc -b 出 dist。 */
+  /** Package name to an alias at the source code entry: Read the package ' s source code directly when packing, not dependent on first tsc -b Out dist. */
   readonly alias: Readonly<Record<string, string>>;
-  /** 打包时代换的全局常量（名字 → JS 表达式的源码）；预览包用它带进样例数据。 */
+  /** Packing of global constants from the age of the pack (name)JS The source code for the expression; the preview package uses it to bring sample data.*/
   readonly define?: Readonly<Record<string, string>>;
 }
 
 export type BuildUiResult =
-  /** inputs：打进包里的源文件（esbuild 元数据的 inputs，相对 root，排好序）。 */
+  /** inputs: Source file to be inserted in the package (esbuild Metadata inputs relative root- Get in order.*/
   | { ok: true; outDir: string; js: string; css: string; html: string; inputs: string[] }
   | { ok: false; reason: string };
 
-/** 工作区里每个 packages/<名>/src/index.ts 对应 @product/<名>。 */
+/** Every one of them in the area.packages/- Your name.src/index.ts Corresponding@product/- Your name.*/
 export function workspaceAlias(root: string): Record<string, string> {
   const alias: Record<string, string> = {};
   const packages = path.join(root, 'packages');
@@ -47,18 +47,18 @@ export function defaultOptions(root: string): BuildUiOptions {
   };
 }
 
-/** 16×16、32 位色的 ICO（一幅 BMP 图）：圆角方块里一个白点，颜色取界面的强调色。产品名和图标还没定，这只是让浏览器要 /favicon.ico 时有东西可回。 */
+/** 16x16,32 bits.ICO (One)BMP Figure: A white dot in the rounded square, colour-based coloured interface. Product name and icon are still undetermined, just to let browsers want /favicon.ico There's something to go back to.*/
 export function faviconIco(): Buffer {
   const size = 16;
   const pixels = Buffer.alloc(size * size * 4);
-  const mask = Buffer.alloc(size * 4); // 全 0：不透明由 alpha 通道决定
+  const mask = Buffer.alloc(size * 4); // All 0: Opaque by alpha Channels are determined
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const dx = Math.min(x, size - 1 - x);
       const dy = Math.min(y, size - 1 - y);
       const cornerCut = dx < 2 && dy < 2 && dx + dy < 2;
       const dot = (x - 7.5) ** 2 + (y - 7.5) ** 2 <= 9;
-      const at = ((size - 1 - y) * size + x) * 4; // BMP 行从下往上
+      const at = ((size - 1 - y) * size + x) * 4; // BMP Lines Down to Up
       const [b, g, r, a] = cornerCut ? [0, 0, 0, 0] : dot ? [255, 255, 255, 255] : [0xb4, 0x6a, 0x2f, 255];
       pixels.set([b, g, r, a], at);
     }
@@ -66,7 +66,7 @@ export function faviconIco(): Buffer {
   const header = Buffer.alloc(40);
   header.writeUInt32LE(40, 0);
   header.writeInt32LE(size, 4);
-  header.writeInt32LE(size * 2, 8); // 高度含掩码，ICO 的约定
+  header.writeInt32LE(size * 2, 8); // The high is masked.ICO of the Convention
   header.writeUInt16LE(1, 12);
   header.writeUInt16LE(32, 14);
   header.writeUInt32LE(pixels.length + mask.length, 20);
@@ -134,7 +134,7 @@ export async function buildUi(options: BuildUiOptions): Promise<BuildUiResult> {
     outputs = Object.keys(result.metafile.outputs).map((output) => path.basename(output));
     inputs = Object.keys(result.metafile.inputs).sort();
   } catch (error) {
-    // 预期失败：源码有错误，esbuild 抛出带位置的说明，交给调用方打印。
+    // The expected failure: the source code is wrong, and the source code is wrong.esbuild Throw the description of the location and give it to the caller for printing.
     return { ok: false, reason: `esbuild 打包失败：${error instanceof Error ? error.message : String(error)}` };
   }
   const js = outputs.find((name) => name.startsWith('app-') && name.endsWith('.js'));

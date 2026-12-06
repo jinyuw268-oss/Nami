@@ -1,6 +1,6 @@
-// 一次命令的运行（06 第 3.4 节、第 4.5 节）：拼环境和 shell 调用，经 SandboxLauncher 启动，边读输出边存、边留头尾，
-// 前后各取一份工作文件夹快照列出文件变化，到时间或被停止就走启动器的停止流程。不起真沙箱：启动器由装配处给（P1-20 接真的，测试里是替身）。
-// 沙箱策略怎么由 ExecBoundary 算出来、代理端口从哪来，是 P1-20 的事，这里只认一个 PolicySource。
+// Operation of a single order (06 Section 3.4, Section 4.5): enslaving environment shell Call, pass SandboxLauncher Start, read the output by saving, and leave a tail.
+// Take a working folder and a working folder to outline the file changes and then stop the starter process at the time or when it is stopped.P1-20 Seriously, it's a double in the test.
+// What's the sandbox strategy?ExecBoundary Where's the proxy port from?P1-20 There's only one thing I recognize here.PolicySource.
 import { open } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import type {
@@ -22,21 +22,21 @@ import { takeSnapshot } from './snapshot.js';
 export const DEFAULT_TIMEOUT_SEC = 600;
 export const MAX_TIMEOUT_SEC = 3600;
 export const MAX_STDIN_BYTES = 1024 * 1024;
-/** 命令非零退出、第 3 档又没推断出拦截时，定结果之前最多再等多久收第 2 档的记录（06 第 4.4 节；架构师 2026-11-12 20:45 定，不改）。 */
+/** Orders not to withdraw, and when the third tranche does not extrapolate the intercept, the maximum time to wait before the results are determined (06 Section 4.4; Architect 2026-1112-2045 fixed, unchanged).*/
 export const LATE_SETTLE_MS = 500;
 const WRAPPER_LOST_MESSAGE = '命令可能已经运行，结果未知（运行它的包装进程中途没了，没有留下结果）。';
 const TEXT_MIME = 'text/plain; charset=utf-8';
 const STDERR_TAIL_CHARS = 32 * 1024;
 
-/** runId 在问策略之前就定了：联网登记要用它，进程一连上代理就得找得到属于哪次运行（06 第 4.3 节）。 */
+/** runId Before asking the strategy, it's a set: the online registration is used, and the process is connected to the agent who will find which one to run.*/
 export interface PolicyRequest { context: FsContext; cwd: string; scratch: ScratchLayout; runId: RunId }
-/** 这次运行的联网登记：命令运行在结果里取 hosts()，运行结束或启动失败时调 end()（可重复调）。 */
+/** Network registration for this operation: commands are taken from the results hosts () When running ends or starts fail end (Repeatable)*/
 export interface RunNetwork { hosts(): readonly string[]; end(): void }
 export interface PolicyPlan { policy: SandboxPolicy; proxyPort?: number; net?: RunNetwork }
-/** 进系统沙箱的运行（ctx.boundary.sandbox 为 'enforce'）才问；代理端口用满时抛 ExecToolError('sandbox_setup_failed')。 */
+/** Run in system sandbox (ctx.boundary.sandbox- Yes.enforce) only; proxy port is dropped when full ExecToolError ('sandbox_setup_failed'). */
 export interface PolicySource { policyFor(request: PolicyRequest): Promise<PolicyPlan> }
 
-/** 第 2 档（常驻的 sandbox-watch）：每次进沙箱的运行启动之前登记，结果定下时收口。 */
+/** 2nd tranche (resident)sandbox-watch: register every time you enter the sandbox before the operation starts, and the result is set to close.*/
 export interface DenialWatch { track(runId: RunId, options: LinkContext): RunWatch }
 
 export interface CommandRunDeps {
@@ -45,30 +45,30 @@ export interface CommandRunDeps {
   clock: Clock;
   ids: IdGenerator;
   manifest: PlatformManifest;
-  /** 系统临时目录的真实路径（草稿区放在它下面）。 */
+  /** The true path of the temporary directory of the system (the draft area is below it).*/
   tempRoot: string;
   machine: { home: string; dataDir: string; appRoot: string };
-  /** 取每条命令的环境底子（本机服务的环境盖上登录 shell 的环境，去掉 env.drop）。 */
+  /** Take the environmental background of each order (the environmental cover of the machine service is entered)shell The environment, get rid of it.env.drop). */
   baseEnv(): ReadonlyMap<string, string>;
-  /** 快照拍成了才有。 */
+  /** It's not until the photo is taken.*/
   snapshotFile(): string | undefined;
   policy: PolicySource;
-  /** 停止流程的宽限，默认 3000（06 第 4.5 节）。 */
+  /** Discontinuation of process margins, default 3000 (06 Section 4.5).*/
   stopGraceMs?: number;
-  /** 第 2 档；没有（起不来、测试里）就只剩第 3 档。 */
+  /** 2nd: No; only 3rd.*/
   watch?: DenialWatch;
-  /** 结果定下以后才到的拦截记录：只写事件，不转成申请；装配处接到 ExecEvents。 */
+  /** The results were determined for the interception records only after the event was written, not converted to the application; the assembly area received ExecEvents. */
   reportLate?(context: FsContext, records: DenialRecord[]): void;
 }
 
 export interface StartedCommand {
   run: CommandRun;
-  /** 完整输出的头尾，命令结束后才有；cmd_run 的结果用它。 */
+  /** (a) The end of the complete output, after the order has been given; cmd_run The result is with it.*/
   summary: Promise<HeadAndTail>;
 }
 
 export interface StartOptions {
-  /** 后台进程：不设超时、不取文件快照（06 第 3.4 节“后台进程”）。 */
+  /** Backstage process: no timeout, no file snapshot (06 Section 3.4 "backstage process" ).*/
   background?: boolean;
 }
 
@@ -88,7 +88,7 @@ export async function startCommand(deps: CommandRunDeps, spec: CommandSpec, cont
   try {
     return await launchCommand(deps, spec, context, options, { cwd, scratch, runId, sandboxPlan });
   } catch (error) {
-    // 没走到运行就失败了：联网登记收回。走到运行的，登记在运行结束时收回
+    // Failure to get to the running: online registration back.
     sandboxPlan?.net?.end();
     throw error;
   }
@@ -114,7 +114,7 @@ async function launchCommand(
   const before = background ? undefined : await takeSnapshot(context.workspace);
   const stage = await deps.blobs.stage();
   const file = await open(stage.path, 'w', 0o600);
-  // 第 2 档：记录可能比 launch 返回得还早，所以启动之前登记；不进沙箱的运行没有这一档
+  // Tranche 2: Possible comparison of records launch It's still early to return, so register before startup; the unsandbox operation does not have this slot
   const watchRun: RunWatch | undefined = sandboxPlan === undefined ? undefined : deps.watch?.track(runId, {
     protectedRoots: [deps.machine.dataDir, deps.machine.appRoot], writable: (target) => !outsideBoundary(target, sandboxPlan.policy),
   });
@@ -129,18 +129,18 @@ async function launchCommand(
   } catch (error) {
     watchRun?.release();
     await file.close();
-    // 一个字节都没收到：暂存的输出文件不提交，删掉（01 第 6.4 节）
+    // No byte received: pending output file not submitted, deleted (Section 6.4 01)
     await stage.discard();
-    // 扫到本产品的令牌（06 第 4.5 节第 0 步）：没有启动，说明里只有位置
+    // Sweep to token of this product (06 Section 4.5 step 0): no start, only location in the description
     if (error instanceof SecretInEnvError) throw new ExecToolError('secret_in_env', error.message);
-    // 启动失败（规则编译不过、包装进程崩了）不退回不加规则运行（06b 第 10.1 节），原样说明原因
+    // Start failed (the rules were compiled, but the packaging process collapsed) and no back-runs were performed without rules (the rules were compiled)06b Section 10.1, as explained in the present section
     throw new ExecToolError('sandbox_setup_failed', error instanceof Error ? error.message : String(error));
   }
 
   const channel = new OutputChannel<{ stream: 'stdout' | 'stderr'; bytes: Uint8Array; at: EpochMs }>();
   const collector = new HeadTailCollector();
   let writing: Promise<unknown> = Promise.resolve();
-  // 第 3 档推断只看错误输出的结尾（4.4）：留最后一段，够找到提示和路径就行
+  // 3rd numerator only looks at the end of the wrong output (4.4): leave the last paragraph, enough to find the hint and the path.
   const stderrDecoder = new TextDecoder();
   let stderrTail = '';
   const pump = async (stream: 'stdout' | 'stderr', source: AsyncIterable<Uint8Array>): Promise<void> => {
@@ -162,13 +162,13 @@ async function launchCommand(
       try {
         await deps.clock.sleep(seconds * 1000, timeoutAbort.signal);
       } catch {
-        // 预期失败：命令先结束，计时被取消，sleep 以拒绝收场
+        // Intended failure: orders were terminated and cancelled in time.sleep To refuse to close the scene.
         return;
       }
       timedOut = true;
       await stopWith();
     };
-    // 不等：计时在后台走，命令结束时取消；到点才去停（停的结果由 result 反映）
+    // The order is cancelled when the time is taken from the backstage; the stop is not at point (the result of the stop is that result Receiving)
     void watchTimeout();
   }
 
@@ -176,7 +176,7 @@ async function launchCommand(
   const finished = (async () => {
     const ended = await child.exited;
     if (ended.kind === 'setup_failed') {
-      // 启动失败只能在进程退出后才知道（结果文件里的 setupError，06b 第 6.4 节）：收尾后以 sandbox_setup_failed 拒绝，不当作命令跑过
+      // The failure to start can only be known after the process has been withdrawn (in the outcome document)setupError, 06b Section 6.4: after completion sandbox_setup_failed No, no, no, no.
       timeoutAbort.abort();
       await pumps;
       await writing;
@@ -193,7 +193,7 @@ async function launchCommand(
     channel.end();
     const outputRef: BlobRef = await stage.commit(TEXT_MIME);
     if (exit.wrapperLost === true) {
-      // 包装进程中途没了：目标起来过、没有结果文件，可能已经运行，结果未知；不能报成“没运行”，也不能报成“失败”
+      // The packaging process is lost: targets are up, no outcome document, probably running, the results are unknown; neither "not running" nor "failure"
       throw new ExecToolError('sandbox_wrapper_lost', WRAPPER_LOST_MESSAGE, outputRef, { reaped: exit.reaped, leftovers: exit.leftovers });
     }
     let changes = { created: [] as string[], modified: [] as string[], deleted: [] as string[], complete: false };
@@ -209,8 +209,8 @@ async function launchCommand(
         complete: diff.complete && !before.truncated && !after.truncated,
       };
     }
-    // 三档来源（06 第 4.4 节）：第 2 档（sandbox-watch，到这一刻收到的）有就用它，不再叠第 3 档；没有再从输出推断；
-    // 推断也没有、命令又失败了（不是被我们停掉的），才等一小会儿收第 2 档晚到的。等不到不表示没被拦：记录可能整条不来，结果里就是没有这一项
+    // Third tranche (Section 4.4): 2nd tranche (Section 2.4)sandbox-watch, received at this point) uses it, no more 3rd tranches; no further output extrapolation;
+    // No, the order failed again. We didn't stop it. We waited for the second to arrive late. It didn't mean it wasn't stopped. The record might not come.
     const inGroup = sandboxPlan !== undefined && !timedOut;
     const seen = [...exit.denials, ...(watchRun?.records() ?? [])];
     const inferred = !inGroup || seen.length > 0 ? [] : inferDenials({
@@ -230,13 +230,13 @@ async function launchCommand(
     };
   })().finally(() => {
     sandboxPlan?.net?.end();
-    // 没走到收口（启动失败、收尾出错）：不再收这次运行的记录，也不会有迟到的来叫
+    // No closing point (start failure, error): no more records of this operation, no late calls
     if (!watchClosed) watchRun?.release();
   });
 
-  // 启动失败时 result 拒绝，summary 仍给失败前收到的头尾（后台进程不读 summary，它不该成为未处理的拒绝）
+  // When startup failed result I'm not going to do it.summary Still to the end of the story received before failure (backstage process not read summary It shouldn't be an unprocessed refusal)
   const summary = finished.then(() => collector.result(), () => collector.result());
-  // 不等：没人等 result 时（后台进程自己退出前就失败）拒绝不算未处理；等它的人照样收到拒绝
+  // Not for long: no one waits.result When the refusal is not pending; when its people receive the rejection
   void finished.then(() => undefined, () => { channel.end(); });
   const run: CommandRun = { runId, output: channel, stop: stopWith, result: finished };
   return { run, summary };

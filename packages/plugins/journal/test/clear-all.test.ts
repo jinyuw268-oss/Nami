@@ -1,5 +1,5 @@
-// JournalCore.clearAll（01 第 6.6、6.7 节）：在写入队列里按最新状态再核一次“没有进行中的根任务”，不成立就什么都不做、返回 root_tasks_running；
-// 成立时要开新分段、删旧分段，阶段 1 只有一个分段，这一半还没有（P1-08-1），以错误拒绝、不写任何事件。
+// JournalCore.clearAll (01 Section 6.6, 6.7): Re-check "no active root" in the line of writing again, or do nothing if it is not valid.root_tasks_running;
+// At the time of its establishment, new subparagraphs were to be deleted, with only one subparagraph in phase 1, which has not yet been completed (para.P1-08-1) with a false refusal, without writing about any event.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Projected } from '@product/projection';

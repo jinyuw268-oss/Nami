@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { describeMatcher, describeTarget, reversibleText, SCOPE_TEXT } from '../src/text/approval.js';
 
-// 07 第 8.2 节：范围的写法固定；对象要写清覆盖面（“github.com 及其所有子域名”）；系统写的事实照事件里的字段，不猜。
+// Section 8.2: Scope is defined; object is to be covered (")github.com"and all its sub-domains"): The system describes the facts by the field of the event, no guess.
 
 test('[E-01] 范围：只这一次、本次任务内（全队）、以后都；没有“只对这个 Agent”', () => {
   assert.deepEqual(SCOPE_TEXT, { once: '只这一次', task: '本次任务内（全队）', always: '以后都' });

@@ -1,4 +1,4 @@
-// 06 第 4.3 节：根任务结束收回它名下的代理端口；这个 Agent 离开这个根任务（最后一个委派结束）时收回它自己的端口。
+// Section 4.3: Repossession of the proxy port under its name at the end of the root mission; this Agent Take back his own port when you leave this mission.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeClock, SeededIds } from '@product/testkit';

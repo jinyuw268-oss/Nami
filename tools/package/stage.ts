@@ -1,6 +1,6 @@
-// 暂存目录（11 第 9.3 节第 1 至 5 步）：把要放进 .app 的东西先备齐在 <暂存>/ 下，目录结构与 .app 的 Contents/Resources/ 一致，
-// @electron/packager 再把 node、service、ui、platform.json、licenses 当作额外资源拷进去。
-// 做事的顺序：缺什么一次列全 → 清空暂存 → 预构建（如 build:ui） → esbuild 打单文件（写输入清单） → 外壳的 package.json → 拷资源 → 取附带的 Node 与许可证。
+// Retain directory (11 § 9.3 steps 1-5): Put to the %1 app The contents are ready in < temporary > / below, the directory structure and...app It's...Contents/Resources/The blogger adds:
+// @electron/packager Again.node, service, ui, platform.json, licenses I'll take it as extra.
+// Order of doing things: Any single column missing clears the temporary storage pre-build (e.g.build:ui) → esbuild- A file (input list) - → Shell package.json♪ Cuff resources, ♪ ♪ Take the collateral ♪Node And the license.
 import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -11,7 +11,7 @@ import { checkPlatformManifest } from './platform-paths.js';
 
 export type Outcome = { ok: true } | { ok: false; reason: string };
 
-// 拷贝项的源（如 packages/ui/dist-web）是预构建脚本生成的，预构建之前它不在是正常的，所以不在这里查，copyResources 拷之前查。
+// Source of the copy entry (e.g.packages/ui/dist-web It's built pre-script, it's not normal until pre-scrambled, so it's not checked here.copyResources Check before you torture him.
 export function findMissingInputs(options: { root: string; config: BundleConfig; nodeArchive: string; electronZip: string }): string[] {
   const { root, config, nodeArchive, electronZip } = options;
   const problems: string[] = [];
@@ -52,7 +52,7 @@ export async function buildBundles(options: { root: string; config: BundleConfig
       fs.writeFileSync(path.join(metafileDir, `${bundle.name}.json`), `${JSON.stringify(result.metafile)}\n`);
       for (const input of Object.keys(result.metafile.inputs)) inputs.add(input);
     } catch (error) {
-      // 预期失败：源码有错误，esbuild 抛出带位置的说明，交给调用方打印。
+      // The expected failure: the source code is wrong, and the source code is wrong.esbuild Throw the description of the location and give it to the caller for printing.
       return { ok: false, reason: `esbuild 打 ${bundle.name}（${bundle.entry}）失败：${error instanceof Error ? error.message : String(error)}` };
     }
   }
@@ -71,7 +71,7 @@ export function copyResources(options: { root: string; config: BundleConfig; sta
   const { root, config, stageDir } = options;
   const missing = config.copies.filter((item) => item.required && !fs.existsSync(path.join(root, item.from)));
   if (missing.length > 0) return { ok: false, reason: `必需的资源不在：${missing.map((item) => item.from).join('、')}（预构建应该生成它们）` };
-  // 拷平台清单之前先查：打包用的清单里不许有绝对路径；在这里查，谁调用都绕不过。
+  // Before you can copy the list of platforms, there's no absolute path in the package list; here, no one can call.
   const platform = checkPlatformManifest(root, config);
   if (!platform.ok) return platform;
   const copied: string[] = [];
@@ -109,7 +109,7 @@ export async function extractRuntime(options: {
     scratch: path.join(stageDir, '.scratch-node'),
   });
   if (!node.ok) return node;
-  // Electron 的压缩包顶层有 LICENSE 与 LICENSES.chromium.html（发行 Chromium 要带它们）；tar 认得 zip。
+  // Electron The condensed cape is there.LICENSE and LICENSES.chromium.html (Issued)Chromium To bring them with them; tar Yes.zip.
   return extractMembers({
     tar: config.tools.tar,
     archive: electronZip,

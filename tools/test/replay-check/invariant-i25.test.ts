@@ -1,5 +1,5 @@
-// I-25 证据可重算（01 第 10 节；04b 第 6.3 节；11 第 6.2 节）：assignment.reported.evidence 等于 buildEvidence 对这个委派范围内事件的重算。
-// 好记录：拟方案、两次干活、被停下的那次，四次回传的证据都照协作编排的做法算。变异各只让 I-25 报出，序号是那条回传。
+// I-25 Evidence recalculated (Section 10 of 01; 04b Section 6.3; 11 Section 6.2: assignment.reported.evidence Equal buildEvidence Recalculates the events within this assignment.
+// Good record: plan, two jobs, the time when they stopped, four returns, all of which were based on a collaborative approach.I-25 Report. Serial number is the echo.
 import { test } from 'node:test';
 import { assertPlanMutationsCaught, assertPlanPasses, assertPlanTailClean } from './plan-record.js';
 

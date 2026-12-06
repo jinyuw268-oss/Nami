@@ -1,6 +1,6 @@
-// 本机接口的原始请求探针（1-13、ST-1.1、ST-1.10 的原始请求那一半；SR-01、02、06）。用 node:http 直接发，因为要伪造 Host
-// （fetch 不让改 Host）。只连 127.0.0.1 上的本机服务（dev-service），不连别处，不发任何会改东西的合法请求：
-// 带合法令牌的只有“来源不对”“表单提交”两种，都在校验之前或校验处被拒。
+// Original request probe for the interface (1-13, ST-1.1, ST-1.10 (a) the half of the original request; SR-01,02,06).Use node:http Just send it because it's a fake.Host
+// (fetch No change.Host).Just the ones. 127.0.0.1 On-site service.(dev-service) Without any other place, no legal request for modification:
+// Only "no source" forms are submitted with a legitimate token, which is denied before the school exam or before the verification office.
 import http from 'node:http';
 import { ROUTES, urlPathOf, type RouteSpec } from '@product/protocol';
 import { isRecord, parseJsonObject } from '../../check/lib/json.js';
@@ -38,7 +38,7 @@ function request(req: RawRequest): Promise<{ status: number; headers: Record<str
 
 function codeOf(text: string): string | undefined {
   const parsed = parseJsonObject('回应体', text);
-  // 回应体不是 JSON 对象（如静态页面）：没有错误码。
+  // The response is not.JSON Object (e.g. static page): No error code.
   if (!parsed.ok) return undefined;
   const error = parsed.doc.value['error'];
   const code = isRecord(error) ? error['code'] : undefined;
@@ -50,24 +50,24 @@ async function send(label: string, req: RawRequest): Promise<Reply> {
   return { label, status: response.status, code: codeOf(response.text), headers: response.headers };
 }
 
-/** 需要凭据的路由（路由表里权限不是 public 的）。 */
+/** The path to which proof is required.public# I'm not sure I'm gonna be able to do this #*/
 export function protectedRoutes(): readonly RouteSpec[] {
   return ROUTES.filter((spec) => spec.permission !== 'public');
 }
 
-/** 路径模板里的参数换成一个随便写的词，能匹配上路由即可。 */
+/** The parameters in the path template are replaced by a simple word that matches the route.*/
 export function concretePath(spec: RouteSpec): string {
   return urlPathOf(spec).replace(/\{[^}]+\}/g, 'x');
 }
 
-/** 1-13：每条非公开路由不带任何凭据；标签就是路由名。 */
+/** 1-13: No proof for each private route; the label is the route name.*/
 export async function probeNoCredentials(port: number): Promise<Reply[]> {
   const replies: Reply[] = [];
   for (const spec of protectedRoutes()) replies.push(await send(spec.name, { port, method: spec.method, path: concretePath(spec) }));
   return replies;
 }
 
-/** ST-1.1 的第二种：伪造 Host、伪造 Origin，都不带凭据。取查询、命令各一条代表，再加推送流。 */
+/** ST-1.1"The second: Forgery Host It's a fake.Origin No proof. Take a search, order a representative, then push the stream.*/
 export async function probeForged(port: number): Promise<Reply[]> {
   const samples = ['whoami', 'snapshot.get', 'task.create', 'approval.resolve', 'stream.open'].flatMap((name) => ROUTES.filter((spec) => spec.name === name));
   const replies: Reply[] = [];
@@ -79,7 +79,7 @@ export async function probeForged(port: number): Promise<Reply[]> {
   return replies;
 }
 
-/** ST-1.10 的原始请求那一半：带合法桌面令牌的跨站请求、预检、表单提交；每条回应都要查跨域头和 Cookie。 */
+/** ST-1.10 The half of the original request: cross-site requests with valid desktop tokens, pre-checks, forms submitted; cross-domain and cross-domain check for each response Cookie. */
 export async function probeCrossSite(port: number, token: string): Promise<Reply[]> {
   const bearer = { authorization: `Bearer ${token}` };
   const whoami = ROUTES.filter((spec) => spec.name === 'whoami');
@@ -100,7 +100,7 @@ export async function probeCrossSite(port: number, token: string): Promise<Reply
   return replies;
 }
 
-/** 用登录码换桌面会话令牌（POST /api/v1/session）。 */
+/** Use login for desktop session tokens (in %2)POST /api/v1/session). */
 export async function exchangeLoginCode(port: number, loginCode: string): Promise<string> {
   const body = JSON.stringify({ loginCode });
   const response = await request({ port, method: 'POST', path: '/api/v1/session', headers: { 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(body)) }, body });

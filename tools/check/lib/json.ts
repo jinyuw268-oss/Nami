@@ -1,5 +1,5 @@
-// 工具读 JSON 一律经这里：CR-03 只许 protocol 里用 JSON.parse，这里改用 TypeScript 的 JSON 解析接口，
-// 顺带能给出属性所在的行列、能读带注释的 tsconfig。读出来是 unknown，用的地方再收窄。
+// Tool Read JSON All right, all right.CR-03 Only protocol Inline JSON.parse Here, change it.TypeScript It's...JSON The Quest is a new one.
+// Row where the attribute is given,Reads with an annotated note. tsconfig It's a reading.unknown Use the place to narrow it.
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -41,7 +41,7 @@ function positionIn(source: ts.JsonSourceFile, text: string, at: readonly (strin
   return best === undefined ? { line: 1, col: 1 } : lineColAt(text, best.getStart(source));
 }
 
-// 根必须是对象；语法错、根不是对象都返回 ok: false 和出错的行列。
+// Root must be the object; grammatical error, root not the object returns ok: false And the wrong line.
 export function parseJsonObject(file: string, text: string): JsonResult {
   const parsed = ts.parseConfigFileTextToJson(file, text);
   if (parsed.error !== undefined) {
@@ -63,7 +63,7 @@ export function parseJsonObject(file: string, text: string): JsonResult {
   return { ok: true, doc };
 }
 
-// 读 root 下的 JSON 文件；读不出就抛错（调用方当作脚本自己的错误）。
+// Read it.root Down JSON File; error if you cannot read.
 export function readJsonFile(root: string, file: string): JsonDoc {
   const result = parseJsonObject(file, fs.readFileSync(path.join(root, file), 'utf8'));
   if (!result.ok) throw new Error(`${file}:${result.line}:${result.col} 不是合法的 JSON 对象：${result.message}`);

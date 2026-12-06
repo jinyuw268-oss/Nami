@@ -1,6 +1,6 @@
-// 启动时查数据目录权限（08 第 8.3 节第 1 步、第 9.1 节；10 SR-09）：数据目录及其下一切只有当前用户能读写。
-// 一项算“别人碰得到”：组或其他人对它有读写位，且从数据目录一路下来每一层目录别人都进得去（执行位）；进不去的那一层以下不再算。
-// 查到的一项不属于当前用户也算。只看权限位（lstat，不跟符号链接、不读文件内容）；数据目录本身只给自己时只查这一项。目录不在（还没建）不算。
+// (a) Checking data directories on start-up (08, section 8.3 step 1, section 9.1; SR-09: The data catalogue and everything below it can only be read and written by the current user.
+// One count "others touch": a group or someone else has a reading and writing degree on it, and every level of the directory down the data catalogue goes in (execution level); the one below which you can't get in is no longer counted.
+// One found that is not a current user, and it counts.lstat, do not link to symbols, do not read the file contents; only this one is the only data catalogue that you have. The list is not (not built yet) counted.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -12,7 +12,7 @@ function exposed(target: string, reachable: boolean, uid: number | undefined): b
   try {
     stat = fs.lstatSync(target);
   } catch (error) {
-    // 预期失败：查的时候刚被删掉，或数据目录还没建。
+    // Expected failure: just deleted from the search, or the data catalogue is not in place.
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return false;
     throw error;
   }

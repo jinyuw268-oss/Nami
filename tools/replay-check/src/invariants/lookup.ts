@@ -1,5 +1,5 @@
-// I-04、I-05、I-07 至 I-11 共用：离线检查不假定数据合格（那是 I-02 的事），按字段名取，类型不对就当没有；
-// 推算类的检查按序号逐条推，序号不递增的跳过（那是 I-01 的事）。不叫 I-xx，按目录发现时不会被当成一条不变量。
+// I-04, I-05, I-07 to I-11 Common: Offline inspection does not assume data conformity.I-02 (c) The type is not the same as the field name;
+// The extrapolation type check is carried out by serial number, and the serial number is not incremental.I-01 It's not a matter of...I-xx, not to be seen as a nonvariant when found by pressing a directory.
 import type { Projected, Projection } from '@product/projection';
 import { isPlainObject, type EventEnvelope, type Seq } from '@product/protocol';
 import type { VerifyRecord } from '../../record.js';
@@ -18,7 +18,7 @@ export function seqField(event: EventEnvelope, key: string): Seq | undefined {
   return typeof value === 'number' && Number.isSafeInteger(value) ? value : undefined;
 }
 
-/** 记录从第 1 条起：没看到的就是没有；部分导出里前面看不到的不能断定。 */
+/** Recording starts with Article 1: none is seen; parts of the export are not certain.*/
 export function fromFirst(record: VerifyRecord): boolean {
   return (record.events[0]?.seq ?? 1) === 1;
 }
@@ -27,7 +27,7 @@ export function bySeq(record: VerifyRecord): Map<Seq, EventEnvelope> {
   return new Map(record.events.map((event) => [event.seq, event]));
 }
 
-/** 逐条推算，把每条前后两份状态交给 visit；返回推了几条。推算规则抛错（多是数据不合目录，I-02 会报）时停在那一条，交给调用方报出。 */
+/** I'll give you two back and forth, one by one.visit The #DataCodeDameAppendix is a very different way of saying that the data is not in the catalogue, but it is a very different way to say that the data is not in the catalogue.I-02 I'll call the caller.*/
 export function replay<S>(
   projection: Projection<S>, record: VerifyRecord, visit: (event: EventEnvelope, before: Projected<S>, after: Projected<S>) => void,
 ): { applied: number; failed?: { seq: Seq; message: string } } {
@@ -39,7 +39,7 @@ export function replay<S>(
     try {
       next = projection.apply(state, event);
     } catch (error) {
-      // 预期失败：坏记录让推算规则读到缺的字段。报成这一条的违规，不让整个 verify 当工具出错退出。
+      // Expected failure: bad record allows extrapolation rules to read missing fields... to be reported as a violation of this rule, not to allow the whole verify When the tool exits by error.
       if (!(error instanceof Error)) throw error;
       return { applied, failed: { seq: event.seq, message: `推算到第 ${event.seq} 条（${event.type}）出错，后面没有查：${error.message}` } };
     }
@@ -50,7 +50,7 @@ export function replay<S>(
   return { applied };
 }
 
-/** policy.decided 的合并类别和各动作的类别（05 第 4.2 节第 3 步：合并结果只记最严的那个，动作里的也要看）。 */
+/** policy.decided The type of merger and the type of action (05, section 4.2, step 3: the result of the merger is only the one that is the strongest, and the action is also to be seen).*/
 export function categoriesOf(event: EventEnvelope): string[] {
   const found = new Set<string>();
   const top = text(event, 'category');

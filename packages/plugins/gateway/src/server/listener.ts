@@ -1,5 +1,5 @@
-// 回环监听器（08 第 1 节、1.1 第 1 步）：node:http 只绑 127.0.0.1，没有参数能改成别的地址；对端不是回环地址就直接断开、不回应。
-// 读请求体先按最大的上限拦一道（每条路由自己的上限 decode 再拦），交给 Dispatcher；推送流交给 StreamHub，长轮询交给 PollHub。
+// Back-to-the-ring listening device (08 § 1, 1.1 Step 1: node:http 127.0.0.1 Only tied to a different address without parameters; the opposite end is not returned to the address, and is not responded.
+// Read the request first at the maximum limit (each route by its own limit)decode Stop it again, I'll take it.Dispatcher;sending to the drop-off StreamHub The long-term inquiry is on.PollHub.
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { Clock, ConnContext, Logger } from '@product/contracts';
 import type { DesktopAuth } from '../auth/desktop.js';
@@ -20,26 +20,26 @@ export interface LoopbackDeps {
   readonly auth: DesktopAuth;
   readonly clock: Clock;
   readonly log: Logger;
-  /** 缺省由系统分配空闲端口。 */
+  /** The default system assigns empty ports.*/
   readonly port?: number;
   errorId(): string;
 }
 
 export interface Listening {
   readonly port: number;
-  /** 不再接新连接，推送流全关；graceMs 之后还没完的请求连同连接一起断开。 */
+  /** No new connections, full streaming; graceMs And then the uncompleted requests were disconnected with the connection.*/
   close(graceMs: number): Promise<void>;
 }
 
 const BIND_ADDRESS = '127.0.0.1';
 const LOOPBACK_PEERS = new Set(['127.0.0.1', '::ffff:127.0.0.1', '::1']);
 const MAX_BODY_BYTES = Math.max(...Object.values(BODY_LIMITS));
-const DRAIN_LIMIT_BYTES = 4 * MAX_BODY_BYTES;   // 超过上限的请求体读到这么多还没完就断开，不再陪着读
+const DRAIN_LIMIT_BYTES = 4 * MAX_BODY_BYTES;   // The request is not read with you until it's finished.
 const JSON_TYPE = 'application/json; charset=utf-8';
 
 export async function listenLoopback(deps: LoopbackDeps): Promise<Listening> {
   const server = createServer((req, res) => {
-    // void：serve 自己兜住所有失败并回 500，这里没有要等的结果。
+    // void: serve I'm gonna take all the failures and go back to 500, and there's no waiting for results.
     void serve(deps, req, res);
   });
   server.on('connection', (socket) => {
@@ -74,7 +74,7 @@ export async function listenLoopback(deps: LoopbackDeps): Promise<Listening> {
 async function graceOver(clock: Clock, graceMs: number, closed: Promise<void>): Promise<void> {
   const stop = new AbortController();
   const waited = clock.sleep(graceMs, stop.signal).then(undefined, (error: unknown) => {
-    // 预期失败：连接先走完了，等待被取消。其余重新抛出。
+    // Expected failure: the connection is gone, waiting for it to be canceled. The rest is re-discarded.
     if (!stop.signal.aborted) throw error;
   });
   await Promise.race([closed.then(() => stop.abort()), waited]);
@@ -129,7 +129,7 @@ function pathOf(url: string | undefined): string {
   return at === -1 ? raw : raw.slice(0, at);
 }
 
-/** 错误响应体里的码和 details.reason（2.3 的形状）。 */
+/** Codes in the wrong response and details.reason (2.3 shapes).*/
 function errorOf(response: ApiResponse | undefined): { code?: string; reason?: string } {
   const body = response?.body;
   const error = body !== null && typeof body === 'object' && !Array.isArray(body) ? body['error'] : undefined;
@@ -140,7 +140,7 @@ function errorOf(response: ApiResponse | undefined): { code?: string; reason?: s
   return { ...(typeof code === 'string' ? { code } : {}), ...(typeof reason === 'string' ? { reason } : {}) };
 }
 
-/** 回应是普通响应时交出它（访问日志用）；SSE 开成了就没有。 */
+/** (b) The response is to hand it over when it is a regular response (visit log); SSE It's not gonna happen.*/
 async function stream(deps: LoopbackDeps, outcome: Extract<Outcome, { kind: 'stream' }>, conn: ConnContext, headers: Readonly<Record<string, string | undefined>>, res: ServerResponse): Promise<ApiResponse | undefined> {
   if (outcome.route.name === 'stream.poll') {
     const streamId = headers['x-stream-id'];
@@ -151,7 +151,7 @@ async function stream(deps: LoopbackDeps, outcome: Extract<Outcome, { kind: 'str
     write(res, polled);
     return polled;
   }
-  // TODO(P1-23-3)：stream.live 的临时帧还没接上（08 第 8.3 节第 5 步）。
+  // TODO (P1-23-3): stream.live The frame is not on yet.
   const bearer = bearerOf(headers['authorization']);
   const opened = deps.streams.open({
     principal: outcome.principal, conn, query: outcome.query, recheck: () => !('fail' in deps.auth.authenticate(bearer, conn)),

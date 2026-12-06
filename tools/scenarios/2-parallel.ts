@@ -1,4 +1,4 @@
-// 场景 2-parallel（12 第 5.5 节 2-3、2-7；04b 第 5.1–5.3 节）：无依赖重叠、有依赖先后；I-07 每任务一条 initial。
+// Scene 2-parallel (12 Section 5.5 2-3, 2-7; 04b Section 5.1-5.3: No overlap of reliance and priority of reliance; I-07 One for each mission initial.
 import type { EventEnvelope, PlanId, TaskId } from '@product/protocol';
 import { startAdhoc, stopRoot, waitProposed } from './2-plan.js';
 import { isEvent, USER, type Scenario } from './harness.js';
@@ -12,7 +12,7 @@ export async function confirmFirst(s: Scenario, planId: PlanId): Promise<void> {
   await s.orchestrator().confirmPlan(planId, 1, USER);
 }
 
-/** 子任务 itemId → taskId（取第一次 task.created）。 */
+/** Submission itemId → taskId (First take)task.created). */
 export function childTasks(events: readonly EventEnvelope[], rootTaskId: TaskId): Record<'a' | 'b' | 'c', TaskId> {
   const found: Partial<Record<'a' | 'b' | 'c', TaskId>> = {};
   for (const e of events) {
@@ -54,7 +54,7 @@ export function childrenCompleted(events: readonly EventEnvelope[], tasks: Recor
   return done.has(tasks.a) && done.has(tasks.b) && done.has(tasks.c);
 }
 
-/** 2-3 / 2-7 journal 判定：重叠、先后、每任务一条 initial。 */
+/** 2-3 / 2-7 journal Determination: Overlap, sequentially, one in each mission initial. */
 export function judgeParallel(events: readonly EventEnvelope[], rootTaskId: TaskId): { notes: string[]; problems: string[] } {
   const notes: string[] = [];
   const problems: string[] = [];

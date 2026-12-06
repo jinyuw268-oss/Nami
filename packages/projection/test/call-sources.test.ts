@@ -1,4 +1,4 @@
-// model.call_started.sources 照抄进 ModelCallState；按 Agent 取序号最大的那次调用。
+// model.call_started.sources Copy ModelCallState;by Agent The biggest call with the serial number.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope } from '@product/protocol';

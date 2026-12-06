@@ -5,8 +5,8 @@ import { id } from '@product/protocol';
 import { browserDeps, fragmentPort, secureRandom, type BrowserWindow, type MakeRoot, type RootContainer } from '../src/clock/browserEnv.js';
 import { memoryStorage } from './support/storeHarness.js';
 
-// 07 第 2.2 节、：浏览器环境（时间、定时器、随机数、地址、存储、渲染根）只在 browserEnv.ts 一处碰。
-// 这里用假的 window 验证“接对了”；performance、setTimeout、getRandomValues 用 Node 自带的真实实现。
+// Section 2.2: Browser environment (time, timer, random number, address, storage, rendering root)browserEnv.ts A bump.
+// It's fake here.window Check "checked"performance, setTimeout, getRandomValues Use Node The real reality of the self.
 
 interface FakeWindow extends BrowserWindow {
   hash: string;

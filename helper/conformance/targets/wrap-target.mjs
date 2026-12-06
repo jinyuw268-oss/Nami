@@ -1,6 +1,6 @@
-// 包装用法一致性用例的目标程序（06b 第 8 节：用附带的 Node 跑测试脚本，三端相同）。
-// 用法：node wrap-target.mjs '<动作数组的 JSON>'。按顺序执行每个动作，把结果数组作为一行 JSON 打到标准输出；
-// 动作失败不中断，结果里记 { ok: false, code }。最后一个动作是 hold 时不退出，等包装进程来停。
+// Target procedure for consistent use of packaging (in the case of a uniform use)06b Section 8: Use of incidental Node Run the test script, same three-end.
+// Usage: node wrap-target.mjs'"'"As in action arrays JSON> >. Perform each action sequentially, with the result array as a line JSON (a) To standard output;
+// The action failed without interruption, and the result is {%1}ok: false, code The last move is...hold Don't quit. Wait for the packing to stop.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -46,7 +46,7 @@ function readStdin() {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-// 后台子进程：同组的一个、脱离进程组的一个；进程号写进 pidFile，供运行器在结束后查它们还在不在。
+// Backstage process: one in the same group, one in the exit process group; process number written pidFile The operator will check if they're still there after the end.
 function spawnSleepers(action) {
   const pids = {};
   const sleeper = ['-e', 'process.on("SIGTERM", () => process.exit(0)); setInterval(() => {}, 1000);'];

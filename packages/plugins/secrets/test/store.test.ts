@@ -116,7 +116,7 @@ test('stream 用开流那一刻的密钥集合；被切开的密钥也认得出'
 
 const PRODUCT_TOKEN = `lgc_${'A'.repeat(43)}`;
 
-/** 解不开时脱敏的四个方法都照常返回：本产品令牌照认，已保存的密钥认不出（10 第 4.4 节规则 7）。 */
+/** Four methods of dissensitization when unsustainable return as usual: this product is licensed, and the key is not recognized (10 § 4.4 rule 7).*/
 function assertPatternOnly(secrets: SecretRedactor, stored: string): void {
   const text = `t ${PRODUCT_TOKEN} k ${stored}`;
   assert.deepEqual(secrets.check(text).map((h) => h.kind), ['product_token']);
@@ -132,7 +132,7 @@ test('Z-386 规则 7：主密钥读不出来（文件打不开）算“解不开
   await secrets.set('provider:deepseek', old, USER);
   const keyFile = path.join(dataDir, 'secrets', 'master.key');
   fs.rmSync(keyFile);
-  fs.mkdirSync(keyFile);   // 读它会抛 EISDIR，代表钥匙串、文件打不开这一类
+  fs.mkdirSync(keyFile);   // Read it and throw it.EISDIR It's a key string. The file doesn't open the file.
   const locked = await createSecrets({ dataDir, journal, clock, secureRandom: fixedBytes() });
   assert.equal(locked.health().usable, false);
   assertPatternOnly(locked, old);

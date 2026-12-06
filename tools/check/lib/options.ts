@@ -1,4 +1,4 @@
-// 检查脚本的命令行参数（11 第 3.1 节）。
+// Command line parameters for checking scripts (11 Section 3.1).
 import path from 'node:path';
 
 export type Selection =

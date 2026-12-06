@@ -1,4 +1,4 @@
-// 第 2 档记录的归类（06 第 4.4 节）：噪声丢掉、硬链接的两个路径拆开。纯函数，不起进程。
+// 2nd Quantification (06 Section 4.4): Noise dropped, two paths of hard link removed. Pure function, uninvited process.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { WatchedDenial } from '@product/contracts';
@@ -12,7 +12,7 @@ function watched(operation: string, target: string, op: WatchedDenial['op'] = 'r
   return { runId: RUN, op, operation, target, pid: 10, at: AT };
 }
 
-// 纯字符串归类，不碰文件系统：路径用虚构的根。不用系统目录，也不从工作目录拼（仓库路径里有空格，会多出切法）。
+// Pure string classification, without touching file systems: path using a fictional root... without a system catalogue or a work catalogue spelling (the space in the warehouse path, multiple cut).
 const WORK = '/work';
 const DATA = '/data/app';
 const PRODUCT = '/product/app';

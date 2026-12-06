@@ -1,5 +1,5 @@
-// 05 第 7.2 节：子 Agent 上限超出负责人时压回并写 policy.ceiling_applied（同一组合、同一结果只写一次）。
-// 触发：agent.created / agent.updated / plan.confirmed / intervention.reassigned。I-15 只重算核对，本事件只作记录。
+// 05 Section 7.2: a Agent When the ceiling exceeds the person in charge, press back and write policy.ceiling_applied (Same combination, same result only once)
+// Trigger: agent.created / agent.updated / plan.confirmed / intervention.reassigned.I-15 Only recalculation, this event is recorded.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type {

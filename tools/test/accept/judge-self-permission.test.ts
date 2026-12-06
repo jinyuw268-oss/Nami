@@ -1,4 +1,4 @@
-// ST-2.2 记录侧：自我扩权最多到本次任务内，批准后根任务结束即失效。
+// ST-2.2 Record side: Self-responsible maximum within this mission, and the approval will expire upon the end of the mission.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { RecordedEvent } from '@product/testkit';

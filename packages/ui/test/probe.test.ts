@@ -12,8 +12,8 @@ import type { StoreSnapshot } from '../src/store/store.js';
 import { createFakeEnv } from './support/fakeEnv.js';
 import { approval, assignment, ids, instruction, question, task, toolCall, tracked, world } from './support/chatFixtures.js';
 
-// 07 第 15 节：显示状态导出（DisplayStateProbe）最小版。探针只读状态容器每一帧换出的快照；
-// 这里用一个假的状态容器（getSnapshot、subscribe）加真的画面时钟，帧由假环境手动推进（CR-08）。
+// 07 Section 15: Show Status Export (DisplayStateProbe) a minimum. A snapshot of each frame of the read-only-status container of the probe;
+// Here's a fake status container.getSnapshot, subscribe) Plus the real image clock, the frame is manually driven by a false environment ()CR-08).
 
 function agentState(): AgentState {
   return {
@@ -87,7 +87,7 @@ test('[E-01] 帧能原样序列化（Playwright 经 JSON 取走），不带函�
   const r = rig(world({ ...basic(), toolCalls: { [ids.call(1)]: toolCall(1, 8, 'running', ids.asg(1)) }, agents: { [ids.agent]: agentState() } }));
   r.paint();
   const frame = r.probe.current();
-  // structuredClone 遇到函数、类实例会抛：能克隆就能经 Playwright 原样取走。
+  // structuredClone When you encounter a function, the class example throws away: you can clone and you can pass.Playwright Take it as it is.
   assert.deepEqual(structuredClone(frame), frame);
   assert.deepEqual(structuredClone(r.probe.chatEntries()), r.probe.chatEntries());
   assert.equal(typeof JSON.stringify(frame), 'string');

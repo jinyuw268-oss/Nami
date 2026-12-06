@@ -5,7 +5,7 @@ import net from 'node:net';
 import { codeOf, dialFirst, pipeTunnel, refuseResponse, refuseSocket } from '../src/proxy/forward.js';
 import { must, waitFor } from './support/proxy-fakes.js';
 
-// 06 第 4.3 节：转发的几个零件——连上游（只用给定的 IP，按顺序试）、CONNECT 的隧道、拒绝时怎么回话。HTTP 请求的整体转发在 proxy-http.test.ts。
+// Section 4.3: Transferred parts - upstream (for given purposes only)IP, in order)CONNECT Tunnel, answer when you refuse.HTTP The entire request is transmitted to the proxy-http.test.ts.
 
 interface Listening { server: net.Server; port: number; sockets: Set<net.Socket>; close(): Promise<void> }
 

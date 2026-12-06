@@ -1,13 +1,13 @@
-// builtin.policy 的组装（05 第 3、12.4 节；02 第 5.1 节）：判定视图里来自启动参数的部分由装配根给。
-// 机器的路径从平台清单取、展开 06b 第 9 节的路径变量；工作文件夹读根任务的 root.workspace；草稿区照 06 第 3.1 节。
-// previewPlan 的 deps.plan 从 WorldState.plans 取（P2-07；找不到分 plan / revision）。
+// builtin.policy. The component of the determination view from the start parameters is given by the assembly root.
+// The machine's path is taken from the platform list.06b Path variable for section 9;working folders for rooting tasks root.workspace;draft section 06 Section 3.1.
+// previewPlan It's...deps.plan From WorldState.plans Take (P2-07;no score found plan / revision).
 import type { BuiltinPlugin, Journal } from '@product/contracts';
 import { expandPathVariables, scratchLayout } from '@product/exec';
 import { createPolicyPlugin, type PlanFacts, type PolicyDeps } from '@product/policy';
 import type { AgentId, Layer, PlanId, PlatformManifest, TaskId } from '@product/protocol';
 import { commandSandboxSettings } from './settings.js';
 
-/** 本机的几个根目录，都已是真实路径；tmp 是系统临时目录。 */
+/** Several root directories of the machine are already real paths; tmp It's a system temporary directory.*/
 export interface MachineRoots {
   readonly home: string;
   readonly tmp: string;
@@ -18,7 +18,7 @@ export interface MachineRoots {
 export interface PolicyAssembly {
   readonly platform: PlatformManifest;
   readonly roots: MachineRoots;
-  /** 本机接口开始监听后才有地址，之前是空表。 */
+  /** The interface is listening to the address, it was empty.*/
   endpoints(): { host: string; port: number }[];
 }
 
@@ -51,7 +51,7 @@ export function policyBase(assembly: PolicyAssembly, view: () => unknown): Polic
   };
 }
 
-/** 推算里方案修订的最小形状（不依赖 projection 包；字段与 01 第 7.2 节 / plans 规则对齐）。 */
+/** Minimum shape of the calculated scheme modified (not dependent)projection packages;fields and 01 Section 7.2/plans Rules aligned.*/
 interface WorldPlanItem {
   readonly itemId: string;
   readonly layers: readonly Layer[];
@@ -87,7 +87,7 @@ function asWorldPlan(raw: unknown): WorldPlan | undefined {
   };
 }
 
-/** 从当前世界状态取 previewPlan 要的方案事实；没有这个方案 / 没有这个版本分清 missing。 */
+/** From the current state of the world previewPlan The fact of the plan; no such scheme/ no such version missing. */
 export function planFromWorld(view: () => unknown): NonNullable<PolicyDeps['plan']> {
   return (planId: PlanId, revision: number): PlanFacts | { missing: 'plan' | 'revision' } => {
     const plans = (view() as { readonly plans?: Readonly<Record<string, unknown>> }).plans;

@@ -1,4 +1,4 @@
-// 工具登记处 ToolRegistry 与八步工具管线 ToolCallPipeline（04 第 5 节）。归 E2（分工计划第 13.2、13.6 节）。
+// Tool Registry ToolRegistry With the eight-step tool line ToolCallPipeline (04 Section 5 )E2 (Section 13.2, 13.6 of the division of labour plan)
 export { backfill, rejectionText, resultText, type BackfillItem, type CallEnd } from './backfill.js';
 export { executeTool, INTERRUPT_GRACE_MS, SERVICE_STOPPING, serviceStopping, stopReasonOf, type ExecEnd, type StopReason } from './execute.js';
 export { OutputWriter, type OutputDeps } from './output.js';

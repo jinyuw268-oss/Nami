@@ -4,14 +4,14 @@ import { createWorldProjection } from '@product/projection';
 import type { Snapshot } from '@product/protocol';
 import { worldModel } from '../src/store/worldModel.js';
 
-// 07 第 2.3 节：快照由 projection 导出的校验器认成 WorldState 再用；版本不对、形状不对的当作没取到，界面不画。
+// Section 2.3: Scattered by projection Export Checker WorldState Use it again; the version is wrong, the shape is not taken, the interface is not painted.
 
 const good = (): Snapshot => ({ atSeq: 0, projectionVersion: worldModel.projection.projectionVersion, state: worldModel.projection.initial() });
 
 test('[E-01] 真实的世界模型：空的初始状态快照能认', () => {
   const decoded = worldModel.decode(good());
   assert.equal(decoded.ok, true);
-  // 键清单以 projection 导出的初始状态为准，不在这里另抄一份。
+  // Keylist by projection The initial state of export is subject to this, and not a copy here.
   if (decoded.ok) assert.deepEqual(Object.keys(decoded.value).sort(), Object.keys(createWorldProjection().initial()).sort());
 });
 

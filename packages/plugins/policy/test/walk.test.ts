@@ -9,7 +9,7 @@ function walked(text: string): Walked {
   return walk(lexed.script, '/w', '/h/a');
 }
 
-// 每个要归类的命令：去掉外壳后的字连起来，cwd 不是 /w 时加上 @cwd
+// Every command to be classified: the word after the shell is removed is linked, and the word is used to read "the shell" and "the shell" is used to read "the shell."cwd No, I'm not.w Add @cwd
 const visits = (text: string): string[] => walked(text).visits.map((v) => {
   const argv = v.invocation.argv.map((w) => w.text).join(' ');
   return v.cwd === '/w' ? argv : `${argv} @${v.cwd}`;

@@ -1,8 +1,8 @@
-// I-11 成对结束（01 第 10 节）：下表每种开始事件按标识恰好有一个结束事件；每个 model.retry_scheduled 由之后 retryOf 指向它的
-// model.call_started 或同一 callId 的 model.retry_abandoned 收尾。多出来的结束报在第二个结束上，没结束的报在开始上。
-// live（运行中）允许还没结束，但最近一条 service.recovered 之前开始的必须已补齐（9.1 第 4 步）；final 一律要结束。
-// 暂定（01 没写细）：没有开始的结束不报（部分导出里开始可能在范围之前）；接管没有自己的标识，按 computerSessionId 配对；
-// tool.call_failed 只在开始之后才算结束（started 为 false 的是还没开始就失败）。
+// I-11 End in pair (01 Section 10): the following table identifies each start event as exactly one end event; each model.retry_scheduled From the rear retryOf Point it at it.
+// model.call_started Or the same.callId It's...model.retry_abandoned Finish. The end report is on the second end, the uncompleted report is on the start.
+// live (Running) Allows not yet finished, but the latest one service.recovered The previous start must be completed (9.1 Step 4); final It's all over.
+// Provisional (01 undetailed): no end of the beginning (some of the export starts may be before scope); no sign of the taking over, press computerSessionId Matching;
+// tool.call_failed Only when it starts (started Yes false It's a failure before it starts.
 import type { EventEnvelope, Seq } from '@product/protocol';
 import type { InvariantCheck } from '../../invariant.js';
 import type { Violation } from '../../verify-report.js';

@@ -1,6 +1,6 @@
-// 跑测试（11 第 1.3 节第 4 步）：node --test，--test-timeout=120000，不重试；屏幕用 spec，另写逐行 JSON 报告。
-// 计数只看类型为 test 的 pass、fail；跳过、待办记为失败（CR-16）；没编译出来的测试文件也是失败。
-// --profile ci 不跑声明了 needs 的文件，记 not_run；local 档全跑。
+// Run test (11 Section 1.3 step 4): node --test,--test-timeout= 120,000, no retry; screen use spec, separate rows JSON Report
+// Count only the type of test It's...pass, fail; Skipping, to-dos recorded as failure (CR-16 The test files that were not compiled were also failed.
+// --profile ci No more statements.needs♪ And the documents, the notes ♪not_run; local All of them.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,8 +11,8 @@ import { runProcess } from './proc.js';
 export interface TestCounts { total: number; pass: number; fail: number; failures: string[] }
 export interface TestRun extends TestCounts { files: number; notRun: number; notRunFiles: { file: string; needs: string[] }[]; ndjson: string; code: number }
 
-// 同时跑几个测试进程：node --test 默认是“可用核数 − 1”，10 核 16 GB 的机器上同时 9 个，内存装不下，一进交换区全机都慢。
-// 环境变量给了就用它（必须是正整数，空串当没给）；没给取 max(2, min(可用核数 − 1, floor(物理内存 ÷ 3 GiB)))。
+// Run several tests simultaneously: node --test Default is "Can be nuclable − 1", 10 nuclides 16 GB The machine is all in one place, nine at a time, the memory is all over the exchange.
+// Environmental variables are given to it (must be positive integers, empty strings are not given); no access max (2, min (Can be confirmed) - 1, floor (PhysicoRAM 3 ÷)GiB))).
 export const CONCURRENCY_ENV = 'VERIFY_TEST_CONCURRENCY';
 const GIB = 1024 ** 3;
 const MEMORY_PER_TEST_PROCESS = 3 * GIB;
@@ -69,7 +69,7 @@ export function summarizeNdjson(text: string): TestCounts {
   return counts;
 }
 
-// 逐行报告默认写 out/reports/test-<运行号>.ndjson，check:trace 取那里最新的一份；别处借用这个执行器（如验收条目跑语料测试）要给 ndjson，写到自己的目录。
+// Default for line-by-line reports out/reports/test-Run-in.ndjson, check:trace Get the latest one there; use this implementer elsewhere (e.g. acceptance entry run) to give it to the ndjson..to write your own directory.
 export async function runTestFiles(
   root: string, files: readonly TestFile[], missing: readonly string[],
   options: { profile: 'local' | 'ci'; runId: string; reporter: string; echo: boolean; concurrency: number; ndjson?: string },

@@ -1,5 +1,5 @@
-// 性质测试用的确定的随机源（mulberry32）：同一个种子得到同一串值，失败时按种子重现。不用 Math.random（CR-08）。
-// 写法同 packages/protocol/test/support/random.ts；testkit 依赖本包，本包的测试不能反过来引用它。
+// Established random source for nature testing (mulberry32: The same torrent gets the same string value and repeats it by torrent when it fails. Not needed Math.random (CR-08).
+// Same as in the same.packages/protocol/test/support/random.ts; testkit With this package, the package's test cannot be re-referenced.
 export interface Rng {
   next(): number;
   int(max: number): number;

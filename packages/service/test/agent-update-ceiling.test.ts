@@ -1,5 +1,5 @@
-// agent.update 产品路径联测：宿主旁路的 Orchestrator.updateAgent 写 agent.updated 后，
-// 05 的压回订阅写出 policy.ceiling_applied（I-15 认 effectiveCeiling）。
+// agent.update Product path surveys: by-passes of host Orchestrator.updateAgent Write agent.updated The blogger says:
+// 05-pressurized subscriptions policy.ceiling_applied (I-15 Recognition effectiveCeiling).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AppendOptions, Journal } from '@product/contracts';

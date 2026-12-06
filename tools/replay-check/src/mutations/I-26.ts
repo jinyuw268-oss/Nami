@@ -1,4 +1,4 @@
-// I-26 的坏记录：把交接的 fromStillBusy 翻过来（11 第 6.2 节）。好记录里第一条交接是 true、第二条是 false，两种各翻一次。
+// I-26 The bad record: the handover.fromStillBusy Turn it over. The first contact in the good record is true The second one is...false I'll flip both.
 import type { Mutation } from '../../mutate.js';
 import { dataOf, edit, where } from './edit.js';
 

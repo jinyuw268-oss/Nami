@@ -66,7 +66,7 @@ test('03 12：替身取消预算沿用设过的币种；没设过、已取消的
   ]);
 });
 
-/** 流式脱敏把整段留到 flush，用来复现“textLength 有字、片段合计是 0”。 */
+/** Fluid de-sensitization leaves the whole section.flush"to reproduce."textLength It's written, the clips are 0."*/
 function holdUntilFlush(): SecretRedactor {
   const stream = (): RedactStream => {
     let pending = '';
@@ -88,7 +88,7 @@ function holdUntilFlush(): SecretRedactor {
   };
 }
 
-/** 只加 text 通道里嵌套字符串的长度，不把模型文字拿去比较或拼进别的字符串。 */
+/** Only add text Length of embedded strings in the channel, without comparing or spelling the model text.*/
 function textChannelLength(data: unknown): number {
   if (typeof data !== 'object' || data === null || !('channel' in data) || data.channel !== 'text' || !('text' in data)) return 0;
   return stringLeaves(data.text);

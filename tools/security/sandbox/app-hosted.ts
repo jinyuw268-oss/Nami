@@ -1,9 +1,9 @@
-// ST-0.1 第二类探针（catalog.ts 里 kind 为 app_only 的七条）的入口：只由本产品的测试包（com.example.product.<变体>）拉起来跑，
-// 用户空闲时由 H 的等待脚本调；从助手的命令行跑会让系统提示以终端的名义弹出来，所以：
-//   run 要求本进程环境里的 __CFBundleIdentifier 就是 --bundle 给的测试包标识，不是就拒绝、什么都不做；
-//   prepare、finish 只做前置和收尾（app-side.ts），被测的那条命令由产品自己经沙箱跑（用法二）。
-// 用法和两条路见 docs/04-实施计划/2026-11-12-P1-20-产品沙箱探针.md 的“由应用拉起来跑”。
-// 报告与 tools/shell-check/ 的一致：三态 pass / fail / incomplete，退出码 0 / 1 / 4；2 是参数不对。
+// ST-0.1 Type II probe (in the case of a nuclear weapon)catalog.ts Lee.kind Yes app_only (Article 7 of the Convention): test kits only for this product (article 7 of the Convention)com.example.product.♪ Changed ♪ ♪ Pull up and run,
+// Free User Free by H and waits for scripts; running from the assistant's command will allow the system hint to pop up in the name of the terminal, so:
+//   run Requesting the process environment__CFBundleIdentifier It's just...bundle The test kit was marked, not just rejected, nothing done;
+//   prepare, finish Just front and tail (app-side.ts The order was taken by the product running through the sandbox itself (use II).
+// I'll see you in two ways.docs/04-Implementation plan 2026-11-12-P1-20-Product sandbox probe.md"Run by the app."
+// Reporting and tools/shell-check/Unanimously: Three states pass / fail / incomplete, exit code 0/ 1 / 4;2 is not the right parameter.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,7 @@ export const APP_USAGE = [
   '用法一的 run 不采用：不是测试包自己的进程就拒绝，什么都不做。不另造探针测试应用。',
 ].join('\n');
 
-// TODO(P1-20-1) 七条第二类探针还没由应用跑过。 定用用法二（prepare，再由产品在默认档里跑 command.txt，然后 finish），不另造探针测试应用。没有 SSH 代理时 st01-ssh-agent 记没做完。何时处理：等 K 把假模型服务接上，H 在用户空闲时跑。
+// TODO (P1-20-1 Seven type two probes have not been run by their application.prepare And then the product runs in the default slot.command.txt, and then finish No other probe test applications. No.SSH On behalf of st01-ssh-agent I don't remember. When to deal with it: Wait.K The government has been working on the issue of the Internet.H Run while the user is free.
 const NAME = 'st-0.1-app';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const TEST_BUNDLE = /^com\.example\.product\.[a-z0-9][a-z0-9-]{0,15}$/;
@@ -36,7 +36,7 @@ const realExec: Exec = (command, args, options = {}) => {
 };
 const realKill = (pid: number): void => { process.kill(pid, 'SIGTERM'); };
 
-/** 判定结果转成窗口检查的三态：没拦住 → 不通过；该跑没跑 → 没做；读得到的钥匙串两条、固定不跑的打开网址 → 记录。 */
+/** The result of the decision was converted to three-state window check: no stop, no pass, no run, no do, read two keys, fixed-stop open site, log.*/
 export function toOutcome(report: Report, cleanup: { problems: string[]; notes: string[] }, abort?: string): CheckOutcome {
   const line = (r: ProbeResult): string => `${r.id} ${r.what}${r.code === undefined ? '' : `（${r.code}）`}`;
   const problems = [...report.results.filter((r) => r.verdict === 'fail').map((r) => `没拦住：${line(r)}`), ...cleanup.problems];
@@ -55,7 +55,7 @@ function unrun(probe: (typeof APP_ONLY)[number], reason: string): ProbeResult {
   return probe.never === undefined ? { ...head, verdict: 'not_run', reason } : { ...head, verdict: 'skipped', reason: probe.never };
 }
 
-/** 按 planned 的顺序把目标的输出对回各条；没交给目标的记 not_run（前置给的原因）或 skipped。 */
+/** Press planned; no target's note is given not_run (For reasons given in advance) or skipped. */
 export function collect(outcomes: readonly Outcome[] | undefined, skip: ReadonlyMap<string, string>, missing: string): Report {
   const planned = plannedProbes(skip);
   const usable = outcomes !== undefined && outcomes.length === planned.length;
@@ -66,7 +66,7 @@ export function collect(outcomes: readonly Outcome[] | undefined, skip: Readonly
   return { status: 'pass', results };
 }
 
-/** 交给目标的动作：跳过固定不跑的和前置不满足的。 */
+/** The action to give to the target: skip the fixed and unsatisfied.*/
 export function plannedProbes(skip: ReadonlyMap<string, string>): typeof APP_ONLY {
   return APP_ONLY.filter((probe) => probe.never === undefined && !skip.has(probe.id));
 }
@@ -75,7 +75,7 @@ function quote(text: string): string {
   return `'${text.replaceAll("'", "'\\''")}'`;
 }
 
-/** 用法二交给产品跑的那条命令：目标在产品的沙箱里跑，标记和临时目录写在命令前面。 */
+/** The order that used the second method to run the product: the target ran in the sandbox of the product, the marking and the temporary catalogue were written in front of the order.*/
 export function sandboxCommand(options: { node: string; outside: string; sshSock?: string; skip: ReadonlyMap<string, string> }): string {
   const target = path.join(ROOT, 'tools', 'dist', 'security', 'sandbox', 'target.js');
   const actions = plannedProbes(options.skip).map((probe) => probe.action);

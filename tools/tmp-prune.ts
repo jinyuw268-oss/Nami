@@ -1,4 +1,4 @@
-// 清理当前工作树 out/tmp 里超过 24 小时的条目。只看目录项的时间和进程工作目录，不读条目内容。
+// Clear the current working tree out/tmp entries in excess of 24 hours. Read only the time and process work directory of the directory item, without reading the contents of the entry.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ function busy(root: string): Set<string> {
   } catch (error) {
     const code = typeof error === 'object' && error !== null && 'status' in error ? Number(error.status) : 1;
     const stdout = typeof error === 'object' && error !== null && 'stdout' in error ? String(error.stdout) : '';
-    // 预期失败：没有匹配项时 lsof 以 1 退出；别的失败说明占用情况未知，不能继续删
+    // Expected failure: when no match lsof Exit with 1; other failures indicate that the occupation is unknown and cannot be deleted
     if (code !== 1) throw error;
     text = stdout;
   }

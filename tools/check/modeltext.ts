@@ -1,9 +1,9 @@
-// check:modeltext（11 第 3.2 节；规则 CR-12、E-03）：packages/ 下的 .ts、.tsx（含 test/）里，ModelText 的内容不得被读出来：
-// 取 .modelText、.truncated、.fullRef 与转字符串的成员，按键取，解构，展开，放进模板字符串，与字符串相加，String()，交给 Object.values/entries/assign；
-// JSON.stringify 的参数里含 ModelText（往下找属性、索引签名、数组元素）。整体转交、与 undefined 比较、构造 { modelText } 都不报。
-// 豁免清单 tools/check/allow/modeltext.json（界面显示、给模型的上下文、截断与脱敏）；projection、plugins/policy 里报 E-03，那里不得有条目。
-// 认 ModelText 靠类型检查器：名字是 ModelText，或对象类型带字符串类型的 modelText 属性（照抄一份同形的类型也认；modelText 是 string[] 的登记项不认）。
-// 一个程序装下要查的文件；工作区包名直接解析到 <包>/src/index.ts，不靠 dist/ 有没有编译出来。
+// check:modeltext (11) Section 3.2; Rules CR-12, E-03): packages/Down...ts,.tsx (Incl.test/The blogger adds: ModelText The content of the post cannot be read:
+// Take it.modelText,.truncated,.fullRef and the member of the transstring string, by key, decomposition, expand, insert the template string, add to the string, String () Give it to me.Object.values/entries/assign;
+// JSON.stringify Parameters of the ModelText (Face down, index signature, array elements). Transfer, and undefined Compare, Construct {modelText I'm not reporting.
+// List of exemptions tools/check/allow/modeltext.json (Interface displays, context to model, cut-off and dissensitization); projection, plugins/policy The newspaper.E-03 There's no entry.
+// Recognition ModelText Type checker: Name: ModelText or object type with string type modelText Properties (a copy of the homogeneity type is also recognized; modelText Yes.string[ ] Not recognized].
+// A program loads the file to check; the area package name is directly < package>/src/index.ts No, no, no, no.dist/Did you compile it?
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -59,12 +59,12 @@ export function isModelText(checker: ts.TypeChecker, type: ts.Type, depth = 0): 
   if ((type.flags & ts.TypeFlags.Object) === 0) return false;
   const symbol = type.aliasSymbol ?? type.getSymbol();
   if (symbol?.getName() === 'ModelText') return true;
-  // 照抄一份同形的类型也认：modelText 属性是字符串。登记项（EventTypeSpec）的 modelText 是字段路径清单（string[]），不是模型写的文字，不认。
+  // The following is a copy of the same type: modelText Properties are strings. Register entries (in EventTypeSpec It's a "B"modelText is the list of fields path(s)string[ Chuckles ], not the text of the model, not the word.
   const property = checker.getPropertyOfType(type, 'modelText');
   return property !== undefined && (checker.getNonNullableType(checker.getTypeOfSymbol(property)).flags & ts.TypeFlags.StringLike) !== 0;
 }
 
-// 它本身是 ModelText，或者往下（属性、索引签名、数组元素）有；函数类型不往里找。
+// It's itself.ModelText, or down (attendance, index signature, array elements); function type not looked in.
 export function containsModelText(checker: ts.TypeChecker, type: ts.Type, depth = 0, seen: Set<ts.Type> = new Set()): boolean {
   if (depth > MAX_DEPTH || seen.has(type)) return false;
   seen.add(type);
@@ -118,7 +118,7 @@ function scanFile(checker: ts.TypeChecker, source: ts.SourceFile, file: string, 
   return found;
 }
 
-// 豁免清单里指向 projection、plugins/policy 的条目（11 第 3.2 节：这两处不得有条目）。清单的格式由检查框架核对。
+// The list of exemptions points to projection, plugins/policy Section 3.2: No entry for both of these entries....The format of the list is checked by the inspection framework.
 function forbiddenEntries(ctx: CheckContext): RawFinding[] {
   const file = allowFile('modeltext');
   if (!ctx.allFiles().includes(file)) return [];

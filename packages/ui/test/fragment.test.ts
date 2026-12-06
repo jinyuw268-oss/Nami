@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import type { AgentId, TaskId } from '@product/protocol';
 import { formatFragment, parseFragment, withoutLogin } from '../src/store/fragment.js';
 
-// 07 第 2.3 节：选中和视图写进地址的片段（#/scene?agent=agt_…），刷新后还在。
-// 08 第 9.4 节：桌面窗口的片段带 login=，换会话后立刻从地址里抹掉。片段里不认识的参数（如 probe=1，15.3）原样保留。
+// 07 Section 2.3: Selected and Viewed Snippets to Address (#/scene?agent=agt_It's still there.
+// 08 Section 9.4: Snippets of desktop windows login=, remove from the address immediately after the session.probe= 1,15.3 Retain as it is.
 
 const AGENT: AgentId = 'agt_0123456789ABCDEFGHJKMNPQRS';
 const TASK: TaskId = 'tsk_0123456789ABCDEFGHJKMNPQRS';

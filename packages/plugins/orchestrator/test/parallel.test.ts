@@ -1,4 +1,4 @@
-// 并行依赖与让出席位（04b 第 5.1–5.3 节；04 第 2.3 节；P2-04）：无依赖重叠、有依赖先后；I-07；主管等确认让出席位后可开第二根任务。
+// Parallel dependency and relinquishment (in the case of 04b Section 5.1-5.3; 04 Section 2.3; P2-04: No overlap of reliance, with a sequence of reliance; I-07; the supervisor can take the second task after confirming the relinquishment.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope, EventType, PlanId, PlanItemInput, TaskId } from '@product/protocol';

@@ -1,4 +1,4 @@
-// 2-12 journal：场景 2-reassign（12 第 5.5 节；04b 第 10.2 节）。进行中改给新 Agent；界面 T4 后切片。
+// 2-12 journal: scene 2-reassign (12 Section 5.5; 04b Section 10.2. Ongoing to new Agent interfaces;interfaces T4 Post-slice.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

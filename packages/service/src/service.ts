@@ -1,7 +1,7 @@
-// 装配根（02 第 7.2 节；00 第 3.3 节）：读装配清单 → 内核按固定顺序装上内置插件 → 写 service.started（带组件报告）→
-// 有漂移写 plugin.assembly_drift → 各插件 recover → 写 service.recovered → 按顺序 ready。停止时先写 service.stopping 再逆序停。
-// 时钟、随机数、标识、安全随机数都由入口注入（CR-08）：产品入口与 tools/dev-service.ts 各自提供。
-// 暂定：清单读不出、内核拒绝启动时抛 ServiceStartError；经本人确认通道让你选“改回默认或退出”（02 第 7.3 节）等通道模块。
+// Emplacement root (02 Section 7.2; 00 Section 3.3): Read assembly list → Core loads the inner plugin in fixed order → writing service.started (with component report)
+// Drift plugin.assembly_drift• Plugin recover Writing service.recovered♪ Order by ready...on cessation service.stopping And then back to back.
+// Clocks, random numbers, markings, security random numbers are injected through the entrance (into the entrance).CR-08: Product entry and tools/dev-service.ts They're all here.
+// Provisional: List not read, core rejected startup ServiceStartError; to allow you to choose "Return to Default or Exit" (02 Section 7.3) and other channel modules.
 import path from 'node:path';
 import type { BuiltinPlugin, Clock, IdGenerator, Journal, Random } from '@product/contracts';
 import { FileLogSink, Kernel, KernelStartError, loadAssembly, type LogSink } from '@product/kernel';
@@ -9,9 +9,9 @@ import { coreEventCatalog, type ActorRef, type ComponentsReport, type EventDraft
 
 export interface ServiceOptions {
   dataDir: string;
-  /** --assembly：只读、不写回，组件报告标 cli（02 第 7.1 节）。 */
+  /** --assembly: read-only, not write back, component reporter cli (02 Section 7.1)*/
   assemblyPath?: string;
-  /** 生产清单；开发入口另加 testkit 的替身插件。 */
+  /** Production lists; development portal added testkit The double plug.*/
   plugins: readonly BuiltinPlugin[];
   version: string;
   mode: 'desktop' | 'standalone';
@@ -20,10 +20,10 @@ export interface ServiceOptions {
   random: Random;
   secureRandom: { bytes(n: number): Uint8Array };
   ids: IdGenerator;
-  /** 不给就写 <数据目录>/logs/service-<日期>-<序号>.log（11 第 2.4 节）。 */
+  /** Write <Data Catalogue > /logs/service-Date-serial.log (11 I'm sorry 2.4 Section). */
   logSink?: LogSink;
   onLogError: (error: Error) => void;
-  /** 握手行 starting 的前三个阶段（08 第 9.1 节第 2 步）；listening 由进程入口在本机接口开始监听前写。 */
+  /** Shake hands.starting the first three phases of the project (08, sect. 9.1, step 2); listening The process entrance starts listening before the interface.*/
   onPhase?: (phase: Exclude<StartingPhase, 'listening'>) => void;
 }
 

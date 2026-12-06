@@ -1,5 +1,5 @@
-// 模型接入的运行时一面（03 第 3.1 节 ModelGateway）：按配置把 ModelRef 解析成写法、地址、能力和超时，准备阶段的检查
-// （缺密钥、缺容量、已停用、插件额度）不联网，其余交给 runCall。设置的一面在 admin.ts，两面共用一本 ModelBook。
+// Run-time side of model access (03 Section 3.1)ModelGateway: By configuration ModelRef Parsing to writing, address, ability and timeout, pre-screening
+// (Defence of key, lack of capacity, disabled, plugin level) not connected, the rest handed over to runCall..the set-up side is admin.ts One on both sides.ModelBook.
 import type {
   Clock, Contributed, EffectiveCapabilities, IdGenerator, Journal, ModelCallOutcome, ModelGateway, ModelProvider, ModelRequest, ModelSummary,
   PriceSource, ProviderCatalog, Random, ResolvedTarget, SecretRedactor, SecretStore,
@@ -12,7 +12,7 @@ import type { ImageConverter } from './images.js';
 import { DEFAULT_RETRY_POLICY, NO_RETRY_POLICY, resolveTimeouts, type RetryPolicy } from './policy.js';
 import { estimateInput } from './wire.js';
 
-/** 不自带传输的写法经 HTTP 发（P1-22 接）；鉴权头在这里按配置加（03 第 3.2、9.4 节）。 */
+/** I don't want to bring the scriptures.HTTP Issue P1-22 Catch; Fusion Head here by configuration plus (03 Section 3.2 9.4).*/
 export type HttpTransport = (provider: ModelProvider, cfg: ProviderConfig) => Transport;
 
 export interface ModelsDeps {
@@ -21,14 +21,14 @@ export interface ModelsDeps {
   ids: IdGenerator;
   random: Random;
   secrets: SecretStore & SecretRedactor;
-  /** 当前的写法、价格来源；用时再取（02 第 5.5 节）。 */
+  /** Current formulation, source of price; reuse when used (02 Section 5.5).*/
   providers(): readonly Contributed<ModelProvider>[];
   priceSources(): readonly Contributed<PriceSource>[];
   catalog: ProviderCatalog;
-  /** 只在开发入口为真：允许保存 test.scripted 的配置（03 第 8.3 节末）。 */
+  /** Only true at the development portal: allowed to save test.scripted. (03 at end of section 8.3.)*/
   allowScripted: boolean;
   http?: HttpTransport;
-  /** 03 第 2.1 节：图片转换（经 HelperClient img.convert）；没有时要改的图发不了。 */
+  /** Section 2.1: Photo conversion (after HelperClient img.convert- I can't change the picture.*/
   convert?: ImageConverter;
 }
 
@@ -65,7 +65,7 @@ export class GatewayCore implements ModelGateway {
     return { cfg, model, caps, timeouts, target: { providerId: cfg.providerId, modelId: model.modelId, baseUrl: cfg.baseUrl, compat, caps } };
   }
 
-  /** 准备阶段（03 第 5.1 节状态图“准备 → 失败”，第 6.1 节）：都不联网，也不写事件。 */
+  /** Preparation stage (03 Section 5.1 status chart "Prepare failure", Section 6.1): no network, no event.*/
   async prepare(req: ModelRequest): Promise<Prepared> {
     const resolved = this.resolve(req.model);
     if (resolved === undefined) return { ok: false, kind: 'not_found', message: `没有配置模型 ${req.model.providerId}/${req.model.modelId}` };
@@ -78,7 +78,7 @@ export class GatewayCore implements ModelGateway {
       const slot = cfg.auth.secretSlot;
       if (!(await this.deps.secrets.status(slot)).some((s) => s.slot === slot)) return { ok: false, kind: 'missing_credentials', message: '未配置密钥' };
     }
-    // 03 第 3.3 节第 3 条：没有价格的调用算不进插件额度。费用计算（11.3 节）还没接，所以设了额度的调用一律不放行。
+    // Section 3.3. 3. No-price transfers are calculated to exceed the level of the plugin. Cost calculations (11.3 ) are not taken up, so no-one is allowed to make the transfers.
     if (req.meta.pluginLimit !== undefined) return { ok: false, kind: 'quota', message: '这个模型的费用算不进插件额度' };
     const provider = this.deps.providers().find((p) => p.impl.wireFormat === cfg.wireFormat)?.impl;
     if (provider === undefined) return { ok: false, kind: 'config_incomplete', message: `没有装 ${cfg.wireFormat} 这种写法` };

@@ -1,11 +1,11 @@
-// 本机服务这一侧的文件工作进程会话（06 第 3.2 节）：一个已经启动的沙箱进程（stdio 为 channel），按行 JSON 来回。
-// 工作进程起来先发 { ready: true }；之后一问一答，用 id 对上。进程没了（崩溃、被停、边界变了被换掉）时，手上没回的请求都以 io_error 回，
-// 不重试：重做一次写、删可能做两遍。输出和错误输出都要读干净，否则管道写满会把工作进程卡住。
+// Document Work Process Session on this side of the machine service (06 Section 3.2): A sandbox process has been initiated (stdio Yes channel) Press Line JSON Back and forth.
+// Work start first {ready: true};and then ask and answer, and use id When the process is gone, the unrecovered requests are made.io_error I'm not sure.
+// Do not try again: repeat it once, delete it twice. Both the output and the wrong output are to be read clean, otherwise the pipe will be filled with work.
 import type { FsOp, FsOpResult, SandboxedProcess } from '@product/contracts';
 import { parseJson } from '@product/protocol';
 import { encodeLine, workerReadySchema, workerResponseSchema, type WorkerPhase, type WorkerRequest } from './wire.js';
 
-/** 留着给报错用的错误输出尾巴。 */
+/** Keep the wrong output tail for the wrong account.*/
 const STDERR_TAIL_BYTES = 2048;
 
 type Settle = (result: FsOpResult) => void;
@@ -14,17 +14,17 @@ function gone(message: string): FsOpResult {
   return { ok: false, error: 'io_error', message };
 }
 
-/** 这一次操作作废了：signal.reason 写为什么（超时、取消）；工作进程照常留着。 */
+/** This operation is obsolete: signal.reason Write why (overtime, cancel); keep the work process as usual.*/
 export function cutOff(signal: AbortSignal): FsOpResult {
   return { ok: false, error: 'io_error', message: `这次文件操作作废了（${String(signal.reason)}）；它可能已经做了，也可能没做` };
 }
 
-/** 现在作废了没有。写成函数：signal 会在等待中途变，不能让类型收窄沿用等待之前的判断。 */
+/** Now it's dead. It's written in a function: signal It's waiting for the change of course, not letting the kind narrow down to the judgement before it waits.*/
 function isCut(signal: AbortSignal): boolean {
   return signal.aborted;
 }
 
-/** signal 触发时兑现；不触发就一直挂着。 */
+/** signal Pay when you trigger; hang without trigger.*/
 export function whenAborted(signal: AbortSignal): Promise<void> {
   return new Promise<void>((resolve) => {
     if (signal.aborted) resolve();
@@ -50,31 +50,31 @@ export class FileWorkerSession {
     if (stdin === undefined) throw new TypeError('文件工作进程要用 channel 方式启动（有标准输入）');
     this.#writer = stdin.getWriter();
     this.#ready = new Promise<boolean>((resolve) => { this.#markReady = resolve; });
-    // 三路都读到头；exited 有人接（永不拒绝，启动失败也是它的一种结果）
-    // 三路都收尾以后才宣布会话作废：进程退出前写出的最后几条响应可能还在管道里，不能被“已退出”抢先
+    // I'm going to read all three.exited Someone answered.
+    // The last few responses written before the process exits may be in the pipeline and cannot be pre-empted by "exited"
     this.#finished = Promise.all([this.#pumpOut(), this.#pumpErr(), this.#watchExit()]).then(() => { this.#fail(this.#reason(this.#exitNote)); });
   }
 
-  /** 进程已经没了、或已知它不再可用。 */
+  /** Process is gone, or it is known it is no longer available.*/
   get dead(): boolean {
     return this.#why !== undefined;
   }
 
-  /** 进程完全收尾（输出读完、退出结果落定）；从不拒绝。 */
+  /** Process is completely closed (out of output, exit results are set); never refused.*/
   get finished(): Promise<void> {
     return this.#finished;
   }
 
   /**
- * 发一个请求，等它的响应；进程没了就回 io_error。signal 触发时这一次作废：还没发出去的不发，
- * 已经发出去的不再等，迟到的响应丢掉；工作进程照常留着，按到达的先后接着做后面的。
+ * Send a request, wait for it to respond; the process will be returned when it is gone.io_error.signal The first time I was in the car, I was in the car, and I was in the car, and I was in the car.
+ * The late responses are dropped; the work process is kept as usual, and then the later ones are done in the order of arrival.
 */
   async call(workspace: string, op: FsOp, signal?: AbortSignal, phase?: WorkerPhase): Promise<FsOpResult> {
     if (signal !== undefined && isCut(signal)) return cutOff(signal);
     const cut = signal === undefined ? undefined : whenAborted(signal).then(() => cutOff(signal));
     const ready = await (cut === undefined ? this.#ready : Promise.race([this.#ready, cut]));
     if (typeof ready !== 'boolean') return ready;
-    // 两个同时落定时 race 取先排上的那个：发之前再看一眼，作废了就不发
+    // Two at once.race First one on the line: look before you go, and you don't have to.
     if (signal !== undefined && isCut(signal)) return cutOff(signal);
     if (!ready) return gone(this.#reason('没有起来'));
     if (this.#why !== undefined) return gone(this.#why);
@@ -85,7 +85,7 @@ export class FileWorkerSession {
     try {
       await this.#writer.write(new TextEncoder().encode(encodeLine(request)));
     } catch (error) {
-      // 写不进去：进程已经不收了；这一个和手上别的请求一起按进程没了处理
+      // It's not written: the process is closed; this one, along with the other requests, is processed without process.
       this.#fail(this.#reason(`写不进去（${error instanceof Error ? error.message : String(error)}）`));
     }
     if (cut === undefined) return answered;
@@ -94,12 +94,12 @@ export class FileWorkerSession {
     return settled;
   }
 
-  /** 正常收工：关输入，工作进程读到结尾自己退出；它不退就按启动时定的宽限停掉。 */
+  /** Normal close: off input, work process reads to end and exits; it stops without retreating to the start-up limit.*/
   async close(): Promise<void> {
     try {
       await this.#writer.close();
     } catch {
-      // 预期失败：输入已经关了或进程已经没了；下面的 stop 兜底
+      // Expected failure: Inputs are closed or process is gone; below stop Bottom of the pocket.
       this.#fail(this.#reason('关闭时进程已不在'));
     }
     await this.#process.stop();
@@ -111,7 +111,7 @@ export class FileWorkerSession {
     return `文件工作进程${what}${tail === '' ? '' : `：${tail}`}`;
   }
 
-  /** 这个会话再也不能用了：手上没回的请求都回 io_error。 */
+  /** This session is no longer useful: all requests returned with no answer.io_error. */
   #fail(message: string): void {
     this.#why ??= message;
     this.#markReady(false);
@@ -129,13 +129,13 @@ export class FileWorkerSession {
       if (text.trim() === '') return;
       if (first) {
         first = false;
-        // 第一行必须是 ready；不是就当它起不来
+        // The first line must be ready- I'm not just saying it doesn't work.
         if (parseJson(text, workerReadySchema).ok) this.#markReady(true);
         else this.#fail(this.#reason(`第一行不是 ready：${text.slice(0, 200)}`));
         return;
       }
       const checked = parseJson(text, workerResponseSchema);
-      // 不认得的行丢掉（没有 id 没法回给谁）
+      // I don't know what to do.id Who can't be returned?
       if (!checked.ok) return;
       const settle = this.#pending.get(checked.value.id);
       if (settle === undefined) return;
@@ -168,7 +168,7 @@ export class FileWorkerSession {
   }
 
   async #watchExit(): Promise<void> {
-    // exited 永不拒绝：启动失败（沙箱没能建起来）是其中一种结果
+    // exited Never reject: Failed to activate (sandboxes were not built) is one of the results
     const ended = await this.#process.exited;
     if (ended.kind === 'setup_failed') this.#exitNote = `没能启动（${ended.error.message}）`;
     else this.#exitNote = `已退出（退出码 ${ended.exitCode === null ? '无' : String(ended.exitCode)}${ended.signal === null ? '' : `，信号 ${ended.signal}`}）`;

@@ -1,5 +1,5 @@
-// 替身代审插件入口：FakeReviewer 登记在扩展点 reviewer 上（05 第 11 节；02 第 5.1 节），K 列进替身清单。
-// 只给测试用（11 第 3.3 节第二道查法）：打包产物里不该出现这个文件。
+// Sub-plugin entrance: FakeReviewer Register at Extension reviewer above (05 § 11; 02 § 5.1 ), K Put in the double list.
+// Only for testing (11 § 3.3 2nd track): This file should not be in the package.
 import type { BuiltinPlugin } from '@product/contracts';
 import { markTestOnly } from '../accept/test-only.js';
 import { FakeReviewer, type ReviewerScript } from './fake-reviewer.js';
@@ -13,7 +13,7 @@ export interface FakeReviewerPluginOptions {
   id?: string;
 }
 
-/** 与内置 policy 一样只登记扩展点；policy 位置取 ctx.points('reviewer')[0]（P1-15-1 暂定取第一个）。 */
+/** With Internal policy (a) The same is true for extension points; policy Location Pick ctx.points ('reviewer')[0](P1-15-1 (Preliminary first)*/
 export function fakeReviewerPlugin(opts: FakeReviewerPluginOptions): BuiltinPlugin & { readonly reviewer: () => FakeReviewer } {
   const reviewer = new FakeReviewer(opts.script, opts.id === undefined ? {} : { id: opts.id });
   return {

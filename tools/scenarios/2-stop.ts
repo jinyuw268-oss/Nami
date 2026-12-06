@@ -1,6 +1,6 @@
-// 场景 2-stop（12 第 5.5 节 2-14；04b 第 10.3 节；11 第 7.2 节）：审批等待中、工具运行中、complete 核对中点停止，
-// 之后无新模型/工具调用（I-14）。前两个时点复用 fixtures/scripts/1-restart 的 approval / gate；
-// complete 核对中用 MemoryJournal.hold（2-stop-complete.ts），不改执行记录的生产接口。
+// Scene 2-stop (12 Section 5.5 2-14; 04b Section 10.3;11 Section 7.2: Approval is pending, tools are running, complete Checking the midpoint stops,
+// No new models/tools were subsequently called (I-14)...reused at the first two points fixtures/scripts/1-restart It's...approval / gate;
+// complete Checking in MemoryJournal.hold (2-stop-complete.ts) without changing the production interface for the execution of records.
 import { setTimeout as realSleep } from 'node:timers/promises';
 import type { AssignmentId, EventEnvelope, TaskId } from '@product/protocol';
 import { startSolo, taskEnded } from './1-notes.js';
@@ -18,11 +18,11 @@ const POINT_MODEL: Readonly<Record<ScenarioPoint, string>> = {
   tool: 'gate',
 };
 
-/** 推着假时钟等 p 落定；推不动就失败，避免挂住。 */
+/** Pushing a fake clock and waiting.p Set; fail if you don't move, avoid hanging up.*/
 export async function settles(s: Scenario, p: Promise<unknown>, what: string): Promise<void> {
   let done = false;
   let failure: unknown;
-  // 不等：p 要靠推假时钟才落定，结果经 done、failure 带出来。
+  // Not applicable: p It's only a time-out. It's a time-out.done, failure Bring it out.
   void p.then(() => { done = true; }, (error: unknown) => { done = true; failure = error; });
   await s.until(() => done, { virtualMs: 120_000, realMs: 20_000 }).catch((error: unknown) => {
     throw new Error(`${what}在有限步内没有结束：${error instanceof Error ? error.message : String(error)}`);
@@ -65,8 +65,8 @@ export async function stopRootNow(
 }
 
 /**
- * 2-14 journal：停止后有 stop_requested / cancelled；cancelled 之后无新 model/tool started；
- * 已开始的调用都有结束事件；审批等待中还要 aborted + tool.call_rejected。
+ * 2-14 journal: After stopping stop_requested / cancelled; cancelled Nothing new after that.model/tool started;
+ * All calls initiated are closed; approval pending aborted + tool.call_rejected.
  */
 export function judgeStop(
   events: readonly EventEnvelope[],
@@ -147,7 +147,7 @@ export function judgeStop(
   return { notes, problems };
 }
 
-/** 工具时点需要闸门；审批时点不需要。 */
+/** The tool points need a gate; the approval points don't need a gate.*/
 export function pointNeedsGate(point: StopPoint): boolean {
   return point === 'tool';
 }

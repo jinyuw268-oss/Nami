@@ -1,4 +1,4 @@
-// taskClaims（01 第 7.3 节；04b 第 6.4 节）：主管声称完成而任务已失败时给出“主管称已完成，记录中没有完成事件”。
+// taskClaims (01 Section 7.3; 04b Section 6.4: "The supervisor says he has completed the job and failed the job, and the officer says he has done it, and the event is not completed"
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope, TaskId } from '@product/protocol';

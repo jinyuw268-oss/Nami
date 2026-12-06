@@ -1,8 +1,8 @@
-// 平台清单 PlatformManifest（06b 第 9 节）：打包配置的一部分（packaging/<系统>/platform.json，打包后在 Contents/Resources/platform.json），
-// 集中放所有与系统有关的路径、命令和说明文字，本机服务按它办事，代码里不判断系统。
-// 06b：不认识的键、缺必填项，本机服务拒绝启动并说明原因，所以每一层对象都不许多出键。字段与注释照 06b 第 9 节逐项抄。
-// 路径类字段里的 ${…} 只能是 template.ts 里的五个（拼错一个字母，敏感位置清单里的那一行就等于没写）。
-// ActionCategory、AppStrictness、PermissionKind 三份取值表在 ../vocabulary.ts（05、06b 的类型，事件与接口那一线写的），这里只引。
+// List of platforms PlatformManifest (06b Section 9: Part of Packing Configuration (Packing)packaging/< System > /platform.json I'll be there after packing.Contents/Resources/platform.json),
+// Focus all system-related paths, commands and description text, and this machine service does it, and the system is not judged in code.
+// 06b: Unknown keys, missing mandatory entries, and the service refused to start and explained the reasons, so each layer of object did not have many keys. Fields and notes 06b Section 9 is reproduced in one copy.
+// ${...} in the path category field template.ts Five of them.
+// ActionCategory, AppStrictness, PermissionKind Three take-up tables in./vocabulary.ts (05, 06b The type, the event and the interface line, here only.
 import { array, boolean, literal, named, object, oneOf, optional, record, refine, string, type Schema } from '../schema.js';
 import { permissionKind, type PermissionKind } from '../vocabulary.js';
 import { policyPlatformData, type PolicyPlatformData } from './policy-data.js';
@@ -10,40 +10,40 @@ import { pathTemplate, startupPathTemplate, templateText } from './template.js';
 
 export interface PlatformManifest {
   manifestVersion: 1;
-  os: { family: string; displayName: string };          // 只用于显示和写进提示
-  runtime: { node: string; service: string };           // 附带的 Node 与本机服务入口，相对应用根目录；开发清单指向本机装的 Node（11 第 1.1 节）
+  os: { family: string; displayName: string };          // Only for displaying and writing tips
+  runtime: { node: string; service: string };           // By-product.Node Apply root directory relative to the service portal; develop list to this machine Node (11 Section 1.1)
   helper: {
-    executable: string;                                  // 相对应用根目录
-    route: 'A' | 'A2' | 'B';                             // 阶段 0 的结论（06b 第 1.3 节）
+    executable: string;                                  // Relatively applied root directory
+    route: 'A' | 'A2' | 'B';                             // Phase 0 Conclusion 06b Section 1.3)
     standaloneRoute: 'A' | 'B';
-    launchCommand?: string[];                            // 路线 B：经系统拉起辅助程序应用的命令
-    permissionsHolder: string;                           // 界面上“请给谁授权”
-    selfAppIds: string[];                                // 本产品自己的软件标识；握手时连同进程号交给辅助程序（06b 第 3.2 节），也经 PolicyView.machine 交给判定
+    launchCommand?: string[];                            // Route B Command to use a system pullup auxiliary program
+    permissionsHolder: string;                           // "Who do you want to authorize?"
+    selfAppIds: string[];                                // This product owns software identification; handshakes to the auxiliary program with the process number (Performance)06b Section 3.2.PolicyView.machine Hand over to the judge.
   };
   shell: {
-    program: string; args: string[];                     // 命令 = program + args + [snapshotLoad + 换行 + 命令原文]（06 第 3.4 节）
-    envProbeArgs: string[];                              // 启动时用你的登录 shell 取一次环境：输出以 NUL 分隔的“名=值”；空数组表示不取，只用本机服务自己的环境
-    snapshotArgs: string[];                              // 启动时拍一次 shell 设置的快照（别名、函数、选项），输出到标准输出
-    snapshotLoad: string;                                // 每条命令前先执行的一句：读入快照，快照路径在变量 PRODUCT_SHELL_SNAPSHOT 里；不拍快照的系统写空串，同时 snapshotArgs 为空数组
-    // 06b 第 9 节还有第三个取值（Windows 的那个 shell）。写进 packages/ 的源码会被 check:platform 拦（00 第 7.3 节，不设豁免），
-    // 先收这两个；怎么写等架构师定（计划“三处暂定”第 1 条）。首版只有 posix（05 第 3.5 节）。
-    // TODO(P1-19-1) 做 Windows 版之前补上第三个取值（已登记在 tools/check/open-items.json）
+    program: string; args: string[];                     // Command =program + args + [snapshotLoad+ line break + original command] (06 Section 3.4)
+    envProbeArgs: string[];                              // Use your login on startup shell Take one environment: output to NUL Separated "name = value"; empty arrays indicate no take, only service their environment in their own right
+    snapshotArgs: string[];                              // Take one on the start.shell The settings for snapshots (other names, functions, options), output to standard output
+    snapshotLoad: string;                                // One sentence to be executed before each command: read the snapshot, the snapshot path in the variable PRODUCT_SHELL_SNAPSHOT Lee; no quickshot system with empty string snapshotArgs as empty array
+    // 06b Section 9 has a third value.Windows The one.shell).Write packages/The source code will be check:platform (Section 7.3, no exemptions),
+    // Take these two first; how do you write them?posix (05 Section 3.5 )
+    // TODO (P1-19-1 Do it.Windows Add a third withdrawal value to the release (registered in tools/check/open-items.json)
     kind: 'posix' | 'cmd'; displayName: string;
   };
   env: {
-    drop: string[];                                      // 整份继承时去掉的变量：只放本产品自己运行要用、不该传给命令的
-    set: Record<string, string>;                         // 固定设置的变量（取值里可以用路径变量，可以为空）
-    cacheVars: Record<string, string>;                   // 指到草稿区的缓存变量
+    drop: string[];                                      // The variable that was removed during the whole inheritance: it was only for the product to run itself, not for the order.
+    set: Record<string, string>;                         // Fixed settings variable (the value can be taken using path variables and the value can be empty)
+    cacheVars: Record<string, string>;                   // Cache Variables to Draft Area
   };
-  policy: PolicyPlatformData;                            // 05 第 12.4 节：命令规则、凭据与系统配置位置、软件目录、安全快捷键
+  policy: PolicyPlatformData;                            // Section 12.4: Command rules, certificate and system configuration, software catalogue, security shortcuts
   sandbox: {
-    sensitiveReadDeny: string[];                         // 只剩数据目录；你自己加的在设置 exec.denyRead（06 第 4.2 节）。启动时展开，不得用 ${scratch}
-    tempWritable: string[];                              // 默认可写的系统临时目录。所有 Agent 共用，不得用 ${scratch}
-    runtimeReadRoots: string[];                          // read.mode='only' 时自动补上
-    systemWriteProtected: string[];                      // 只给判定层用（05 PolicyView.machine），不再下发到沙箱策略。启动时展开，不得用 ${scratch}
-    denialPatterns: string[];                            // 06 第 4.4 节第 3 档；不分大小写地匹配
-    detection: ('os_error' | 'os_log' | 'inferred')[];   // 阶段 0 的结论
-    loopback: 'proxy_only' | 'deny_product';             // 设置 exec.allowLocalBinding 关着时用的回环策略（06b 第 9 节写 proxy_only）；开着时一律 deny_product：拒绝 05 PolicyView.productEndpoints 里的端口、放行其余回环端口（06 第 4.3 节）
+    sensitiveReadDeny: string[];                         // Only the data directories; you add them to the settings exec.denyRead (06 Section 4.2. Commenced at start-up, not with ${scratch}
+    tempWritable: string[];                              // Default writeable system temporary directory. All Agent Common, not use $ {scratch}
+    runtimeReadRoots: string[];                          // read.mode='only Auto-Add to
+    systemWriteProtected: string[];                      // For decision-making level only (05)PolicyView.machine),do not send to sandbox policy again. Start with ${)scratch}
+    denialPatterns: string[];                            // 06 Section 4.4 3 tranche; case-by-case matching
+    detection: ('os_error' | 'os_log' | 'inferred')[];   // Phase 0 Conclusion
+    loopback: 'proxy_only' | 'deny_product';             // Settings exec.allowLocalBinding The return ring strategy used to close it.06b Section 9 proxy_only); always open deny_product: Rejected 05 PolicyView.productEndpoints Port in, release the rest of the loop back port (06 Section 4.3)
   };
   browser: { channel: 'chrome'; executablePath?: string; installHelpUrl: string; cftAllowed: boolean };
   desktop: {
@@ -51,17 +51,17 @@ export interface PlatformManifest {
     permissions: PermissionKind[];
     settingsUrls: Partial<Record<PermissionKind, string>>;
     shortcutModifier: 'Meta' | 'Control';
-    agentHints: string[];                                // 写进第三层工具说明的系统提示
+    agentHints: string[];                                // System Hint to write to third tier tool description
   };
   lan?: {
-    bonjourNameCommand: string[];                        // 读本机 Bonjour 名的命令（程序 + 参数）；标准输出去掉首尾空白后加 ".local"，进局域网 Host 白名单（08 D-16）；不写这一栏的系统没有.local 备选。写了就至少一项、每项不空，路径变量不展开
+    bonjourNameCommand: string[];                        // Reader Bonjour Command by name (Procedure + Parameters); standard output removes the first blank after "...local" LAN, LAN Host White List (08)D-16; not a system to write this column.local Alternative. Write at least one. Every one is empty, the path variable is not spread.
   };
 }
 
 const nonEmpty = string({ minLength: 1 });
 
-// 命令的 shell：快照读入句和拍快照的参数要么都有要么都空（06b 第 9 节“不拍快照的系统写空串，同时 snapshotArgs 为空数组”）；
-// 三个参数列表的单项可以是空串（06b 第 9 节“可以为空的只有……”），program、displayName 不行。
+// Orders shell: The parameters for the quick read and the photo are either both empty or empty (06b Section 9 "The system without a snapshot is empty, and at the same time, snapshotArgs (a) is an empty array";
+// The single item in the list of three parameters can be an empty string (06b Section 9 "Only one can be empty..."), program, displayName No way.
 const shellSettings = refine(
   object({
     program: nonEmpty, args: array(string()), envProbeArgs: array(string()), snapshotArgs: array(string()), snapshotLoad: string(),
@@ -88,8 +88,8 @@ export const platformManifest: Schema<PlatformManifest> = named('PlatformManifes
   sandbox: object({
     sensitiveReadDeny: array(startupPathTemplate), tempWritable: array(startupPathTemplate), runtimeReadRoots: array(pathTemplate),
     systemWriteProtected: array(startupPathTemplate),
-    denialPatterns: array(nonEmpty),   // 空的提示文字会匹配所有输出，所以不许为空
-    detection: array(oneOf(['os_error', 'os_log', 'inferred'])),   // 06 第 4.4 节的三档来源
+    denialPatterns: array(nonEmpty),   // Empty text will match all outputs, so no empty text
+    detection: array(oneOf(['os_error', 'os_log', 'inferred'])),   // Section 4.4, third tranche source
     loopback: oneOf(['proxy_only', 'deny_product']),
   }),
   browser: object({ channel: literal('chrome'), executablePath: optional(nonEmpty), installHelpUrl: nonEmpty, cftAllowed: boolean() }),

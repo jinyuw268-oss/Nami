@@ -1,5 +1,5 @@
-// @product/runtime：Agent 定义、做事循环、工具管线、上下文、记忆、内置的子 Agent 提供者（00 第 4.1 节；04）。
-// 分区与归属见分工计划第 13.2、13.6 节：agent/ 归 E，其余归 E2；本文件、package.json、tsconfig.json 归 E2。
+// @product/runtime: Agent Define, do something, tool lines, context, memory, built-in sub-units.Agent Provider (Section 4.1; 04).
+// The division of labour is governed by section 13.2, 13.6: agent/Return E The rest is back.E2;this document, package.json, tsconfig.json Return E2.
 export * from './context/index.js';
 export * from './loop-guard/index.js';
 export * from './results/index.js';

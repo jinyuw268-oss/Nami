@@ -1,7 +1,7 @@
-// 场景 1-restart（1-8 的执行记录一半）：本机服务在子进程里跑到时点，按进程号 SIGKILL，对同一个数据目录重启，
-// 核对 01 第 9.1 节那张表里该补的结束事件、“已中断”、你选“继续”之前没有新的调用、重启状态与从头重放一致，再继续走完交付。
-// 杀的时机有抖动，只断言性质，不比黄金文件。五个时点各杀一次、重启一次（含 的等回答、等重试）；另一个时点不杀，有审批挂着时有序关服务。
-// 外壳被杀走产品入口：卡在闸门上关掉标准输入，本机服务自己退出，再重启走完。
+// Circumstances 1-restart (1-8 in half): This machine service runs to the hour in the subprocess by process number SIGKILL, restarts the same data directory,
+// Check 01 The closing event in Section 9.1, "Closed," you choose "continue" without a new call, restarting the status to reset from the top and then continuing to go through delivery.
+// The timing of the killing is shaking, asserting only its nature, not as much as the gold file. Five minutes of killing, one more time (and answers, etc.); the other point, not killing, and the orderly customs service when approved.
+// The shell was killed and the product entrance was taken: the standard input was cut off on the gate, the service was withdrawn and the walk was restarted.
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,10 +18,10 @@ import { isEvent, type Scenario } from '../../scenarios/harness.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const NOTES = '1. 回复邮件\n2. 整理发票\n3. 写周报\n';
-/** 有序关服务的上限（真实时间）：正常一两秒；卡住时测试自己失败。 */
+/** The upper limit of orderly customs (real time): normal one or two seconds; test failure when stuck.*/
 const STOP_LIMIT_MS = 60_000;
 
-/** 重启以后的样子：started 是这次 service.started 的序号，recovered 是它之后的。 */
+/** Reset to look: started This time.service.started Serial number, recovered It's after him.*/
 interface Resumed { s: Scenario; started: number; all: EventEnvelope[]; recovered: EventEnvelope[]; taskId: TaskId }
 interface Restarted extends Resumed { killed: KilledRun }
 
@@ -41,7 +41,7 @@ function restartPoint(point: RestartPoint): () => Restarted {
   };
 }
 
-/** 重启后补写的这一类事件；补写的 cause 都该指向这一次的 service.started（另行比对）。 */
+/** Recreate and write after this type of event;script cause It's all supposed to point to this time.service.started (otherwise)*/
 const backfilled = (r: Resumed, type: string): EventEnvelope[] => r.recovered.filter((e) => e.type === type);
 const causes = (r: Resumed): number[] => [...new Set(r.recovered.filter((e) => e.type !== 'service.started').map((e) => e.cause ?? -1))];
 
@@ -49,8 +49,8 @@ const CALL_ENDS: ReadonlySet<string> = new Set(['tool.call_started', 'tool.call_
 const callOf = (e: EventEnvelope): unknown => (typeof e.data === 'object' && e.data !== null ? Reflect.get(e.data, 'toolCallId') : undefined);
 
 /**
- * 等批准时停下以后、继续之前的结论，不看补写落在重启前还是重启后：审批怎么了结、等批准的那次调用怎么了结（cause 是否指向重启）、
- * 任务和委派的状态、继续之前有没有新的调用。被强杀（c）和有序关服务（d）应当一样。
+ * When the approval is stopped, the previous conclusion is not to be read after the re-start or before the re-start: what happened to the approval and what happened to the approved call (see annex II).cause The blogger says:
+ * The status of the mission and assignment, whether there were any new calls before they were continued... to be killed (see para.c) and orderly customs services (d I think so.
 */
 function settledFacts(r: Resumed, asked: EventEnvelope): unknown {
   assert.ok(isEvent(asked, 'approval.requested'));
@@ -69,7 +69,7 @@ const SETTLED = {
   task: 'paused', why: 'interrupted', assignments: ['interrupted'], early: [],
 };
 
-/** “已中断”、继续之前不动：各个时点都一样的那部分。 */
+/** "Closed" and "still moving": same part of every time.*/
 function pausedFacts(r: Resumed): unknown {
   const view = replayWorld(r.all);
   const task = view.tasks[r.taskId];

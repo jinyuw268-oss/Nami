@@ -1,5 +1,5 @@
-// 本机服务的启动参数（08 第 9.3 节，加 02 第 7.1 节的 --assembly）。只认这几个，不认识的、缺必填项的回 bad_arguments。
-// 必填：--data-dir、--platform-manifest、--ui-dir（页面目录）。
+// Start parameters for this machine service (08 Section 9.3 plus 02 Section 7.1 -assembly Only those who don't know, those who don't.bad_arguments.
+// It's gonna be filled with: data-dir,--platform-manifest,--ui-dir (page table of contents)
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseJson, platformManifest, type PlatformManifest, type RunMode } from '@product/protocol';
@@ -60,7 +60,7 @@ function readManifest(file: string): { ok: true; value: PlatformManifest } | { o
   try {
     text = fs.readFileSync(file, 'utf8');
   } catch (error) {
-    // 预期失败：文件不在或读不了，按 bad_arguments 报（08 第 9.3 节）。
+    // Expected failure: documents are not available or read, press bad_arguments Report(08 I'm sorry 9.3 Section).
     if (error instanceof Error && 'code' in error) return { ok: false, problem: `平台清单 ${file} 读不出：${String(error.code)}` };
     throw error;
   }
@@ -73,7 +73,7 @@ function directoryProblem(dir: string): string | undefined {
   try {
     return fs.statSync(dir).isDirectory() ? undefined : '不是目录';
   } catch (error) {
-    // 预期失败：目录不在，按 bad_arguments 报（08 第 9.3 节）。
+    // Expected failure: Directory is not available, press bad_arguments Report(08 I'm sorry 9.3 Section).
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return '不在';
     throw error;
   }

@@ -1,4 +1,4 @@
-// 两份规范化序列的第一处差异（11 第 5.6 节：打印序号、字段路径、两边的值）。
+// First difference between two normative sequences (11 Section 5.6: print serial numbers, field paths, values on both sides).
 import { json, parseJson } from '@product/protocol';
 export interface FirstDiff { line: number; path: string; left: string; right: string }
 
@@ -18,7 +18,7 @@ function fieldDiff(a: unknown, b: unknown, at: string): { path: string; left: st
   return undefined;
 }
 
-/** 行号从 1 起；一边短了，差异在多出的第一行。相同返回 undefined。 */
+/** Line number starts at 1; the difference is short, in the first line of the extra line. Same return undefined. */
 export function firstDiff(left: readonly string[], right: readonly string[]): FirstDiff | undefined {
   for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
     const l = left[i];
@@ -39,7 +39,7 @@ export function formatDiff(what: string, d: FirstDiff): string {
 
 export type GoldenVerdict = 'same' | 'request_digests_only' | 'events_changed';
 
-/** model.call_started 里请求清单（input.manifest）和发送记录（input.wire）的摘要；改提示词、工具说明、上下文组成只动这两处。 */
+/** model.call_started List of requests (in United States dollars)input.manifest) and send a record (input.wire) summary; reword the hint, tool description, the context is only two.*/
 function withoutRequestDigests(lineText: string): string {
   const parsed = parseJson(lineText, json());
   if (!parsed.ok || typeof parsed.value !== 'object' || parsed.value === null || Array.isArray(parsed.value)) return lineText;
@@ -52,7 +52,7 @@ function withoutRequestDigests(lineText: string): string {
   return JSON.stringify({ ...e, data: { ...data, input: { ...input, manifest: blank(input['manifest']), wire: blank(input['wire']) } } });
 }
 
-/** 和黄金文件比：一样；只有请求清单和发送记录的摘要变了（改动的那条线可以自己重做）；事件序列或别的字段变了（先报架构师）。 */
+/** Compared to the gold file: same; only the list of requests and the summary of the sending record changed (the line that was changed can be remade); the sequence of events or other fields changed (the precursor architect).*/
 export function classifyGolden(golden: readonly string[], now: readonly string[]): GoldenVerdict {
   if (firstDiff(golden, now) === undefined) return 'same';
   if (golden.length !== now.length) return 'events_changed';

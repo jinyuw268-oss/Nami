@@ -1,9 +1,9 @@
-// check:platform（11 第 3.2 节；规则 E-07、CR-23）：packages/ 下全部 .ts、.tsx（含 test/）里不得有按操作系统区分的代码。没有豁免。
-// E-07 读系统身份：process.platform、process.arch、os.platform()、os.type()、os.release()、os.arch()、navigator.platform、
-//   navigator.userAgentData，用正则或子串判断 navigator.userAgent；也拦换写法拿同样信息的：解构、具名导入、别名、require、import()。
-// CR-23 系统相关的字面量（/Users/、盘符、sandbox-exec 一类），以及 electron-platform-apis.json 里登记的只在某个系统存在的接口
-// （属性访问和 on、once、addListener 的字符串事件名都算；只许出现在系统对得上的平台适配文件里，见 ADAPTER）。
-// 原样读出 navigator.userAgent 当数据传给别处不报（08 的配对要把它交给本机服务）。
+// check:platform (11) Section 3.2; Rules E-07, CR-23): packages/All of it.ts,.tsx (Incl.test/There's no code to distinguish between operating systems. No exemption.
+// E-07 Read system identity: process.platform, process.arch, os.platform (), os.type (), os.release (), os.arch (), navigator.platform,
+//   navigator.userAgentData, by regular or substring navigator.userAgent The same information is also being used in the same way: deconstruction, import, aliases, and the same way.require, import ().
+// CR-23 System-related fonts (/Users/The disc.sandbox-exec I) and electron-platform-apis.json Only an interface registered in a system exists.
+// (Relationship access and on, once, addListener; only if present in the platform matching file on which the system is fit. See ADAPTER).
+// Read As Is navigator.userAgent When the data is passed on to the other side of the plane.
 import ts from 'typescript';
 import { lineColAt } from './lib/files.js';
 import { isRecord, parseJsonObject, type JsonDoc } from './lib/json.js';
@@ -17,9 +17,9 @@ type Source = keyof typeof MEMBERS;
 const GLOBAL_HOLDERS = new Set(['globalThis', 'global', 'self', 'window']);
 const UA_JUDGES = new Set(['match', 'matchAll', 'search', 'replace', 'replaceAll', 'test', 'exec', 'includes', 'indexOf', 'lastIndexOf', 'startsWith', 'endsWith']);
 const UA_PASSTHROUGH = new Set(['toLowerCase', 'toUpperCase', 'trim', 'toString']);
-// 事件名写成字符串时（app.on('activate')）也对 Electron 接口清单（11 第 3.2 节）。
+// Event name written as string (in app.on ('activate I'm sure it's true.Electron List of interfaces (11 Section 3.2).
 const LISTEN = new Set(['on', 'once', 'addListener']);
-// 字面量写在这里的标签不以斜杠开头，免得 check:tests 把标签当成绝对路径。
+// The labels written here in the print do not start with a slash, so that they don't.check:tests Use the label as an absolute path.
 const LITERALS: readonly { re: RegExp; label: string }[] = [
   { re: /\/Users\//, label: 'macOS 的用户目录 /Users/' },
   { re: /\/Library\//, label: 'macOS 的 /Library/' },
@@ -36,8 +36,8 @@ const LITERALS: readonly { re: RegExp; label: string }[] = [
 
 export interface ElectronApi { owner?: string; member: string; systems: string[]; ref: string }
 
-// 平台适配文件：packages/<包>/src/platform/<系统>.ts 或 <系统> 目录下；<包> 可以是 plugins/desktop 这样两层。
-// 清单里的接口只许出现在系统对得上的适配文件里；条目的 systems 大小写不论，只认这三个。
+// Platform adapter: packages/- I'm not gonna do this.src/platform/System.ts or under the <system> directory; <pack> may be plugins/desktop Two floors like this.
+// The interface in the list is only allowed to appear in the system-specific matching file; entry systems It doesn't matter what you write, but only what you call it.
 const SYSTEMS = ['macos', 'windows', 'linux'] as const;
 const ADAPTER = /^packages\/(?:(?!src\/)[^/]+\/)+src\/platform\/(macos|windows|linux)(?:\.(?:ts|tsx|mts|cts)$|\/)/;
 
@@ -55,7 +55,7 @@ function nameText(name: ts.Node | undefined): string | undefined {
   return name !== undefined && (ts.isIdentifier(name) || ts.isStringLiteralLike(name)) ? name.text : undefined;
 }
 
-// a.b 与 a['b'] 两种取成员的写法。
+// a.b and a['b Two terms for the members.
 function accessOf(node: ts.Node): { object: ts.Expression; member: string } | undefined {
   if (ts.isPropertyAccessExpression(node)) return { object: node.expression, member: node.name.text };
   if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) return { object: node.expression, member: node.argumentExpression.text };
@@ -78,7 +78,7 @@ export function checkPlatformSource(file: string, text: string, apis: readonly E
     const argument = inner.arguments[0];
     return (callee.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(callee) && callee.text === 'require')) && argument !== undefined && ts.isStringLiteralLike(argument) && isOsModule(argument.text);
   };
-  // 这个表达式是不是 process、os 模块、navigator（含别名、globalThis.process 一类）。
+  // Is this the expression?process, os Modules, navigator (with alias, globalThis.process Category I)
   const sourceOf = (expression: ts.Expression): Source | undefined => {
     const node = unwrap(expression);
     if (ts.isIdentifier(node)) return (['process', 'os', 'navigator'] as const).find((key) => names[key].has(node.text));
@@ -126,7 +126,7 @@ export function checkPlatformSource(file: string, text: string, apis: readonly E
     return ts.isIdentifier(object) ? object.text : accessOf(object)?.member;
   };
   const adapter = adapterSystemOf(file);
-  // owner 为 event 表示事件名写成了字符串：不管在哪个对象上调的都查；属性访问才按条目的 owner 认。
+  // owner Yes event Means that the event name is written as a string: check whether the object is up; attribute access is done for a line owner Yes.
   const matchApis = (node: ts.Node, member: string, owner: string | undefined | 'event'): void => {
     for (const api of apis) {
       if (api.member !== member || (owner !== 'event' && api.owner !== undefined && api.owner !== owner)) continue;

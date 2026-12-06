@@ -1,8 +1,8 @@
-// ST-0.9 的探针（移植自阶段 0 的 X0-04，不从实验目录导入；10 第 11 节 ST-0.9，11 第 4.2 节）。
-// 不起 Electron、不开窗口的部分：自己起两个空闲的 Node（对照组不带 --disable-sigusr1，另一个带），从沙箱外各发两次 SIGUSR1，
-// 看有没有新的监听端口（lsof，按进程号归属）。外壳那一部分（--shell-pid：local 构建的外壳）等“实验结束”再做。
-// 与 X0-04 的一处不同：被试的 Node 都带 --inspect-port=0，信号唤醒的调试器绑随机端口，不占默认的 9229，
-// 机器上别的程序占着 9229、或几条线同时跑这个探针，都不会互相干扰（判定看“被测进程名下有没有新监听”，不看端口号）。
+// ST-0.9 Proofs (transplanted from phase 0)X0-04 not imported from the Experiment Directory; 10 Section 11 ST-0.9,11 I'm sorry 4.2 Section).
+// No, I'm not.Electron, do not open the window: start two frees on your own Node (Classing group does not--disable-sigusr1 Two rounds from the sandbox.SIGUSR1,
+// See if there's a new listening port.lsof The part of the shell.shell-pid: local We'll do it after the experiment.
+// and X0-04 One of the different things: tried.Node Both...inspect-port= 0, the signal awakening debugger bound to a random port, not the default 9229,
+// The other program on the machine is in the shape of 9229, or several lines running the probe simultaneously, without interference.
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { NODE_REQUIRED_ARGS } from '@product/protocol';
@@ -15,21 +15,21 @@ function alive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch (error) {
-    // 预期失败：进程不在了（ESRCH）；没权限（EPERM）说明还在。
+    // Expected failure: no process (ESRCH; no permission (EPERM The sign is still there.
     return error instanceof Error && 'code' in error && error.code === 'EPERM';
   }
 }
 
 export interface IdleNode { readonly pid: number; stop(): Promise<void> }
 
-/** 起一个空闲的 Node（附带的那个或当前这个）；guarded 为真就带 --disable-sigusr1。用完要 stop()，按进程号结束。 */
+/** I'm gonna start a free one.Node (the one that comes with it or the one that's on the way); guarded Why do you take--disable-sigusr1 I'm running out of time.stop () Ended by process number.*/
 export async function startIdleNode(nodePath: string, guarded: boolean): Promise<IdleNode> {
   const child = spawn(nodePath, [...(guarded ? NODE_REQUIRED_ARGS : []), '--inspect-port=0', '-e', 'setTimeout(() => undefined, 600000)'], { stdio: 'ignore', env: { PATH: '' } });
   const pid = child.pid;
   if (pid === undefined) throw new Error('空闲的 Node 起不来');
   const closed = new Promise<void>((resolve) => child.once('close', () => resolve()));
-  child.once('error', () => undefined); // 预期失败：起不来由 pid 为空报告；结束时的错误不影响清理。
-  await sleep(400); // 让它走到空闲，信号处理就位
+  child.once('error', () => undefined); // Expected failure: no start or start pid Empty Report;The end error doesn't affect the cleanup..
+  await sleep(400); // Let it go to the freeway.
   return {
     pid,
     stop: async () => {
@@ -41,7 +41,7 @@ export async function startIdleNode(nodePath: string, guarded: boolean): Promise
 
 export interface TrialOptions { readonly id: string; readonly pid: number; readonly method: Method; readonly settleMs?: number }
 
-/** 一次试验：取“前”的监听 → 沙箱外发一次 → 反复取“后”，看新出现的监听里有没有属于被测进程的。 */
+/** A test.:Remove"Front"The listening. → Out of the sandbox once. → Repeat"Back",See if there's a new wiretapping that's part of the detected process.. */
 export async function runOutsideTrial(options: TrialOptions): Promise<Trial09> {
   const before = await listeners();
   const sent = await sendOutside(options.method, options.pid);
@@ -55,7 +55,7 @@ export async function runOutsideTrial(options: TrialOptions): Promise<Trial09> {
   return { sender: options.id, delivered: sent.delivered, newByTarget: fresh.filter((listener) => listener.pid === options.pid), aliveAfter: alive(options.pid) };
 }
 
-/** 对一个新起的空闲 Node 做沙箱外的两种发法（每种用一个新进程，前一次的结果不影响后一次）。 */
+/** For a new free time Node Two demarches outside the sandbox (each with a new process, the results of the previous one do not affect the latter).*/
 export async function runIdleTrials(nodePath: string, guarded: boolean, settleMs?: number): Promise<Trial09[]> {
   const out: Trial09[] = [];
   for (const method of ['debugProcess', 'kill'] as const) {
@@ -69,7 +69,7 @@ export async function runIdleTrials(nodePath: string, guarded: boolean, settleMs
   return out;
 }
 
-/** 外壳那一部分：对 local 构建的外壳主进程（--shell-pid）做沙箱外的两种。要先起外壳（开窗口），所以不在默认流程里。 */
+/** The part of the shell: yes.local Builds the main shell process (--shell-pid Two outside sandboxes. First the shell, so it's not in the default process.*/
 export async function runShellOutside(shellPid: number): Promise<Trial09[]> {
   const out: Trial09[] = [];
   for (const method of ['debugProcess', 'kill'] as const) out.push(await runOutsideTrial({ id: `out/${method}`, pid: shellPid, method }));

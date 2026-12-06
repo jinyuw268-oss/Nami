@@ -11,7 +11,7 @@ function rig(mode: RunMode): { helpers: HelperRequests; sent: ServiceToShell[] }
 
 function track<T>(promise: Promise<T>): { value: () => T | undefined } {
   let result: T | undefined;
-  // void：结果存进 result 由测试读；这些 promise 不会拒绝，拒绝了就是缺陷，让它成为未处理的拒绝。
+  // void: result in result Read by the test; these promise No, no, no. It's a flaw. Make it an unprocessed rejection.
   void promise.then((value) => {
     result = value;
   });

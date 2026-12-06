@@ -1,16 +1,16 @@
-// 一批草稿变成盖好章的事件（01 第 6.5 节第 3 至 5 步）：第三方来源改成 external（2.2 第 4 条）、按目录校验（产生模块按 modules 认，
-// 2.5 末条）、cause 在本条之前、引用的大块内容存在、guard 按最新状态判；都过了才盖 seq、id、ts、v、source，算哈希链（6.3）。
-// guard 之后过密钥检查（第 6 步，配了 redactor 才查）。纯函数：时钟、标识、脱敏器经注入的接口，大块内容在不在由调用方先查好交来。
+// A set of drafts became well-stamped events (01 Section 6.5 3 to 5: change from third-party source to external (2.2 Article 4), by catalog (generation module by modules Recognize,
+// 2.5, p. 2), cause Before this article, large portions of the quoted content existed, guard I'm gonna get it up to date; it's gonna be over.seq, id, ts, v, source Hashi chain (6.3).
+// guard Then pass the key check (step 6, match)redactor Only) Pure function: clock, marking, de-sensitizer interface, large pieces of content not checked for handing out by caller.
 import type { AppendOptions, Clock, DraftBatch, IdGenerator, SecretRedactor } from '@product/contracts';
 import type { EpochMs, EventCatalog, EventDraft, EventEnvelope, Seq, SourceRef } from '@product/protocol';
 import { eventHash } from '../chain.js';
 import { AppendError, SecretBlocked } from './errors.js';
 import { screenDrafts } from './screen.js';
 
-/** 服务端实时推算的规则；projection 包 createProjection 给出的对象合这个形状。 */
+/** (a) Rules for real-time calculation of the service end; projection Package createProjection Gives the object to this shape.*/
 export interface WriterProjection<S> { readonly projectionVersion: string; initial(): S; apply(state: S, event: EventEnvelope): S }
 
-/** 写入一侧的末尾：最后一条的序号、哈希、时间，和推到这一条时的状态。 */
+/** Write at the end of the side: the serial number of the last one, Hash, time, and the state of the article when it is pushed.*/
 export interface Cursor<S> { readonly seq: Seq; readonly hash: string; readonly ts: EpochMs; readonly state: S | undefined }
 
 export interface SealDeps<S> {
@@ -19,7 +19,7 @@ export interface SealDeps<S> {
   readonly clock: Clock;
   readonly ids: IdGenerator;
   readonly projection: WriterProjection<S> | undefined;
-  /** 不给就不查（测试、工具）；给了却返回 undefined 表示密钥检查还没就绪，不受理写入（01 第 6.5 节第 5 步末）。 */
+  /** No, no, no, no, no.undefined Means key check is not ready and not written.*/
   readonly redactor?: () => SecretRedactor | undefined;
 }
 
@@ -27,15 +27,15 @@ export interface Batch<S> { readonly source: SourceRef; readonly drafts: readonl
 
 const PRODUCT_FIRST = ['builtin.', 'test.'];
 
-/** 插件标识 → 以哪个模块名写：表里有的照表；builtin.<名字>、test.<名字> 取名字；第三方取插件标识。 */
+/** Plugin identification → Name of module: a table of the table; builtin.The name.test.< Name >; third party to take plugin identification.*/
 export function producerOf(source: SourceRef, modules: Readonly<Record<string, string>>): { module: string; trusted: boolean } {
   const first = PRODUCT_FIRST.find((prefix) => source.plugin.startsWith(prefix));
   return { module: modules[source.plugin] ?? (first === undefined ? source.plugin : source.plugin.slice(first.length)), trusted: first !== undefined };
 }
 
 /**
- * 拿到这一批的草稿。数组原样交回，guard 照旧在 seal 里判。函数：先判 guard，不成立就不调；
- * 再以 firstSeq = at.seq + 1 同步调一次。at 必须是前面各批都已定下来之后的末尾。抛错、返回的不是数组、返回 Promise，都整批按 invalid 拒绝。
+ * The first group of people to be able to get the drafts of the batch.guard As usual.seal Inverted. Function: Prejudiced guard, without a match;
+ * And then...firstSeq = at.seq+1 sync once.at Must be the end of the previous batch. Put it right. It's not the arrays that return.Promise, press the whole lot invalid Reject.
 */
 export function draftsOf<S>(deps: SealDeps<S>, at: Cursor<S>, input: DraftBatch, opts: AppendOptions<S> | undefined): { drafts: readonly EventDraft[]; opts: AppendOptions<S> | undefined } | AppendError {
   if (typeof input !== 'function') return { drafts: input, opts };
@@ -50,7 +50,7 @@ export function draftsOf<S>(deps: SealDeps<S>, at: Cursor<S>, input: DraftBatch,
   if (Array.isArray(out)) return { drafts: [...out], opts: undefined };
   if (out instanceof Promise) {
     const error = new AppendError('invalid', '函数必须是同步的：草稿函数不能写成 async、不能返回 Promise');
-    // 写成 async 的函数后来自己也可能失败：挂到交给调用方的这个错误上，不让它变成没人接的拒绝。
+    // Written async The function could fail: hang on to this mistake to the caller, not turn it into an unaccepted refusal.
     void out.catch((thrown: unknown) => {
       error.cause = thrown;
     });

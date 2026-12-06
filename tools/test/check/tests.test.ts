@@ -23,7 +23,7 @@ test('[CR-15] [CR-16] check:tests 的 pass 样例：断言写法、子测试、�
   assert.equal(report.result, 'pass');
 });
 
-// 豁免清单：测试里不能直接写出主目录、系统目录这类字面量，用拼的
+// Exempt list: No master catalogue can be written directly in the test, no word amount like a system catalogue, used in spelling
 const TILDE = String.fromCharCode(126);
 const SYSTEM_DIR = ['', 'private', 'var'].join('/');
 const HOME_CALL = `os.${'homedir'}()`;

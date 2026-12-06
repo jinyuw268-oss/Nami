@@ -1,5 +1,5 @@
-// img-convert：一次性子命令（Z-529）。标准输入一行 JSON（06b 第 4.9 节参数），标准输出一行结果 JSON；
-// 失败时标准输出一行 {"error":"<code>"} 并以非 0 退出。不常驻、不要权限与租约。
+// img-convert One-time sub-order (Z-529). Standard input line JSON (06b Section 4.9 Parameters), SET one line result JSON;
+// Standard output line for failure {)error":"<code And quit with non-0. Not staying, not privileges and leases.
 import Foundation
 import ImgConvert
 

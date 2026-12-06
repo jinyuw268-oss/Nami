@@ -63,7 +63,7 @@ test('一批调用同批登记：每个都有 tool.call_requested（带序号、
   assert.equal(dataOf(drafts[2])['started'], false);
   assert.equal((dataOf(drafts[4])['error'] as { kind: string }).kind, 'invalid_args');
   assert.deepEqual(items.map((i) => i.kind), ['ok', 'failed', 'failed', 'ok']);
-  // 认不出的工具按 不带 providerId、facts 为空对象，A6 第二轮起也过得了目录校验。
+  // No, no, no, no, no, no.providerId, facts It's empty.A6 And the second round passed the cataloguing.
   await journal.append(drafts);
 });
 

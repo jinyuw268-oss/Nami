@@ -1,6 +1,6 @@
-// 等上游（04b 第 6.6 节）：推算里这些任务都已完成，才算交到手上。推算没有 tasks 时当还没完成。
+// Upstream (%)04b Section 6.6: In the calculations, these tasks were completed and the task was in hand. No calculations were made.tasks It's not finished yet.
 
-/** 退回之后做事循环读的完成条件。不读任务标题（CR-12）。 */
+/** The conditions for completion of the circular reading of the job when returned.CR-12). */
 export function upstreamDone(view: object, taskIds: readonly string[]): boolean {
   const tasks = Reflect.get(view, 'tasks');
   if (typeof tasks !== 'object' || tasks === null || taskIds.length === 0) return false;

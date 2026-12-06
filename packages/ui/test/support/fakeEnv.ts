@@ -1,19 +1,19 @@
-// 手动推进的假 ClockEnv（CR-08：测试里也不读真实时间、不排真实定时器）。
-// advance(ms) 让本地时间前进并按时间顺序触发到点的定时器；runFrame() 触发已请求的下一帧（一次只跑一批）。
+// Manually advanced false ClockEnv (CR-08: No real time in the test, no real timer.
+// advance (ms Timers that allow local time to move and trigger points in chronological order; runFrame () Trigger the requested next frame (one run at a time only).
 import type { EpochMs } from '@product/protocol';
 import type { ClockEnv } from '../../src/clock/frameClock.js';
 
 export interface FakeEnv extends ClockEnv {
-  /** 本地时间前进 ms，期间到点的定时器按时间顺序触发。 */
+  /** Local time forward ms, the timer from the period to the point triggers in chronological order.*/
   advance(ms: number): void;
-  /** 触发当前已请求的所有帧回调；返回跑了几个。 */
+  /** Trigger all currently requested frames; return a few.*/
   runFrame(): number;
   setVisible(visible: boolean): void;
   readonly pendingFrames: number;
   readonly pendingTimers: number;
-  /** 已排过的帧、定时器的累计次数，给“空闲什么都不排”的测试用。 */
+  /** The timer's cumulatively drawn frame, the "free-free-to-nothing" test.*/
   readonly requested: { frames: number; timers: number };
-  /** 排定中的定时器还剩多少毫秒（没有则 undefined）。 */
+  /** How many milliseconds left of scheduled timer (no undefined). */
   nextTimerIn(): number | undefined;
 }
 

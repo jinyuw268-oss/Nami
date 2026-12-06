@@ -1,7 +1,7 @@
-// replay-check diff-run（11 第 6.1 节）：比两次运行。strict：每条信封的规范化 JSON 逐字节比（序号、时间、hash 都算）；
-// normalized：用场景架子的规范化（tools/scenarios/normalize.ts，黄金文件用的同一份）和第一处差异（compare.ts），不另抄一份。
-// 差别报第一处：序号和事件类型取 A 那一条（A 短了取 B 的），字段路径照 compare.ts 的写法。
-// normalized 的目录替换：数据目录取它自己做 ${DATA}，同级的 ws/、tmp/ 做 ${WS}、${TMP}（场景架子的布局）；事件文件取文件所在目录下同名的三个。
+// replay-check diff-run (11) Section 6.1: Two times as opposed to the operation.strict: regularization of each envelope JSON Bytes (serial number, time, hash The whole thing;
+// normalized: Normalize with scenery racks (tools/scenarios/normalize.ts, same gold file) and one difference (compare.ts No other copy.
+// First place for the difference: serial number and type of event taken A That one.A Short cut.B, field path compare.ts The way it's written.
+// normalized. Directory replacement: The data directory takes it to do it yourself. ${DATA♪ Same class ♪ws/, tmp/Do $ {WS},${TMP (Scene shelf layout); event file takes three names in the same directory as the file.
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { canonicalJson, type EventEnvelope, type Seq } from '@product/protocol';
@@ -48,7 +48,7 @@ export function parseDiffRunArgs(argv: readonly string[]): Parsed<DiffRunOptions
   try {
     parsed = parseArgs({ args: [...argv], allowPositionals: true, strict: true, options: { level: { type: 'string' } } });
   } catch (error) {
-    // 预期失败：node:util 对不认识的选项、缺值的选项抛 TypeError，转成参数错误。
+    // Expected failure: node:util Unknown options, missing options TypeError, turn to the parameter error.
     if (!(error instanceof TypeError)) throw error;
     return { ok: false, message: error.message };
   }

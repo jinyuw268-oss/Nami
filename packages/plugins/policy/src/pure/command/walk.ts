@@ -1,22 +1,22 @@
-// 把切好的命令展开成要归类的每个简单命令（05 第 3.5 节第 2 步），连同它运行时的当前目录。
-// 子壳、命令替换、复合命令的各段、sh -c 的字符串、交给 shell 的 here-document 都递归进去
-// 交给别的程序的 here-document 留在 redirects 里，内联代码的解释器由归类按关键词扫，其余当数据。
-// cd 只在整条命令里恰好一个、目标是写明的路径时跟；不跟时路径按这次调用的当前目录，不因此归 cmd_opaque。
-// 管道右边是不带脚本参数的 shell：左边是写明的 echo、printf 或 cat 加 here-document 就把内容展开，别的来源记进 piped。
+// Expand the cut command into every simple command to be classified (05 Section 3.5 step 2), along with its current directory when running.
+// Subhulls, replacement orders, composite parts, sh -c, and then you can have the string.shell It's...here-document They're all back in.
+// Give it to another program.here-document Stay redirects In, the inline code interpreter is sorted and scrambled by keyword, the rest when data is available.
+// cd Only one in the whole command, following the stated path; the current directory used in the in-time path is not returned cmd_opaque.
+// The right of the pipe is without script parameters.shell: The left is written echo, printf or cat Add here-document Just expand the content and write in the other sources.piped.
 import { resolveWord } from '../paths.js';
 import { lexPosix, type Command, type LexFailure, type Redirect, type Script } from './lex.js';
 import { programName, unwrap, type Invocation } from './simple.js';
 
 export interface Visit {
-  readonly invocation: Invocation;          // 复合命令、子壳自己的重定向也单记一个，argv 为空
+  readonly invocation: Invocation;          // Composite commands, and the sub-hulls themselves are singled out.argv Empty
   readonly redirects: readonly Redirect[];
-  readonly cwd: string;                     // 运行到这里时的当前目录（规范化的绝对路径）
+  readonly cwd: string;                     // Current directory running here (a regularized absolute path)
 }
 
 export interface Walked {
   readonly visits: readonly Visit[];
-  readonly failures: readonly LexFailure[]; // sh -c 的字符串、交给 shell 的 here-document 正文切不开的原因，归类记 cmd_opaque
-  readonly piped: readonly PipedSource[];   // 交给 shell 的内容看不见：download 是 curl、wget 下载来的（program_install），其余 opaque
+  readonly failures: readonly LexFailure[]; // sh -c, and then you can have the string.shell It's...here-document The reason why the body is indisposed.cmd_opaque
+  readonly piped: readonly PipedSource[];   // Here.shell The content is not visible: download Yes.curl, wget Downloaded (from)program_install), the rest opaque
 }
 
 export type PipedSource = 'download' | 'opaque';
@@ -30,7 +30,7 @@ interface State {
   cwd: string; readonly follow: boolean; readonly home: string; readonly visits: Visit[]; readonly failures: LexFailure[]; readonly piped: PipedSource[];
 }
 
-// cd 的目标；不是恰好一个写明的路径（没写、写 -、带变量或命令替换、~user）时为 undefined
+// cd target;not exactly a stated path (not written, written - with variable or command replacement, ~user)undefined
 function cdTarget(invocation: Invocation, cwd: string, home: string): string | undefined {
   const rest = invocation.argv.slice(1).filter((w) => !CD_OPTIONS.has(w.text));
   const only = rest[0];
@@ -44,14 +44,14 @@ function nested(text: string, state: State): void {
   else state.failures.push(lexed.reason);
 }
 
-// 子壳、命令替换、另起的 shell：里面的 cd 不带出来
+// Subhull, replace the command, and then the other one.shell Inside cd Don't bring it out.
 function scoped(script: Script, state: State): void {
   const cwd = state.cwd;
   inPlace(script, state);
   state.cwd = cwd;
 }
 
-// 从管道读命令的 shell：只有选项，没有脚本参数，也没有 -c
+// You read the orders from the pipe.shell: Only options, no script parameters, no --c
 function readsStdin(command: Command): boolean {
   if (command.kind !== 'simple') return false;
   const invocation = unwrap(command.words);
@@ -60,7 +60,7 @@ function readsStdin(command: Command): boolean {
     && invocation.argv.slice(1).every((w) => w.text.startsWith('-'));
 }
 
-// 管道左边交给 shell 的内容：写明的就是要运行的命令原文
+// Hand it to the left.shell The text of the order is the original one that is to be run.
 function pipedText(command: Command): string | PipedSource {
   if (command.kind !== 'simple') return 'opaque';
   const argv = unwrap(command.words).argv;
@@ -78,7 +78,7 @@ function pipedText(command: Command): string | PipedSource {
   return 'opaque';
 }
 
-// 复合命令的各段在同一个 shell 里跑，cd 带到后面；管道里的每个命令各在子壳里
+// The Composite commands are in the same paragraph shell Run inside.cd Take them back; every command in the pipe is in the subhumour.
 function inPlace(script: Script, state: State): void {
   for (const pipeline of script.pipelines) {
     if (pipeline.commands.length > 1) {
@@ -129,7 +129,7 @@ function visit(command: Command, state: State): void {
   }
 }
 
-/** 展开一条切好的命令；cwd、home 是这次调用的当前目录和 machine.home。 */
+/** and spread a fine command; cwd, home It's the current directory and the machine.home. */
 export function walk(script: Script, cwd: string, home: string): Walked {
   const counting: State = { cwd, follow: false, home, visits: [], failures: [], piped: [] };
   scoped(script, counting);

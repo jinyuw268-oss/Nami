@@ -1,5 +1,5 @@
-// settings.set（08 第 6.7 节）：阶段 1 只做命令沙箱的四个键，写 settings.changed（产生者 gateway）；6.7 表里别的键回 501 unsupported
-// 配对、设备、局域网的路由（阶段 7）也回 unsupported；不认识的键照旧 422。
+// settings.set (08 Section 6.7): Stage 1 only makes four keys for the command sandbox, written settings.changed (Producer gateway); 6.7 other keys in the table 501 unsupported
+// Matching, equipment, LAN route (phase 7) also returned unsupported; unacknowledged key-same 422.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventDraft, JsonValue } from '@product/protocol';
@@ -82,7 +82,7 @@ test('[Z-458] 6.7 表里阶段 7 的键回 501 unsupported，不写记录；不�
   assert.equal(journal.drafts.length, 0);
 });
 
-// 设置的取值里 ~ 的两种写法：只当字符串存进记录，不碰主目录；字面量登记在 tools/check/allow/tests.json。
+// ~ Two choreographys of the value set: Only when a string is saved in the record without touching the main directory; the volume is registered in tools/check/allow/tests.json.
 const HOME_DIR = '~';
 const HOME_SOCKET = '~/.ssh/agent-socket';
 

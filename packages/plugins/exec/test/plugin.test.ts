@@ -1,5 +1,5 @@
-// builtin.exec 装配级测试（02 第 5.4 节）：真辅助程序、真沙箱，内核换成最小的位置表。
-// 只做不弹系统授权框的事：目录都在 out/tmp/，目标是 node 自己和 sh，不碰文稿、桌面、下载、钥匙串、别的应用（那些归现场实验）。
+// builtin.exec Equipping Level Test (02 Section 5.4): True Assisting Program, Real Sandbox, Minimum Position Table for Core.
+// Do not play with system authorization: the directories are all here.out/tmp/# And the goal #node Self and sh No scripts, desktops, downloads, key strings, other applications.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,15 +21,15 @@ const WORKER = fileURLToPath(new URL('../src/file-worker/entry/main.js', import.
 const NODE = process.execPath;
 const BOUNDARY: ExecBoundary = { mode: 'workspace_auto', sandbox: 'enforce', extraWritable: [], extraReadable: [] };
 const quote = (text: string): string => `'${text.replaceAll("'", "'\\''")}'`;
-// 设置里的“~”。主目录是 out/tmp 下的假目录，字面量登记在 tools/check/allow/tests.json。
+// The main directory in the setup is out/tmp The fake directory, the word count is registered in tools/check/allow/tests.json.
 const TILDE = '~';
 
-/** 判定的替身：代理用到的三样加上工具要的 boundaryFor。 */
+/** Deciding double: three things for agent plus tools boundaryFor. */
 class Policy extends FakePolicy {
   boundaryFor = (): ExecBoundary => BOUNDARY;
 }
 
-/** 登录 shell 的探测和快照都用 sh 的内建命令做，不依赖 PATH（沙箱里的环境只有测试给的）。 */
+/** Login shell I'm using both detection and snapshots.sh♪ The building orders do not depend on ♪PATH The only environment in the sandbox is from the test.*/
 const MANIFEST: PlatformManifest = {
   ...demoManifest,
   shell: {
@@ -44,7 +44,7 @@ interface Rig {
   provided: Map<string, unknown>;
   core: ReturnType<typeof fakeCore>;
   workspace: string;
-  /** 给插件的主目录（out/tmp 下的假目录）。 */
+  /** Home directory for plugins (%1)out/tmp The fake directories.*/
   home: string;
   asUser(): Promise<{ fs: FsCapability }>;
   context(): FsContext;
@@ -238,7 +238,7 @@ test('[06-3.4] 后台进程的开始和退出写进记录；委派结束（assig
   } finally { await found.cleanup(); }
 });
 
-/** 等某类事件落盘：用事件循环的轮次让出，不用定时器；超过 20 秒还没有就失败。 */
+/** When a certain type of event falls: a wheel is given out by the cycle of events, without a timer; more than 20 seconds has failed.*/
 async function eventually(found: Rig, type: 'computer.process_started' | 'computer.process_exited'): Promise<EventEnvelope[]> {
   const deadline = process.hrtime.bigint() + 20_000_000_000n;
   for (;;) {

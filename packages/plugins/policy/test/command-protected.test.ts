@@ -1,6 +1,6 @@
-// 数据目录和安装位置：默认档和只看不动，命令参数、选项值、重定向里认得出这两处时直接拒绝（product_protected）。
-// 完全放开不再单独拒绝，按档位表放行（不比 Claude Code、Codex、Cursor 的完全模式更严）。
-// 用例的机器取 decide.defaults.json：数据目录 /d，安装位置 /app，工作文件夹 /w。
+// Data directory and installation location: Default and non-action only, command parameters, option values, direct rejection when identified in redirection (product_protected).
+// Unlock completely and no more rejections alone, and press the slot list (no comparison)Claude Code, Codex, Cursor The whole pattern is much more severe.
+// Use the machine to take the example.decide.defaults.json: Data Catalogue /d,Set location /app, Working Folder /w.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { PolicyView } from '@product/contracts';

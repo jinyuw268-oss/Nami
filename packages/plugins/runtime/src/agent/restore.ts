@@ -1,4 +1,4 @@
-// 同一个委派继续（04 第 4.8 节；04b 第 13 节）：按最后一次正式调用的清单取回过程、摘要和指示，接上那次之后的回复和工具结果。
+// (d) Continue with the same assignment (04 Section 4.8; 04b Section 13: Retrieving process, summary and instructions from last official call list, following up on responses and tool results after that time.
 import type { AssignmentJob, BlobStore, Journal, ModelMessage, ToolResultPart } from '@product/contracts';
 import type { BlobRef, EventEnvelope, EventType, JsonValue, ToolCallId } from '@product/protocol';
 import { array, blobRef, boolean, id, integer, json, literal, object, oneOf, optional, parseJson, string, union } from '@product/protocol';
@@ -44,15 +44,15 @@ type SavedMessage = { role: 'user' | 'assistant' | 'tool'; content: readonly Pie
 export interface RestoredOk {
   ok: true;
   step: number;
-  /** 这次委派第一次正式模型调用的序号；更早列入的指示仍算上一任带过来的。没有调用时为无穷大。 */
+  /** The serial number of the first official model assigned; the earlier instructions were still included in the previous one... when they were not called, they were infinity.*/
   firstSeq: number;
   history: ModelMessage[];
   summary: ModelMessage[];
-  /** 上次正式调用清单里的 instructions 段。没有这段时为空，循环按推算重拼。 */
+  /** The last official call list.instructions No time is empty, the cycle is re-spelled by extrapolation.*/
   instructions: ModelMessage[];
   compactedThrough?: number;
   calls: LoopCall[];
-  /** 本机服务重启才有；暂停后继续不写。 */
+  /** This service is only available once it is restarted; keep writing after pause.*/
   notice?: string;
 }
 
@@ -146,7 +146,7 @@ function latestCompacted(events: readonly EventEnvelope[]): number | undefined {
   return to;
 }
 
-/** 失败的算一步，取消的不算（04 第 3.2 节）。interrupted 是失败种类，不是取消。 */
+/** The failure factor does not count (04 Section 3.2).interrupted It's a kind of failure, not cancellation.*/
 function callCounted(events: readonly EventEnvelope[], callId: EventEnvelope<'model.call_started'>['data']['callId']): boolean {
   const finished = findFinished(events, callId);
   const failed = findFailed(events, callId);

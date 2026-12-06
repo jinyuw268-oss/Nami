@@ -1,6 +1,6 @@
-// 窗口标题由外壳控制（02 第 9.2 节、10 的 SR-32、11 第 9.6 节）：页面改不了。
-// 受保护位置由非自带部件担任时，标识放在最前面。11 说页面标题不跟随窗口标题（page-title-updated 里 preventDefault），
-// 10 的措辞是“页面标题只能跟在后面”；按 11 取更严的：页面标题完全不显示。
+// Window title controlled by the shell (02 Section 9.2, 10)SR-32 Section 9.6: Page cannot be changed.
+// When the protected position is occupied by non-self-banded components, the identifier is placed at the top.11 Say the page title does not follow the window title (page-title-updated Lee.preventDefault),
+// 10 The words "page title can only follow back"; press 11 to get more strict: page title is not shown at all.
 import type { ComponentsReport } from '@product/protocol';
 
 const MAX_MARK_CHARS = 80;

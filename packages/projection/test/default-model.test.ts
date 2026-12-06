@@ -1,4 +1,4 @@
-// 默认模型（01 第 7.2 节 defaultModel；03 第 8.7 节）：初值 null，由 provider.default_model_set 推算；null 表示取消。
+// Default Model (01 § 7.2)defaultModel;03 Section 8.7: beginning value null by provider.default_model_set (a) The extrapolation; null- That means we're done.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventType, JsonValue } from '@product/protocol';

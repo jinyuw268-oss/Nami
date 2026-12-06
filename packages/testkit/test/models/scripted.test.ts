@@ -30,7 +30,7 @@ async function collect(model: ScriptedModel, req: ModelRequest, clock: FakeClock
     for await (const ev of model.stream(req, scriptedTarget(SCRIPT, 'm'), { signal: new AbortController().signal, clock })) out.push(ev);
   })();
   let done = false;
-  void Promise.allSettled([run]).then(() => { done = true; }); // 只用来停下面的推进循环，结果与错误由下面的 await run 交出
+  void Promise.allSettled([run]).then(() => { done = true; }); // The only thing that can be used to stop the cycle of propulsion is the result and error below.await run Hand it over.
   for (let i = 0; i < 200 && !done; i += 1) await clock.advance(50);
   await run;
   return out;

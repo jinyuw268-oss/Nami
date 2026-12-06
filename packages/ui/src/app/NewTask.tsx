@@ -1,6 +1,6 @@
-// 新任务输入框（07 第 5.4 节）：输入框的一种状态，不占整屏；上面那一行写明“这句话作为新任务交给谁”由对话视图画。这里只有表单：方式、工作文件夹、一句话。纯展示。
-// 阶段 1 只有“交给某个 Agent”能用，默认选默认 Agent；“临时组队”“用团队模板”显示但置灰（团队模板的列表以后也要取 team.list，现在不接）。
-// 没做：预算（可选）。附件条在输入框下（07 第 5.6 节）。手机上工作文件夹只能从用过的里选（07 第 13.6 节）：不给“选择…”和手填框。
+// New task input box (07 Section 5.4): Enter a state of the box, not full screen; the line above states "Who is given this sentence as a new task" by the dialogue view painting. Here are only forms: ways, work folders, one sentence, pure display.
+// Stage 1 is "for one."Agent"Able, default selected default Agent; "Team Team" displays the team template but ash (the list of team templates will be taken later)team.list I'm not answering right now.
+// Not done: Budget (optional). Annex Article under input box (Section 5.6, 07). The work folder on the mobile phone can only be selected from the used (Section 13.6, 07): no "option..." and hand-check boxes.
 import type { AgentId, CommandMap, TaskId, UserAttachmentInput } from '@product/protocol';
 import { AttachmentBar } from './AttachmentBar.js';
 import { uploadsInProgress, type AttachmentRow } from './attachments.js';
@@ -10,7 +10,7 @@ import { TEST_IDS } from '../text/testIds.js';
 
 export type NewTaskMode = 'adhoc' | 'template' | 'solo';
 export interface NewTaskDraft { readonly request: string; readonly workspace: string; readonly mode: NewTaskMode; readonly agentId?: AgentId }
-/** 阶段 1 只有“交给某个 Agent”能用；谁接活由默认 Agent 或你选的那个决定（草稿里 agentId 空着表示用默认的）。 */
+/** Stage 1 is "for one."Agent"It works; who takes care of it by default Agent Or the decision you chose.agentId Empty means default.*/
 export const EMPTY_NEW_TASK: NewTaskDraft = Object.freeze({ request: '', workspace: '', mode: 'solo' });
 
 export const NEW_TASK_TEXTS = Object.freeze({
@@ -33,7 +33,7 @@ export const NEW_TASK_TEXTS = Object.freeze({
 
 export type CreateParams = CommandMap['task.create']['params'];
 
-/** 能不能发：要有话、有文件夹、选了接活的 Agent；阶段 1 临时组队和团队模板都还没放开。 */
+/** Can you send: If you want, if you have a folder, you pick the pick-up.Agent- Phase 1 - Temporary team and team template are still open.*/
 export function canSubmit(draft: NewTaskDraft): boolean {
   if (draft.request.trim() === '' || draft.workspace.trim() === '') return false;
   return draft.mode === 'solo' && draft.agentId !== undefined;
@@ -50,19 +50,19 @@ export function buildCreateParams(draft: NewTaskDraft, taskId: TaskId, attachmen
 
 export interface NewTaskFormProps {
   readonly draft: NewTaskDraft;
-  /** 候选的 Agent（在职的）；draft.agentId 已经是“用默认的”算出来的结果。 */
+  /** Candidates Agent (on board); draft.agentId It's already "by default."*/
   readonly agents: readonly NewTaskAgent[];
-  /** 只有桌面会话能选文件夹和手填；手机只能从用过的里选。 */
+  /** Only desktop sessions can select folders and handfills; mobile phones can only be selected from used ones.*/
   readonly canBrowse: boolean;
   readonly recentWorkspaces: readonly string[];
   readonly picking: boolean;
   readonly busy: boolean;
-  /** 与本机服务断开：开始、选择文件夹停用。 */
+  /** Disconnect with the service: Start, select folder to disable.*/
   readonly frozen?: boolean;
   readonly errorText?: string;
-  /** 409 还没设默认模型、或默认模型用不了：错误旁边的“去设置模型”。 */
+  /** 409 has not been set up, or the default model is not working: the "go set model" next to the error.*/
   readonly onGoModels?: () => void;
-  /** 只交刚改的那几项。使用方按当前草稿合并，避免连续填写时用旧草稿盖掉另一项。 */
+  /** Only those that have just been changed. Users merge with the current draft and avoid using the old draft to cover the other when they are filled in consecutively.*/
   readonly onChange: (patch: Partial<NewTaskDraft>) => void;
   readonly onPick: () => void;
   readonly onSubmit: () => void;
@@ -77,7 +77,7 @@ export function NewTaskForm(props: NewTaskFormProps) {
   const set = (patch: Partial<NewTaskDraft>): void => { props.onChange(patch); };
   const rows = props.attachments ?? [];
   const waiting = uploadsInProgress(rows);
-  // 已经填在框里（或手机上已选中）的那个不再列一遍：同名的两个按钮看着像重复。
+  // The one that has been filled in the box (or selected on the phone) is not listed again: two buttons with the same name appear to be duplicated.
   const others = props.recentWorkspaces.filter((path) => path !== draft.workspace);
   return (
     <form className="c-newtask" data-test={TEST_IDS.newTask} onSubmit={(event) => { event.preventDefault(); props.onSubmit(); }}>

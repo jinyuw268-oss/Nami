@@ -1,4 +1,4 @@
-// 内置插件 builtin.exec 的装配（K 的生产清单列 createExecPlugin）。
+// Inline Plugins builtin.exec assembly (of the K Production list of the createExecPlugin).
 export { EXEC_PLUGIN_ID, createExecPlugin, type ExecPluginOptions } from './plugin.js';
 export { ExecEvents, type ExecEventsDeps } from './events.js';
 export { LauncherProbeRunner, type LauncherProbeDeps } from './probe.js';

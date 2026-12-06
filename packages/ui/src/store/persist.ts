@@ -1,6 +1,6 @@
-// 界面偏好的存取（07 第 2.3 节）：scene、view、memorySeen、dismissed 存页面的 localStorage，每台设备各自记住，键 `ui.v1.<名>`。
-// 它们是界面偏好，不是“设置”，不进执行记录。读到的东西不可信（别的版本写的、被改过的）：那一项格式不对就当没有，别的项照用。
-// 存储经注入的 KeyValueStorage 进来（浏览器里传 localStorage，测试传内存实现）。
+// Optimistic interface access (07 Section 2.3): scene, view, memorySeen, dismissed Page Saved localStorage Each device remembers each key ui.v1.
+// They're interface preferences, not "sets," not execution records. What you read is not credible.
+// Storage of injected KeyValueStorage Come in.localStorage, test memory is achieved)
 import {
   boolean, id, integer, literal, number, object, oneOf, parseJson, record, union, type Schema,
 } from '@product/protocol';
@@ -33,7 +33,7 @@ const sceneSchema: Schema<SceneLocal> = object({
 const memorySeenSchema: Schema<Record<AgentId, number>> = record(integer({ min: 0 }), { key: id('agt') });
 const dismissedSchema: Schema<Record<string, number>> = record(number({ min: 0 }));
 
-/** 浏览器存储不可用（配额、隐私模式、被禁用）抛 DOMException：预期失败，当作没有；别的错误是缺陷，照常抛出。 */
+/** Browser storage is not available (quotas, privacy mode, disabled) bygest DOMException: the expectation is failed, as if none; the other mistakes are defects, as usual.*/
 function expectedStorageFailure(error: unknown): void {
   if (!(error instanceof DOMException)) throw error;
 }
@@ -64,7 +64,7 @@ export function loadPersisted(storage: KeyValueStorage): Persisted {
   return loaded;
 }
 
-/** 只写变了的那一项（按引用比）。写不进去不抛：界面偏好丢了不影响使用。 */
+/** Only the one that changed. It's not written. It's not written: lost interfaces don't affect use.*/
 export function savePersisted(storage: KeyValueStorage, next: LocalUiState, previous: LocalUiState): void {
   for (const name of Object.keys(PERSIST_KEYS) as (keyof typeof PERSIST_KEYS)[]) {
     if (next[name] === previous[name]) continue;

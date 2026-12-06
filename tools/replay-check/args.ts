@@ -1,6 +1,6 @@
-// replay-check verify 的参数（11 第 6.1 节）：
-//   verify <来源> | --data-dir <目录>  [--mode final|live] [--invariants all|I-01,I-05] [--stage <N>] [--secrets <文件>] [--helper-log <目录>] [--json <路径>]
-// 来源是导出目录（events.jsonl、blobs/、manifest.json）或数据目录，二者恰给一个。参数不对作为结果返回，由入口报退出码 2。
+// replay-check verify Parameters for 11 Section 6.1:
+//   verify Source: data-dir[--]mode final|live] [--invariants all|I-01, I-05] [--stage <N>] [--secrets[--]helper-log[--]json♪ Paths ♪
+// Source is the Export Directory (events.jsonl, blobs/, manifest.json) or a data catalogue, which gives a... parameter a wrong return and exit code from the portal 2.
 import { parseArgs } from 'node:util';
 import { INVARIANT_IDS, INVARIANTS } from './invariants.js';
 
@@ -27,7 +27,7 @@ export function parseVerifyArgs(argv: readonly string[]): Parsed<VerifyOptions> 
       },
     });
   } catch (error) {
-    // 预期失败：node:util 对不认识的选项、缺值的选项抛 TypeError，转成参数错误。
+    // Expected failure: node:util Unknown options, missing options TypeError, turn to the parameter error.
     if (!(error instanceof TypeError)) throw error;
     return { ok: false, message: error.message };
   }

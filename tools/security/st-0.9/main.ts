@@ -1,9 +1,9 @@
-// ST-0.9 探针的命令行（10 第 11 节 ST-0.9）。
-//   node tools/dist/security/st-0.9/main.js --app <.app> | --node <Node 可执行文件> [--shell-pid <local 外壳的进程号>] [--json <报告路径>]
-// 不带 --shell-pid：只做不开窗口的部分（对照组 + 带 --disable-sigusr1 的 Node，用包里附带的 Node），外壳部分如实报“等实验结束”，结果是 INCOMPLETE。
-// 带 --shell-pid：外壳要是 local 构建、已经由人（或实验结束后的我）起好；这里只对它发信号、看监听，不起它、不关它。
-// 沙箱内那一半要经产品的命令执行（默认档），由验收条目注入，这里不做。
-// 退出码：0 PASS；1 FAIL；2 参数不对；3 INCOMPLETE（有没做的部分）。输出里没有被测进程以外的东西。
+// ST-0.9 Command line of the probe (10 § 11)ST-0.9).
+//   node tools/dist/security/st-0.9/main.js --app <.app> | --node <Node Executable > [--]shell-pid <local[--]json[Report path]
+// Not--shell-pid: only those parts of the window that cannot be opened (control group + belt --disable-sigusr1 It's...Node I'll take it from the bag.Node The shell is as well-reported as "the end of the experiment" and the result is...INCOMPLETE.
+// - Take--shell-pid: If the shell is local Build it, it's already been set up; it's only signaled, listened, didn't pay, not turned it off.
+// The half of the sandbox is to be executed by a product order (default file) and injected by the acceptance entry, not here.
+// Exit code: 0 PASS;1 FAIL;2 Wrong parameters;3 INCOMPLETE There's nothing outside the detected process in the output.
 import fs from 'node:fs';
 import path from 'node:path';
 import { judgeSt09, type St09Input, type St09Verdict } from './judge.js';

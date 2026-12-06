@@ -1,4 +1,4 @@
-// 任务、委派、工具调用带创建那条事件的序号和时间（像 MessageState 的 seq、ts）：界面的对话行按它排，不随状态变化跳动。
+// Tasks, assignments, tools to call the serial number and time to create the event (like MessageState It's...seq, ts): The interface dialogue line is rowed in rows, without the state of the state.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope, EventType, JsonValue } from '@product/protocol';

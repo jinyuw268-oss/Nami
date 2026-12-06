@@ -1,6 +1,6 @@
-// 派生数据 derived.db（01 第 6.1 节，可以整个删掉、下次启动重建；9.1 第 2 步）。阶段 1 只存推算快照：取“规则版本相同、序号不超过
-// 当前末尾”的最新一份，调用方从它接着推算，没有就从分段开头推。大块内容索引、全文检索（trigram，V-01-4）随阶段 2 加。
-// 打不开、完整性检查不过、结构版本不对、快照行还原不了，都当整份坏了：删掉重建，原因放在 rebuilt 里给调用方记日志。
+// Source data derived.db (01 Section 6.1, can be deleted in its entirety, and next reconstruction is initiated; 9.1 Step 2). Phase 1
+// The current "last copy of the end, from which the caller continues to extrapolate, without extrapolating from the beginning of the subparagraph... a large volume index, which is retrieved in full (see also the text).trigram, V-01-4) With Phase 2 plus.
+// It's not open, it's complete, but the structure is wrong, the quick fix is not working, it's all broken: delete reconstruction, for reasons rebuilt Caller log.
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -36,7 +36,7 @@ function create(file: string): DatabaseSync {
   return db;
 }
 
-/** 已有的文件能用就打开；不能用返回原因。 */
+/** Open existing files as soon as they are available; no reason to return.*/
 function openExisting(file: string): { db: DatabaseSync } | { problem: string } {
   let db: DatabaseSync | undefined;
   try {
@@ -47,7 +47,7 @@ function openExisting(file: string): { db: DatabaseSync } | { problem: string } 
     if (schema !== SCHEMA_VERSION) throw new Error(`结构版本是 ${String(schema)}，要 ${SCHEMA_VERSION}`);
     return { db };
   } catch (error) {
-    // 预期失败：文件坏了或是旧结构（node:sqlite 的错误、上面的检查）。整份重建。
+    // Expected failure: documents are broken or old structures (node:sqlite The error, the check above. The whole reconstruction.
     db?.close();
     return { problem: messageOf(error) };
   }
@@ -73,7 +73,7 @@ export class DerivedStore {
     return new DerivedStore(file, create(file), `derived.db 已删掉重建：${opened.problem}`);
   }
 
-  /** 这次打开或用的过程中重建过就是原因，没有就是 undefined。 */
+  /** This time, it was rebuilt. It wasn't.undefined. */
   get rebuilt(): string | undefined {
     return this.#rebuilt;
   }
@@ -90,7 +90,7 @@ export class DerivedStore {
       .run(snap.projectionVersion, snap.atSeq, JSON.stringify(snap.state));
   }
 
-  /** 规则版本相同、atSeq 不超过 maxSeq 的最新一份。 */
+  /** The rules are the same, atSeq No more than maxSeq The latest.*/
   latestSnapshot(projectionVersion: string, maxSeq: Seq): Snapshot | undefined {
     const row = this.#db.prepare('SELECT at_seq, state FROM snapshots WHERE projection_version = ? AND at_seq <= ? ORDER BY at_seq DESC LIMIT 1')
       .get(projectionVersion, maxSeq);

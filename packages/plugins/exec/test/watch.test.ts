@@ -1,5 +1,5 @@
-// 常驻 sandbox-watch 的接线（06b 第 6.5 节）。起的是替身脚本（support/fake-watch.ts），不碰系统日志。
-// 等的都是状态（记录到了、重起了、进程没了），不靠固定的时限；假时钟只用来推“迟到的窗口”和“等不到就绪”。
+// Permanent sandbox-watch, and then click the %1 to connect to the %1 line.(06b Section 6.5.... the script begins with a script (Section 6.5).support/fake-watch.ts Do not touch the system log.
+// All waiting is for the state (record, re-entry, process is gone) not for a fixed time frame; the fake clock is only for pushing the late window and not waiting.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { DenialRecord, WatchedDenial } from '@product/contracts';
@@ -26,14 +26,14 @@ function line(runId: RunId, operation: string, target: string, op: WatchedDenial
   return { runId, op, operation, target, pid: 7, at: 1_700_000_000_000 as EpochMs };
 }
 
-/** 让替身把队列里的记录都打出来（信号不排队，一次放够再发一次）。 */
+/** Let the double take out all the records in the queue.*/
 function emit(env: Rig): void {
   const pid = env.watch.pid;
   assert.ok(pid !== undefined, 'sandbox-watch 没在跑');
   process.kill(pid, 'SIGUSR2');
 }
 
-/** 等到条件成立；条件靠状态，不靠时间。兜底只是防卡死。 */
+/** Wait until the conditions are established; the conditions are in place, not in time. The bottom is just a bullet.*/
 async function until(condition: () => boolean, what: string): Promise<void> {
   const deadline = process.hrtime.bigint() + 30_000_000_000n;
   while (!condition()) {
@@ -47,7 +47,7 @@ function alive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch {
-    // 预期失败：ESRCH，进程已经不在了
+    // Expected failure: ESRCH The process is gone.
     return false;
   }
 }

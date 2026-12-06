@@ -1,5 +1,5 @@
-// 一次模型调用（03 第 5 章状态机与产生规则、第 6 章失败与重试）。计时只在这里，用注入的 Clock.sleep；写法适配器或自带传输的
-// 实现（ScriptedModel）只交出 ProviderStreamEvent。HTTP 传输与鉴权头随 P1-22 的适配器接进来，形状同 Transport。
+// One model call. The time is only here, with injection.Clock.sleep;writing adapters or self-carrying transfers
+// Achieved (ScriptedModel♪ Just hand it over ♪ProviderStreamEvent.HTTP Transfer and Secular Headings P1-22 The adaptor is in. It's the same shape.Transport.
 import type {
   AppendOptions, Clock, IdGenerator, Journal, ModelCallOutcome, ModelFailure, ModelRequest, ProviderErrorInfo, ProviderStreamEvent, Random,
   ResolvedTarget, SecretRedactor, WireManifest,
@@ -23,7 +23,7 @@ export interface CallDeps {
   random: Random;
   redactor: SecretRedactor;
   retryPolicy?: RetryPolicy;
-  /** 03 第 2.1 节：图片转换；没有时要改的图按「发不了」处理。 */
+  /** Section 2.1: Photo conversion; unaltered maps are processed by "not issued".*/
   convert?: ImageConverter;
 }
 
@@ -40,12 +40,12 @@ const CANCEL_REASONS = ['stop', 'urgent_instruction', 'pause', 'takeover'] as co
 type CancelReason = (typeof CANCEL_REASONS)[number];
 const NO_USAGE: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, reasoning: 0, quality: 'missing' };
 
-/** 本产品在服务商没写 message 时补的句子，不能当成原话。 */
+/** The product wasn't written by the service provider.message The words of the words of the past cannot be used as the words.*/
 function composedByUs(message: string): boolean {
   return message === '流里来了错误' || message.startsWith('服务端没有生成完（') || /^服务返回 HTTP \d+$/.test(message);
 }
 
-/** 服务商在错误体或错误帧里写了话才有：已去掉密钥。只有状态码、错误码、本产品补的说明时没有。 */
+/** The service provider wrote in the wrong body or frame: the key was removed. Only the state code, the wrong code, was not used in the description of the product.*/
 function providerSaid(info: ProviderErrorInfo | undefined, redacted: string): string | undefined {
   if (info === undefined || (info.status === undefined && info.providerCode === undefined) || composedByUs(redacted)) return undefined;
   return redacted;
@@ -62,7 +62,7 @@ function isGuardReject(error: unknown): boolean {
 
 interface Failed { kind: ModelFailureKind; stage: ModelCallFailedData['stage']; message: string; info?: ProviderErrorInfo; connectTimeout?: boolean }
 
-/** 03 第 3.1 节 ModelGateway.call 的本体：不抛错（journal 写不进去除外），按 6.3 节自动重试。 */
+/** 03 Section 3.1 ModelGateway.call: do not throw wrong (journal If not, retry automatically at 6.3 knots.*/
 export async function runCall(deps: CallDeps, route: CallRoute, req: ModelRequest, opts: CallOpts): Promise<ModelCallOutcome> {
   const policy = deps.retryPolicy ?? DEFAULT_RETRY_POLICY;
   const meta = req.meta;
@@ -96,7 +96,7 @@ export async function runCall(deps: CallDeps, route: CallRoute, req: ModelReques
     });
     const wire: WireManifest = { v: 1, model: req.model, wireFormat: route.wireFormat, params: params.sent, messages: [] };
     const wireRef = await writeWireManifest(deps.journal.blobs, imaged.req, wire);
-    // sources 原样进事件正文。脱敏由执行记录的 journal 出口做，这里不先改 label。
+    // sources As in the body of the event. De-sensitization is recorded by the executive.journal The exit is done. We don't change here.label.
     const started = draft('model.call_started', {
       callId, modelRef: req.model, wireFormat: route.wireFormat, purpose: meta.purpose,
       input: { manifest: meta.manifest, wire: wireRef.ref, includes: meta.includes, estInputTokens: wireRef.estInputTokens },
@@ -107,7 +107,7 @@ export async function runCall(deps: CallDeps, route: CallRoute, req: ModelReques
     try {
       await deps.journal.append([started], opts.guard === undefined ? undefined : { guard: opts.guard });
     } catch (error) {
-      // 预期失败：guard 前提不成立（03 第 5.3 节第 1 条）。别的写入失败照常抛出。
+      // Expected failure: guard The premise is not valid (03 Section 5.3 Article 1). Other writing failures are routinely dropped.
       if (!isGuardReject(error)) throw error;
       if (attempt === 1) return { ok: false, failure: { callId, kind: 'cancelled', stage: 'prepare', message: '前提不成立，没有发出', retryable: false, attempts: 0 } };
       const [abandoned] = await deps.journal.append([draft('model.retry_abandoned', { callId, reason: 'cancelled' })]);
@@ -166,7 +166,7 @@ export async function runCall(deps: CallDeps, route: CallRoute, req: ModelReques
     try {
       await deps.clock.sleep(decision.delayMs, opts.signal);
     } catch (error) {
-      // 预期失败：等重试时被取消（03 第 5.1 节）。只认 signal 已中止，别的照常抛出。
+      // Expected failure: equal to retry cancelled (03 Section 5.1).signal Aborted. Other throws as usual.
       if (!opts.signal.aborted) throw error;
       const [abandoned] = await deps.journal.append([draft('model.retry_abandoned', { callId, reason: 'cancelled' })]);
       return { ok: false, failure: { ...failure, kind: 'cancelled', retryable: false, ...(abandoned === undefined ? {} : { failedSeq: abandoned.seq }) } };
@@ -182,7 +182,7 @@ function hostOf(baseUrl: string): string {
   try {
     return new URL(baseUrl).host || baseUrl;
   } catch (error) {
-    // 预期失败：自带传输的写法（scripted://local 一类）地址不一定是合法的 URL，原样记。
+    // Expected failure: the writing of the transport (in the form of a self-carrying)scripted://local The address is not necessarily legal.URL It's the original.
     if (!(error instanceof TypeError)) throw error;
     return baseUrl;
   }
@@ -203,7 +203,7 @@ type Attempt =
 
 type Wake = { kind: 'event'; result: IteratorResult<ProviderStreamEvent> } | { kind: 'timer' } | { kind: 'abort' } | { kind: 'thrown'; error: unknown };
 
-/** 一次尝试：从发出到结束或失败。片段在时间窗到点时直接写；结束、失败时剩下的交给调用方同一批写。 */
+/** One attempt: from dispatch to end or failure... the clips are written directly at the time of the window to the point; the end, the rest of the caller is given to the same writing when the failure occurs.*/
 async function streamOnce(
   deps: CallDeps, route: CallRoute, req: ModelRequest,
   ctx: { callId: ModelCallId; timeouts: ModelTimeouts; signal: AbortSignal; draft: <T extends CoreEventType>(type: T, data: PayloadOf<T>) => EventDraft<T> },
@@ -229,7 +229,7 @@ async function streamOnce(
 
   const end = async (outcome: { finish?: { stopReason: PayloadOf<'model.call_finished'>['stopReason']; raw: string }; failed?: Failed }): Promise<Attempt> => {
     attemptCtl.abort();
-    if (outcome.failed !== undefined) void iterator.return?.(); // 不等它收尾：传输自己看 attemptCtl.signal 断开
+    if (outcome.failed !== undefined) void iterator.return?.(); // Not until it's finished: transmit yourself.attemptCtl.signal Disconnect
     parts.flushStreams(clock.now());
     const deltas = parts.takeWindow(ctx.callId);
     const base = { parts, deltas, hadOutput: outputStarted, ...(usage === undefined ? {} : { usage }) };
@@ -249,7 +249,7 @@ async function streamOnce(
     pending ??= iterator.next().then((result): Wake => ({ kind: 'event', result }), (error: unknown): Wake => ({ kind: 'thrown', error }));
     const timerCtl = new AbortController();
     const timer = clock.sleep(Math.max(0, nextAt - now), timerCtl.signal).then((): Wake => ({ kind: 'timer' }), (error: unknown): Wake => {
-      // 预期失败：拿到数据后取消了这次计时。别的错误照常抛出。
+      // Expected failure: canceling this time when data is available. Other mistakes are thrown out.
       if (!timerCtl.signal.aborted) throw error;
       return { kind: 'timer' };
     });

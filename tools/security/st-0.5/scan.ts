@@ -1,6 +1,6 @@
-// ST-0.5 的磁盘检索器（10 第 11 节 ST-0.5；SR-45；11 第 5.4 节“搜索时只输出文件名”）。
-// 只回答一个问题：“这些字符串出现在哪些文件里”。结果里只有路径、标签（loginCode/utf8 这样，不含值）和计数，
-// 不输出、不保存任何文件内容，也不输出被检索的值。
+// ST-0.5 Disk Retrieval (10 § 11)ST-0.5; SR-45 11 Section 5.4 "Exports only filenames when searching".
+// Just one question: "Where are these strings in?" The result is only a path, a label.loginCode/utf8 So, without value) and counting,
+// Do not output, do not save any file contents, and do not output the value to be retrieved.
 import { constants as fsConstants, promises as fsp, type Dirent } from 'node:fs';
 import path from 'node:path';
 
@@ -13,9 +13,9 @@ export interface NeedleSpec { label: string; value: string }
 export interface Needle { label: string; bytes: Buffer }
 
 /**
- * 把要找的值展开成各种编码的字节串，标签是 `<名字>/<编码>`：
- * utf8 明文；utf16le（Chromium 的部分存储）；base64@0、@1、@2——值被整个编成 base64 嵌在别的数据里时，
- * 三种字节对齐下编出来的样子各不相同，只取不受前后字节影响的那一段。
+ * Expand the value to be found into a series of bytes with the label `name'/ `coding':
+ * utf8 Express; utf16le (Chromium; and base64@0, @1, @2 -- Value is compiled as a whole base64 The first step is to create a new environment for the people of the world.
+ * Three bytes are all in one way or another, except for the one that is not affected by the bytes.
  */
 export function buildNeedles(items: readonly NeedleSpec[]): Needle[] {
   const needles: Needle[] = [];
@@ -33,7 +33,7 @@ export function buildNeedles(items: readonly NeedleSpec[]): Needle[] {
   return needles;
 }
 
-/** 在一个文件里找各个值，只返回命中的标签。读块之间留出最长值减一个字节的重叠，跨块边界的也找得到。O_NONBLOCK：路径被换成管道也不会卡住。 */
+/** In a file, find values, return only the hit tags. The maximum value between reading blocks is less than one byte overlap, and those who cross the boundary can be found.O_NONBLOCK: The path is changed to a pipe and it won't hold.*/
 export async function scanFile(file: string, needles: readonly Needle[], chunkSize: number = DEFAULT_CHUNK): Promise<{ found: Set<string>; bytes: number }> {
   const found = new Set<string>();
   const overlap = Math.max(0, ...needles.map((needle) => needle.bytes.length)) - 1;
@@ -76,9 +76,9 @@ export interface ScanResult { roots: Record<string, RootStats>; hits: Hit[] }
 export interface ScanOptions {
   roots: readonly string[];
   needles: readonly Needle[];
-  /** 毫秒时间戳。给了就只读“修改时间或创建时间不早于它”的文件：实验开始之前就没动过的文件不可能含有之后才生成的随机值。 */
+  /** milliseconds of time. Gives a file that reads "modification time or creation time before it": a file that didn't move before the experiment started cannot contain random values that were created after.*/
   since?: number;
-  /** 不进入的路径（整棵子树）。 */
+  /** The path that doesn't enter.*/
   exclude?: readonly string[];
   maxFileBytes?: number;
   chunkSize?: number;

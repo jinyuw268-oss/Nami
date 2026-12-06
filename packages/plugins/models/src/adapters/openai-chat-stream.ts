@@ -1,4 +1,4 @@
-// OpenAI Chat Completions 写法的流（03 第 4.4 节）：OpenAI、DeepSeek、本地服务共用。部件号：推理 0、文字 1、工具调用 2 加 index。
+// OpenAI Chat Completions The flow of writing (03 Section 4.4): OpenAI, DeepSeek Local service sharing. Widget number: reasoning 0, text 1, tool call 2 plus index.
 import type { ProviderErrorInfo, ProviderStreamEvent, SseEvent, StreamParser } from '@product/contracts';
 import type { StopReason, Usage } from '@product/protocol';
 import { asArray, asCount, asObject, asString, checkUsage, kindOfErrorCode, parseObject, type JsonObject } from './common.js';
@@ -10,7 +10,7 @@ const TOOL_PART_BASE = 2;
 const STOP_REASONS: Readonly<Record<string, StopReason>> = {
   stop: 'end', length: 'max_tokens', tool_calls: 'tool_calls', function_call: 'tool_calls', content_filter: 'content_filter',
 };
-// 4.4：DeepSeek 的这两个停止原因表示服务端没生成完，按失败处理。
+// 4.4: DeepSeek These two reasons for stopping mean that the service is not fully generated and is treated as failure.
 const FAILED_REASONS = ['insufficient_system_resource', 'aborted'];
 
 interface ToolState { id: string; name: string; started: boolean; done: boolean }
@@ -21,7 +21,7 @@ export function chatUsage(u: JsonObject): Usage {
   return checkUsage({
     input: asCount(u['prompt_tokens']) ?? 0,
     output: asCount(u['completion_tokens']) ?? 0,
-    cacheRead: asCount(u['prompt_cache_hit_tokens']) ?? asCount(prompt?.['cached_tokens']) ?? 0,   // 11.2：DeepSeek 取 prompt_cache_hit_tokens
+    cacheRead: asCount(u['prompt_cache_hit_tokens']) ?? asCount(prompt?.['cached_tokens']) ?? 0,   // 11.2: DeepSeek Remove prompt_cache_hit_tokens
     cacheWrite: asCount(prompt?.['cache_write_tokens']) ?? 0,
     reasoning: asCount(completion?.['reasoning_tokens']) ?? 0,
     quality: 'reported',
@@ -33,7 +33,7 @@ export class OpenAIChatParser implements StreamParser {
   private metaSent = false;
   private hadOutput = false;
   private finishRaw: string | null = null;
-  private failedRaw: string | undefined;   // 用量常与它在同一块，先报用量再报失败
+  private failedRaw: string | undefined;   // It's always the same block, the same amount, the same amount, the same amount.
   private reasoning = '';
   private reasoningClosed = false;
   private readonly tools = new Map<number, ToolState>();
@@ -92,14 +92,14 @@ export class OpenAIChatParser implements StreamParser {
     return out;
   }
 
-  // tool_start 要工具名，而名字可能分几段送来（compat-quirks）：收到第一段非空参数时才发，用那时累积的名字；一直没有参数的到结束时补发。
+  // tool_start To use a tool name, the name may be sent in several segments (compat-quirks): Only when the first non-empty parameter is received, using the names accumulated at that time; there has been no parameter to be re-transmitted by the end.
   private toolDelta(call: JsonObject | undefined): ProviderStreamEvent[] {
     const index = asCount(call?.['index']);
     if (call === undefined || index === undefined) return this.violation('tool_calls 缺少 index');
     const fn = asObject(call['function']);
     let tool = this.tools.get(index);
     if (tool === undefined) {
-      tool = { id: asString(call['id']) ?? `call_${index}`, name: '', started: false, done: false };   // 2.1 规则 3
+      tool = { id: asString(call['id']) ?? `call_${index}`, name: '', started: false, done: false };   // 2.1 Rule 3
       this.tools.set(index, tool);
     }
     const part = TOOL_PART_BASE + index;
@@ -142,7 +142,7 @@ export class OpenAIChatParser implements StreamParser {
     return { t: 'error', info: { kind: 'overloaded', providerCode: raw, message: `服务端没有生成完（finish_reason ${raw}）` } };
   }
 
-  // 与 Anthropic 写法同一规则（4.3 表下）：没有 type/code 的错误，此前没有输出按 timeout，已有输出按 network。
+  // and Anthropic In the same rule (under 4.3): No type/code Error,No output pressed before timeout, output pressed network.
   private streamError(err: JsonObject | undefined): ProviderStreamEvent[] {
     this.finished = true;
     const message = asString(err?.['message']) ?? '流里来了错误';

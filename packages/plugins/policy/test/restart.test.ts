@@ -1,5 +1,5 @@
-// 重启（01 第 9.1 节、05 第 8.3 节）：新引擎从执行记录推回档位、授权、设置和审批；还在等的审批按作废补写
-// （by、abortReason 都是 service_restart，cause 指向 service.started），不记成拒绝；别人写进记录的审批事件引擎也跟上。
+// Re-launch (01 Section 9.1, 05 Section 8.3): new engine is being pushed back from the execution record, authorization, setting and approval; pending approval is being completed as scrapped
+// (by, abortReason Both.service_restart, cause Point service.started Not to be taken down; the engine of the approved events that others have recorded is also up to date.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { EventEnvelope } from '@product/protocol';

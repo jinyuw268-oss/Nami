@@ -1,5 +1,5 @@
-// 不变量检查的约定（分工计划 13.2 节）：每条一个 src/invariants/I-xx.ts，导出 invariant: InvariantCheck；
-// 按目录发现，不改共同的登记表，B3、B4 各写各的编号互不冲突。check 返回 undefined 表示缺输入没查（如没给 --secrets 的 I-17），报 not_checked。
+// Non-variant check engagement (section 13.2 of the division of labour plan): one per article src/invariants/I-xx.ts Export invariant: InvariantCheck;
+// The table of contents shows that the common registration form is not changed.B3, B4 The numbers are not conflicting.check Back undefined It means that the missing input is not checked (if not -secrets It's...I-17 I'm not sure.not_checked.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,7 +17,7 @@ function isInvariantCheck(value: unknown): value is InvariantCheck {
   return typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string' && 'check' in value && typeof value.check === 'function';
 }
 
-/** dir 是编译后的目录（dist/replay-check/src/invariants/）；不存在就是一条也没有。 */
+/** dir It is a compiled directory.dist/replay-check/src/invariants/) There is no one.*/
 export async function discoverInvariants(dir: string): Promise<Map<string, InvariantCheck>> {
   const found = new Map<string, InvariantCheck>();
   if (!fs.existsSync(dir)) return found;

@@ -5,8 +5,8 @@ import { systemResolver } from '../src/proxy/resolver.js';
 import { echoThrough, harness, openTunnel, resolverOf, startEcho } from './support/proxy-harness.js';
 import { waitFor } from './support/proxy-fakes.js';
 
-// 10 SR-18、06 第 4.3 节“先解析，再按地址另判”：解析只在代理里做一次；交给 05 判的就是去连的那个规范地址；
-// 解析到本机的别名（0.0.0.0、::、IPv4 映射）先还原成本机地址，判定层才不会把它当公网放行。
+// 10 SR-18 Section 4.3 "Discussion first, then another address": the determination is only done once in the agent; the standard address to be awarded is the one to be awarded;
+// Anonyms to this machine (0.0.0.0,:)IPv4 The cost machine addresses are returned to the adjudicator level before they can be released as a public net.
 
 const SITE = 'files.test';
 

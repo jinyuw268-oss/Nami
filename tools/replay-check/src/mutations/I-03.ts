@@ -1,4 +1,4 @@
-// I-03 的坏记录（11 第 6.3 节）：cause 指向后面。
+// I-03 and the bad record (11, section 6.3): cause Point back.
 import { middleOf, reseal, type Mutation } from '../../mutate.js';
 
 export const mutations: readonly Mutation[] = [

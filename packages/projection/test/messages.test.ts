@@ -1,4 +1,4 @@
-// 消息的推算规则（04b 第 7 节、第 15 节 MessageState）：阶段 1 对话视图用到的部分，开着 I-04 依据检查推。
+// The rules for calculating messages (in the future)04b Section 7, Section 15 MessageState: Stage 1 Part of the dialogue view, open I-04 Based on the tests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope, EventType, JsonValue } from '@product/protocol';

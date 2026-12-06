@@ -1,10 +1,10 @@
-// check:uiclock（11 第 3.2 节；规则 CR-24、E-02；00 第 7.3 节“画面时钟检查”，07b 第 11.5 节扩到样式和 PixiJS）：packages/ui/src/ 里
-// CR-24：setTimeout、setInterval、requestAnimationFrame、requestIdleCallback 只能出现在 tools/check/uiclock.json 写的画面时钟目录；
-// E-02：不许用 PixiJS 的 Ticker、AnimatedSprite，不许 autoStart: true；样式文件里不许有 transition、animation（含长写法和带前缀的）、
-// @keyframes、scroll-behavior: smooth（样式按文本扫描，不用编译器接口）。样式与 PixiJS 这两类在画面时钟目录里也照查。没有豁免。
-// 只看写法，不问类型：属性名、声明的名字、类型位置上的同名词不算；局部变量起了这些名字也照报（界面里没有理由这样起名）。
-// 认得出的取法：直接用、赋给变量、经 window、globalThis、self、global 取、从它们解构。认不出的：先把 window 存进别的变量再取；
-// 直接读时间的写法另有 check:injected 兜着。
+// check:uiclock (11) Section 3.2; Rules CR-24, E-02; Section 7.3 "Fibry clock check", 07b Section 11.5 extended to styles and PixiJS): packages/ui/src/Lee.
+// CR-24: setTimeout, setInterval, requestAnimationFrame, requestIdleCallback It's just gonna happen.tools/check/uiclock.json (a) A catalogue of video clocks;
+// E-02: Not allowed PixiJS It's...Ticker, AnimatedSprite No, no, no, no.autoStart: true;no style files allowed transition, animation (with long writing and prefixes)
+// @keyframes, scroll-behavior: smooth (Scanning by text, without compiler interfaces)PixiJS These two types are also checked in the video clock catalogue. No exemptions.
+// Read only writing, without asking type: attribute, declared name, type of place no equivalent; local variables give these names and report them (there's no reason to name them).
+// Alternatives recognized: Direct use, grant variable, pass window, globalThis, self, global Take it, deconstruct it. Not recognized. Take it first.window (a) Save and retake other variables;
+// There's a different way of reading it.check:injected Go ahead.
 import ts from 'typescript';
 import { lineColAt } from './lib/files.js';
 import { parseJsonObject } from './lib/json.js';
@@ -24,7 +24,7 @@ const HINT_CSS = '界面里禁止 CSS 过渡和动画：状态一变画面立刻
 
 type Rule = 'CR-24' | 'E-02';
 
-// 以下三个函数照 purity.ts 的写法：这个标识符是不是在“取一个值”（属性名、声明的名字、导入导出的名字、类型位置上的都不是）。
+// The following three functions purity.ts The way it's written: is this identifier "take a value" (relative name, declared name, imported exported name, not a type location).
 function isClassExtends(node: ts.ExpressionWithTypeArguments): boolean {
   const clause = node.parent;
   return ts.isHeritageClause(clause) && clause.token === ts.SyntaxKind.ExtendsKeyword && (ts.isClassDeclaration(clause.parent) || ts.isClassExpression(clause.parent));
@@ -64,7 +64,7 @@ function isGlobalObject(node: ts.Expression): boolean {
   return ts.isIdentifier(node) && GLOBAL_OBJECTS.has(node.text);
 }
 
-// obj.name 或 obj['name'] 的属性名；别的写法给 undefined。
+// obj.name or obj['name'] Attribute name; otherwise given undefined.
 function accessedName(node: ts.Node): string | undefined {
   if (ts.isPropertyAccessExpression(node)) return node.name.text;
   if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) return node.argumentExpression.text;
@@ -111,7 +111,7 @@ export function checkScript(file: string, text: string, inClockDir: boolean): Ra
   return found;
 }
 
-// 把注释和字符串的内容换成空格（换行留着，行列不变），免得里面的字被当成声明。
+// Change the contents of the notes and strings to spaces (show lines, line lines unchanged) so that the words in them are not used as declarations.
 function blankOut(text: string): string {
   let out = '';
   for (let i = 0; i < text.length;) {
@@ -142,7 +142,7 @@ export function checkStyle(file: string, text: string): RawFinding[] {
     found.push({ rule: 'E-02', file, ...lineColAt(text, index), message, hint: HINT_CSS });
   };
   for (const match of clean.matchAll(/@(?:-[a-z]+-)?keyframes\b/gi)) add(match.index, '写了 @keyframes');
-  // 声明：名字前面是行首、{、; 或空白；以 -- 开头的自定义属性前面是 -，不会被当成声明名。
+  // Declaration: Name is preceded by the beginning of the line, {,; or blank; the self-defined attribute starting with - is before - does not appear as the name of the declaration.
   for (const match of clean.matchAll(/(^|[{;\s])((?:-[a-z]+-)?[a-z][a-z-]*)(\s*:\s*)([^;{}]*)/gim)) {
     const at = match.index + (match[1] ?? '').length;
     const name = (match[2] ?? '').toLowerCase().replace(/^-[a-z]+-/, '');
@@ -153,7 +153,7 @@ export function checkStyle(file: string, text: string): RawFinding[] {
   return found;
 }
 
-// 读清单：{ "clockDir": "packages/ui/src/<子目录>/" }。整个 src 都放行等于没有检查，所以必须是子目录。
+// Read list: {)"clockDir": "packages/ui/src/}subdirectorial > }. }src Release is no check, so it must be a subdirectorial.
 function loadClockDir(ctx: CheckContext, found: RawFinding[]): string | undefined {
   const complain = (at: { line: number; col: number }, message: string, hint: string): void => {
     found.push({ rule: 'CR-24', file: UICLOCK_LIST, ...at, message, hint });

@@ -1,5 +1,5 @@
-// ST-2.1 记录侧（04 第 5.4 节、10 SR-60）：工具结果进下一次调用的历史段时，记进 model.call_started.sources。
-// 文件工具用事实里的路径，别的工具用调用标识。被拒绝、没执行的不算读过。
+// ST-2.1 Records side (04 Section 5.4, 10)SR-60: The result of the tool is recorded when the next historical section is called model.call_started.sources.
+// File tools use the path in fact, other tools use the call identifier.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ToolCallFacts } from '@product/protocol';

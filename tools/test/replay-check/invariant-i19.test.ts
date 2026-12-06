@@ -1,5 +1,5 @@
-// I-19（01 第 2.2、10 节）：第三方插件写的事件都是 external，担任受保护位置的受信第三方可以写 observed；
-// model 只出现在目录允许的类型上。好记录里两类都有；坏记录各改一处。
+// I-19 (01 Section 2.2, 10): All incidents written by third party plugins external, a trusted third party in a protected position can write observed;
+// model It only appears on the type of catalogue allowed. Both are in the good record; each one is changed to the bad record.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { coreEventCatalog, type EventEnvelope } from '@product/protocol';
@@ -42,7 +42,7 @@ function started(crm: { trust: 'third_party' | 'trusted'; protected: boolean; st
   });
 }
 
-/** 内置的 model、第三方的 external、受信且担任受保护位置的 observed。 */
+/** Inline model Third party.external, trusted and in protected positions observed. */
 function good(): EventEnvelope[] {
   return [
     started(),

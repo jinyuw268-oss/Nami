@@ -5,8 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { ModelText } from '@product/protocol';
 import { ModelTextView, PREVIEW_CHARS, type ModelTextViewProps } from '../src/text/ModelTextView.js';
 
-// 07 第 9.2 节：模型写的文字一律纯文本，行内点状下划线、整段带框和“模型写的 · 未核实”；整段默认前 300 字；
-// 判断来源只看类型（ModelText 对象），不猜内容。
+// Section 9.2: Text written by the model is always plain text, line dots are underlined, the whole strip and "not verified" are not written by the model; 300 words are pre-default;
+// The source is judged only by type (ModelText Object), don't guess what.
 
 const render = (props: ModelTextViewProps): string => renderToStaticMarkup(createElement(ModelTextView, props));
 const text = (modelText: string, extra: { truncated?: boolean } = {}): ModelText => ({ modelText, ...extra });

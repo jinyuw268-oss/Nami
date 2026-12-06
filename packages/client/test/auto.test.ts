@@ -15,7 +15,7 @@ function offer({ api }: Harness, transports: readonly string[]): void {
   api.on('service.info', () => ok({ version: '0.1.0', apiVersion: 1, mode: 'desktop', startedAt: 1, projectionVersion: 'p1', catalogVersion: 'c1', headSeq: 0, transports }));
 }
 
-/** 等这条流交出第 count 个某种帧。 */
+/** When this stream gives up the first count Some kind of frame.*/
 function framesOf(stream: StreamHandle, kind: StreamFrame['kind'], count: number): Promise<void> {
   let seen = 0;
   return new Promise((resolve) => {
@@ -33,7 +33,7 @@ test('[E-12] openStream 默认 auto：按 service.info.transports 的顺序试�
     let polls = 0;
     api.on('stream.poll', () => ((polls += 1) === 1 ? ok({ frames: [HELLO, { kind: 'caught_up', seq: 0 }], cursor: 0 }, { 'X-Stream-Id': 'stm_00000000000000000000000007' }) : { hang: true }));
     const second = new Promise<void>((resolve) => {
-      // 不等：结果经下面的 resolve 交给 second，外面 await second；链里断言失败会成为未处理的拒绝，node:test 把它记成失败
+      // Different: Results are as follows: resolve Here.second Outside.await second The chain claims that failure will be an unresolved rejection, and that the government will not allow the government to take action.node:test And write it down as a failure.
       void api.next('stream.poll').then(() => api.next('stream.poll')).then((request) => {
         assert.equal(request.headers['x-stream-id'], 'stm_00000000000000000000000007');
         resolve();

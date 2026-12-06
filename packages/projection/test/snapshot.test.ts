@@ -1,4 +1,4 @@
-// 快照校验（01 第 7.5 节第 6 条、第 8.1 节；08 第 14.6 节）：Snapshot.state 对 client 不透明，界面拿到后由这里认成 WorldState。
+// Scratch check (01 Section 7.5 Section 6, Section 8.1;08 Section 14.6): Snapshot.state Yeah.client Opacity. When the interface is in hand, it's recognized here.WorldState.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { json, parseJson, type JsonValue, type Snapshot } from '@product/protocol';

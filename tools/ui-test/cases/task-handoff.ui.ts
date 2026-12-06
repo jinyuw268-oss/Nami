@@ -1,6 +1,6 @@
-// 2-4 界面那一半（12 第 5.5 节；07 第 6.2、6.3 节）：脚本 2-handoff，页面里确认方案后打开任务视图。
-// 任一交接显示谁交给谁和产出名；点开的产出标识与记录里的 handoff.delivered、artifact.recorded 一致，对应文件就是原文。
-// 子任务卡片写明由谁派出、交回给谁。
+// 2-4 Half of interface (12 sections 5.5; 07 sections 6.2, 6.3): scripts 2-handoff, open the task view when you confirm the project on the page.
+// Any handover indicating who gave it to whom and the output name; output markers on point and in the record handoff.delivered, artifact.recorded The document is the original.
+// The submission card says who sent it and who sent it back.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

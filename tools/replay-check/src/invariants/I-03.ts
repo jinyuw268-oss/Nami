@@ -1,5 +1,5 @@
-// I-03 引起它的事件在它之前（01 第 10 节；11 第 6.3 节）：cause 小于本条序号，且在记录范围内的要真有那一条。
-// 部分导出里 cause 早于第一条的，存在与否看不到，不报。
+// I-03 The events that gave rise to it preceded it (01 § 10; 11 § 6.3): cause Less than the serial number of this article, and within the limits of the record, there is one.
+// Partially Exported cause Pre-Article 1, non-existent, non-reporting.
 import type { InvariantCheck } from '../../invariant.js';
 import type { Violation } from '../../verify-report.js';
 

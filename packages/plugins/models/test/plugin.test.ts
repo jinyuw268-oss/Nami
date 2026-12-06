@@ -20,7 +20,7 @@ function secrets(): SecretStore & SecretRedactor {
   };
 }
 
-/** 本测不跑转换；只要满足 requires sandbox，且 start 能从 HelperClient 建 ImageConverter。 */
+/** This is not a run conversion; just satisfy requires sandbox and start From HelperClient Construction ImageConverter. */
 function sandboxStub(): ImplOf<'sandbox'> {
   return {
     probe: async () => { throw new Error('unused'); },

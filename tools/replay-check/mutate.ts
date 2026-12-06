@@ -1,5 +1,5 @@
-// 造坏记录（11 第 6.3 节）：每个 src/mutations/I-xx.ts 导出 mutations: Mutation[]，从一份好记录（从第 1 条起、哈希链完整）出发，
-// 只破坏这一条规则并重算哈希；at 是 verify 应报出的那条序号。
+// Bad record (11 section 6.3): Each src/mutations/I-xx.ts Export mutations: Mutation[ Laughs ] Proceed from a good record (from article 1, the Hashi chain is complete),
+// (a) Only the rule is violated and the al-Hashi is recalculated; at Yes.verify The serial number that should be reported.
 import { eventHash } from '@product/journal';
 import type { EventEnvelope, Seq } from '@product/protocol';
 
@@ -8,7 +8,7 @@ export interface Mutation {
   apply(good: readonly EventEnvelope[]): { events: EventEnvelope[]; at: Seq };
 }
 
-/** 从 from（下标）起按顺序重算 hash，前面的不动。 */
+/** From from (subscript) Rerun in order from the beginning hash Don't move in front.*/
 export function reseal(events: readonly EventEnvelope[], from = 0): EventEnvelope[] {
   const out = [...events];
   let prev = from === 0 ? '' : (out[from - 1]?.hash ?? '');
@@ -23,7 +23,7 @@ export function reseal(events: readonly EventEnvelope[], from = 0): EventEnvelop
   return out;
 }
 
-/** 取中间那条的下标；好记录至少要 3 条。 */
+/** Take the bottom of the middle; at least three for the good record.*/
 export function middleOf(good: readonly EventEnvelope[]): number {
   if (good.length < 3) throw new Error('变异要至少 3 条的好记录');
   return Math.floor(good.length / 2);

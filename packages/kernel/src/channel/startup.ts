@@ -1,5 +1,5 @@
-// 本机服务写给启动者的握手行（08 第 9.1、9.2、9.4、9.5 节）：starting、ready、failed、stopping、components。
-// 只管“该不该写、写什么”：先后顺序错了是程序缺陷，抛出（CR-06），不悄悄写一行错的让外壳去猜。
+// This machine service is written to the starter ' s handshake line (Section 9.1, 9.2, 9.4, 9.5): starting, ready, failed, stopping, components.
+// Just "Whether or not to write, write, write": the error in sequence is a procedural flaw, and it's thrown out.CR-06 Let the shell guess without writing a line.
 import {
   STARTING_PHASES,
   type ComponentsReport, type FailedCode, type PipeStopReason, type RunMode, type ServiceToShell, type StartingPhase,
@@ -7,9 +7,9 @@ import {
 
 export interface StartupOptions {
   mode: RunMode;
-  /** 写一条管道消息（标准输出）。 */
+  /** Write a pipe message.*/
   send(message: ServiceToShell): void;
-  /** 给坐在终端前的人看的文字（标准错误）。 */
+  /** Text for people sitting in front of the terminal.*/
   notice(text: string): void;
 }
 
@@ -18,11 +18,11 @@ export interface ReadyInfo {
   port: number;
   pid: number;
   startedAt: number;
-  /** 单独运行时服务自己铸造的第一个登录码；桌面模式不给（口令由外壳经 boot 交来）。 */
+  /** Service the first login that you create when running alone; desktop mode is not given (the password is passed by the shell)boot Give it to me.*/
   firstLoginCode?: string;
 }
 
-/** 窗口和终端要打开的登录地址（08 第 9.1 节第 4 步、9.4 节）。 */
+/** The login address that the window and terminal will open (Section 9.1, step 4, Section 9.4).*/
 export function loginUrl(port: number, code: string): string {
   if (!Number.isSafeInteger(port) || port < 1 || port > 65535) throw new RangeError(`端口要是 1 到 65535 的整数，实际是 ${port}`);
   return `http://127.0.0.1:${port}/#login=${code}`;
@@ -37,7 +37,7 @@ export class StartupWriter {
     this.#opts = opts;
   }
 
-  /** ready 写出之后的端口；之前是 undefined。 */
+  /** ready port after writing; previously undefined. */
   get port(): number | undefined {
     return this.#port;
   }
@@ -50,7 +50,7 @@ export class StartupWriter {
     this.#opts.send({ type: 'starting', phase });
   }
 
-  /** 返回单独运行时的登录地址（也已打印到终端），桌面模式返回 undefined。 */
+  /** Returns login address when running separately (also printed to terminal), desktop mode returns undefined. */
   ready(info: ReadyInfo): string | undefined {
     if (this.#port !== undefined) throw new Error('ready 只写一次');
     const { firstLoginCode, ...rest } = info;
@@ -68,7 +68,7 @@ export class StartupWriter {
     return url;
   }
 
-  /** ready 之后发一次，装配变化时再发。 */
+  /** ready Then it's sent again, and then it's changed.*/
   components(report: ComponentsReport): void {
     if (this.#port === undefined) throw new Error('components 要在 ready 之后发（08 第 9.1 节第 3 步）');
     this.#opts.send({ type: 'components', report });

@@ -1,4 +1,4 @@
-// 头顶标签第二行（07b 第 3.2 节）。模型写的名字不拼进这句。
+// Top Tab, second row (07b Section 3.2. The model's name is not spelled in this sentence.
 import type { EpochMs } from '@product/protocol';
 import type { DisplayActivity } from '@product/projection';
 import { formatElapsed } from './format.js';

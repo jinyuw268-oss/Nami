@@ -1,4 +1,4 @@
-// gateway 测试共用：假时钟、按种子的标识、按计数给字节的“安全随机数”（只给测试）、记下事件草稿的记录器。
+// gateway Test shared: false clocks, by the identification of the torrent, by the number of bytes "safe random" (for testing only), record the recorder of the draft event.
 import type { AuthFailure, ConnContext, Logger, LogLevel, Principal } from '@product/contracts';
 import type { EventDraft, JsonValue } from '@product/protocol';
 import { FakeClock, SeededIds } from '@product/testkit';
@@ -7,7 +7,7 @@ import { DesktopAuth, type DeviceTokens, type SecureRandom } from '../src/index.
 export const LOOPBACK: ConnContext = { listener: 'loopback', remoteAddr: '127.0.0.1', localAddr: '127.0.0.1', host: '127.0.0.1:4100' };
 export const LAN: ConnContext = { listener: 'lan_plain', remoteAddr: '192.168.1.20', localAddr: '192.168.1.10', host: '192.168.1.10:4200' };
 
-/** 每次给出的字节都不同：第 n 次全是 n。 */
+/** Each byte given is different: No.n Every time.n. */
 export function countingRandom(): SecureRandom {
   let next = 0;
   return {
@@ -30,7 +30,7 @@ export class Recorder {
   }
 }
 
-/** 设备令牌：按摘要登记好的几台；没登记的算 invalid。 */
+/** Device tokens: registrations by abstract; non-registration count invalid. */
 export class FakeDevices implements DeviceTokens {
   readonly known = new Map<string, Principal | AuthFailure>();
 
@@ -49,7 +49,7 @@ export function authHarness(): AuthHarness {
   return { auth, clock, recorder, devices };
 }
 
-/** 记下日志行（Logger 的形状在 contracts，02 第 5.4 节）。 */
+/** Log Line (Log Line)Logger The shape of the contracts,02 I'm sorry 5.4 Section). */
 export class MemoryLog implements Logger {
   readonly lines: { level: LogLevel; msg: string; fields?: Readonly<Record<string, JsonValue>> }[] = [];
   debug(msg: string, fields?: Readonly<Record<string, JsonValue>>): void { this.#add('debug', msg, fields); }

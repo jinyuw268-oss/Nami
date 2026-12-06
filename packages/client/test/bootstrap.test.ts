@@ -14,7 +14,7 @@ function hello(headSeq: number): StreamFrame {
 
 const snapshotAt = (atSeq: number): Snapshot => ({ atSeq, projectionVersion: 'p1', state: { atSeq } });
 
-/** service.info 只给 sse（auto 不必等退路），快照按 replies 依次回。 */
+/** service.info Just give it to me.sse (auto No need to wait for the retreat!replies Back in a row.*/
 function serve({ api }: Harness, replies: readonly (() => Reply)[]): void {
   api.on('service.info', () => ok({ version: '0.1.0', apiVersion: 1, mode: 'desktop', startedAt: 1, projectionVersion: 'p1', catalogVersion: 'c1', headSeq: 0, transports: ['sse'] }));
   let call = 0;

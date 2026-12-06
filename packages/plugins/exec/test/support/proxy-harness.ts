@@ -1,5 +1,5 @@
-// 过滤代理测试的公用件：回环上的假上游、拼好的整套代理，和对着代理说话的客户端。
-// 一切都在 127.0.0.1 上，端口都由系统分配；域名由测试里注入的解析函数解析，不碰真实的外部网络（CR-15）。
+// Public: fake uplink on the loop, a well-spelled set of agents and a client who speaks to the agent.
+// All are on 127.0.0.1 and the port is allocated by the system; domain names are analysed by the parse function injected in the test, without touching the real external network (see also the table below).CR-15).
 import http from 'node:http';
 import net from 'node:net';
 import type { AgentId, EventEnvelope, EventType, TaskId } from '@product/protocol';
@@ -11,7 +11,7 @@ import { eventsOf, fakeCore, type FakePolicy, type SpyLogger } from './proxy-fak
 
 export interface Upstream {
   readonly port: number;
-  /** 收到过多少条连接。 */
+  /** How many connections have you received?*/
   connections(): number;
   close(): Promise<void>;
 }
@@ -34,7 +34,7 @@ export function listenOnLoopback(server: net.Server, host = '127.0.0.1'): Promis
   });
 }
 
-/** 回环上的 TCP 回声服务器：收到什么原样回什么。host 默认 127.0.0.1。 */
+/** Back to the ring.TCP Echo server: Received what it is.host Default 127.0.0.1.*/
 export async function startEcho(host = '127.0.0.1'): Promise<Upstream> {
   const sockets = new Set<net.Socket>();
   let count = 0;
@@ -58,18 +58,18 @@ export interface Harness {
   readonly ids: SeededIds;
   readonly agentId: AgentId;
   readonly rootTaskId: TaskId;
-  /** 绑给默认主体（agentId、rootTaskId）的代理端口。 */
+  /** Tie to default subject (%1)agentId, rootTaskId The proxy port.*/
   readonly port: number;
-  /** 默认主体开始一次运行。 */
+  /** Default subject starts running at once.*/
   begin(): RunHandle;
-  /** 再开一个监听端口，绑给另一个主体；不给就是默认主体。 */
+  /** One more listening port, tied to another subject; or not, the default subject.*/
   listenFor(owner?: { agentId: AgentId; rootTaskId: TaskId }): Promise<number>;
   events(type: EventType): Promise<EventEnvelope[]>;
   close(): Promise<void>;
 }
 
 export interface HarnessOptions {
-  /** 测试自己的认法（比如端口池）；认不出（undefined）时退回到 listenFor 绑的端口。 */
+  /** Test your own recognition (e.g., port pool); no.undefined Back to the moment.listenFor The port.*/
   identify?: (origin: ConnectionOrigin, runs: ProxyRuns) => ProxyOwner | undefined;
   resolve?: HostResolver;
   netAllowAll?: (owner: ProxyOwner) => boolean;
@@ -107,11 +107,11 @@ export async function harness(options: HarnessOptions = {}): Promise<Harness> {
   };
 }
 
-// ---- 对着代理说话的客户端 ----
+// - client speaking to the agent -
 
 export interface TunnelResult { status: number; body: string; socket: net.Socket | undefined }
 
-/** 发 CONNECT authority；2xx 就给出隧道的连接，否则给出状态码和回应正文。 */
+/** Let's go.CONNECT authority; 2xx Give me the tunnel connection, or you give me the status code and the text.*/
 export function openTunnel(proxyPort: number, authority: string): Promise<TunnelResult> {
   return new Promise((resolve, reject) => {
     const request = http.request({ host: '127.0.0.1', port: proxyPort, method: 'CONNECT', path: authority });
@@ -121,7 +121,7 @@ export function openTunnel(proxyPort: number, authority: string): Promise<Tunnel
         resolve({ status, body: '', socket });
         return;
       }
-      // Node 对 CONNECT 的任何回应都走 connect 事件：不是 2xx 的，把正文读完当拒绝返回，连接不再用。
+      // Node Yeah.CONNECT Anything you say, you go.connect Event: No 2xx- Yes, read the text as a refusal to return. The connection is no longer in use.
       const chunks: Buffer[] = [head];
       socket.on('data', (chunk: Buffer) => { chunks.push(chunk); });
       socket.on('error', () => { socket.destroy(); });
@@ -137,7 +137,7 @@ export function openTunnel(proxyPort: number, authority: string): Promise<Tunnel
   });
 }
 
-/** 在已通的隧道里发一段、收回一段（回声服务器）。 */
+/** Put a section in the tunnel that's been passed, take back a section.*/
 export function echoThrough(socket: net.Socket, text: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
@@ -154,7 +154,7 @@ export function echoThrough(socket: net.Socket, text: string): Promise<string> {
   });
 }
 
-/** 直接发原始字节，读到对方关闭为止（用来发格式不对的请求）。 */
+/** Send the original bytes directly until the other side closes.*/
 export function rawExchange(proxyPort: number, text: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const socket = net.connect({ host: '127.0.0.1', port: proxyPort });
@@ -166,7 +166,7 @@ export function rawExchange(proxyPort: number, text: string): Promise<string> {
   });
 }
 
-/** 把解析函数写成一张表：名字 → 地址；表里没有的名字解析失败。顺便记下每个名字被解析了几次。 */
+/** Write the parsing function into a table: name, address; name not on the table failed to resolve. By the way, each name was deciphered several times.*/
 export function resolverOf(table: Record<string, readonly string[]>): HostResolver & { calls: string[] } {
   const calls: string[] = [];
   const resolve = (host: string): Promise<readonly string[]> => {

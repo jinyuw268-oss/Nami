@@ -1,4 +1,4 @@
-// FakeReviewer（11 第 5.4 节；05 第 11 节）：按 answers 顺序第一个匹配的答复；只实现 Reviewer 接口，不引用插件。
+// FakeReviewer (11 Section 5.4; 05 Section 11): Press answers sequence first matching responses; only achieved Reviewer Interface, no references to plugins.
 import type { Clock, Reviewer } from '@product/contracts';
 import type { ActionCategory, GrantScope } from '@product/protocol';
 
@@ -11,7 +11,7 @@ export interface ReviewerAnswer {
   when: ReviewerAnswerWhen;
   decision: 'approve' | 'deny' | 'escalate';
   delayMs?: number;
-  /** 脚本字段：正式 Reviewer 接口不回传 scope，policy 代审批准固定 once（05 第 11 节）。 */
+  /** Script field: Official Reviewer No interface returns scope, policy Standing by for trial once (05 Section 11)*/
   scope?: GrantScope;
 }
 
@@ -37,7 +37,7 @@ function isDecision(value: unknown): value is ReviewerAnswer['decision'] {
   return value === 'approve' || value === 'deny' || value === 'escalate';
 }
 
-/** 从 JSON 认脚本；字段不对就抛，调用方写明路径。 */
+/** From JSON Script; field is thrown right, caller sets the path.*/
 export function loadReviewerScript(raw: unknown): ReviewerScript {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('代审脚本要是对象');
   const obj = raw as Record<string, unknown>;

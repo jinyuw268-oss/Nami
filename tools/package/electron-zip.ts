@@ -1,6 +1,6 @@
-// Electron 的压缩包（11 第 1.2 节 setup 一行）：版本取根 package.json（精确版本），核对已装的 electron 包
-// 摘要取这个包自带的 checksums.json（锁文件的 integrity 保证它没被换过），并与 bundle.json 里记的比；
-// 压缩包从 npmmirror 的二进制镜像取，镜像不可信，只信摘要。
+// Electron Condensed packs (11 § 1.2)setup Line 1: Text to root package.json (Exact version) check installed electron Package
+// - I'm not sure.checksums.json (locking file)integrity Make sure it's not replaced.bundle.json the ratio of the graphs;
+// Compressor Package From npmmirror The binary mirror is not credible, it's only a summary.
 import path from 'node:path';
 import { isRecord, readJsonFile, type JsonRecord } from '../check/lib/json.js';
 import { TARGET, type BundleConfig } from './config.js';
@@ -14,7 +14,7 @@ function read(root: string, file: string): { ok: true; value: JsonRecord } | { o
   try {
     return { ok: true, value: readJsonFile(root, file).value };
   } catch (error) {
-    // 预期失败：文件不在（没装 electron 包）或不是合法的 JSON，把原因交给调用方。
+    // Expected failure: absence of document (not installed)electron♪ I'm not legal ♪JSON Give it to the caller.
     return { ok: false, reason: `读不了 ${file}：${error instanceof Error ? error.message : String(error)}；先运行 npm ci` };
   }
 }

@@ -13,7 +13,7 @@ const BYTES = Buffer.from('假的 electron 压缩包');
 const DIGEST = createHash('sha256').update(BYTES).digest('hex');
 const FILE = 'electron-v45.2.3-darwin-arm64.zip';
 
-// 假仓库：根 package.json、已装的 electron 包、记着假摘要的 bundle.json。
+// Fake warehouse: root package.json It's loaded.electron The bag. It's a fake summary.bundle.json.
 function fakeRoot(label: string): string {
   const root = makeTempDir(label);
   const bundle = readJsonFile(repoRoot, 'packaging/macos/bundle.json').value;

@@ -1,6 +1,6 @@
-// CommandClassifier（05 第 3.5 节）：命令原文 → 若干个 ClassifiedAction，按简单命令从左到右、同一格里按规则表写的先后。
-// 与系统无关的规则（git、npm、pip、curl、ssh、rm 一类）写在这里；含系统专有程序名的规则只来自平台清单的 commandRules（12.4）。
-// 没命中的命令不产生动作，判定用工具的基本类别 cmd（4.2 第 1 步）。
+// CommandClassifier (05 Section 3.5): The original order is several ClassifiedAction From left to right, by simple order, the same Gerry by the rules.
+// Rules not related to the system (git, npm, pip, curl, ssh, rm Category I) is written here; rules containing the name of the system-specific program are derived only from the Platform list commandRules (12.4).
+// The commands that don't hit do the action.cmd (4.2 Step 1)
 import type { ActionCategory, ActionTarget, ClassifiedAction } from '@product/protocol';
 import { INLINE_KEYWORDS, INTERPRETERS } from '../data.js';
 import { lexPosix, type Word } from '../command/lex.js';
@@ -14,7 +14,7 @@ export interface CommandEnv extends Place {
 }
 export interface CommandResult {
   readonly actions: ClassifiedAction[];
-  /** 整条命令的命令键：申请出沙箱、直接联网的对象（9.1）；cmd_opaque 时为整条原文。 */
+  /** Command keys for the whole order: application for sandboxes, directly connected to the object (9.1); cmd_opaque It's the whole text.*/
   readonly key: string[];
 }
 
@@ -51,7 +51,7 @@ class Collector {
   }
 }
 
-// 程序名后面不是选项的字；withValue 里的选项吃掉下一个字，-- 之后全算
+// (a) The name of the application is not followed by the word of the option; withValue the option to eat the next word -- then it's all counted.
 function operands(argv: readonly Word[], withValue: ReadonlySet<string> = new Set()): Word[] {
   const out: Word[] = [];
   let rest = false;
@@ -65,7 +65,7 @@ function operands(argv: readonly Word[], withValue: ReadonlySet<string> = new Se
   return out;
 }
 
-// 通配写法（rm -rf /*）：通配之前那一段目录是根、主目录、系统位置时照样认 catastrophic
+// Common spelling (in %2)rm -rf*: The previous section of the directory is root, the main directory, and the system position is identified as such catastrophic
 function globBase(word: Word, cwd: string, home: string): string | undefined {
   if (word.substitutions.length > 0 || word.text.includes('$')) return undefined;
   const star = word.text.search(/[*?[]/);
@@ -182,7 +182,7 @@ function generic(program: string, argv: readonly Word[], visit: Visit, c: Collec
   }
 }
 
-// 内联代码（python -c、node -e、交给解释器的 here-document）按关键词表扫（3.5 第 4 步）
+// Inline Code (inline)python -c, node -e It's for the interpreter.here-document)Scanning by keyword (3.5 Step 4)
 function inlineCode(program: string, argv: readonly Word[], visit: Visit, c: Collector): void {
   const options = INTERPRETERS.get(program);
   if (options === undefined) return;
@@ -198,8 +198,8 @@ function inlineCode(program: string, argv: readonly Word[], visit: Visit, c: Col
 
 const OPTION_VALUE = /^--?[^=\s]+=(.+)$/;
 
-// 默认档和只看不动：参数、选项值（--x=路径）、重定向里写到数据目录或安装位置的，不分读写直接拒绝。
-// 完全放开不加这一类，后面的读写归类按档位表放行。
+// Default and watch-only: parameters, options values (--x= Path), redirective data directories or installed locations, without reading or writing directly.
+// Unleashing completely, the reading and writing of the latter is by slot.
 function protectedMentions(visit: Visit, c: Collector): void {
   const words = [...visit.invocation.argv.slice(1), ...visit.redirects.map((r) => r.target)];
   for (const word of words) {
@@ -229,7 +229,7 @@ function visitActions(visit: Visit, c: Collector): void {
   inlineCode(program, invocation.argv, visit, c);
 }
 
-/** 归类一条命令；cwd 是规范化后的当前目录（ToolCallFacts.program.cwd，没有时为工作文件夹根）。 */
+/** (a) Categorizing an order; cwd is the current standardized directory (in)ToolCallFacts.program.cwd, without the working folder root)*/
 export function classifyCommand(text: string, env: CommandEnv): CommandResult {
   const c = new Collector(env, text);
   const lexed = lexPosix(text);

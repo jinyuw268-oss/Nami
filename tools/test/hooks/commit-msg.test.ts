@@ -6,7 +6,7 @@ import path from 'node:path';
 import { stage } from '../git-support.js';
 import { commitCount, dirOf, GOOD_MESSAGE, hookRepo, hooksDirOf, npmCalls, tryCommit } from './hook-support.js';
 
-// 直接运行钩子脚本（不经 git commit），说明文件由调用方给。按它的第一行 #!/bin/sh 运行，PATH 被收窄时也找得到 sh。
+// Run hook script directly (without)git commit) indicates that the file is given by the caller... by pressing its first line #!/bin/sh Run, PATH I can find it when I'm being narrowed down.sh.
 function runHook(root: string, env: NodeJS.ProcessEnv, file: string): { status: number | null; stderr: string } {
   const result = spawnSync(path.join(hooksDirOf(root), 'commit-msg'), [file], { cwd: root, env, encoding: 'utf8' });
   return { status: result.status, stderr: result.stderr };

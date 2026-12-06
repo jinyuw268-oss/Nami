@@ -1,4 +1,4 @@
-// 任务与委派的推算规则（04b 第 3.2、3.3 节）：用核心目录里的真实类型，开着 I-04 依据检查推。
+// The rules of the calculation of the mandate and assignment (A/AC.254/5/Add.1)04b Section 3.2, 3.3: Use the true type in the core directory, open I-04 Based on the tests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AssignmentId, EventEnvelope, EventType, JsonValue } from '@product/protocol';

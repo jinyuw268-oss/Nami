@@ -1,6 +1,6 @@
-// 大块内容的文件层（01 第 6.1、6.4 节）：先写到 staging/ 的临时文件、边写边算 sha256，落盘后改名到 sha256/ab/cd/<摘要>；
-// 同样的内容已经在就丢掉临时文件，自动去重。只管字节和路径；文本类内容过 SecretRedactor、引用检查、孤儿清理、
-// 按保存策略清理（blob.purged）都在它上面一层做。
+// Large document layer (01 Section 6.1, 6.4): write first staging/♪ I'm gonna write it down ♪sha256 Change your name after you drop the plate.sha256/ab/cd/(a) Summary;
+// The same content is already missing the temporary file, automatically weighting it.SecretRedactor♪ Quote check, orphan cleanup,
+// Clean up with a conservation policy (Presentation)blob.purged They're all on the top floor of it.
 import { createHash, type Hash } from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
@@ -28,7 +28,7 @@ export class BlobFiles {
     return SHA256_HEX.test(hash) && fs.existsSync(this.pathOf(hash));
   }
 
-  /** 不在（没写过、已清理）就是 undefined；“已按保存策略清理”由上一层按 blob.purged 判断。 */
+  /** No. It's just...undefined; "cleaned with preservation strategy" by presses in the previous layer blob.purged Judge.*/
   open(hash: string): AsyncIterable<Uint8Array> | undefined {
     return this.has(hash) ? fs.createReadStream(this.pathOf(hash)) : undefined;
   }
@@ -56,7 +56,7 @@ export class BlobFiles {
     }
   }
 
-  /** 给辅助程序、浏览器直接写的路径（截图不在进程之间传大数据）；commit 时算摘要、落盘、挪进去。 */
+  /** (a) A secondary program, the path directly written by the browser (the screenshot is not transmitted between processes); commit Time to summarize, drop the disc, move in.*/
   async stage(): Promise<StagedBlob> {
     const dir = await fsp.mkdtemp(path.join(this.root, 'staging', 'stage-'));
     const file = path.join(dir, 'data');

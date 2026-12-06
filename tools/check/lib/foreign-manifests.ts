@@ -1,21 +1,21 @@
-// 读 Package.swift 与 Cargo.toml 里的第三方依赖（11 第 3.2 节 check:allowed 要查这两种清单）。
-// 都不是完整的解析器，只认依赖那几种常见写法；认不出版本的一律当“不是精确版本”报出去，宁可多报、不漏。
-// Swift：.package(url:|path:, exact: "x" 或 .exact("x") 才算精确）。Cargo：版本写成 "=x.y.z" 才算精确；
-// path 依赖与继承工作区的（workspace = true）不算第三方，[workspace.dependencies] 里才登记。
+// Read it.Package.swift and Cargo.toml Third-party dependency in the context of the check:allowed (In Russian)
+// Not a complete solver, but a few common writings; no one who can't recognize a version is "not an exact version" to report it, rather than over-reporting.
+// Swift:.package (url:|path:, exact: "x" or...exact ("x"Only to be precise."Cargo: Version is " =x.y.z" Only precision;
+// path Dependency and succession to work area (%)workspace = true) Not counting third parties,[workspace.dependencies It's just a registration.
 import { lineColAt } from './files.js';
 
 export interface ForeignDependency {
-  name: string;       // Swift 是 url 或 path，Cargo 是 crate 名
-  spec: string;       // 清单里怎么写的，给报错用
+  name: string;       // Swift Yes.url or path, Cargo Yes.crate Synchronising folder
+  spec: string;       // What's on the list?
   exact: boolean;
-  version: string;    // 精确时是版本号，否则空
+  version: string;    // Version number when accurate, otherwise empty
   line: number;
   col: number;
 }
 
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
-// 把注释换成同样长度的空格（换行保留，位置不变），字符串里的内容不动：Swift 的 "https://…" 里有 //。
+// Replace the note with a space of the same length (line-stave, position-neutral), with the contents of the string remaining: Swift" of the https://"..." in which there's...
 function blankComments(text: string, lineMarker: string, block: boolean, quotes: string): string {
   let out = '';
   let i = 0;
@@ -44,7 +44,7 @@ function blankComments(text: string, lineMarker: string, block: boolean, quotes:
   return out;
 }
 
-// code[open] 是 "("：返回它和配对的 ")" 之间的内容。
+// code[open It's between "returning it and matching"
 function insideParens(code: string, open: number): string {
   let depth = 0;
   for (let i = open; i < code.length; i++) {

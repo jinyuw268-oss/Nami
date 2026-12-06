@@ -1,4 +1,4 @@
-// 1-9 的判定：对上原文才通过。导出留到阶段 9，不因此记没运行，也不拿它把阶段 1 标成通过。
+// Determination 1-9: The original text is only passed... and is left to stage 9, not to be forgotten, nor to mark phase 1 as adopted.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { decideKeyItem, EXPORT_NOTE, type KeyItemInput, type MissingKeyFacts } from '../../accept/judge/key-guard.js';

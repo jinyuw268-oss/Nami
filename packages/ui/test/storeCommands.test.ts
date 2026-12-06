@@ -5,7 +5,7 @@ import type { CommandResult } from '@product/protocol';
 import { isPushLate, PUSH_LATE_MS } from '../src/store/store.js';
 import { toyEvent } from './support/toyWorld.js';
 import { cmdId, started } from './support/storeHarness.js';
-// 07 第 3.3 节：命令不做乐观更新。pending 登记、返回的 seq 追上才撤、失败留在 pending 里、推送 5 秒没追上。
+// Section 3.3: Orders not to be optimistically updated.pending Registered, returned seq We'll catch up and leave.pending Lee, push five seconds without catching up.
 
 test('[E-01] 命令：不做乐观更新——发出后只在 pending 里登记，世界原样；返回的 seq 追上了才撤', async () => {
   const h = await started();

@@ -1,5 +1,5 @@
-// 预算（05 第 8.5 节）：根任务因预算暂停就写 approval.requested（kind budget、规则 budget、类别 internal，cause 指向 task.paused）
-// 你没理它、直接继续或停止，这条请求作废（superseded）。别的原因的暂停不问。两个引擎实例同时看到也只问一次。
+// Budget (05 Section 8.5): root mandate is written because of budget suspension approval.requested (kind budget Rules budget category internal, cause Point task.paused)
+// You ignore it, you go straight to it or stop it, and this request is annulled.superseded The other reason for the pause is not to ask. Two examples of engines are seen and only asked once.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { EventDraft, EventEnvelope, SourceRef } from '@product/protocol';

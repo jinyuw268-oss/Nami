@@ -1,4 +1,4 @@
-// 用量与预算测试共用的造事件小件：run 开着 I-04 依据检查推；recorded、budgetSet、warned、reached 造 usage.* 事件。
+// The following is a small sample of events shared with the use and budget: run Open it.I-04 (a) Based on the examination; recorded, budgetSet, warned, reached Zhu usage.:: Events
 import type { EventEnvelope, EventType, JsonValue } from '@product/protocol';
 import { createWorldProjection, type WorldState } from '../../src/world.js';
 import type { Projected } from '../../src/projection.js';

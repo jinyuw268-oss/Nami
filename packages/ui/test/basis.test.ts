@@ -7,11 +7,11 @@ import { createWorldProjection } from '@product/projection';
 import { BasisPanel, actorText, type BasisPanelProps } from '../src/app/BasisPanel.js';
 import { basisSeqs } from '../src/store/select/basis.js';
 
-// 07 第 9.1 节：开头一句；每条事件的序号、服务器时间（到毫秒）、中文名、发起者、来源性质、原文开关；断开时写画面停在哪；没有事件不会有画面。
-// 摘要行只有中文，英文的事件类型和模块名只在“原文”里。
+// Section 9.1: First sentence; serial number of each event, server time (to milliseconds), Chinese name, sponsor, origin, original switch; location of the image when off; no event will be imaged.
+// The summary line is Chinese only, the type of event and the name of the module in English is only in the original language.
 
 const noop = (): void => undefined;
-// 信封的固定部分放在不带 seq 的对象里，再按序号展开（CR-10：不手写同时带 seq 和 hash 的信封字面量）。
+// Put the fixed part of the envelope in the box.seq object, then expand by serial number (CR-10: Not handwritten simultaneously seq and hash The number of envelopes.
 const BASE = {
   id: 'evt_0123456789ABCDEFGHJKMNPQRS', ts: 1_700_000_000_123, type: 'task.created', v: 1, provenance: 'observed',
   source: { plugin: 'plg_core', version: '1.0.0' }, actor: { kind: 'system', module: 'kernel' }, scope: {}, data: {}, hash: 'a'.repeat(64),

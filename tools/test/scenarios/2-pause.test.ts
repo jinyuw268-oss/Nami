@@ -1,4 +1,4 @@
-// 2-20 T3a：场景 2-pause（12 第 5.5 节；04b 第 10 节）。模型调用中、工具运行中、等批准时点暂停再继续；journal；显示 T4 后切片。
+// 2-20 T3a: scene 2-pause (12 Section 5.5; 04b Section 10. The model is in the process of being called, the tool is running and is not continued until the time of approval; journal displaying; T4 Post-slice.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

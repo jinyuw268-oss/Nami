@@ -1,5 +1,5 @@
-// 浏览器（05 第 3.6 节）和桌面（第 10 节）的归类：开始前按参数和声明的效果，派发前再按页面信号、控件探测（4.4）。
-// 声明只能变严（3.1）；页面和软件的文字只用来变严，evidence 里标明来源。
+// Categorization of browsers (Section 3.6) and desktops (Section 10): before start, before dispatch by parameter and declared effect, by page signal, by control detection (4.4).
+// The statements can only be tightened (3.1); the text on pages and software can only be used to tighten, but the text is not used to make it more rigorous.evidence It indicates the source.
 import type { ActionCategory, AppIdentity, ClassifiedAction, DeclaredEffect, Grant, Recognition, ToolCallFacts } from '@product/protocol';
 import { OUTWARD_WORDS, PAYMENT_HOSTS } from '../data.js';
 import { appGrant, type Who } from '../grants.js';
@@ -23,7 +23,7 @@ const EXTERNAL: Readonly<Record<NonNullable<ToolCallFacts['external']>['kind'], 
 const act = (category: ActionCategory, target: ClassifiedAction['target'], recognizedBy: Recognition, evidence: string): ClassifiedAction =>
   ({ category, target, recognizedBy, evidence: [evidence] });
 
-/** 文字命中关键词表的类别（中文按子串，英文按整词，小写比较）。 */
+/** Type of text hit keylist (serial, word in English, lower case).*/
 export function wordCategories(text: string | undefined): ActionCategory[] {
   if (text === undefined || text === '') return [];
   const lower = text.toLowerCase();
@@ -36,13 +36,13 @@ function productAddress(host: string, port: number, at: Surface): boolean {
 }
 
 export function parseUrl(url: string): URL | undefined {
-  try { return new URL(url); } catch (error) {   // 预期失败：写不成 URL 的地址，调用方按不支持的协议处理
+  try { return new URL(url); } catch (error) {   // Expected failure: unable to write URL address, caller handles by unsupported protocol
     if (!(error instanceof TypeError)) throw error;
     return undefined;
   }
 }
 
-/** 一个要打开的地址（3.6 第一行）。 */
+/** An address to open (3.6, line 1).*/
 export function openUrl(url: string, layer: 'browser', at: Surface): Found {
   const parsed = parseUrl(url);
   if (parsed === undefined) return { action: act('site', { kind: 'site', host: '-', port: 0, scheme: '-' }, 'fact', `${url} 不是合法的地址`), layer, rule: 'scheme' };
@@ -59,7 +59,7 @@ export function openUrl(url: string, layer: 'browser', at: Surface): Found {
   return { action: act('site', { kind: 'site', host, port, scheme }, 'fact', `访问 ${host}`), layer, site: { channel: 'browser' } };
 }
 
-/** 浏览器的点击、按键、选择、输入：开始前按声明，派发前再加页面信号（3.6 第二行）。 */
+/** Click on the browser, press the key, select, enter: press the declaration before starting, and then add the page signal before sending it (3.6, line 2).*/
 export function browserInput(facts: ToolCallFacts, declared: DeclaredEffect | undefined, page: PageView | undefined): Found[] {
   const first = facts.urls?.[0] === undefined ? undefined : parseUrl(facts.urls[0]);
   const to = page?.pageHost ?? normalizeHost(first?.hostname || '-');
@@ -83,7 +83,7 @@ export function browserInput(facts: ToolCallFacts, declared: DeclaredEffect | un
 
 const isEnter = (chord: string): boolean => chord === 'Enter' || chord.endsWith('+Enter') || chord === 'Return' || chord.endsWith('+Return');
 
-/** 桌面工具（10.2、10.3）；probe 是派发前的控件探测。 */
+/** Desktop tool (10.2, 10.3); probe It's a pre-sembling control detection.*/
 export function desktop(facts: ToolCallFacts, declared: DeclaredEffect | undefined, probe: Probe | undefined, at: Surface): Found[] {
   const app: AppIdentity = probe?.app ?? { id: facts.app?.id ?? facts.app?.name ?? '-', name: facts.app?.name ?? '-' };
   const target = { kind: 'app' as const, app };

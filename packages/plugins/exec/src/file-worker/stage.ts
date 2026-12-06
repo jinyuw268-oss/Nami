@@ -1,5 +1,5 @@
-// 两段提交（06 第 3.3 节）：先把要删、要盖的原文件拷到暂存区，服务端入库成功以后才真删、真盖。
-// 这里跑在工作进程里。入库失败由服务端丢掉暂存、不发第二段，所以原文件还在。
+// Two paragraphs submitted (06 Section 3.3): First, copy the original file to be covered to the temporary storage area, and then delete it after service end is successfully completed.
+// This is running through the work process. The library failed to go through the service, and no second paragraph was sent, so the original file was still there.
 import { lstat, readFile } from 'node:fs/promises';
 import type { BlobStore, FsContext, FsOp, FsOpResult } from '@product/contracts';
 import type { BlobRef } from '@product/protocol';
@@ -16,7 +16,7 @@ function context(workspace: string): FsContext {
 
 const empty = (): FsOpResult => ({ ok: true, data: {}, effects: { created: [], modified: [], deleted: [] } });
 
-/** 覆盖前的那一份：普通文件、不超过 10 MB 才拷。没有这个文件、或不是要备份的，就不拷。 */
+/** Cover the previous one: normal file, not exceeding 10 MB I'm not gonna do it. I'm not gonna do it without this file or with backup.*/
 async function stageFile(file: string, blobs: BlobStore): Promise<FsOpResult> {
   let stat: Awaited<ReturnType<typeof lstat>> | undefined;
   try {
@@ -31,7 +31,7 @@ async function stageFile(file: string, blobs: BlobStore): Promise<FsOpResult> {
   return { ok: true, data: {}, effects: { created: [], modified: [], deleted: [], backups: [backup] } };
 }
 
-/** 第一段：只拷贝，不改原文件。 */
+/** Paragraph 1: Copy only, not change original document.*/
 export async function stageOp(op: FsOp, workspace: string, blobs: BlobStore): Promise<FsOpResult> {
   try {
     switch (op.op) {
@@ -46,7 +46,7 @@ export async function stageOp(op: FsOp, workspace: string, blobs: BlobStore): Pr
   }
 }
 
-/** 第二段：备份已经入库，这里才删、才盖。删除不再备份一遍。 */
+/** Second paragraph: Backup is in the library, it's only deleted here, it's covered. Delete it again.*/
 export async function commitOp(op: FsOp, workspace: string, blobs: BlobStore): Promise<FsOpResult> {
   if (op.op === 'delete') {
     const real = fileEntry(workspace, op.path);

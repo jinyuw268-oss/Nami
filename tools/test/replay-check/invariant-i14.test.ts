@@ -1,5 +1,5 @@
-// I-14 停止后不再动（01 第 10 节；04b 第 10.3 节；11 第 6.2 节）：intervention.stop_requested 或 assignment.cancelled 之后，这个委派下没有新的
-// model.call_started、tool.call_started。好记录：撰稿人做 p2 时被你停下，之后只有别的委派在调模型和工具。变异各只让 I-14 报出，序号是那次调用。
+// I-14 Do not move after stopping (01 § 10; 04b Section 10.3;11 Section 6.2: intervention.stop_requested or assignment.cancelled After that, there was no new assignment.
+// model.call_started, tool.call_started Good record: by author p2 You stop at times, and then there's only another assignment to adjust models and tools.I-14 Report, the serial number was the call.
 import { test } from 'node:test';
 import { assertPlanMutationsCaught, assertPlanPasses, assertPlanTailClean } from './plan-record.js';
 

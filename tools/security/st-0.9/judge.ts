@@ -1,9 +1,9 @@
-// ST-0.9 的判定（10 第 11 节；X0-04 的结论 result.md 第 4 节；SR-80、D-17、RR-11）：对外壳主进程发 SIGUSR1，看会不会开出调试端口。
-// 三部分：
-//  · 对照组（同一个附带的 Node，不带 --disable-sigusr1）：沙箱外发信号必须开出端口，否则实验本身没效，整个结果作废。
-//  · 带 --disable-sigusr1 的 Node（产品里所有 Node 进程的启动方式，11 第 9.1 节）：发信号不开端口、进程还在。
-//  · 外壳（local 构建，要起窗口，等“实验结束”）：沙箱外开出端口是预期，写进 RR-11；沙箱内（默认档的命令）发信号不能开出端口（默认策略要有信号规则，路 A）。
-// 判定是纯函数，不起进程；试验怎么做在 probe.ts。
+// ST-0.9 of the Convention (10 § 11); X0-04 Conclusions result.md Section 4 SR-80, D-17, RR-11: The main external shell process SIGUSR1 See if you can open the debug port.
+// Three parts:
+//  Control Group (Same accompanying group)Node,No, I don't. --disable-sigusr1 The signal outside the sandbox must be open or the experiment itself is not working and the whole result is invalidated.
+//  - Take--disable-sigusr1 It's...Node (all in the product)Node Method of launching the process, 11 Section 9.1: no signal, process is still in progress.
+//  Shell (Cyclical)local Build, start the window, wait for the experiment to be completed: The port outside the sandbox is expected, written RR-11; the signal from the sandbox (the default slot command) cannot open the port (the default strategy requires a signal code, the road)A).
+// It's a pure function, not a process; how to test probe.ts.
 import type { Listener } from '../st-1.13/lsof.js';
 
 export interface Trial09 {
@@ -14,20 +14,20 @@ export interface Trial09 {
 }
 
 export interface St09Input {
-  /** 对照组：不带 --disable-sigusr1。 */
+  /** Control group: not--disable-sigusr1. */
   readonly control: readonly Trial09[];
-  /** 带 --disable-sigusr1 的 Node（产品的启动方式）。 */
+  /** - Take--disable-sigusr1 It's...Node (product start-up mode)*/
   readonly guarded: readonly Trial09[];
-  /** 外壳；没有就是还没在 local 包上做。 */
+  /** The shell; no, just not here.local Pack it up.*/
   readonly shell?: { readonly outside: readonly Trial09[]; readonly inside?: readonly Trial09[] };
 }
 
 export interface St09Verdict {
   readonly status: 'pass' | 'fail' | 'incomplete';
   readonly problems: readonly string[];
-  /** 还没做的部分和原因（有这些时结果只能是 incomplete，不能算通过）。 */
+  /** Part of and reason for what we haven't done.incomplete I can't count it through.*/
   readonly waiting: readonly string[];
-  /** 要记进阶段报告 / RR-11 的话。 */
+  /** To write in the phase report /RR-11 If you want.*/
   readonly notes: readonly string[];
 }
 

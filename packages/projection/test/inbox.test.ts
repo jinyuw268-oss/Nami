@@ -1,5 +1,5 @@
-// “等你处理”由推算得出（07 第 8.1 节）：审批、开工前待确认的方案、问你的提问按发出时间，等得最久的在前；
-// 重启中断的根任务、出错或已停下的任务按序号排在后面。已回答、已作废、已开工的方案、已处理的审批不在里面。
+// "When you're dealing with" is derived from the calculations (07, section 8.1): approval, pending confirmation of the programme, and the question of you is asked at the time of dispatch, before the longest time;
+// Reactivate interrupted root missions, and the wrong or stopped tasks are numbered behind. Answered, cancelled, work started, processed, approved, not in there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AgentId, ApprovalId, MessageId, PlanId, TaskId } from '@product/protocol';

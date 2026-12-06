@@ -1,13 +1,13 @@
-// 1.1 第 8 步的 user_text 出口（08 第 1.1 节；10 第 4.4 节出口表末行，SR-55）：你在任务、消息、纠偏、审批附言、记忆里写了已保存的密钥，
-// 整条拒收，回 422 secret_in_text（details 只说是哪个字段），写 secret.leak_blocked（只记出处和数量，不含值；同一密钥位每分钟合并）。
-// 只查下面这几条命令：别的命令（secret.set、provider.save 等）的字符串本来就可能是密钥值或其中一段，不是“你写的文字”。
+// 1.1 Step 8 user_text Exports (08 Section 1.1; 10 Section 4.4 End of export schedule, SR-55: You have a mission, a message, a correction, a copy of the note, a key that you have saved in your memory.
+// The whole thing is rejected. Back to 422.secret_in_text (details Which field?secret.leak_blocked (Remarks and quantities only, with no value; same key merged per minute).
+// Only the following orders: other orders (secret.set, provider.save The string could have been a key or a part of it, not a "write you wrote".
 import type { Clock, SecretRedactor } from '@product/contracts';
 import type { EventDraft, JsonValue, SecretLeakBlockedData } from '@product/protocol';
 import type { GatewayRecorder } from '../auth/desktop.js';
 import { MinuteBatch } from '../server/minute-batch.js';
 import { failure, type ApiResponse } from './respond.js';
 
-/** 任务（建任务、定时里的任务要求）、消息（回答提问）、纠偏（给 Agent 的指示、改方案）、审批附言、记忆。 */
+/** Mission (construction, time-bound task request), message (responses to questions), correction (results to Agent"and the instructions, the changes, the approval of the notes, the memories.*/
 export const USER_TEXT_ROUTES: ReadonlySet<string> = new Set([
   'task.create', 'schedule.save', 'message.send', 'agent.instruct', 'plan.revise', 'approval.resolve', 'memory.update',
 ]);
@@ -31,7 +31,7 @@ export class UserTextGuard {
     });
   }
 
-  /** 命中就返回 422；没命中返回 undefined。 */
+  /** Returned on impact 422, returned on impact undefined. */
   check(route: string, params: Record<string, JsonValue>): ApiResponse | undefined {
     if (!USER_TEXT_ROUTES.has(route)) return undefined;
     let field: string | undefined;
@@ -56,7 +56,7 @@ function leakDraft(data: SecretLeakBlockedData): EventDraft {
   return { type: 'secret.leak_blocked', provenance: 'observed', actor: { kind: 'system', module: 'gateway' }, scope: {}, data: { ...data } };
 }
 
-/** 每个字符串叶子和它的路径（a.b[0].c）；键名不查，键是界面定的不是你写的。 */
+/** Each string leaf and its path (in a.b[0].c; keynames are not checked, keys are set by the interface.*/
 function* strings(value: JsonValue, path: string): Generator<[string, string]> {
   if (typeof value === 'string') yield [path, value];
   else if (Array.isArray(value)) for (const [index, item] of value.entries()) yield* strings(item, `${path}[${index}]`);

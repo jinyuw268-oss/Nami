@@ -1,4 +1,4 @@
-// 语法树检查共用的小工具（11 第 3.1 节“实现手段”：只用 TypeScript 编译器接口）：解析、定位、遍历、注释、child_process 与 crypto 的导入绑定。
+// Small tool shared by Grammar Tree Check (11 § 3.1 "Accomplishments": only TypeScript Compiler interface: decomposition, positioning, routing, comment, child_process and crypto..the import binding.
 import path from 'node:path';
 import ts from 'typescript';
 
@@ -42,7 +42,7 @@ export function stripParens(expr: ts.Expression): ts.Expression {
   return current;
 }
 
-// 属性访问或方括号字符串访问的属性名；别的写法给 undefined。
+// attribute name for property access or bracketed string access;other writing to undefined.
 export function memberName(node: ts.Node): string | undefined {
   if (ts.isPropertyAccessExpression(node)) return node.name.text;
   if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) return node.argumentExpression.text;
@@ -55,7 +55,7 @@ export function memberTarget(node: ts.Node): ts.Expression | undefined {
 
 export interface Comment { pos: number; end: number; text: string }
 
-// 文件里的全部注释。逐个记号取前后的注释范围，所以模板字符串、正则里长得像注释的文字不会算进来。
+// All the notes in the file. Take the comment range by mark, so the template string, the text that looks like the comment, will not be included.
 export function comments(source: ts.SourceFile): Comment[] {
   const seen = new Map<number, Comment>();
   const text = source.text;
@@ -80,11 +80,11 @@ const CHILD_PROCESS = new Set(['node:child_process', 'child_process']);
 const CRYPTO = new Set(['node:crypto', 'crypto']);
 
 export interface ModuleBindings {
-  // 具名导入：本地名 → 导入名（import { exec as run } 记 run → exec）
+  // Name import: Local name import { exec as run♪ Remember ♪run → exec)
   named: Map<string, string>;
-  // 默认导入或 import * as：本地名
+  // Default import or import * as: Local name
   namespaces: Set<string>;
-  // 导入说明符所在的节点，给“导入处就报”的规则定位
+  // Import the node where the description is, and locate the rule for reporting at the importing location
   specifiers: { local: string; imported: string; node: ts.Node }[];
 }
 
@@ -118,7 +118,7 @@ export function cryptoBindings(source: ts.SourceFile): ModuleBindings {
   return bindingsOf(source, CRYPTO);
 }
 
-// 调用的是 child_process 里的哪个函数（具名导入或经默认、命名空间导入）；不是就给 undefined。
+// Called by child_process; or the namespace imported by the name of the undefined.
 export function calledFunction(callee: ts.Expression, bindings: ModuleBindings): string | undefined {
   const target = stripParens(callee);
   if (ts.isIdentifier(target)) return bindings.named.get(target.text);

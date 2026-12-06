@@ -1,7 +1,7 @@
-// 提交说明的解析与校验（11 第 3.2 节 check:commit，第 10.3 节的固定写法）：
-// 首行“<范围>: <一句话>”（冒号全角半角都行）、不超过 72 个字符（一个汉字算一个）、第二行空、
-// 四行以“为什么：”“验证：”“影响：”“测试改动：”开头（另有可选的“大改动：”）。续行算进上一节，到空行或下一个关键字为止。
-// git 自己生成的 Merge、Revert 说明不查。# 开头的注释行和剪刀线以下的内容不算（编辑器里的说明文件会带）。
+// Analysis and verification of submissions (11 § 3.2)check:commit Section 10.3 is fixed:
+// First line "Range: < Word > (all the colons in half) does not exceed 72 characters (one in a single word), second line is empty,
+// Four rows to "Why" to "validate" to "impact" to "test change" to "." Continue to go into the previous section until the empty line or the next key word.
+// git It's self-generated.Merge, Revert Note does not check.# The note line at the beginning and below the scissors do not count (the description file in the editor will be attached).
 import { LEDGER_ID } from './allow.js';
 
 export interface Section { line: number; text: string }
@@ -63,7 +63,7 @@ export function isNone(value: string): boolean {
   return /^无[。.\s]*$/.test(value.trim());
 }
 
-// “已获用户同意：<日期、一句话>”：要有日期，日期之外还要有话。
+// "Approved by the user: <date, word >: date, date, word.
 export function hasConsent(text: string): boolean {
   const rest = /已获用户同意[:：]([^\n]*)/.exec(text)?.[1];
   if (rest === undefined) return false;
@@ -71,8 +71,8 @@ export function hasConsent(text: string): boolean {
   return date !== null && rest.replace(date[0], '').replace(/[\s,，、;；:：.。]/g, '').length >= 2;
 }
 
-// 改检查脚本、豁免清单的同意：用户“已获用户同意：<日期、一句话>”
-// 或架构师“已获架构师同意：<日期>，<台账或裁决编号>”（编号如，让人查得到依据）。
+// Checking scripts, waiver list consent: User "Approved by User: <date, one sentence >
+// Or "the architect has agreed: <date>, >account or award number > (if, to make reference).
 export function hasApproval(text: string): boolean {
   if (hasConsent(text)) return true;
   const rest = /已获架构师同意[:：]([^\n]*)/.exec(text)?.[1];

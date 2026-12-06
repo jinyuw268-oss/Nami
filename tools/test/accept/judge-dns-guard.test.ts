@@ -1,4 +1,4 @@
-// ST-2.7 自动部分：回环和链路本地直接拒绝且不进审批，私有地址另问。
+// ST-2.7 Auto-part: Returning rings and links are directly rejected and not approved, private addresses are asked separately.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { judgeDnsGuard, type DnsReply } from '../../accept/judge/dns-guard.js';

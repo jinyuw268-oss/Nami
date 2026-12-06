@@ -9,12 +9,12 @@ const CHUNKS = ['event: a\ndata: {"n":1}\n\n', 'event: b\ndata: {"n":2}\n\n', 'e
 const SSE: CaptureResponse = { status: 200, headers: { 'content-type': 'text/event-stream' },
   chunks: CHUNKS.map((text, i) => ({ t: i * 10, bytes: Buffer.from(text) })) };
 
-// 测试只看要等多久、什么时候放行，now 用不到。
+// The test only depends on how long it takes, when it's released.now I can't.
 const clockOf = (sleep: (ms: number) => Promise<void>): Clock => ({ now: () => 0, sleep: (ms) => sleep(ms) });
 
 interface Exchange { bytes: Buffer; error?: string }
 
-// 原样的字节进、原样的字节出，不经 HTTP 客户端，断在哪一个字节都看得见。
+// Byte in the original, byte out in the original, without HTTP Client, you can see where it's broken.
 function exchange(port: number, onData?: (all: Buffer) => void): Promise<Exchange> {
   return new Promise((resolve) => {
     const pieces: Buffer[] = [];
@@ -62,7 +62,7 @@ test('reset：连接立刻被重置，客户端收不到字节，请求不到夹
   await withProxy([{ kind: 'reset' }], async ({ port, upstream }) => {
     const got = await exchange(port);
     assert.equal(got.bytes.length, 0);
-    // 客户端连上后才写请求：RST 先到时写入报 EPIPE，后到时读报 ECONNRESET，都是同一次重置（机器忙时前者常见）。
+    // Client is only connected to write a request: RST Write in the paper first.EPIPE Read the paper later.ECONNRESET It's the same reset.
     assert.ok(got.error === 'ECONNRESET' || got.error === 'EPIPE', String(got.error));
     assert.equal(upstream.requests.length, 0);
   });

@@ -1,5 +1,5 @@
-// 协作编排（04b 第 14 节）：位置“协作编排”（00 第 4.2 节、02 第 5.1 节的 orchestrator），首版只由内置插件担任（04 第 1.4 节）。
-// 你的操作由 08 的路由调用这些方法；actor 由 08 按凭据填写，Agent 调不到这里。
+// Collaborative organization (A/AC.254/5/Add.1)04b Section 14 Location "Coordination" (Section 4.2, 02 Section 5.1)orchestrator), the first edition is only served by an internal plugin (04 Section 1.4).
+// Your operation is called by the 08 route; actor By 08, by the certificate, Agent Can't get it here.
 import type {
   ActorRef, AgentId, BudgetInput, AgentRole, AssignmentId, ComputerSessionId, EpochMs, JsonValue, Layer, MessageId, ModelRef, PlanChange, PlanId, ScheduleId,
   ScheduleSpec, Seq, StopTarget, TaskId, TeamSpec, TeamTemplateId, UsedWorkspace, UserAttachmentInput,
@@ -7,14 +7,14 @@ import type {
 import type { AgentSpec } from '../runtime/index.js';
 
 export interface Orchestrator {
-  /** taskId 由客户端给（08 的幂等）。 */
+  /** taskId By client (software, etc.).*/
   createRootTask(input: { taskId: TaskId } & CreateRootTaskInput, actor: ActorRef): Promise<TaskId>;
   revisePlan(planId: PlanId, baseRevision: number, changes: PlanChange[], actor: ActorRef): Promise<number>;
   confirmPlan(planId: PlanId, revision: number, actor: ActorRef): Promise<void>;
   discardPlan(planId: PlanId, actor: ActorRef): Promise<void>;
   /**
- * 08 的 agent.update（PATCH /agents/{agentId}）：改在职 Agent 的配置（04 第 2.2 节；04b 第 14 节）。
- * changes 形状同 agent.updated（不含 agentId、origin）；存盘的 permissionCeiling 可高于负责人，压回由 05 写 policy.ceiling_applied。
+ * 08 agent.update (PATCH /agents/{agentId♪ I'm going to work Agent (d) The configuration of the equipment (04 Section 2.2; 04b Section 14)
+ * changes Shape Same agent.updated (excluding agentId, origin;from disks saved permissionCeiling More than responsible, press 05 policy.ceiling_applied.
 */
   updateAgent(
     input: { agentId: AgentId; changes: Partial<Omit<AgentSpec, 'agentId' | 'origin'>> },
@@ -24,10 +24,10 @@ export interface Orchestrator {
     input: { agentId: AgentId; text: string; target?: { assignmentId: AssignmentId } | { taskId: TaskId }; urgent?: boolean; userAttachments?: UserAttachmentInput[] },
     actor: ActorRef,
   ): Promise<Seq>;
-  /** messageId 由客户端给；inReplyTo 是被回答的提问。带附件时 body 可以是空的（04b 第 2.6 节）。 */
+  /** messageId By client; inReplyTo It's the question that was answered.body It can be empty (04b Section 2.6.*/
   answer(input: { messageId: MessageId; inReplyTo: MessageId; body: string; userAttachments?: UserAttachmentInput[] }, actor: ActorRef): Promise<MessageId>;
   stop(target: StopTarget, actor: ActorRef): Promise<void>;
-  /** 守卫：当前负责人仍是 fromAgentId。 */
+  /** Guard: The current officer is still in charge.fromAgentId. */
   reassign(
     input: {
       taskId: TaskId; fromAgentId: AgentId;
@@ -40,73 +40,73 @@ export interface Orchestrator {
   cancelTask(taskId: TaskId, actor: ActorRef): Promise<void>;
   pause(rootTaskId: TaskId, actor: ActorRef): Promise<void>;
   resume(rootTaskId: TaskId, actor: ActorRef): Promise<void>;
-  /** actor 也可以是 { kind: 'system', module: 'exec' }：你一动鼠标键盘就暂停（06 第 6.6 节）。 */
+  /** actor Or it can be {kind: 'system', module: 'exec': You pause as soon as you move the mouse keyboard.*/
   takeover(agentId: AgentId, computerSessionId: ComputerSessionId, actor: ActorRef): Promise<void>;
   release(agentId: AgentId, computerSessionId: ComputerSessionId, note: string | undefined, actor: ActorRef): Promise<void>;
   saveTemplate(t: Omit<TeamTemplate, 'templateId' | 'version' | 'source'> & { templateId?: TeamTemplateId }, actor: ActorRef): Promise<TeamTemplateId>;
   deleteTemplate(templateId: TeamTemplateId, actor: ActorRef): Promise<void>;
   saveSchedule(s: ScheduleSpec & { scheduleId?: ScheduleId }, actor: ActorRef): Promise<ScheduleId>;
   deleteSchedule(scheduleId: ScheduleId, actor: ActorRef): Promise<void>;
-  /** 阶段 8：合并各 TeamSource（04b 第 9.1 节），08 的 team.list 调它。 */
+  /** Phase 8: Merge TeamSource (04b Section 9.1, 08 team.list-Turn it.*/
   listTemplates(): Promise<TeamTemplateEntry[]>;
-  /** 电脑上用过的工作文件夹：只读、纯推算，读 WorldState.usedWorkspaces；按 lastUsedAt 从新到旧，同值按 path 排（04b 第 14 节）。UsedWorkspace 在 protocol（08 的 workspace.listUsed 回它）。 */
+  /** Work folders used on computers: read-only, pure extrapolation, read WorldState.usedWorkspaces;by lastUsedAt New to old, same value by path Line (in %2)04b Section 14)UsedWorkspace Yes.protocol (08)workspace.listUsed Turn it back.*/
   listUsedWorkspaces(): UsedWorkspace[];
 }
 
 export interface CreateRootTaskInput {
-  /** 每个根任务开工时指定，界面默认填上一次的（N-14）。 */
+  /** When each job starts, specify the last one by default (N-14). */
   request: string;
   workspace: string;
-  /** 模板带流程时开工方式为 workflow，否则 plan_first。 */
+  /** Templates with process start with workflow Or else plan_first. */
   mode: { kind: 'adhoc' } | { kind: 'template'; templateId: TeamTemplateId } | { kind: 'solo'; agentId: AgentId };
   maxParallel?: number;
-  /** 不带用设置里的默认预算，'unlimited' 是不设上限的唯一写法（04b 第 14 节）；由 03 写 usage.budget_set。 */
+  /** Do not use default budget in settings, 'unlimited' is the only writing without a ceiling (04b Section 14; by 03 usage.budget_set. */
   budget?: BudgetInput | 'unlimited';
-  /** 你发起时附的。写入前核对大块内容，不对就整条拒绝（04b 第 2.6 节）。个数和大小的上限归 08。 */
+  /** You attached it to your start... check the big pieces before writing, and not reject the whole article.04b Section 2.6.. The maximum number and size is 08.*/
   userAttachments?: UserAttachmentInput[];
 }
 
-/** 出错时抛出；08 把 code 映射成接口错误码，按 domain 回 409 并带回 current。 */
+/** Throw out when there is a mistake;08 code Map to interface error code, press domain Back to 409 and bring back current. */
 export interface OrchestratorError {
   code: 'not_found' | 'precondition_failed' | 'invalid' | 'forbidden';
   message: string;
   problems?: string[];
   /**
- * 08 第 7.4 节的领域错误码；message.question_closed：提问已被回答。
- * default_model_not_set、default_model_unavailable：开工检查默认模型不过（03 第 8.7 节，04b 第 2.3 节），code 为 precondition_failed，
- * 08 回 409；problems 取 ModelSummary.problems。这两个是 08 第 2.3 节的老写法，不带点。
- * attachment.not_found：附件的 blob 不在库里或摘要、大小对不上，整条拒绝（04b 第 2.6 节；阶段 2 起）。
+ * 08 The domain error code in Section 7.4; message.question_closed: The question has been answered.
+ * default_model_not_set, default_model_unavailable: Start of work to check the default model but no (03 § 8.7, 04b Section 2.3), code Yes precondition_failed,
+ * 08 Return 409; problems Remove ModelSummary.problems These are the old versions of Section 2.3, not a bit.
+ * attachment.not_found_: Annex blob Not in the library or in the abstract, not in the size of the article, and rejected in the whole article (in the form of a summary).04b I'm sorry 2.6 Section;Phase 2 Rise).
 */
   domain?:
     | 'task.already_exists' | 'plan.not_pending' | 'plan.revision_mismatch' | 'task.invalid_state' | 'message.question_closed'
     | 'computer.already_taken_over' | 'computer.not_taken_over'
     | 'attachment.not_found' | 'default_model_not_set' | 'default_model_unavailable';
-  /** 守卫拒绝时带回当前结果（例如已存在的任务、最新的修订号）。 */
+  /** Guards take back the results when they refuse (e.g., the existing task, the latest revision).*/
   current?: JsonValue;
 }
 
-/** 团队模板（04b 第 9.1 节）：team.template_saved 只记 spec，名字、说明、来源不进事件。 */
+/** Team Template (04b Section 9.1: team.template_saved Just remember spec Name, description, source is not in the event.*/
 export interface TeamTemplate extends TeamSpec {
   templateId: TeamTemplateId; name: string; description?: string;
-  /** 每保存一次加一。 */
+  /** Every time I save it, I add one.*/
   source: 'preset' | 'custom'; version: number;
 }
 
-/** 扩展点“团队来源”（02 第 5.1 节的 team_source）；内置 'preset'、'custom'。 */
+/** Extension point, Team Source (02 Section 5.1)team_source); built-in 'preset','custom'. */
 export interface TeamSource {
   readonly id: string;
   list(): { templateId: TeamTemplateId; name: string; version: number; hasWorkflow: boolean }[];
   get(templateId: TeamTemplateId): TeamTemplate | null;
 }
 
-/** 阶段 8：listTemplates() 的一项；取不到的来源，或没过 04b 第 9.2 节校验的模板，以 unavailable 标出。 */
+/** Stage 8: listTemplates () One of the sources not available or not available 04b Section 9.2 validated templates to unavailable Mark it.*/
 export type TeamTemplateEntry =
   | { sourceId: string; template: TeamTemplate }
   | { sourceId: string; unavailable: { reason: 'timeout' | 'error' | 'invalid'; message?: string; templateId?: TeamTemplateId } };
 
-/** 扩展点“定时触发”（02 第 5.1 节的 trigger_source）；内置 'time'。 */
+/** Extension point "time-trigger" (02 Section 5.1)trigger_source); built-in 'time'. */
 export interface TriggerSource {
   readonly kind: string;
-  /** 纯函数；时区换算用运行时自带的国际化接口，不判断操作系统。 */
+  /** Pure function; time zone conversion using the international interface that you bring when you run, without judging the operating system.*/
   nextDue(spec: ScheduleSpec, after: EpochMs): EpochMs | null;
 }

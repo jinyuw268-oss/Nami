@@ -4,13 +4,13 @@ import { BOOT_TIMEOUT_MS, encodePipeLine } from '@product/protocol';
 import { FakeClock } from '@product/testkit';
 import { BootGate, type BootOutcome } from '../../src/channel/boot.js';
 
-// 假的启动口令：正文以 FAKE- 开头（提交钩子只放行这种写法）。
+// False start-up password: the text is FAKE-Start (only this way to submit hooks).
 const BOOT_SECRET = `lgc_FAKE-${'A'.repeat(38)}`;
 const bootLine = encodePipeLine({ type: 'boot', v: 1, bootSecret: BOOT_SECRET }).trimEnd();
 
 function pending(gate: BootGate): { outcome: () => BootOutcome | undefined } {
   let result: BootOutcome | undefined;
-  // void：结果存进 result 由测试读；wait 不会拒绝，拒绝了就是缺陷，让它成为未处理的拒绝。
+  // void: result in result Read by test; wait No, no, no. It's a flaw. Make it an unprocessed rejection.
   void gate.wait().then((value) => {
     result = value;
   }, (error: unknown) => {

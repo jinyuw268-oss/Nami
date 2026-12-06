@@ -1,14 +1,14 @@
-// FakeToolProvider（11 第 5.4 节）：工具 test_echo 和闸门工具 test_gate（11 第 7.1 节的 Gate）。
-// 闸门把“工具运行中”（tool.call_started 已落盘、tool.call_finished 之前）的窗口撑到测试放行为止，配 killWhen 在这个时点杀进程（11 第 7.2 节）。
-// testkit 不引用插件（00 第 7 节）：参数校验用 protocol 的模式，工具实现 contracts 的 Tool；交给 runtime 的 providers 或任一工具扩展点登记。
-// 类别取 collab：判定一律放行、不问，闸门只管时机，不掺进审批。
+// FakeToolProvider (11 Section 5.4): Tools test_echo And the gates.test_gate (11) Section 7.1 Gate).
+// The gate's "tool running."tool.call_started The Queen of the West is a great man.tool.call_finished The window is holding until the test is done.killWhen At this point in time, kill process (11 § 7.2).
+// testkit Do not refer to plugin (00 Section 7): Parameter validation protocol♪ The way the tools are made ♪contracts It's...Tool;to be delivered runtime It's...providers Or any tool extension point registered.
+// Category collab: the verdict is always set, no questions asked, the gate is only about timing, not approval.
 import type { JsonSchemaObject, Tool, ToolExecContext, ToolOutcome, ToolProvider, ToolsetContext } from '@product/contracts';
 import { object, string, type Schema } from '@product/protocol';
 import { markTestOnly } from '../accept/test-only.js';
 
 markTestOnly('@@test-only@@/fake-tools');
 
-/** 闸门：测试调用 release(gate) 才放行；放行过的闸门一直开着。只在同一进程里用。 */
+/** Gate: Test call release (gate Only when it's released; the gates are open. Only in the same process.*/
 export class Gates {
   readonly #open = new Set<string>();
   readonly #held = new Map<string, Set<() => void>>();
@@ -20,17 +20,17 @@ export class Gates {
     this.#held.delete(gate);
   }
 
-  /** 有一次 test_gate 调用在这个闸门前等着时兑现（之前已经等过的也算）。 */
+  /** Once.test_gate Call this gate and cash it when you wait.*/
   entered(gate: string): Promise<void> {
     return this.#enteredOf(gate).promise;
   }
 
-  /** 正在等的闸门，按名字排序。 */
+  /** Waiting for the gate, sorted by name.*/
   waiting(): string[] {
     return [...this.#held.keys()].sort();
   }
 
-  /** 放行时兑现 true，被打断时兑现 false。 */
+  /** Pay when you're released.true, cashed when interrupted false. */
   pass(gate: string, signal: AbortSignal): Promise<boolean> {
     if (signal.aborted) return Promise.resolve(false);
     if (this.#open.has(gate)) return Promise.resolve(true);

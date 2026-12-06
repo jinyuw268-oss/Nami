@@ -1,6 +1,6 @@
-// 沙箱内那一半：用产品现成的命令工具，在默认档沙箱里发同样的两种信号。
-// 不新写发信号的入口，也不放宽 SandboxPolicy。接法同 packages/plugins/exec 的真沙箱测试：
-// startCommand，boundary 为 workspace_auto + enforce。
+// Half of the sandbox: send the same two signals in the default sandbox with a command tool that is ready to produce.
+// No new signal portals, no more light.SandboxPolicy Same as in...packages/plugins/exec The real sandbox test:
+// startCommand, boundary Yes workspace_auto + enforce.
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
@@ -41,7 +41,7 @@ function closeServers(servers: readonly net.Server[]): Promise<void> {
   });
 }
 
-/** 起一套默认档命令沙箱，返回发给指定进程号的 InsideSender。用完 close()。目录都在 out/tmp/。 */
+/** Start a default file box and return to the given process number InsideSender I'm out.close () The catalogue is here.out/tmp/. */
 export async function openInsideSender(root: string): Promise<InsideRun> {
   const workspace = tempDir('st113-ws');
   const temp = tempDir('st113-tmp');

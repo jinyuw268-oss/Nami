@@ -24,7 +24,7 @@ const DOMAIN_TABLE = [
 
 function repoWith(index: string, doc = DOMAIN_TABLE): string {
   const root = makeTempDir('catalog');
-  writeFiles(root, { 'docs/02-开发文档/01-执行记录与事件.md': doc, 'packages/protocol/src/index.ts': index });
+  writeFiles(root, { 'docs/02-dev-docs/01-execution-log-and-events.md': doc, 'packages/protocol/src/index.ts': index });
   return root;
 }
 
@@ -40,13 +40,13 @@ test('[CR-11] 被查的目录导入就抛错、没有转出 CORE_EVENT_SPECS，�
 test('[CR-11] 01 里找不到领域表要报：没有它就认不出哪些是核心领域', async () => {
   const noDomains = '| 类型 | 什么时候产生 | 产生者 | 关键数据 |\n| --- | --- | --- | --- |\n';
   const report = await runCheck(check, repoWith('export const CORE_EVENT_SPECS = [];\n', noDomains), { kind: 'all' });
-  assert.deepEqual(report.findings.map((f) => `${f.file}:${f.line}`), ['docs/02-开发文档/01-执行记录与事件.md:1']);
+  assert.deepEqual(report.findings.map((f) => `${f.file}:${f.line}`), ['docs/02-dev-docs/01-execution-log-and-events.md:1']);
 });
 
 test('[CR-11] 只查改动的文件时：改了文档或目录代码，问题照报（问题牵涉两边）；只改别处不报', async () => {
   const root = repoWith('export const CORE_EVENT_SPECS = [];\n');
   writeFiles(root, { 'tools/other.ts': 'export const x = 1;\n' });
-  const byDoc = await runCheck(check, root, { kind: 'files', files: ['docs/02-开发文档/01-执行记录与事件.md'] });
+  const byDoc = await runCheck(check, root, { kind: 'files', files: ['docs/02-dev-docs/01-execution-log-and-events.md'] });
   assert.deepEqual(byDoc.findings.map((f) => f.message), ['文档里有 demo.started，事件目录里没有']);
   const byCode = await runCheck(check, root, { kind: 'files', files: ['packages/protocol/src/index.ts'] });
   assert.equal(byCode.findings.length, 1);
@@ -73,10 +73,10 @@ test('[CR-11] 01 的“中文名”一列与 EVENT_TYPE_LABELS 逐个对：一�
   const same = await runCheck(check, repoWith(namedIndex("{ 'demo.started': '开始了', 'demo.stopped': '停下了' }"), NAMED_DOC), { kind: 'all' });
   assert.deepEqual(same.findings.map((f) => f.message), []);
   const differ = await runCheck(check, repoWith(namedIndex("{ 'demo.started': '开始了', 'demo.stopped': '停了' }"), NAMED_DOC), { kind: 'all' });
-  assert.deepEqual(differ.findings.map((f) => `${f.file}:${f.line}`), ['docs/02-开发文档/01-执行记录与事件.md:7']);
+  assert.deepEqual(differ.findings.map((f) => `${f.file}:${f.line}`), ['docs/02-dev-docs/01-execution-log-and-events.md:7']);
   assert.match(differ.findings[0]?.message ?? '', /demo\.stopped.*停下了.*停了/);
   const fewer = await runCheck(check, repoWith(namedIndex("{ 'demo.started': '开始了', 'demo.stopped': '停下了' }"), NAMED_DOC.replace('开始了 / 停下了', '开始了')), { kind: 'all' });
-  assert.deepEqual(fewer.findings.map((f) => `${f.file}:${f.line}`), ['docs/02-开发文档/01-执行记录与事件.md:7']);
+  assert.deepEqual(fewer.findings.map((f) => `${f.file}:${f.line}`), ['docs/02-dev-docs/01-execution-log-and-events.md:7']);
   assert.match(fewer.findings[0]?.message ?? '', /1 个名字.*2 种类型/);
   const missing = await runCheck(check, repoWith(namedIndex(undefined), NAMED_DOC), { kind: 'all' });
   assert.deepEqual(missing.findings.map((f) => `${f.file}:${f.line} ${f.message}`), ['packages/protocol/src/index.ts:1 packages/protocol 没有转出 EVENT_TYPE_LABELS（01 第 3 节有“中文名”一列）']);
@@ -91,7 +91,7 @@ const RULE_DOC = [
 
 function withRuleTable(labels: string): string {
   const root = repoWith(`export const CORE_EVENT_SPECS = [];\nexport const RULE_CODE_LABELS = ${labels};\n`, DOMAIN_TABLE.split('\n').slice(0, 4).join('\n'));
-  writeFiles(root, { 'docs/02-开发文档/05-审批与权限.md': RULE_DOC });
+  writeFiles(root, { 'docs/02-dev-docs/05-审批与权限.md': RULE_DOC });
   return root;
 }
 
@@ -99,13 +99,13 @@ test('[CR-11] 05 第 3.3 节的三张名称表与 protocol 的三张表逐个对
   const at = async (labels: string): Promise<string[]> => (await runCheck(check, withRuleTable(labels), { kind: 'all' })).findings.map((f) => `${f.file}:${f.line} ${f.message}`);
   assert.deepEqual(await at("{ 'C-44': 'C-44：未授权的软件', 'allow.grant': '已有授权', budget: '预算到上限' }"), []);
   const differ = await at("{ 'C-44': 'C-44：未授权的软件', 'allow.grant': '你授权过', budget: '预算到上限' }");
-  assert.deepEqual(differ.map((f) => f.split(' ')[0]), ['docs/02-开发文档/05-审批与权限.md:3']);
+  assert.deepEqual(differ.map((f) => f.split(' ')[0]), ['docs/02-dev-docs/05-审批与权限.md:3']);
   assert.match(differ[0] ?? '', /allow\.grant.*已有授权.*你授权过/);
   const extra = await at("{ 'C-44': 'C-44：未授权的软件', 'allow.grant': '已有授权', budget: '预算到上限', 'C-99': '新的' }");
-  assert.deepEqual(extra.map((f) => f.split(' ')[0]), ['docs/02-开发文档/05-审批与权限.md:1']);
+  assert.deepEqual(extra.map((f) => f.split(' ')[0]), ['docs/02-dev-docs/05-审批与权限.md:1']);
   assert.match(extra[0] ?? '', /C-99/);
   const fewer = await at("{ 'C-44': 'C-44：未授权的软件', budget: '预算到上限' }");
-  assert.deepEqual(fewer.map((f) => f.split(' ')[0]), ['docs/02-开发文档/05-审批与权限.md:3']);
+  assert.deepEqual(fewer.map((f) => f.split(' ')[0]), ['docs/02-dev-docs/05-审批与权限.md:3']);
   const unexported = (await runCheck(check, repoWith('export const CORE_EVENT_SPECS = [];\n', DOMAIN_TABLE.split('\n').slice(0, 4).join('\n')), { kind: 'all' })).findings;
   assert.deepEqual(unexported.map((f) => f.message), []);
 });

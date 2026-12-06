@@ -1,8 +1,8 @@
-// 过滤代理 EgressProxy（06 第 4.3 节）：沙箱里的命令联网的唯一出口。只在本机回环地址上监听，只认 HTTP CONNECT 和绝对地址形式的明文 HTTP，
-// 不支持 SOCKS，不解密 HTTPS，只看主机名和端口。一个连接进来：
-//   1. 问注入的 identify：这条连接是哪次运行的（怎么认由装配处定；认不出一律拒绝）；
-//   2. 交给 Admitter（admission.ts）：解析、问 05 的 decideSite、放行 / 拒绝 / 挂起；
-//   3. 放行：只连判过的那个地址，CONNECT 接成隧道，HTTP 请求转出去、回应转回来；拒绝：回对应的状态码。
+// Filtering Proxy EgressProxy (06 Section 4.3): The only exit from the sandbox is the order to be connected.HTTP CONNECT and the express form of absolute address HTTP,
+// Not supported SOCKS No decryption HTTPS, only the host name and port. One connection in:
+//   1. Ask for injections identify: when the connection was running (how to be defined by assembly; no one can be recognized as rejecting);
+//   2. Handing over Admitter (admission.ts: Parsing, asking 05 decideSite, release / reject / hang up;
+//   Release: only the address that was awarded, CONNECT The tunnel is in the air.HTTP Request to turn out, respond back; deny: back to the corresponding status code.
 import http from 'node:http';
 import net from 'node:net';
 import type { Duplex } from 'node:stream';
@@ -50,7 +50,7 @@ export class EgressProxy {
     this.#admitter = new Admitter({ deps, denials, holds: this.#holds });
   }
 
-  /** 在回环地址上再开一个监听端口，端口由系统分配，返回端口号。只监听 127.0.0.1，不监听局域网。 */
+  /** Open another listening port at the loop address, which is assigned by the system and returns the port number. Only listens 127.0.0.1 do not listen to the local area network.*/
   async listen(): Promise<number> {
     if (this.#closed) throw new Error('过滤代理已经关闭，不能再开监听端口');
     const sockets = new Set<net.Socket>();
@@ -78,13 +78,13 @@ export class EgressProxy {
     });
     const address = server.address();
     if (address === null || typeof address === 'string') throw new Error('过滤代理拿不到监听的端口');
-    // 开始监听以后接受连接出错（比如文件描述符用完）也会触发 error：没人听的话进程会崩，这里记日志，这个端口照旧在听。
+    // Errors in accepting connections when listening can also trigger (e.g., the file description is exhausted)error: No one listens to the process that's going to crash. Here's the log. This port is listening.
     server.on('error', (error) => { this.#log.error('过滤代理的监听端口出错', { port: address.port, code: codeOf(error) }); });
     this.#listeners.set(address.port, { server, sockets });
     return address.port;
   }
 
-  /** 关掉一个监听端口：不再接新连接，已连进来的断开（挂起的随之记为 abandoned）。 */
+  /** Turn off a listening port: no new connections, no cut-in already in (with hung-up marked)abandoned). */
   async closeListener(port: number): Promise<void> {
     const listener = this.#listeners.get(port);
     if (listener === undefined) return;
@@ -99,7 +99,7 @@ export class EgressProxy {
     return [...this.#listeners.keys()];
   }
 
-  /** 正在监听的地址和端口，取自真实的监听连接（只会是 127.0.0.1）。 */
+  /** The address and port that is listening to is taken from the real listening connection (only 127.0.0.1).*/
   listening(): { host: string; port: number }[] {
     return [...this.#listeners.values()].flatMap(({ server }) => {
       const address = server.address();
@@ -107,12 +107,12 @@ export class EgressProxy {
     });
   }
 
-  /** 现在挂着的联网记录（诊断用）。 */
+  /** The network logs are hanging.*/
   held(): HeldInfo[] {
     return this.#holds.list();
   }
 
-  /** 关闭：挂起的记为 abandoned 并通知 05，所有监听端口关掉，等后台的事做完。 */
+  /** Close: Hanging as abandoned And notify 05, all wired ports are closed, and when the backstage is finished.*/
   async close(): Promise<void> {
     this.#closed = true;
     await this.#holds.abandonAll();
@@ -120,7 +120,7 @@ export class EgressProxy {
     await Promise.allSettled([...this.#background]);
   }
 
-  /** 后台任务：自己兜住所有错误，不让异常变成没人处理的拒绝；关闭时等它们做完。 */
+  /** Backstage mission: to take all the mistakes and not turn them into unprocessed rejections; to wait until they're closed.*/
   #spawn(task: Promise<void>): void {
     const tracked: Promise<void> = task
       .catch((error: unknown) => { this.#log.error('过滤代理的后台处理出错', { reason: describeError(error) }); })
@@ -137,7 +137,7 @@ export class EgressProxy {
     const gone = new AbortController();
     let tunnelled = false;
     client.once('close', () => { gone.abort(); });
-    // 接隧道之前客户端就半关闭了（先走一步）：http 服务器的连接允许半开，不会自己关，这里按走了处理；接上隧道以后半关闭是正常的对接，交给 pipeTunnel。
+    // The client was half closed before the tunnel was taken.http The server is allowed to be half-open, not to turn it off, and it's pressed to go; the half-off after the tunnel is normal.pipeTunnel.
     client.on('end', () => {
       if (tunnelled) return;
       gone.abort();
@@ -162,7 +162,7 @@ export class EgressProxy {
       }
       tunnelled = true;
       client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
-      // 客户端不等 200 就发出的头几个字节（head）是给上游的，不能丢。
+      // The client doesn't have a single 200 bytes.head It's for the upstream, not for the drop.
       if (head.length > 0) dialed.socket.write(head);
       pipeTunnel(client, dialed.socket);
     } catch (error) {
@@ -199,7 +199,7 @@ export class EgressProxy {
     }
   }
 
-  /** 这条连接是哪次运行的：问注入的函数；只认来自回环的连接，认不出的不放行。 */
+  /** Which connection is running: ask for the injection function; only the connection from the loop is recognized, and not allowed.*/
   #ownerOf(socket: net.Socket): ProxyOwner | undefined {
     const remote = canonicalAddress(socket.remoteAddress ?? '');
     const origin: ConnectionOrigin = { localPort: socket.localPort ?? 0, remoteAddress: socket.remoteAddress ?? '', remotePort: socket.remotePort ?? 0 };

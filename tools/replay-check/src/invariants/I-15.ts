@@ -1,7 +1,7 @@
-// I-15 权限不超过上级（01 第 10 节；05 第 7.2 节；11 第 6.2 节）：
-// 对每个「子 Agent × 根任务」用 effectiveCeiling 重算；生效上限须是负责人子集。
-// 存盘 permissionCeiling 可高于负责人（照样保存）；有压回时 policy.ceiling_applied 须存在且与重算一致（只作记录 ≠ 缺了不查）。
-// 部分导出：看不到 agent.created / 根任务创建的不查。
+// I-15 The powers do not exceed those of superiors (01 § 10; 05 § 7.2; 11 § 6.2):
+// For each "s"Agent x Root Job effectiveCeiling Recalculation; entry into force limit shall be the sub-set of the person in charge.
+// Save Disk permissionCeiling More than responsible (sustained); when pressure is returned policy.ceiling_applied It must exist and be recalculated.
+// Partial Export: Not visible agent.created/ Root Job Creation Not Checked.
 import { clippedFields, effectiveCeiling } from '@product/policy';
 import { createWorldProjection, sameValue, type WorldState } from '@product/projection';
 import {

@@ -1,4 +1,4 @@
-// 世界状态（01 第 7.2 节）：已有推算规则的领域字段。领域到了一个加一个，字段名照 01 第 7.2 节 WorldState。
+// State of the World (01 Section 7.2): Fields where rules are extrapolated... field has been added to one field, field name follows 01 Section 7.2 WorldState.
 import { coreEventCatalog, type ApprovalMode, type EventEnvelope, type ModelRef } from '@product/protocol';
 import { createProjection, type Projection } from './projection.js';
 import type { Tracked } from './tracked.js';
@@ -31,7 +31,7 @@ export interface WorldState {
   defaultModel: Tracked<ModelRef | null>;
 }
 
-/** 认识的是核心目录里的类型，升到当前版本；ext.* 和目录里没有的跳过计数（01 第 7.5 节第 4、5 条）。 */
+/** The type of core directory is known, and it is up to the current version; ext.* and skip count not found in the directory (01 Section 7.5 Article 4, 5).*/
 export function recognizeCore(event: EventEnvelope): EventEnvelope | undefined {
   return coreEventCatalog.upcast(event);
 }

@@ -1,5 +1,5 @@
-// 外壳的组装：监护 + 窗口 + 对话框，把本机服务的状态和管道消息接到它们该去的地方。
-// 这个文件只连线，不碰 Electron、不碰进程；真实的窗口、对话框、进程由入口文件装配（deps 里的各个接缝）。
+// The housing assembly: Guardian + Window + dialogue box to get the service status and pipe message to where they should go.
+// This file is only connected. It's not touched.Electron, without touching the process; real windows, dialogue boxes, the process is assembled by the entry file (deps The seams in the room.
 import type { PipeStopReason } from '@product/protocol';
 import type { Clock, LaunchSpec, SecureRandom, ServiceLauncher, ShellLog, Timers } from './deps.js';
 import type { Dialogs } from './dialogs.js';
@@ -20,7 +20,7 @@ export interface ShellDeps {
   dialogs: Dialogs;
   opener: ExternalOpener;
   productName: string;
-  /** 真正退出应用；本机服务已经停掉之后才调。 */
+  /** Really quit the application; this service is stopped before it is transferred.*/
   quitApp(): void;
   policy?: RestartPolicy;
 }
@@ -62,7 +62,7 @@ export class Shell {
     this.#supervisor.start();
   }
 
-  /** 点程序坞图标：有窗口提到前面，没有就新开一个；本机服务没在跑什么也不做。 */
+  /** PointBook Icon:There's a window to get to the front.,No, no, no, no. Just one.;This service is not running and doing nothing.. */
   activate(): void {
     this.#windows.activate();
   }
@@ -71,7 +71,7 @@ export class Shell {
     this.#windows.newWindow();
   }
 
-  /** 退出：先让本机服务按 stop 收尾（带宽限），进程没了才退出应用。重复调用是同一个结果。 */
+  /** Exit: First let the service press stop End (bandwidth) and process exits before application is gone. Repeat calls are the same result.*/
   quit(reason: Extract<PipeStopReason, 'user' | 'signal'> = 'user'): Promise<void> {
     this.#quitting ??= this.#quit(reason);
     return this.#quitting;
@@ -86,7 +86,7 @@ export class Shell {
 
   #onState(state: ShellState): void {
     if (state.kind !== 'running') {
-      // 本机服务没了、在重启或刚起：旧服务发来的确认、选文件夹都作废，窗口不再用旧服务铸码
+      // The service is gone, it is restarted or just started: the old service sent confirmation, the selected folders are cancelled, the window no longer uses the old service casting
       this.#confirms.abortAll();
       this.#folders.abortAll();
       this.#windows.detach();
@@ -98,7 +98,7 @@ export class Shell {
   #prompt(message: string): void {
     if (this.#prompting || this.#quitting !== undefined) return;
     this.#prompting = true;
-    // 不等这个 Promise：结果和出错都在下面两个回调里处理，不会有没人接的错误。
+    // Wait for this.Promise: The results and the errors are handled in two reverses, and there are no errors left unaccepted.
     void this.#deps.dialogs
       .alert({ title: '本机服务已停止', message, buttons: ['重新启动', '退出'], defaultIndex: 0 })
       .then(

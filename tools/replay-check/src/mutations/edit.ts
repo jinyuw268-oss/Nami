@@ -1,11 +1,11 @@
-// I-05、I-07 至 I-11 的变异共用：在好记录里按条件找一条改掉，从那条起重算哈希；找不到就是好记录里缺这种事件，抛错。
+// I-05, I-07 to I-11 The change is shared: replace it with a good record, and recalculate it from that one; and if you don't find a good record, you'll miss it.
 import type { EventEnvelope, JsonValue, Seq } from '@product/protocol';
 import { isPlainObject } from '@product/protocol';
 import { reseal } from '../../mutate.js';
 
 export type Match = (event: EventEnvelope) => boolean;
 
-/** 类型是 type、数据里 key 等于 value 的那种事件。 */
+/** Type type In the data.key Equal value That kind of thing.*/
 export function where(type: string, key?: string, value?: JsonValue): Match {
   return (event) => event.type === type && (key === undefined || (isPlainObject(event.data) && event.data[key] === value));
 }
@@ -27,7 +27,7 @@ export function seqOf(events: readonly EventEnvelope[], match: Match, what: stri
   return events[indexOf(events, match, what, nth)]?.seq ?? 0;
 }
 
-/** 改第 nth 条匹配的事件；data 里值为 undefined 的键删掉。 */
+/** Change the last one.nth (a) a match of events; data The median value is undefined The key is deleted.*/
 export function edit(
   good: readonly EventEnvelope[], match: Match, what: string,
   change: (event: EventEnvelope) => Partial<EventEnvelope> & { data?: Record<string, JsonValue | undefined> }, nth = 0,
@@ -47,7 +47,7 @@ export function edit(
   return { events: reseal(events, i), edited: event.seq };
 }
 
-/** 事件数据当对象取；不是对象就是空对象。 */
+/** Event data is taken by object; it is either object or empty object.*/
 export function dataOf(event: EventEnvelope): Record<string, JsonValue> {
   return isPlainObject(event.data) ? (event.data as Record<string, JsonValue>) : {};
 }

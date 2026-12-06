@@ -1,4 +1,4 @@
-// I-10 的坏记录：默认档下先问的那条直接放行、也没带批准或授权；默认档下放行的那条换成对外发送。
+// I-10 Bad record: the one under the default slot that was released directly without approval or authorization; the one under the default slot that was decentralized was replaced by a dispatch.
 import type { Mutation } from '../../mutate.js';
 import { dataOf, edit, type Match } from './edit.js';
 

@@ -16,7 +16,7 @@ import { assignment, ids, task, tracked, world } from './support/chatFixtures.js
 import { createFakeEnv } from './support/fakeEnv.js';
 import { cmdId, flush, messageId, taskId } from './support/storeHarness.js';
 
-// 07 第 6.1、6.2 节：子任务按依赖深度分列；卡片写派出、回给、改派自，记录不一致用 taskClaims 的句子。
+// Section 6.1, 6.2: Sub-tasks by depth of dependency; cards sent back, returned, reassigned, inconsistent records taskClaims The sentence.
 
 const OTHER = `agt_${'2'.padStart(26, '0')}` as AgentId;
 const UP = `tsk_${'4'.padStart(26, '0')}` as TaskId;

@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ABORT_REASON_TEXT, abortedText, awaitingApprovalLine, leftoversText, reapedText, SANDBOX_NONE_TAG, toolFailureText, trustLevelText, waitedText } from '../src/text/waiting.js';
 
-// 07（c634dac、dfb0e01）：审批没有期限，卡片上写“已等 {elapsed}”，从 approval.requested 的时间算；作废的写“已作废：{原因}”
-// 同一个 Agent 有几条在等，写最早的那条，后接“等 {k} 项”；信任等级叫“第三方”“受信第三方”；残留进程两行小字。
+// 07(c634dac, dfb0e01: There is no deadline for approval, and the card says "waited" {elapsed"from approval.requested Time count; screeching "Cancelled: {cause}
+// Same.Agent There are a few waiting, the first one, the "poster."k} Item; trust level is called "third party" "trusted third party"; two lines of the remaining process.
 
 test('[E-01] 已等：从请求的时间算到本帧的服务器时间，整秒向下取，不倒退', () => {
   assert.equal(waitedText(1_000_000, 1_008_900), '已等 8 秒');

@@ -1,4 +1,4 @@
-// 不应报的写法：TypeScript 自带的 JSON 解析、正则的 exec、单个 as、逻辑非、数组参数的子进程、注释和字符串里提到的指令
+// The following shall not be reported: TypeScript I brought it with me.JSON Parsing, regular.exec Single as, logic is not, subprocesses of array parameters, notes and commands mentioned in strings
 import { execFile, spawn } from 'node:child_process';
 import ts from 'typescript';
 
@@ -23,9 +23,9 @@ export function runGit(dir: string, command: string): void {
   spawn(command, ['--version'], { shell: false });
 }
 
-// 注释里提到 @ts-ignore 或 as unknown as 只是在讲规则，不是指令
+// @Note ts-ignore or as unknown as Just talking about rules, not instructions.
 export const note = '// @ts-ignore 写在字符串里不是指令';
 export const template = `// @ts-expect-error ${n}`;
-/* 块注释中间出现 @ts-nocheck 这个词也不算 */
+/* Shows a block comment in the middle @ts-nocheck That's not a word either.*/
 export const anything = ['any', 'unknown'];
 export const many = anything.length;

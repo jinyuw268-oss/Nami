@@ -1,4 +1,4 @@
-// ST-1.12 外壳测试页补上的两项：看过模型文字里的外部图片、看过带脚本的 HTML 之后，缺口只剩摄像头。
+// ST-1.12 Two pages of the shell test: an external picture of the model text, a script.HTML After that, the gap was left with the camera.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pageGaps } from '../../shell-check/page-content.js';

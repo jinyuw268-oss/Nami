@@ -1,4 +1,4 @@
-// CR-10（10 SR-30）：本机服务的标准输入输出只有 owner-channel 能碰；kernel 只许 readPluginSecret，不许 use。
+// CR-10 (10 SR-30: Only standard input output for this service owner-channel- Yeah, I can touch it.kernel Only readPluginSecret No, no, no, no.use.
 import { stderr } from 'node:process'; // expect: CR-10
 import type { SecretStore } from '@product/contracts';
 

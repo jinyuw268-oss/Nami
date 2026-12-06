@@ -1,4 +1,4 @@
-// I-25 的坏记录：改结果回传里证据的一项（11 第 6.2 节）。好记录里回传依次是拟方案、p1、被停下的 p2、p3 的委派。
+// I-25 The results of the transfer are a piece of evidence (Section 6.2). The good record is in turn a plan.p1 They stopped.p2, p3- The assignment.
 import type { EventEnvelope, JsonValue } from '@product/protocol';
 import { isPlainObject } from '@product/protocol';
 import type { Mutation } from '../../mutate.js';

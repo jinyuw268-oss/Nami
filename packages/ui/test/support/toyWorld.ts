@@ -1,5 +1,5 @@
-// 玩具推算模型：只数收到了几条事件。真的 WorldState 在 B 线的 projection 里（P1-09 第二步），合并后换上；
-// 状态容器对 WorldModel<S> 泛型，所以这里的玩具足够测它的流程。
+// Toys extrapolation model: Only a few incidents were received. Really.WorldState Yes.B Line projection Lee P1-09 (a) The second step, which is replaced by the combined;
+// Status container pair WorldModel<S So the toys here are enough to measure its process.
 import { createProjection, type Projected, type Projector } from '@product/projection';
 import { eventEnvelope, integer, object, parseJson, string, type Checked, type EventEnvelope, type Seq } from '@product/protocol';
 import type { WorldModel } from '../../src/store/world.js';
@@ -19,13 +19,13 @@ export const toyModel: WorldModel<ToyState> = {
   decode(snapshot): Checked<Projected<ToyState>> { return toyStateSchema.check(snapshot.state); },
 };
 
-/** 快照里的 state：已经推到第 seq 条，数过 events 条。 */
+/** It's in the photo.state: It's pushed to the beginning seq- The strip. - Count it.events Article. 12*/
 export function toyStateAt(seq: Seq, events: number = seq): Projected<ToyState> {
   return { events, headSeq: seq, projectionVersion: toyProjection.projectionVersion, unknownEventCount: 0 };
 }
 
-/** 玩具模型只看 seq；信封的其余字段是合法的样子（类型是自定的 toy.counted，数据是 unknown）。
- *  像线上的事件一样从 JSON 文本经 protocol 的校验得到：造信封只有执行记录能做（CR-10），界面一侧只有“收到、校验”。 */
+/** Toy models are all you see.seq;the remaining fields of the envelope are legitimate (types are self-determined)toy.counted The data is...unknown).
+ * From the same thing as the events on the line JSON Text protocol The letter is only available for execution (in the case of the case of the case).CR-10 Only "receive, verify" on the side of the interface.*/
 export function toyEvent(seq: Seq): EventEnvelope {
   const id = `evt_${String(seq).padStart(26, '0')}`;
   const text = `{"seq":${seq},"id":"${id}","ts":${1_000_000 + seq},"type":"toy.counted","v":1,"provenance":"observed",`

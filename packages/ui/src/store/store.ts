@@ -1,8 +1,8 @@
-// 状态容器（07 第 2.3、3.1–3.3、3.5 节）。界面只有两类状态：推算结果（只来自 client 的快照、推送和命令返回）和界面本地状态。
-// - 世界（`world`）由注入的 WorldModel 推算：B 线的 WorldState 合并之前泛型，测试用玩具模型（计划第 1 节）。
-// - 通知一帧只发一次：事件随到随推算，但快照对象和订阅者的通知都等画面时钟的下一帧（3.2）；空闲时不排任何帧。
-// - 命令不做乐观更新（D-03）：发出后只在 pending 里登记，画面的变化来自之后的那条事件；推送追上返回的 seq 才撤。
-// - 服务器时间由 hello、heartbeat 校（3.5），断开时停住；本模块不读任何时钟，时间只经画面时钟和服务器时钟（CR-08）。
+// State packagings (07 Section 2.3, 3.1-3.3, 3.5). The interface has only two types of state: extrapolation results (from only)client..shows, pushes and commands back) and interface local status.
+// - The world.`world`♪ From the injection ♪WorldModel Insulation: B Line WorldState Pre-merger pan, test toy model (Section 1 of the Plan).
+// - Notifications are sent only once: events are calculated as they are, but the snapshot objects and the subscriber ' s notice are waiting for the next frame of the video clock (3.2); no frame is drawn while free.
+// - Orders are not up to date.D-03: Only after dispatch pending The scenes are from the subsequent incident; the person who was sent back to the chase seq Just pull out.
+// - Server time by hello, heartbeat (3.5) Stop when disconnected; this module does not read any clocks, only by video clocks and server clocks (or a video clock)CR-08).
 import { ApiError, unauthenticatedReason } from '@product/client';
 import type { ApiClient, BootstrapStream, ConnectionState } from '@product/client';
 import type { Projected } from '@product/projection';
@@ -27,7 +27,7 @@ export type { WorldModel };
 
 export type HelloFrame = Extract<StreamFrame, { kind: 'hello' }>;
 
-/** 推算出错或界面版本与本机服务不一致：页面显示静态说明，不拿错的状态当真（计划第 2 节第 1、6 条）。 */
+/** Error extrapolation or interface version inconsistent with the machine service: the page displays static statements, correct without error (section 2, article 1, 6 of the plan).*/
 export type StoreFault =
   | { kind: 'projection_mismatch'; expected: string; actual: string }
   | { kind: 'bad_snapshot'; issues: readonly SchemaIssue[] }
@@ -36,74 +36,74 @@ export type StoreFault =
 export interface StoreSnapshot<S> {
   readonly world: Readonly<Projected<S>>;
   readonly headSeq: Seq;
-  /** 第一份快照已经用上了。 */
+  /** The first snapshot is already in use.*/
   readonly ready: boolean;
   readonly hello: HelloFrame | null;
   readonly connection: ConnectionState;
   readonly serverOffsetMs: number;
-  /** 每个临时频道只留最新一帧，键是 `browser_view:<会话标识>`。 */
+  /** Only the latest frame for each temporary channel is left with the key `browser_view:'.*/
   readonly live: Readonly<Partial<Record<string, LiveFrame>>>;
   readonly local: LocalUiState;
-  /** 模型列表（models.list）：显示名等；连上后取一次，取不到就是空的，界面退回写模型标识。不是推算结果，不进回放。 */
+  /** Model List (Present)models.list: display name, etc.; take it back, or it's empty, and the interface returns the model identification. It's not extrapolation, not replay.*/
   readonly models: readonly ModelSummary[];
   readonly mode: { readonly kind: 'live'; readonly speed: number } | { readonly kind: 'replay'; readonly rootTaskId: TaskId };
-  /** 本帧的服务器时间：一帧里所有视图用同一个 now（3.2）。 */
+  /** Server time for this frame: all views in a frame are the same now (3.2). */
   readonly now: EpochMs;
   readonly fault: StoreFault | null;
-  /** 方案卡片开着时的权限预览和修订差异。不在推算状态里。 */
+  /** The program card is open with a preview of the privileges and revisions.*/
   readonly planCard: PlanCardSlot;
 }
 
 export type CommandOutcome = { ok: true; result: CommandResult } | { ok: false; error: ApiError };
 
 export interface UiStore<S> {
-  /** 不可变；任何变化都换一个新对象，换新对象只发生在画面时钟的一帧里。 */
+  /** It's not gonna change; anything changes is gonna change a new object, and it's gonna happen in the frame of the video clock.*/
   getSnapshot(): StoreSnapshot<S>;
   subscribe(fn: () => void): () => void;
   local(change: (state: LocalUiState) => LocalUiState): void;
   send<N extends CommandName>(name: N, params: CommandMap[N]['params'], control: string): Promise<CommandOutcome>;
-  /** 依据面板取事件（events.list?seqs=，至多 200 条一次，取回的永久缓存）；按序号从小到大，记录里没有的跳过。失败抛 ApiError。 */
+  /** Select the event from the panel (%1)events.list?seqs= up to 200 per trip, permanent cache recovered; skipping in the record, by serial number from small to large. Failed to throw ApiError. */
   events(seqs: readonly Seq[]): Promise<EventEnvelope[]>;
-  /** 重新取模型列表（设置里保存服务商、密钥、默认模型之后用）；预期失败（接口错误）留着旧的，不抛。 */
+  /** Retake list of models (store service providers in settings, key, default model after); expected failure (interface error) keeps old, undiscarded.*/
   refreshModels(): Promise<void>;
-  /** 设置里“模型”一页：预置服务商和现成的配置模板（catalog.providers）。失败抛 ApiError。 */
+  /** Set the "model" page: Pre-set service provider and ready-made configuration template (Performance)catalog.providers..failures ApiError. */
   catalogProviders(): Promise<QueryMap['catalog.providers']['result']>;
-  /** 某个序号以后写下的连接测试报告：provider.connection_tested 不进推算状态，按类型从 events.list 取，有下一页就接着取（07 第 3.4 节）。失败抛 ApiError。 */
+  /** A connection test report later written by a serial number: provider.connection_tested No extrapolation status, by type from events.list Take, and take the next page.ApiError. */
   connectionTests(afterSeq: Seq): Promise<ConnectionTestReport[]>;
-  /** 新任务的标识：客户端生成（08 第 6.4 节）。 */
+  /** Identification of new tasks: Client generation (Section 6.4 of 08).*/
   newTaskId(): TaskId;
-  /** 回答提问的消息标识：同样客户端生成，入口注入。 */
+  /** Question question mark: Same client generation, entry.*/
   newMessageId(): MessageId;
-  /** “选择…”：弹外壳的文件夹选择框（07 第 5.4 节）；预期失败翻成文字交回，不抛。 */
+  /** "Selection...": folder selection box for shell casings (07 Section 5.4); expected failure turned back to text, not to throw.*/
   pickFolder(purpose: string): Promise<PickFolderOutcome>;
-  /** 上传一个附件，交回引用（08 第 6.8 节）。失败抛 ApiError。 */
+  /** Uploading an attachment, returning the quote (Section 6.8 of 08). Failed throw ApiError. */
   uploadAttachment(bytes: Uint8Array, name: string): Promise<UserAttachmentInput>;
-  /** 对话里的缩略图：GET blob.get，只要字节（07 第 5.6 节）。 */
+  /** Thumbnails in the dialogue: GET blob.get, as long as bytes (07 Section 5.6).*/
   fetchBlob(hash: string): Promise<Uint8Array>;
   /**
- * 打开或关掉方案卡片的现取（07 第 5.3 节）。
- * 打开时取 plan.preview 和方案事件；卡片开着时，档位、授权、上限或方案新版由推送触发再取。
- * null 是关掉。409 等新的一版，不拿旧修订号再问。
+ * Open or turn off the program card currently available (Section 5.3 of 07).
+ * When opening, take plan.preview and programme events; cards are open, slots, authorizations, caps or new versions of the programme are triggered and retrieved.
+ * null Turn off the 409, wait for the new edition, and ask for the old revision.
 */
   watchPlan(target: { planId: PlanId; revision: number } | null): void;
-  /** 这个任务上该 Agent 的 tool.call_finished 改过的文件，按路径合并（04b 第 10.2 节）。 */
+  /** This is a mission.Agent It's...tool.call_finished modified files, merged by path (04b Section 10.2.*/
   taskFiles(agentId: AgentId, taskId: TaskId): Promise<ChangedFile[]>;
-  /** 一份方案的提出、修订、确认（07 第 6.1 节的角标）。方案事件不带根任务关联，按关联号取。 */
+  /** One proposal, revision, confirmation (Section 6.1 corner mark of 07). Program events are not linked to the mandate and are taken by the relevant number.*/
   planHistory(planId: PlanId): Promise<EventEnvelope[]>;
-  /** 当前根任务的历史（07 第 3.1 节第 4 条）：两种输出片段以外的事件，分页取完。 */
+  /** History of the current root mission (07 Section 3.1 Article 4): Events other than two output segments, taken out by page.*/
   rootEvents(rootTaskId: TaskId): Promise<EventEnvelope[]>;
-  /** blob.get 的字节；不是文本就没有正文。404 等预期失败也没有。 */
+  /** blob.get bytes;There is no text..404 And when the expectations fail,. */
   readBlob(hash: string): Promise<string | undefined>;
-  /** 取快照、开推送流。重复调用不重复取。 */
+  /** Get a snapshot, push the stream. Repeat, call no more.*/
   start(): void;
-  /** 回到前台：正在退避就立刻重试，已连上就交给流检查（08 第 8.4 节第 4 条）。 */
+  /** Return to the reception: Try again as soon as you are retreating and be connected to the flow check (Section 8.4, Article 4).*/
   wake(): void;
-  /** 被拒绝（rejected）后用户点“重新连接”：关掉旧流、重新取快照。别的状态下什么也不做；界面自己不重试（07 第 12.1 节）。 */
+  /** Rejected (rejected After user point "reconnection": turn off the old stream and retake the snapshot... and do nothing else; interface does not retry (07 § 12.1).*/
   reconnect(): void;
   stop(): void;
 }
 
-/** 地址片段的出入口：浏览器里是 location.hash 和 hashchange，测试里是内存。 */
+/** Access to address clip: In the browser location.hash and hashchange It's in the memory.*/
 export interface FragmentPort {
   read(): string;
   write(hash: string): void;
@@ -115,20 +115,20 @@ export interface StoreOptions<S> {
   readonly world: WorldModel<S>;
   readonly clock: FrameClock;
   readonly server: ServerClock;
-  /** 幂等键在第一次发送前生成（07 第 3.3 节第 1 条）；随机部分由入口注入。 */
+  /** The thiomers are generated before the first dispatch (07 Section 3.3 Article 1); random parts are injected by the entry.*/
   readonly newCommandId: () => CommandId;
-  /** 任务标识也是客户端生成的（08 第 6.4 节）；和命令标识各取一个，不互相推（两种格式以后可能不同）。 */
+  /** The task identifier is also generated by the client (08 Section 6.4); and the command identifier is taken separately and not pushed from one other (the two formats may later differ).*/
   readonly newTaskId: () => TaskId;
-  /** 消息标识（message.send 的 messageId，08 第 6.4 节）：同样各取各的，入口注入。 */
+  /** Message Identification (Present)message.send It's...messageId,08 I'm sorry 6.4 Section):Same as the rest.,Injection of the entrance.. */
   readonly newMessageId: () => MessageId;
   readonly storage?: KeyValueStorage;
   readonly fragment?: FragmentPort;
 }
 
-/** 推送 5 秒还没追上命令返回的序号，就写“已提交，等推送”（07 第 3.3 节第 3 条）。 */
+/** Send 5 seconds before you can trace the order back, write "Submit, and so on."*/
 export const PUSH_LATE_MS = 5000;
 
-/** 第一次取快照失败后的退避（毫秒），封顶最后一项；不加随机抖动（计划第 2 节第 5 条）。 */
+/** Refraining from first snapshot failure (ms), capping last; without random shaking (Section 2 of the Plan, Article 5).*/
 export const BOOTSTRAP_BACKOFF_MS: readonly number[] = [0, 250, 500, 1000, 2000, 4000, 5000];
 
 export function isPushLate<S>(snapshot: StoreSnapshot<S>, commandId: CommandId): boolean {
@@ -169,7 +169,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
   const cleanups: (() => void)[] = [];
   const streamCleanups: (() => void)[] = [];
 
-  // 起点的本地状态：地址片段优先，其次 localStorage，最后默认值（计划第 2 节第 9 条）。
+  // Local status of starting point: address segment priority, second localStorage, final default value (Section 2 of the Plan, Article 9)
   let local: LocalUiState = { ...defaultLocalState(), ...(storage === undefined ? {} : loadPersisted(storage)) };
   let fragmentExtra: [string, string][] = [];
   if (fragment !== undefined) {
@@ -184,7 +184,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
   });
   let snapshot = build(clock.now());
 
-  // 每一帧：换新快照、通知一次；下一次要画的时刻是最早一个“推送还没追上”的 5 秒边界（没有就不排）。
+  // Every frame: change the snapshot, notify once; the next time you draw, the first five seconds of the "push-up" boundary.
   const frame = (now: EpochMs): FramePlan => {
     snapshot = build(now);
     for (const fn of [...subscribers]) fn();
@@ -258,7 +258,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
     try {
       world = projection.apply(world, event);
     } catch (error) {
-      // 预期失败：推算规则对顺序乱了、I-04 不满足抛的是 Error；进 fault，页面显示静态说明，之后的事件不再应用。
+      // In anticipation of failure: the rule of extrapolation is in a disorderly order.I-04 I'm not satisfied with the fall.Error;in fault, the static statement is displayed on the page and subsequent events are no longer used.
       if (!(error instanceof Error)) throw error;
       fault = { kind: 'projection_error', message: error.message };
       return;
@@ -321,7 +321,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
       sites = value.sites.map((site) => site.host);
       preview = 'ready';
     } catch (error) {
-      // 预期失败：404 不显示，409 等推送带来新的一版。别的接口错误同样不拿旧结果冒充。
+      // Expected failure: 404 does not show, 409 does not show, and the push brings a new version. Other interface errors do not impersonate the old results.
       if (!(error instanceof ApiError)) throw error;
       preview = error.status === 409 && error.code === 'plan.revision_mismatch' ? 'waiting' : 'absent';
     }
@@ -333,7 +333,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
         diffs = diffRevision(facts, revision);
         notes = leadNotes(facts);
       } catch (error) {
-        // 预期失败：事件列表暂时读不了。差异先空着，不把查询失败当成推算故障。
+        // Expected failure: the list of events cannot be read for the time being. The difference is empty, not as a loss of reason.
         if (!(error instanceof ApiError)) throw error;
       }
     }
@@ -346,7 +346,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
     if (watch === null) return;
     if (planCard.preview === 'waiting' && revision === watch.revision) return;
     planGeneration += 1;
-    // 不等：预期失败收成不显示，抛出来的只会是缺陷。
+    // The difference is that the expected failure does not show that the fallout is just a defect.
     void loadPlanCard(watch.planId, revision, planGeneration, what);
   };
 
@@ -376,7 +376,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
         clock.invalidate('event');
         return;
       case 'heartbeat':
-        // 心跳只在时差真的变了时才值得画一帧，免得空闲的界面每个心跳都重画。
+        // Heart beats are worth drawing only when the time lag is real, so that every beat in the free interface is not redrawn.
         if (observeTime(incoming.serverTime)) clock.invalidate('live');
         return;
       case 'live':
@@ -403,7 +403,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
       models = list;
       clock.invalidate('live');
     } catch (error) {
-      // 预期失败：这个会话读不了或服务暂时不可用（ApiError）；显示名取不到界面就写模型标识。
+      // Expected failure: inability to read this session or service is temporarily unavailable (ApiError; displaying a name without an interface and writing a model identifier.
       if (!(error instanceof ApiError)) throw error;
     }
   };
@@ -413,13 +413,13 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
     try {
       result = await client.bootstrap();
     } catch (error) {
-      // 预期失败：取快照被拒或连不上（ApiError）；其余是缺陷，照常抛出。
+      // Expected failure: Cables denied or not connected (%)ApiError- The rest is defective.
       if (!(error instanceof ApiError)) throw error;
       if (stopped) return;
       if (error.status === 401) {
         connection = { kind: 'unauthorized', reason: unauthenticatedReason(error) };
       } else if (error.status === 403 && !error.retryable) {
-        // 不可重试的 403（bad_host 一类）：停住，等用户点“重新连接”（08 第 8.4 节第 5 条）。
+        // Non-renewal 403 bad_host Category I: Stop, wait for the user point "reconnection" (08 Section 8.4, Article 5).
         connection = { kind: 'rejected', status: 403, code: error.code, message: error.message };
       } else {
         attempt += 1;
@@ -428,7 +428,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
         const delay = BOOTSTRAP_BACKOFF_MS[Math.min(attempt - 1, BOOTSTRAP_BACKOFF_MS.length - 1)] ?? 0;
         retryHandle = clientClock.setTimeout(() => {
           retryHandle = undefined;
-          // void：connect 自己处理预期失败，抛出来的只会是缺陷，让它成为未处理的拒绝。
+          // void: connect Dealing with the expected failure, throwing it out is just a flaw, making it an unprocessed rejection.
           void connect();
         }, delay);
       }
@@ -446,7 +446,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
     streamCleanups.push(stream.onFrame(onFrame), stream.onState(onState), stream.onSnapshot((next) => { adoptSnapshot(next); clock.invalidate('event'); }));
     connection = stream.state();
     clock.invalidate('live');
-    // void：refreshModels 自己处理预期失败，抛出来的只会是缺陷。
+    // void: refreshModels Dealing with the expected failure will only be a flaw.
     void refreshModels();
   };
 
@@ -496,7 +496,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
       }
       if (planCard.watch?.planId === target.planId && planCard.watch.revision === target.revision && planCard.preview !== 'idle') return;
       planGeneration += 1;
-      // 不等：预期失败收成不显示，抛出来的只会是缺陷。
+      // The difference is that the expected failure does not show that the fallout is just a defect.
       void loadPlanCard(target.planId, target.revision, planGeneration, 'all');
     },
     planHistory: (planId) => listPlanEvents(planId),
@@ -509,7 +509,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
         if (!got.contentType.startsWith('text/') && got.contentType !== 'application/json') return undefined;
         return new TextDecoder().decode(got.bytes);
       } catch (error) {
-        // 预期失败：副本已清理或不存在。点开时写没有留副本。
+        // Expected failure: copies have been cleaned or not present... do not leave copies when points are opened.
         if (!(error instanceof ApiError)) throw error;
         return undefined;
       }
@@ -520,7 +520,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
     ),
     async send(name, params, control) {
       const commandId = options.newCommandId();
-      // 同一个控件上次失败留下的错误，下次操作时清掉（3.3 第 4 条）。
+      // Errors from last failed same control are cleared at the next operation (3.3, 4.).
       let next = local;
       for (const id of pendingIds(local)) {
         const entry = local.pending[id];
@@ -537,7 +537,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
         }
         return { ok: true, result };
       } catch (error) {
-        // 预期失败：本机服务拒绝、连不上（ApiError）；错误留在 pending 里给按钮下方显示。其余是缺陷：撤掉“提交中”再抛出。
+        // Expected failure: denial of service, unconnected (ApiError_Other Organiser pending The bottom of the button is shown in the in-line. The rest is defective: take "delaying" and throw it out.
         const entry = local.pending[commandId];
         if (!(error instanceof ApiError)) {
           setLocal(withoutPending(local, commandId), false);
@@ -552,14 +552,14 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
       started = true;
       cleanups.push(clock.onFrame(frame));
       if (fragment !== undefined) cleanups.push(fragment.onChange(fromFragment));
-      // void：connect 自己处理预期失败，抛出来的只会是缺陷，让它成为未处理的拒绝。
+      // void: connect Dealing with the expected failure, throwing it out is just a flaw, making it an unprocessed rejection.
       void connect();
     },
     wake() {
       if (retryHandle !== undefined) {
         clientClock.clearTimeout(retryHandle);
         retryHandle = undefined;
-        // void：同上。
+        // void: Idem.
         void connect();
         return;
       }
@@ -572,7 +572,7 @@ export function createUiStore<S>(options: StoreOptions<S>): UiStore<S> {
       for (const off of streamCleanups.splice(0)) off();
       connection = { kind: 'connecting' };
       clock.invalidate('live');
-      // void：connect 自己处理预期失败，抛出来的只会是缺陷，让它成为未处理的拒绝。
+      // void: connect Dealing with the expected failure, throwing it out is just a flaw, making it an unprocessed rejection.
       void connect();
     },
     stop() {

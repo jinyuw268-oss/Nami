@@ -1,4 +1,4 @@
-// 附件条（07 第 5.6 节）：按钮、拖入、粘贴图片、名字、大小、进度、缩略图、去掉。样式只用已有的色和间距。
+// Annex Article (07 Section 5.6): buttons, drag, paste pictures, names, size, progress, thumbnails, remove... styles only with existing colours and spacing.
 import { TEST_IDS } from '../text/testIds.js';
 import { uploadsInProgress, type AttachmentRow } from './attachments.js';
 

@@ -71,7 +71,7 @@ async function request(journal: MemoryJournal, model = 'm', over: Partial<ModelR
 
 async function drive<T>(clock: FakeClock, p: Promise<T>): Promise<T> {
   let settled = false;
-  void Promise.allSettled([p]).then(() => { settled = true; }); // 只用来停下面的推进循环，结果与错误由 return p 交出
+  void Promise.allSettled([p]).then(() => { settled = true; }); // It's only for the back-scraping cycle, the result and the error.return p Hand it over.
   for (let i = 0; i < 2_000 && !settled; i += 1) await clock.advance(50);
   return p;
 }
@@ -227,7 +227,7 @@ test('03 10、7.2：连接测试的流式一项写 provider.connection_tested，
   const cfg = scriptedConfig(r.script);
   await r.models.saveProvider({ ...cfg, models: cfg.models.map((m) => ({ ...m, caps: { catalog: { ...m.caps.catalog, streamUsage: null } } })) }, USER);
   const report = await drive(r.clock, r.models.testConnection({ providerId: 'scripted', modelId: 'm' }, USER));
-  // 脚本只会回 OK：工具一项没有结构化调用判 fail；脚本模型 images 为 false，看图一项在发出前以 capability_missing 失败。
+  // Scripts only return.OK: Tool without structured call fail;script models images Yes false, see one before sending out capability_missing Failure.
   assert.deepEqual([report.results.stream.outcome, report.results.tools.outcome, report.results.images.outcome], ['pass', 'fail', 'error']);
   assert.equal(report.results.images.failure, 'capability_missing');
   assert.equal(r.models.capabilities({ providerId: 'scripted', modelId: 'm' })?.sources.streamUsage, 'tested');

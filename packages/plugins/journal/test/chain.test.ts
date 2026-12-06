@@ -20,7 +20,7 @@ function canonical(value: unknown): string {
   return result.value;
 }
 
-/** 按链把一串信封的 hash 填对。 */
+/** A chain of envelopes.hash Fill it out.*/
 function sealed(seqs: readonly number[], prev = ''): EventEnvelope[] {
   const out: EventEnvelope[] = [];
   let last = prev;
@@ -35,7 +35,7 @@ function sealed(seqs: readonly number[], prev = ''): EventEnvelope[] {
 
 test('[I-01] 规范化 JSON：键按 UTF-16 码元升序、不留空白、数组保持顺序', () => {
   assert.equal(canonical({ b: 1, a: [3, 'x', { d: null, c: true }] }), '{"a":[3,"x",{"c":true,"d":null}],"b":1}');
-  // RFC 8785 第 3.2.3 节的排序例子：代理对 \ud83d 排在 \ufb33 之前（按码点排就反了）。
+  // RFC 8785 Examples of sorting of section 3.2.3: proxy pair \ud83d Line up \ufb33 Before that.
   const keys = ['\u20ac', '\r', '\ufb33', '1', '\ud83d\ude00', '\u0080', '\u00f6'];
   const order = ['\r', '1', '\u0080', '\u00f6', '\u20ac', '\ud83d\ude00', '\ufb33'];
   const expected = `{${order.map((k) => `${JSON.stringify(k)}:0`).join(',')}}`;

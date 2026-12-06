@@ -1,7 +1,7 @@
-// 方案的推算规则（04b 第 3.1 节的图；形状照第 15 节 PlanState）。
-// latest.rationale 取 plan.proposed 的 rationale、plan.revised 的 reason，类型照事件是 TextField：主管写的是模型文字，你改的是普通字符串（04b 第 2.1、4.2 节）。
-// 写入时的前提（04b 第 3.1、4.2 节）在这里同样当前提：修订的基础号、确认的修订号都要是最新的；对不上的事件不改状态，这里不替它报错。
-// 已结束只看根任务完成或取消：出错、停下等你处理时方案还要能修订、重试（与 05 第 6.3 节“本次任务内”的失效同一种划法）。
+// Rule of extrapolation of the scheme (04b Section 3.1 diagram; shape by section 15 PlanState).
+// latest.rationale Remove plan.proposed It's...rationale, plan.revised It's...reason, the type by event is TextField: The supervisor writes model text, and you change the normal string ()04b Section 2.1, 4.2)
+// Preconditions for writing (in the case of 04b Section 3.1, 4.2) is also mentioned here: the base number of the amendment, the confirmation number is the latest; the event is not changed, and it is not reported wrong here.
+// Completed only by the end of the mission or cancelled: error, stop while you're handling it, and the program can be revised and retried (same formula as section 6.3 "In the current mission" in 05).
 import type { ActorRef, AgentId, EventEnvelope, PlanId, PlanItem, TaskId, TextField } from '@product/protocol';
 import type { Projector } from '../projection.js';
 import { track, type Tracked } from '../tracked.js';
@@ -15,9 +15,9 @@ export interface PlanState {
   latest: Tracked<PlanRevision>;
   confirmedRevision: Tracked<number | null>;
   status: Tracked<PlanStatus>;
-  /** 开工后主管直接生效的修订次数：by 为 lead 的 plan.confirmed（04b 第 4.3 节）。 */
+  /** Number of amendments that are directly effective by the supervisor after commencement of work: by Yes lead It's...plan.confirmed (04b Section 4.3.*/
   leadRevisions: number;
-  /** itemId → 由它产生的任务。 */
+  /** itemId The mission that it created.*/
   taskOf: Record<string, TaskId>;
 }
 
@@ -26,7 +26,7 @@ interface Before { tasks: Record<string, { root?: { leadAgentId: AgentId } }> }
 
 const OPEN: ReadonlySet<PlanStatus> = new Set(['awaiting_confirmation', 'active']);
 
-/** plan.confirmed 能落在这份方案上：方案还开着（待确认或生效），确认的是最新修订号。任务的规则用同一条前提。 */
+/** plan.confirmed This is a programme that is still open (to be confirmed or effective) and recognizes the latest revision... The mandate rules are based on the same premise.*/
 export function confirmable(plan: PlanState | undefined, revision: number): plan is PlanState {
   return plan !== undefined && OPEN.has(plan.status.value) && plan.latest.value.revision === revision;
 }

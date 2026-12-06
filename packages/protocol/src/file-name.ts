@@ -1,4 +1,4 @@
-// 文件名清洗（10 SR-89）：上传和落盘共用这一份。顺序按条文：NFC、最后一段、删控制符、换掉非法字符、去首尾的点和空格、截到 200 字节。
+// Sweeping of file name (10)SR-89: Upload and drop-off share.... in order of text: NFC Last paragraph, delete control, replace the illegal character, and stop the point and spaces at the end, to 200 bytes.
 const DROP = /[\u0000-\u001F\u007F-\u009F\u061C\u200B-\u200D\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/gu;
 const SPECIAL = /[:*?"<>|]/g;
 const EDGES = /^[ .]+|[ .]+$/g;
@@ -23,7 +23,7 @@ function truncate(name: string): string {
   return kept + ext;
 }
 
-/** 清洗后的显示名。空的叫“附件”。类型不看这个名字。 */
+/** The name of the wash. The empty name is "annex." The type doesn't look at that name.*/
 export function sanitizeFileName(name: string): string {
   const leaf = name.normalize('NFC').split(/[/\\]/).pop() ?? '';
   const cleaned = leaf.replace(DROP, '').replace(SPECIAL, '_').replace(EDGES, '');

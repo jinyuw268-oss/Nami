@@ -1,4 +1,4 @@
-// 本机接口的路由表、错误码、推送帧与编码、routePermissions（08 第 2.3、6、8.2 节）。
+// The path of the interface, the wrong code, the frame and the code, routePermissions (08 Section 2.3, 6, 8.2)
 export * from './errors.js';
 export * from './routes.js';
 export * from './paths.js';

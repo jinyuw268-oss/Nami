@@ -1,5 +1,5 @@
-// 内置的本机接口（位置 gateway 的担任者）：LocalApi 的四个方法（08 第 1.2 节、9.2 节）。start 时才建回环监听器，
-// 认证、限流、幂等表跟着这个实例走；局域网监听器是阶段 7 的事。
+// Internal interface (location)gateway* The following members of the Committee participated in the examination of the present communication: LocalApi and the four methods (Section 1.2, Section 9.2).start The video is a video of the video of the incident.
+// Authentication, restriction, and so forth follow this example; the LAN listening device is stage 7.
 import type { BlobStore, Clock, GatewayHost, IdGenerator, LocalApi, Logger, SecretRedactor } from '@product/contracts';
 import { API_VERSION, type ApiAuthRejectedData, type JsonValue } from '@product/protocol';
 import { DesktopAuth, type DeviceTokens, type GatewayRecorder } from './auth/desktop.js';
@@ -28,23 +28,23 @@ export interface GatewayDeps {
   readonly log: Logger;
   /** hello.projectionVersion。 */
   readonly projectionVersion: string;
-  /** 缺省由系统分配空闲端口。 */
+  /** The default system assigns empty ports.*/
   readonly port?: number;
-  /** hello.warnings；缺省由 start 时查数据目录权限得出（08 第 8.3 节第 1 步，server/data-dir.ts）。 */
+  /** hello.warnings;by default start The data catalogue permissions are available for check-in (08, sect. 8.3, step 1, server/data-dir.ts). */
   readonly warnings?: () => 'data_dir_permissions'[];
-  /** 页面目录，启动参数 --ui-dir（08 第 9.3 节）；static.get 只读这里。没给时 static.get 回 501。 */
+  /** Page directory, start parameters --ui-dir (08 Section 9.3); static.get Just read here. When you don't give it to me.static.get Return 501.*/
   readonly uiDir?: string;
-  /** 1.1 第 8 步查你写的文字用的 SecretRedactor（密钥库位置）；没给时不查。 */
+  /** 1.1. Number 8 of the text you write.SecretRedactor (Key library location); unchecked when not given.*/
   readonly secrets?: Pick<SecretRedactor, 'check'>;
-  /** settings.set 写 settings.changed 用；没给时 settings.set 回 501。 */
+  /** settings.set Write settings.changed Yes; when not given settings.set Return 501.*/
   readonly settings?: SettingsJournal;
-  /** attachment.upload 存大块内容（08 第 6.8 节）；没给时上传回 501。 */
+  /** attachment.upload Save large chunks (08 Section 6.8); upload back 501.*/
   readonly blobs?: Pick<BlobStore, 'put'>;
 }
 
 export const GATEWAY_DEFAULTS = Object.freeze({
-  loginCodeTtlSec: 60,     // 9.2 的 mint_login_code
-  stopGraceMs: 2000,       // stop 不带 graceMs 时
+  loginCodeTtlSec: 60,     // 9.2 The mint_login_code
+  stopGraceMs: 2000,       // stop No, I don't.graceMs Time
 });
 
 const ERROR_ID_BYTES = 6;

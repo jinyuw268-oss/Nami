@@ -1,6 +1,6 @@
-// 超长时压缩接进做事循环（04 第 3.2 节第 6 条、3.6、4.6 节）：调用前估算超过容量 70% 就先用同一个模型摘要较早的步，
-// 写 agent.context_compacted 后再正式调用；摘要失败只留事实清单；没有可取代的步又超过 90% 就失败；
-// 服务商说超长时压缩一次再来，同一步再超长就失败（context_overflow）。
+// Over a long time compression is linked to the cycle of doing business (04 Section 3.2 6 3.6, 4.6): 70% of the estimated capacity before call is taken, then the earlier steps are summarized in the same model.
+// Write agent.context_compacted Then formally call; the summary fails with a list of facts; no alternative step more than 90% fails;
+// The service provider says it's too long to compress again, and the same step is too long to fail.context_overflow).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ModelGateway } from '@product/contracts';
@@ -8,7 +8,7 @@ import type { JsonValue } from '@product/protocol';
 import type { ScriptedReply } from '@product/testkit';
 import { call, events, JOB, loopRig, type LoopRig } from './agent-rig.js';
 
-/** n 步各看一个不同的东西（结果不同，不触发打转）；最后一步报告输入 token，用来推过 70%。 */
+/** n Each step of looking at a different thing (different results, not triggers a spin); last step reports input token It's used to push 70%.*/
 function looks(n: number, lastInput?: number): ScriptedReply[] {
   return Array.from({ length: n }, (_, i) => ({
     toolCalls: [call('look', { text: String(i + 1) })], ...(i === n - 1 && lastInput !== undefined ? { usage: { input: lastInput, output: 10 } } : {}),
@@ -73,7 +73,7 @@ test('没有可取代的步、估算又超过 90%（任务说明本身太大）�
   assert.equal(r.gateway.calls.length, 0);
 });
 
-/** 替身模型接入外面包一层：第 at 次正式调用（purpose step，从 1 数）起连续 times 次回“超长”，不占剧本的回合。 */
+/** The double model is connected to the outer bread layer: at Officially called (in US$)purpose step,,, from 1 count)times The next time, "exhibited" doesn't make the play.*/
 function overflowing(at: number, times: number): { model: Pick<ModelGateway, 'call' | 'capabilities'>; bind(r: LoopRig): void } {
   let rig: LoopRig | undefined;
   let steps = 0;

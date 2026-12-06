@@ -69,7 +69,7 @@ test('[E-12] MemoryJournal.hold：草稿函数的批次按函数给出的草稿�
 test('[E-12] MemoryJournal：hold 同时只能有一个，没有卡住的也没在等的时候 release 是用错了', () => {
   const journal = make(makeContractEnv('direct'));
   assert.throws(() => journal.release(), /没有/);
-  // 这次 hold 等不到匹配的写入，下面 release 撤掉它；返回的 Promise 不用等。
+  // This time.hold Can't wait for a match. Down there.release Take it back; come back.Promise Don't wait.
   void journal.hold('contract.noted');
   assert.throws(() => journal.hold('contract.noted'), /已经/);
   journal.release();

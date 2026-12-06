@@ -1,5 +1,5 @@
-// 提供者回调里会改状态的（04b 第 6.1、6.2、6.5、6.6、6.7、8 节）：complete、deliver、fail、return_for_revision、progress；提问、消息、回答在 exchange.ts。
-// 被拦下时如实告诉模型，不抛给做事循环。
+// The provider's back is gonna change his condition.04b Section 6.1, 6.2, 6.5, 6.6, 6.7, 8: complete, deliver, fail, return_for_revision, progress; questions, messages, answers in exchange.ts.
+// Tell the model when you're stopped, not to leave it to the loop.
 import type { AssignmentJob, CollabResult, DeclaredOutput, PlanChangeInput, RunInput } from '@product/contracts';
 import { handoffFromStillBusy, type AssignmentState, type TaskState } from '@product/projection';
 import type {
@@ -19,19 +19,19 @@ function agentActor(job: AssignmentJob): ActorRef {
   return { kind: 'agent', agentId: job.agent.agentId };
 }
 
-/** 04 第 3.7 节、04b 第 6.1 节：核对连续 3 次不过，委派失败（verification）。 */
+/** 04 Section 3.7, 04b Section 6.1: Three consecutive reconciliations, but no assignment (in thousands of cases)verification). */
 const VERIFICATION_STRIKES = 3;
-/** 04b 第 6.6 节：同一任务默认最多退回 3 次。 */
+/** 04b Section 6.6: Default return of up to three times for the same task*/
 const MAX_RETURNS = 3;
 const REJECTED = '交付没有通过核对，按下面的问题改了再交。';
 const LIVE: ReadonlySet<string> = new Set(['running', 'waiting']);
 const ENDED_TASK: ReadonlySet<string> = new Set(['completed', 'failed', 'stopped', 'cancelled']);
 
-/** 系统通知里的任务名：只认普通字符串标题，不读 ModelText（CR-12）。 */
+/** Task name in system notification: Only normal string title, not read ModelText (CR-12). */
 function titleText(title: TextField): string {
   return typeof title === 'string' ? title : '上游任务';}
 
-/** 这个任务最近一次干活委派（退回时 inherit / attempt+1）。 */
+/** The last assignment was assigned to this mission.inherit / attempt+1). */
 function lastWork(world: World, taskId: TaskId): AssignmentState | undefined {
   return Object.keys(world.assignments).sort().flatMap((key) => {
     const asg = world.assignments[key];
@@ -41,7 +41,7 @@ function lastWork(world: World, taskId: TaskId): AssignmentState | undefined {
 
 const OPEN_WORK: ReadonlySet<string> = new Set(['queued', 'running', 'waiting', 'interrupted']);
 
-/** 这个任务上还没结束的干活委派。有的话上游再次完成不再另开一条（I-07）。 */
+/** The assignment of work that is not finished... or done upstream again, will not be replaced by another one.I-07). */
 function openWork(world: World, taskId: TaskId): AssignmentState | undefined {
   return Object.keys(world.assignments).sort().flatMap((key) => {
     const asg = world.assignments[key];
@@ -49,7 +49,7 @@ function openWork(world: World, taskId: TaskId): AssignmentState | undefined {
   })[0];
 }
 
-/** 依赖被退回任务、还在进行或等待的干活委派（04b 第 6.6 节系统通知）。 */
+/** Reliance on returned assignments, work assignments still in progress or awaiting (in United States dollars)04b Section 6.6 system notifications)*/
 function liveDependents(world: World, taskId: TaskId, rootTaskId: TaskId): AssignmentState[] {
   return Object.keys(world.assignments).sort().flatMap((key) => {
     const asg = world.assignments[key];
@@ -67,7 +67,7 @@ async function rejectVerification(ctx: Ctx, id: AssignmentId, problems: string[]
   try {
     await ctx.failed(id, { kind: 'verification', message: `交付核对连续 ${VERIFICATION_STRIKES} 次没有通过` });
   } catch (error) {
-    // 预期失败：委派已经不在进行中，核对结果仍退回。
+    // Expected failure: assignment is no longer in progress and the results of the checks are returned...
     if (!(error instanceof OrchestratorFailure)) throw error;
     return { ok: false, text: error.message, problems };
   }
@@ -78,14 +78,14 @@ async function told(write: () => Promise<unknown>, ok: string): Promise<CollabRe
   try {
     await write();
   } catch (error) {
-    // 预期失败：委派已经结束（被停止、已交付、已失败），如实告诉模型。
+    // Expected failure: assignment is terminated (stopped, delivered, failed) and the model is told in good faith.
     if (error instanceof OrchestratorFailure) return { ok: false, text: error.message };
     throw error;
   }
   return { ok: true, text: ok };
 }
 
-/** 本委派正在进行的指定工具调用：取它最近一次状态变化的依据（tool.call_started）作 cause。 */
+/** The designation tool being used by this assignment: the basis for its latest change in status (A/CN.9/WG.III/WP.23)tool.call_started♪ And then I'll be there ♪cause. */
 function runningCall(world: World, id: AssignmentId, tool: string): Seq | undefined {
   const seqs = Object.keys(world.toolCalls).sort().flatMap((key) => {
     const call = world.toolCalls[key];
@@ -104,7 +104,7 @@ function leadOf(asg: AssignmentState, root: TaskState): AgentId | undefined {
   return root.root?.leadAgentId;
 }
 
-/** 依赖它、还没取消的下游任务（04b 第 6.7 节）。 */
+/** Reliance on it. Downstream mission not canceled.04b Section 6.7.*/
 function downstreamOf(world: World, taskId: TaskId, rootTaskId: TaskId): TaskState[] {
   return Object.keys(world.tasks).sort().flatMap((key) => {
     const task = world.tasks[key];
@@ -114,7 +114,7 @@ function downstreamOf(world: World, taskId: TaskId, rootTaskId: TaskId): TaskSta
   });
 }
 
-/** 上游完成后，依赖是否都已完成（本任务在同批里算完成）。 */
+/** Upstream completion of dependency is complete (this task is counted as completed in the same instalment).*/
 function depsMet(world: World, task: TaskState, completing: TaskId): boolean {
   return task.dependsOn.value.every((dep) => dep === completing || world.tasks[dep]?.status.value === 'completed');
 }
@@ -124,7 +124,7 @@ function modelRefOf(world: World, agentId: AgentId): ModelRef | undefined {
   return ref === null || ref === undefined ? world.defaultModel.value ?? undefined : ref;
 }
 
-/** 6.1：子任务 complete；同批交接与回传，解锁已齐依赖的下游。 */
+/** 6.1 Sub-missions complete; same batch and back, unlocked downstream that is all dependent.*/
 async function complete(ctx: Ctx, job: AssignmentJob, outputs: readonly DeclaredOutput[], summary: string): Promise<CollabResult> {
   const id = job.assignmentId;
   const asg = ctx.need(id);
@@ -158,7 +158,7 @@ async function complete(ctx: Ctx, job: AssignmentJob, outputs: readonly Declared
       return to === null ? [] : [{ handoffId: ctx.deps.ids.next('hof'), toAgentId: to, forTaskId: down.taskId }];
     });
   const readyDowns = downs.filter((down) => depsMet(ctx.world(), down, asg.taskId) && down.assigneeAgentId.value !== null);
-  // 已经在等这次上游的下游不另开委派（04b 第 6.6 节：原来的上下文还在）；完成后再叫醒它。
+  // I'm waiting for this downstream assignment.04b Section 6.6: The original context is still in place; when completed, it will be woken up.
   const waiting = readyDowns.flatMap((down) => {
     const open = openWork(ctx.world(), down.taskId);
     return open === undefined ? [] : [open.assignmentId];
@@ -223,7 +223,7 @@ async function complete(ctx: Ctx, job: AssignmentJob, outputs: readonly Declared
   return result;
 }
 
-/** 6.6：退回已完成的上游；同批写 task.reopened 与新委派，调用方 yield 等上游（让出席位由 runtime 写 waiting）。 */
+/** 6.6: Revert completed upstream; same instalment task.reopened With the new assignment, caller yield Upstream (deprived seats by runtime Write waiting). */
 async function returnForRevision(ctx: Ctx, job: AssignmentJob, taskId: TaskId, reason: string): Promise<CollabResult> {
   const id = job.assignmentId;
   const asg = ctx.need(id);
@@ -295,7 +295,7 @@ async function returnForRevision(ctx: Ctx, job: AssignmentJob, taskId: TaskId, r
   return { ...result, yield: { on: { kind: 'upstream', taskIds: [taskId] } } };
 }
 
-/** 6.2：单独交代的委派交付即根任务完成；同一批写入，根任务的完成由进行中的那次 deliver 调用引起（I-05）。 */
+/** 6.2: Individual assignment is the mission at the root; the same is written in the same file, the completion of the mission at the time of the ongoing mission deliver Call-in (as in)I-05). */
 async function deliver(ctx: Ctx, job: AssignmentJob, summary: string, outputs: readonly DeclaredOutput[], referenced: readonly ArtifactId[]): Promise<CollabResult> {
   const id = job.assignmentId;
   const asg = ctx.need(id);
@@ -325,7 +325,7 @@ async function deliver(ctx: Ctx, job: AssignmentJob, summary: string, outputs: r
       await ctx.write([...head, ...tail(call)], running(id));
       return;
     }
-    // 暂定：没有进行中的 deliver 调用（外部提供者直接回调）时分两批写，task.completed 的 cause 指向 assignment.completed。
+    // Provisional: not in progress deliver The call (reverse directly from outside providers) is in two series, and the call is in two series.task.completed It's...cause Point assignment.completed.
     const written = await ctx.write(head, running(id));
     const completed = written.find((e) => e.type === 'assignment.completed');
     if (completed !== undefined) await ctx.write(tail(completed.seq), () => undefined);
@@ -349,7 +349,7 @@ export function collabOps(ctx: Ctx, kick: () => void = () => undefined): HostOps
       '已记下失败并告诉用户。',
     ),
     progress: async (job, note) => {
-      // 01 / 04b：progress_reported 的 provenance 只能是 external（外部报告，内部过程不可见）。
+      // 01 / 04b: progress_reported It's...provenance It's just...external (external reporting, internal process invisible)
       const asg = ctx.need(job.assignmentId);
       const event = draft('assignment.progress_reported', {
         providerId: asg.provider, text: note.text, ...(note.stage === undefined ? {} : { stage: note.stage }),
@@ -359,7 +359,7 @@ export function collabOps(ctx: Ctx, kick: () => void = () => undefined): HostOps
     sendMessage: (job, to, summary, body) => sendMessage(ctx, job, to, summary, body),
     ask: async (job, to, summary, question) => {
       const result = await ask(ctx, job, to, summary, question);
-      // 问闲着的人会同批写答疑委派（assignment.created 不在 KICK_ON 里），要踢调度拿席位。
+      // If you ask me, you will be able to answer the question.assignment.created No, I'm not.KICK_ON I'm gonna kick dispatch for the seat.
       if (result.ok) kick();
       return result;
     },

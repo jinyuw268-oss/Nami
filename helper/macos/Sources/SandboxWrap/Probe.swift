@@ -1,9 +1,9 @@
 import Darwin
 import Foundation
 
-// sandbox-probe：打一行 SandboxSupport（06b 第 6.1 节）。只报这一版真做得到的：
-// read.mode='only' 要平台清单的 runtimeReadRoots，启动说明里没有，先报不支持。
-// os_log 一档由常驻的 sandbox-watch 给（第 6.5 节）；它起不来时由本机服务从 detection 里去掉，这里只报辅助程序做得到。
+// sandbox-probe: a line SandboxSupport (06b Section 6.1. This edition is the only one that can be reported:
+// read.mode='only'The list of platforms.runtimeReadRoots Not in the startup note. The prefix is not supported.
+// os_log The first is permanent.sandbox-watch Here (Section 6.5); it starts from the machine service detection It's gone. It's only for auxiliary programs.
 
 func userTempDir() -> String? {
     let size = confstr(_CS_DARWIN_USER_TEMP_DIR, nil, 0)

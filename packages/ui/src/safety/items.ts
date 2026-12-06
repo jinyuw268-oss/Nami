@@ -1,22 +1,22 @@
-// 安全说明的条目（10 第 9.3 节“阶段 1 的安全说明页”）：本产品防不住、或只能缩小的事，写给用户做判断用。
-// 文字逐字取自 10 第 9.3 节（取 9.1 节的原文，9.3 节规定如此；是 2026-11-12 第三十四轮照 改写后的）；内容归 10，界面只排版（07 第 11.1 节）。暂定，用户看过以后可以再调。
-// 页面上按顺序排成 1 至 12，不显示任何内部编号：id 只在代码里对照 10 第 9.2 节的对照表，不进界面。
-// 只放阶段 1 已经有的功能对应的 12 条（9.1 节的第 1、2、3、4、5、7、11、12、13、17、19、20 条）；以后每个阶段开工时，照 10 第 9.2 节“从哪个阶段起显示”一栏把到了阶段的条目加回去。
+// The entries in the security statement (10 Section 9.3 "Step 1 Safety Note Page"): The product is unsustainable or can only be reduced, and written to the user for judgement.
+// Text taken word for word from 10 Section 9.3 (takes the original text of Section 9.1, as provided in Section 9.3; is rewritten from 2026-11-12 34th round); the text is in 10, only layout (07 Section 11.1). Provisional, user can re-commend later.
+// Lines on the page in order of 1 to 12, without any internal numbering: id Only cross-checks in code 10 Section 9.2, not interfaces.
+// Only 12 articles (1, 2, 3, 4, 5, 7, 11, 12, 13, 17, 19, 20) are available for the functions already in phase 1; for each subsequent stage, the entry to the phase is added in line 10, section 9.2, "Show from what stage".
 import type { UiStore } from '../store/store.js';
 import { dismiss } from '../store/local.js';
 
 export interface SafetyItem {
-  /** RR-nn：10 第 9.2 节对照表里的编号；只在代码里对照，不给用户看（界面上显示 title）。 */
+  /** RR-nn:10 Numbers in Section 9.2 control tables; only in code, not for users (as shown on interface)title). */
   readonly id: string;
-  /** 这件事一句话叫什么，给用户看。 */
+  /** What's the word on this? Show it to the user.*/
   readonly title: string;
-  /** 意味着什么。 */
+  /** It means something.*/
   readonly means: string;
-  /** 本产品做了什么来缩小。 */
+  /** What's this product doing to shrink it.*/
   readonly mitigation: string;
-  /** 界面怎么告诉你。 */
+  /** What does the interface tell you?*/
   readonly shown: string;
-  /** 你可以选的加固。 */
+  /** You can pick a reinforcement.*/
   readonly advice: string;
 }
 
@@ -119,7 +119,7 @@ export const SAFETY_ITEMS: readonly SafetyItem[] = Object.freeze([
   },
 ]);
 
-/** 第一次打开出现一次的提示记在 LocalUiState.dismissed（07 第 2.3 节）：键 intro:safety，值写 1。 */
+/** The first time you open a hint that appears in LocalUiState.dismissed (07 Section 2.3): key intro:safety,Text 1.*/
 export const SAFETY_INTRO_KEY = 'intro:safety';
 export const SAFETY_INTRO_BASIS = 1;
 

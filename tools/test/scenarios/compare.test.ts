@@ -1,4 +1,4 @@
-// 确定性自测的比对（11 第 5.6 节）：不同就指出第一处的序号、字段路径和两边的值。
+// Determination self-measured contrast (11 section 5.6): indicate the number of the first place, the field path and the value of the sides.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { classifyGolden, firstDiff } from '../../scenarios/compare.js';

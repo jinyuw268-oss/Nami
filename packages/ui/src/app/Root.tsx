@@ -1,4 +1,4 @@
-// 根组件：先弄清登录，再进页面骨架（07 第 3.1 节第 1 条）。登录没成功时不创建任何状态订阅。
+// Root component: Check login, then enter the skeletal skeletal (07 Section 3.1, Art. 1). Do not create any status subscriptions when login is unsuccessful.
 import { useSyncExternalStore, type ReactNode } from 'react';
 import type { EpochMs } from '@product/protocol';
 import type { AuthState } from '../auth/session.js';

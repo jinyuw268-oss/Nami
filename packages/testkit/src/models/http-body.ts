@@ -1,14 +1,14 @@
-// FaultProxy 的 stream_error 要在回复体里插字节，得先认出响应头的结尾、解开分块编码（RFC 9112 第 7.1 节）。只给测试用，不追求完整。
+// FaultProxy It's...stream_error To insert bytes in the response, you have to recognize the end of the response head and uncodify the partitions (in the end of the response).RFC Section 7.1.. for testing only, not for completeness.
 const HEAD_END = Buffer.from('\r\n\r\n');
 const DROPPED = new Set(['transfer-encoding', 'content-length', 'connection', 'keep-alive']);
 
 export interface ResponseHead {
-  readonly rewritten: Buffer;   // 去掉分块编码与长度、改为读到连接关闭的响应头（含结尾空行）
+  readonly rewritten: Buffer;   // Remove the partition code and length and read the response header for the connection to the closed (with empty end lines)
   readonly chunked: boolean;
-  readonly rest: Buffer;        // 响应头之后已收到的字节
+  readonly rest: Buffer;        // Bytes received after responding head
 }
 
-/** 响应头还没收全时返回 undefined。 */
+/** The response head also confiscated full-time return undefined. */
 export function readResponseHead(seen: Buffer): ResponseHead | undefined {
   const end = seen.indexOf(HEAD_END);
   if (end < 0) return undefined;
@@ -20,10 +20,10 @@ export function readResponseHead(seen: Buffer): ResponseHead | undefined {
   return { rewritten, chunked, rest: seen.subarray(end + HEAD_END.length) };
 }
 
-/** 增量解开分块编码；收到长度为 0 的块后的字节（尾部字段）丢掉。 */
+/** Incremental decodering of partitions; bytes (end field) lost after receipt of a block with zero length.*/
 export class ChunkedDecoder {
   private pending = Buffer.alloc(0);
-  private left = -1;   // 当前块还差几个数据字节；-1 表示在读块长那一行
+  private left = -1;   // The current block is still several data bytes;1 indicates the line in the length of the reading block
   private finished = false;
 
   push(piece: Buffer): Buffer {

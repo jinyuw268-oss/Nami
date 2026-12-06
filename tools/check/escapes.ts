@@ -1,9 +1,9 @@
-// check:escapes（11 第 3.2 节，CR-02、CR-03）：packages/、tools/ 里绕开类型和安全约束的写法。
-// CR-02：any、非空断言（含 `x!: T` 的确定赋值断言）、as unknown as、@ts-ignore / @ts-nocheck / @ts-expect-error 指令注释；
-//   child_process 的 exec、execSync，shell 选项不是 false，execFile / spawn 一类的命令参数是拼出来的字符串。
-// CR-03：JSON.parse 只许出现在定义 parseJson 的那个文件 packages/protocol/src/json.ts 里（统一的解析入口；protocol 的别的文件要解析也经 parseJson）；TypeScript 自带的 parseConfigFileTextToJson、
-//   parseJsonText（tools/check/lib/json.ts 的读法）不是 JSON.parse，不报。
-// 有豁免清单（tools/check/allow/escapes.json），条目要架构师同意。
+// check:escapes (11) Section 3.2, CR-02, CR-03): packages/, tools/The way the inside is circumvented by the type and security constraints.
+// CR-02: any, non-empty assertion (incl.`x!: T`The government has been working on the issue of the "recognizing" of the "recognizing" of the "recognizing" of the "recognizing" of the "recognizing" of the "recognizing" of the "recognizing" of the "recognizing" of the "recognizing" of the "recognizing" of the "recognizing" of the "recognizing" of the "recognizing" of the "recognision of the "scientification" of the "scientific" of the "scientific" of the "scientation" of the "scientation of the "scientation" of the "scientation" of the "scientation" of the "scientation of the "s" of the "scientation" of the "scres" of the "s" of the "scortual" of the "s" of the "s.as unknown as,@ts-ignore / @ts-nocheck / @ts-expect-error Instructions;
+//   child_process It's...exec, execSync, shell Option not false, execFile / spawn One type of command parameter is a spell-out string.
+// CR-03: JSON.parse Only in definition parseJson The file.packages/protocol/src/json.ts (a) Lee (uniform analysis portal); protocol And the other documents are to be sorted out.parseJson); TypeScript I brought it with me.parseConfigFileTextToJson,
+//   parseJsonText (tools/check/lib/json.ts No, it's not.JSON.parse No, I'm not.
+// List of exemptions (%)tools/check/allow/escapes.json The entries are subject to the approval of the architect.
 import ts from 'typescript';
 import { calledFunction, childProcessBindings, comments, isTsFile, memberName, memberTarget, parseSource, placeOf, SCOPE, startOf, stripParens, visit, type ModuleBindings, type Place } from './lib/ast.js';
 import { underAny } from './lib/files.js';
@@ -22,7 +22,7 @@ function inJsonOwner(expr: ts.Expression): boolean {
   return memberName(target) === 'JSON' && memberTarget(target) !== undefined;
 }
 
-// 命令参数是拼出来的：带替换的模板字符串，或者含非字面量的字符串相加。
+// command parameters are composing: a template string with replacements, or a string with non-textual amounts added.
 function isBuiltCommand(arg: ts.Expression): boolean {
   const node = stripParens(arg);
   if (ts.isTemplateExpression(node)) return true;
@@ -33,8 +33,8 @@ function isBuiltCommand(arg: ts.Expression): boolean {
   return false;
 }
 
-// 属性 shell 会让命令经 shell 运行：值是 true 或字符串（指定 shell 程序）；或者对象直接交给 child_process 的函数，值又不是 false。
-// 名叫 shell 的别的属性（例如各包的依赖表里的 shell 项）不算。
+// Properties shell It'll give you the order.shell Run: Value is true or string (specify)shell procedure; or direct to the object child_process It's not worth it.false.
+// Name shell Other attributes (e.g., in the individual packages' dependency tables)shell Not counting.
 function enablesShell(node: ts.PropertyAssignment | ts.ShorthandPropertyAssignment, processes: ModuleBindings): boolean {
   if (ts.isPropertyAssignment(node)) {
     const value = stripParens(node.initializer);

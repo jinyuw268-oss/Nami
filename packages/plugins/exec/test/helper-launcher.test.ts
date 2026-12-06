@@ -1,5 +1,5 @@
-// HelperSandboxLauncher 对真辅助程序：起的是真的、受沙箱限制的子进程（目标是 node 自己）。
-// 只做不弹系统授权框的事：工作文件夹和数据目录都在 out/tmp/ 下，不碰文稿、桌面、下载，不控制别的应用，不用钥匙串（那些归现场实验）。
+// HelperSandboxLauncher For a true auxiliary procedure: it's true, the subprocesses that are restricted by sandboxes (the goal is)node♪ Myself ♪
+// Do only the non-play system authorization: both the work folder and the data directory are available out/tmp/Down, no scripts, desktops, downloads, no control over other applications, no key strings.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -66,20 +66,20 @@ async function run(env: Env, request: LaunchRequest): Promise<Finished> {
   return finish(await env.launcher.launch(request));
 }
 
-/** 这个进程号还活着吗（信号 0 只探测，不送信号）。 */
+/** The process number is still alive.*/
 function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;
   } catch {
-    // 预期失败：ESRCH，进程已经不在了
+    // Expected failure: ESRCH The process is gone.
     return false;
   }
 }
 
 /**
- * 逃出进程组的后代的收拾：只杀自己起的（进程号由父进程在 spawn 之后同步写进文件，不依赖输出管道、不依赖结果），
- * detached 的后代自成一个进程组（组号就是它的进程号），按组杀；杀完等到系统里真的没了再返回。
+ * The next generation of the escape process team: only the ones that they started.spawn Then you can write in the file in sync, without relying on the output conduit, without relying on the results)
+ * detached The next generation is a group of processes, killing by group; until the system is really gone.
  */
 async function reapDaemon(pidFile: string): Promise<number | undefined> {
   if (!fs.existsSync(pidFile)) return undefined;
@@ -88,15 +88,15 @@ async function reapDaemon(pidFile: string): Promise<number | undefined> {
   try {
     process.kill(-pid, 'SIGKILL');
   } catch {
-    // 预期失败：组已经没了；退回按进程号杀，再不行就是已经不在
+    // Expected failure: no more team; no more process-coded killing, no more
     if (alive(pid)) process.kill(pid, 'SIGKILL');
   }
-  // 不按时间等：每轮让出事件循环、探测一次；真等不到由 node --test 的单条超时收场
+  // Untimely: one round of events per round, one detection; no reason to wait.node --test♪ The single timeout ♪
   while (alive(pid)) await new Promise<void>((resolve) => { setImmediate(resolve); });
   return pid;
 }
 
-// 兜底：测试进程被硬杀、来不及收拾时，后代自己在这么久之后退出（只是安全网，正常路径由 reapDaemon 收拾）
+// Bottom: The test process is hard-hit, and the next generation is out of it after this long period (secular safety net, normal path by).reapDaemon Pack it up.
 const DAEMON_SELF_EXIT_MS = 90_000;
 
 test('[06b-6.1] probe：真辅助程序报本机支持什么，格式过校验', async () => {
@@ -184,7 +184,7 @@ test('[06-4.5] stop：先请它退出（graceful），不响应的在宽限后�
     const started = await readStartedMarker(env.dataDir, stubborn.runId);
     assert.equal(started.state, 'ok');
     const targetPid = started.state === 'ok' ? started.marker.pid : 0;
-    // 测试进程被硬杀时 finally 不跑；独立收尾进程记下这个会忽略 SIGTERM 的目标，管道断了再收。
+    // When the test process is hard-on finally No running; recording this in the independent closing process will ignore SIGTERM Target, the pipe is broken and collected.
     await trackPid(targetPid, 'helper-launcher SIGTERM fixture');
     await stubborn.stop();
     const forced = await stubborn.exited;
@@ -195,7 +195,7 @@ test('[06-4.5] stop：先请它退出（graceful），不响应的在宽限后�
 });
 
 test('[06b-6.2][Z-401] 宽限在启动时定：请求里的 graceMs 进启动说明，优先于启动器的默认；都没给取 3000', async () => {
-  // 替身辅助程序：把启动说明那一行存成文件就退出（没有结果文件，所以进程按启动失败收尾）；只看说明里写了什么
+  // Substitute: Exit the line of the start note as a document (there is no outcome document, so the process ends with the failure of the start); read only what is written in the note
   const stub = tempDir('hl-stub');
   const script = path.join(stub.dir, 'helper.sh');
   fs.writeFileSync(script, '#!/bin/sh\nhead -n 1 > "$(dirname "$0")/spec.json"\n', { mode: 0o755 });
@@ -228,7 +228,7 @@ test('[06-4.5] 逃出进程组的后代攥着输出管道：包装进程退出�
     const process_ = await env.launcher.launch(env.request(script));
     const done = finish(process_);
     let settled = false;
-    // 不等：只记下 finish 有没有结束，下面按“结束了”或“启动器排了 drainMs 的等待”两者先到的收尾
+    // Different: Only note finish Is it over?drainMs"The waiting' for the end of both first arrives
     void done.then(() => { settled = true; }, () => { settled = true; });
     while (!settled && env.clock.pending() === 0) await new Promise<void>((resolve) => { setImmediate(resolve); });
     const waiting = env.clock.pending();
@@ -237,7 +237,7 @@ test('[06-4.5] 逃出进程组的后代攥着输出管道：包装进程退出�
     assert.equal(waiting, 1, '输出管道没结束，启动器在等 drainMs');
     assert.equal(found.result.exitCode, 0);
   } finally {
-    // 不管上面成败都收拾：只杀自己起的那个后代的进程组
+    // Whether it's a success or a failure, it's a process group that only kills the next generation that it started.
     daemon = await reapDaemon(pidFile);
     env.cleanup();
   }
@@ -268,7 +268,7 @@ test('[06b-6.4][Z-401] 每个 exited 都有人接：启动失败时没人等 exi
   process.on('unhandledRejection', listener);
   try {
     const dropped = await env.launcher.launch(env.request('0', { program: path.join(env.workspace, 'nope') }));
-    // stop 等的是 exited 落定；除此之外没有任何人接 exited。exited 本身永不拒绝，启动失败是它的一种结果
+    // stop Wait.exited It's settled; no one else is picking up.exited.exited It's never refused. It's a result of failure to start.
     await dropped.stop();
     assert.equal((await dropped.exited).kind, 'setup_failed');
     for (let turn = 0; turn < 20; turn += 1) await new Promise<void>((resolve) => { setImmediate(resolve); });

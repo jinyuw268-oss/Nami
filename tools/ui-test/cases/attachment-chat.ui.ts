@@ -1,4 +1,4 @@
-// 2-21、ST-2.9、ST-2.10 的界面一半（07 第 5.6 节）：对话里看得到附件名、图片缩略图，含密钥的标在名字旁。
+// 2-21, ST-2.9, ST-2.10 The interface is half (07 Section 5.6): the attachment name is visible in the dialogue, the graphic thumbnails are marked with the key next to the name.
 import { test } from 'node:test';
 import type { SecretStore } from '@product/contracts';
 import { fakeSecret, processRegistry, SeededIds } from '@product/testkit';

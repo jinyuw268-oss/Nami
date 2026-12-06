@@ -9,7 +9,7 @@ import { diffRevision, leadNotes, type PlanFact } from '../src/store/select/plan
 import { flush, started } from './support/storeHarness.js';
 import { toyEvent } from './support/toyWorld.js';
 
-// 07 第 5.3 节：修订差异、主管中途改了的一行、权限预览何时重取。
+// Section 5.3: Revision of differences, change of line for supervisor, preview of when to retake privileges.
 
 const AGENT = 'agt_0123456789ABCDEFGHJKMNPQRS' as AgentId;
 const PLAN = 'pln_0123456789ABCDEFGHJKMNPQRS';

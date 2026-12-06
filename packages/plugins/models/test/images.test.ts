@@ -1,4 +1,4 @@
-// P2-19：03 第 2.1 节第 7 条——准备阶段改图 / 发不了（注入转换函数；原图大块内容不动）。
+// P2-19:03 Section 2.1 Article 7 - Re-drawing of the preparatory phase / Unable to send (injection of conversion function; original large block content).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -133,7 +133,7 @@ test('没有转换办法：WebP 换成 03 原文文字，记 replaced；调用�
   assert.deepEqual(blobs.raw.get(original.hash), WEBP_MAGIC);
 });
 
-/** 一张真的 PNG：IHDR 写明宽高，像素是黑的。长边判定只读文件头。 */
+/** One for real.PNG: IHDR Writes the width, the pixels are black. Longer edges judge the header of the only file.*/
 function widePng(width: number, height: number): Uint8Array {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);

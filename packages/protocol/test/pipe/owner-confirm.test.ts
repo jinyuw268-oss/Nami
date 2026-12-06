@@ -5,7 +5,7 @@ import {
   type OwnerConfirmKind,
 } from '../../src/index.js';
 
-// 08 第 7.5 节（e52b445）与 02 第 8.1 节：只剩三种走这条通道；其余七种（安装、卸载、信任、授权、收回、两条策略命令）已删。
+// 08 Section 7.5 (Presentation)e52b445) and 02 Section 8.1: only three are left to go through this channel; the remaining seven (installation, unmounting, trust, authorization, recall, two tactical orders) have been deleted.
 const EXPECTED_KINDS: readonly OwnerConfirmKind[] = ['replace_slot', 'accept_assembly', 'journal_clear_all'];
 const DELETED_KINDS = ['install', 'uninstall', 'set_trust', 'grant', 'revoke', 'policy_full_access', 'policy_reviewer'];
 

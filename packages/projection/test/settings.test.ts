@@ -1,4 +1,4 @@
-// 设置的推算规则（01 第 7.2 节、08 第 6.7 节）与命令沙箱四项的读取：开着 I-04 依据检查推。
+// The extrapolation rules set (01 Section 7.2, 08 Section 6.7) and four readings of the sandbox of the command: open I-04 Based on the tests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { commandSandboxSettings } from '../src/rules/settings.js';

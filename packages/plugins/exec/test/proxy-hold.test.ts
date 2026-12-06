@@ -5,12 +5,12 @@ import { echoThrough, harness, openTunnel, resolverOf, startEcho } from './suppo
 import { deniedOf, must, resolvedOf, waitFor } from './support/proxy-fakes.js';
 import { startHttp, viaProxy } from './support/proxy-http-support.js';
 
-// 06 第 4.3 节：判定回“先问”的连接不回应、不去连，挂起等 05 的审批；批准后只连判过的那个地址；没人回答就一直挂着（05 第 8.3 节）。
+// Section 4.3: Finds that the "first question" connection is not responding, goes off the line, waits for approval; only the address that was passed after approval; no answer is given and is hung.
 
 const SITE = 'files.test';
 const resolve = resolverOf({ [SITE]: ['127.0.0.1'] });
 
-/** 把 CONNECT 发出去但先不等结果：返回一个 Promise，等隧道通了或被拒绝才兑现。 */
+/** - Put it on.CONNECT Sending out but not waiting for results: return one Promise I'll give it to you when the tunnel is cleared or rejected.*/
 const connectLater = (port: number, authority: string): ReturnType<typeof openTunnel> => openTunnel(port, authority);
 
 test('[06-4.3] 先问：挂起，上游没有任何连接；写 sandbox.denied（held=true、带解析到的地址）并交给 05 的 intercept；批准后才连，只连判过的地址', async () => {

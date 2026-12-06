@@ -1,7 +1,7 @@
-// 执行环境写的事件（06 第 4.4、10 节）：命令和文件工具的 sandbox.denied、后台进程的 computer.process_started / process_exited，
-// 启动前扫到本产品令牌时的 secret.leak_blocked（06 第 4.5 节第 0 步）。
-// 写事件的入口是内核按本插件盖好章的 Journal（producers 里的 exec 模块认的是 builtin.exec 这个来源）。
-// 后台进程的开始和退出由命令运行同步地报（ProcessReporter 是同步的），这里排成一条队依次写，保证 exited 不会先于 started 落盘。
+// Implementation of environmental writing events (06 Section 4.4, 10): the use of commands and document tools sandbox.denied Back-office process computer.process_started / process_exited,
+// Sweeped to this token before startup secret.leak_blocked (06 Section 4.5, step 0)
+// The entry point for the incident was stamped by the kernel's press box.Journal (producers- Yes.exec The module recognizes builtin.exec This source.
+// The start and exit of the back-office process is ordered to run synchronized reports (P.S.)ProcessReporter It's synchronized.exited Not before started Set the wheel.
 import type { Clock, DenialRecord, IdGenerator, Journal, LaunchRequest, Logger } from '@product/contracts';
 import type { ActorRef, AgentId, AssignmentId, EventDraft, ProcessId, Seq, TaskId, ToolCallId } from '@product/protocol';
 import type { ProcessReporter } from '../processes.js';
@@ -9,13 +9,13 @@ import { readStartedMarker } from '../sandbox/marker.js';
 import { fieldPath, type TokenField } from '../sandbox/token-scan.js';
 
 const ACTOR: ActorRef = Object.freeze({ kind: 'system', module: 'exec' });
-/** 等“已启动”标记出现拿目标的进程号：包装进程在起目标的那一刻写，一般几十毫秒内就有。 */
+/** Wait"Started"Marks the target's process number:The packaging process is written at the moment of the target.,Usually in a few hundred milliseconds.. */
 const MARKER_WAIT_MS = 50;
 const DEFAULT_MARKER_TRIES = 40;
 
 const describe = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-/** 拦截记录挂在哪次调用上：工具的执行上下文和命令运行的上下文都满足它。 */
+/** The intercept records are posted on every call: the context in which the tool is executed and the context in which the command is operated is satisfied.*/
 export interface DenialContext { rootTaskId: TaskId; agentId: AgentId; toolCallId: ToolCallId; assignmentId?: AssignmentId }
 
 export interface ExecEventsDeps {
@@ -23,11 +23,11 @@ export interface ExecEventsDeps {
   ids: IdGenerator;
   clock: Clock;
   log: Logger;
-  /** 数据目录的真实路径：标记在 <数据目录>/exec/runs/<runId>/started.json。 */
+  /** Real path to the data directory: marked at <Data directory>/exec/runs/<runId>/started.json. */
   dataDir: string;
-  /** 等标记的次数（每次隔 50 毫秒，最后一次之后不再等），默认 40；时钟不走的测试里给 1。 */
+  /** Number of times (50 milliseconds at each time, no longer waiting after the last time) for the mark, default 40; in the undisclosed test, 1.*/
   markerTries?: number;
-  /** 被拦的读落在设置 exec.denyRead 的哪一条里，给设置里写的原样；装配处按当下的设置比。不给就不填。 */
+  /** The stopped reading settings exec.denyRead Which one of those strips is the same as it was written in the settings; the assembly place is set by the current setup ratio.*/
   denyReadEntry?(target: string): string | undefined;
 }
 
@@ -40,7 +40,7 @@ export class ExecEvents {
     this.#deps = deps;
   }
 
-  /** ToolDeps.reportDenials：每条记录写一个 sandbox.denied，返回各条的序号。写不成只记日志、返回空：没有记录就没有申请可发，命令的结果照常交回。 */
+  /** ToolDeps.reportDenials: one for each record sandbox.denied, return the serial numbers of the articles. It cannot be written in the log. It is empty: there is no application without a record, and the results of the order are returned as usual.*/
   async reportDenials(ctx: DenialContext, records: DenialRecord[]): Promise<Seq[]> {
     if (records.length === 0) return [];
     try {
@@ -52,8 +52,8 @@ export class ExecEvents {
   }
 
   /**
- * 结果定下以后才到的拦截记录（06 第 4.4 节）：只写 sandbox.denied、标 late: true，不进那次工具结果，也不转成申请。
- * 排在同一条队里写，和后台进程的事件保持先后；写不成只记日志。
+ * The results are a record of the interceptions that arrived later (Section 4.4): only sandbox.denied- What?late: true Not the results of that tool, not the applications.
+ * Line up in the same row and keep the sequence of events in the backstage; not just logs.
 */
   reportLate(ctx: DenialContext, records: DenialRecord[]): void {
     if (records.length === 0) return;
@@ -63,8 +63,8 @@ export class ExecEvents {
   }
 
   /**
- * 启动器第 0 步扫到本产品的令牌（06 第 4.5 节）：每一处写一条 secret.leak_blocked，只写位置（env.<变量名>、argv[<序号>]），不写值。
- * 在拒绝之前写完，记录里它排在那次调用的失败前面；写不成只记日志，不挡“不启动”。
+ * Launcher 0 steps to this product token (06 Section 4.5): Write one at each location secret.leak_blocked, write only position (env."Variance name", argv[<serial> ], not worth.
+ * Before you refuse, it's in the record ahead of the call failure; it can't just be a log, it doesn't start.
 */
   async reportLeak(subject: LaunchRequest['subject'], fields: readonly TokenField[]): Promise<void> {
     if (fields.length === 0) return;
@@ -98,7 +98,7 @@ export class ExecEvents {
     });
   }
 
-  /** 接到 LocalFsDeps.reporter。 */
+  /** Catch.LocalFsDeps.reporter. */
   readonly reporter: ProcessReporter = {
     started: (info) => {
       this.#owners.set(info.processId, { agentId: info.agentId, toolCallId: info.toolCallId });
@@ -128,7 +128,7 @@ export class ExecEvents {
     },
   };
 
-  /** 测试和停止时用：等到目前排着的事件都写完。 */
+  /** The test and stop: until the current events are finished.*/
   idle(): Promise<void> {
     return this.#queue;
   }
@@ -139,7 +139,7 @@ export class ExecEvents {
     });
   }
 
-  /** 标记里的进程号；等不到（进程已结束、运行目录已删）填 0，pid 是易变字段，只列进推算的 volatile。 */
+  /** Process numbers in tags; not enough to fill 0 (process is over and directory decoded), pid It's a variable field. Only a extrapolation.volatile. */
   async #targetPid(runId: Parameters<typeof readStartedMarker>[1]): Promise<number> {
     const tries = this.#deps.markerTries ?? DEFAULT_MARKER_TRIES;
     for (let attempt = 0; attempt < tries; attempt += 1) {

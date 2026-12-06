@@ -14,7 +14,7 @@ class FakeApp implements ActivationSource {
   }
 }
 
-// 点程序坞图标回到窗口是 macOS 才有的行为，写在这一个模块里；外壳其余部分（main.ts、shell.ts）不出现这个事件名。
+// Point-Book icon back to the window is macOS The only behavior is written in this module; the rest of the shell (in the case of the other part of the shell)main.ts, shell.ts No such event name.
 test('macOS 的激活：只登记 activate 一个事件，触发时调用传进来的函数', () => {
   const app = new FakeApp();
   let activations = 0;

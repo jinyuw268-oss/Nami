@@ -1,4 +1,4 @@
-// I-05 的坏记录：子任务的 task.completed 不是由 assignment.completed 引起；根任务的不是由 deliver 引起；task.completed 的来源性质不是 observed。
+// I-05"The bad record: the child mission task.completed It's not by assignment.completed Caused; root not by deliver (a) Caused; task.completed The source is not observed.
 import type { Mutation } from '../../mutate.js';
 import { dataOf, edit, seqOf, where, type Match } from './edit.js';
 

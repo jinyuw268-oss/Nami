@@ -1,4 +1,4 @@
-// Anthropic Messages 写法的流（03 第 4.3 节）：Anthropic 官方与 DeepSeek 的 Anthropic 端点共用。部件号就是 content block 的 index。
+// Anthropic Messages The flow of writing (03 Section 4.3): Anthropic Official and DeepSeek It's...Anthropic Endpoints shared. Part number is...content block It's...index.
 import type { ProviderErrorInfo, ProviderStreamEvent, SseEvent, StreamParser } from '@product/contracts';
 import type { JsonValue, StopReason, Usage } from '@product/protocol';
 import { asCount, asObject, asString, checkUsage, kindOfErrorCode, parseObject, type JsonObject } from './common.js';
@@ -22,13 +22,13 @@ export function anthropicUsage(raw: RawUsage, quality: Usage['quality']): Usage 
   const output = asCount(raw['output_tokens']) ?? 0;
   return checkUsage({
     input: (asCount(raw['input_tokens']) ?? 0) + read + write, output, cacheRead: read, cacheWrite: write,
-    reasoning: asCount(asObject(raw['output_tokens_details'])?.['thinking_tokens']) ?? 0,   // DeepSeek 不给，按 0（11.2）
+    reasoning: asCount(asObject(raw['output_tokens_details'])?.['thinking_tokens']) ?? 0,   // DeepSeek No, press 0 (11.2)
     ...(long === undefined ? {} : { cacheWriteLong: long }), quality,
   });
 }
 
 export class AnthropicParser implements StreamParser {
-  /** 忽略的未知事件与未知内容块的个数（4.3 “忽略并计数”）。 */
+  /** Number of unknown events ignored and unknown content blocks (4.3 "neglected and counted".*/
   ignored = 0;
   private started = false;
   private finished = false;
@@ -111,7 +111,7 @@ export class AnthropicParser implements StreamParser {
         return [id === undefined ? { t: 'tool_start', part, name } : { t: 'tool_start', part, providerCallId: id, name }];
       }
       default:
-        this.ignored += 1;   // server_tool_use 等服务端块不归我们执行
+        this.ignored += 1;   // server_tool_use Wait till we don't execute the service.
         this.blocks.set(part, { kind: 'ignored' });
         return [];
     }
@@ -166,13 +166,13 @@ export class AnthropicParser implements StreamParser {
     return [{ t: 'finish', stopReason: STOP_REASONS[raw] ?? 'other', raw }];
   }
 
-  // 4.3：message_delta 的用量是累计值，按字段合并取最后。
+  // 4.3: message_delta.
   private mergeUsage(u: JsonObject, quality: Usage['quality']): ProviderStreamEvent {
     this.usage = { ...this.usage, ...u };
     return { t: 'usage', usage: anthropicUsage(this.usage, quality) };
   }
 
-  // 没有 error.type 的错误帧，此前没有输出按 timeout（服务端等待开始生成超时），已有输出按 network。
+  // No, I'm not.error.type. The wrong frame, no output before press timeout (service-side waiting to start generating timeout)network.
   private streamError(err: JsonObject | undefined): ProviderStreamEvent[] {
     this.finished = true;
     const message = asString(err?.['message']) ?? '流里来了错误';

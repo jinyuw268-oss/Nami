@@ -1,9 +1,9 @@
-// check:trace（11 第 3.2 节 trace 一行，CR-18；verify 第 6 步）：tools/check/trace-ids.json 里登记的每个编号，在最近一次测试报告
-// （out/reports/test-<运行号>.ndjson）的测试名里至少出现一次；测试名里像编号的标签必须登记过。
-// 另有一条单向核对：立项第 10 节的验收条目（N-M）和 10 第 11 节的 ST 编号，文档里有的、登记里必须有（反过来不查：
-// 文档经 A6 进主线会比登记晚）；解析的办法见 lib/doc-ids.ts；文档找不到或一个编号都解析不出来也报。
-// 架构师定：每个编号登记所属的工作包，工作包还没合并（状态不是 merged）的编号缺测试不报。像编号的标签只认 11 列的几族：
-// I-xx、E-xx、CR-xx、ST-N.M、验收条目 N-M；[V-06-6]、[06-3.4] 这类台账、章节引用不算编号。
+// check:trace (11) Section 3.2 trace One line.CR-18; verify Step 6: tools/check/trace-ids.json Each number registered in the Zhui, last test report
+// (out/reports/test-Run-in.ndjson) At least once in the test name; the labels in the test name must be registered.
+// A further one-way check: the acceptance entry in section 10 (in the first line of the entry)N-M Section 11 of the ST Numbering, if any, in the document, must be in the register (reversely, not checked:
+// Document Pass A6 Main lines will be later than registration; the way to resolve them will be found lib/doc-ids.ts; documents cannot be found or a number can not be deciphered.
+// Architect: The work packages for each number are not consolidated (state is not)merged) the number of the person is missing and not reported. The label of the number only recognizes the groups in row 11:
+// I-xx, E-xx, CR-xx, ST-N.M,Receivable Entry N-M;[V-06-6[06-3.4] Such accounts, chapter citation not numbered.
 import fs from 'node:fs';
 import path from 'node:path';
 import { json, parseJson } from '@product/protocol';
@@ -68,7 +68,7 @@ function latestTestReport(root: string): string {
   return path.join(dir, last);
 }
 
-/** dist 里的测试文件对回源文件；对不上就用报告里的路径。 */
+/** dist The test files in it are re-sourced; the path in the report is not matched.*/
 function sourceOf(root: string, compiled: string): string {
   const source = compiled.replace('/dist/test/', '/test/').replace(/\.js$/, '.ts');
   if (fs.existsSync(path.join(root, source))) return source;
@@ -77,7 +77,7 @@ function sourceOf(root: string, compiled: string): string {
 }
 
 const PROPOSAL_DOC = 'docs/01-立项文档.md';
-const SECURITY_DOC = 'docs/02-开发文档/10-安全设计.md';
+const SECURITY_DOC = 'docs/02-dev-docs/10-安全设计.md';
 
 interface DocSource { file: string; what: string; parse: (text: string) => DocId[] }
 const DOC_SOURCES: readonly DocSource[] = [

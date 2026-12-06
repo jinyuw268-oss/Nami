@@ -1,4 +1,4 @@
-// @product/projection：由事件推算状态和显示活动，记下依据的事件（00 第 4.1 节；01 第 7 节，场景函数在 src/scene/，07 D-02）。
+// @product/projection: Debits the state and display of the activity, and records the events on which it is based (Section 4.1; 01 Section 7, in the scene function)src/scene/,07 D-02).
 export * from './tracked.js';
 export { basisViolations, sameValue } from './basis.js';
 export * from './projection.js';

@@ -1,5 +1,5 @@
-// I-04、I-05、I-07 至 I-11 共用的好记录：一个根任务、一个子任务（改派过一次）、一次重试过的模型调用、一次先问后批准的工具调用，
-// 最后主管 deliver。数据只填各条检查和推算会看的字段；目录校验（I-02）不在这组里跑。
+// I-04, I-05, I-07 to I-11 A good common record: a root mission, a submission (reassignment), a model called once, a tool that is approved after asking for a first time.
+// Last officer.deliver... data only for fields that are checked and extrapolated; directory verification (I-02 Not in this group.
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import type { EventEnvelope, JsonValue } from '@product/protocol';
@@ -91,7 +91,7 @@ export async function verify(events: readonly EventEnvelope[], selection: readon
   return runVerify({ source: { kind: 'export', path: writeExport(events, manifest) }, mode, selection: [...selection] }, checks);
 }
 
-/** 好记录上 ids 全是 pass；id 的每个变异只让它自己报出，序号是变异给的那条。 */
+/** Good note.ids All of them.pass; id Every mutation only gives it its own number, the one given.*/
 export async function assertGoodPasses(ids: readonly string[]): Promise<void> {
   const report = await verify(collabRecord(), ids);
   assert.deepEqual(report.invariants.map((i) => [i.id, i.status]), [...ids].sort().map((id) => [id, 'pass']));
@@ -108,7 +108,7 @@ export async function assertMutationsCaught(id: string, ids: readonly string[]):
   }
 }
 
-/** 从第 from 条起的部分导出（runs 带上前一条的 hash）上，ids 一条违规也没有。 */
+/** From the from Export of the part from the bar (runs Take the first one.hash The blogger says: ids There's no violation.*/
 export async function assertTailClean(from: number, ids: readonly string[]): Promise<void> {
   const events = collabRecord();
   const tail = events.slice(from - 1);

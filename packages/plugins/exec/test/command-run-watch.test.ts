@@ -1,5 +1,5 @@
-// 命令运行和 sandbox-watch 的衔接（06 第 4.4 节第 2 档）：
-// 退出后收记录、非零退出又没推断出拦截才等 500 毫秒、迟到的只交给 reportLate、“没收到记录”不当成“没被拦”、包装程序中途没了。
+// Command Run and sandbox-watch Connection (06 Section 4.4 2 tranche):
+// The exit logs, non-zero exits, and no presuming interceptions, wait 500 milliseconds, and the late ones are only handed over.reportLate"Acquire the record" doesn't mean "not stopped." It's out of packing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -25,7 +25,7 @@ interface Stub {
   late(records: DenialRecord[]): void;
 }
 
-/** 替身：initial 一开始就在，arriving 在“等记录”时到。 */
+/** Substitute: initial I was in the beginning.arriving- On the "waiting for the record."*/
 function stub(plan: { initial?: DenialRecord[]; arriving?: DenialRecord[] } = {}): Stub {
   const state: Stub = {
     tracked: [], settled: [], closed: 0, released: 0, late: () => undefined,

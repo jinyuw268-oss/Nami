@@ -1,6 +1,6 @@
-// complete 核对中点停止（11 第 7.2 节；12 第 5.5 节 2-14）：T3a 用 MemoryJournal.hold(assignment.completed)
-// 把完成那一批卡在提交前，再下停止。别的写入照常，所以停止先落盘；放开时完成那一批按当时的状态重判守卫，被拒绝。
-// 场景架子走的是真执行记录，没有 hold。hold 是测试替身上已有的能力（11 第 7.1 节），这里不改执行记录的生产接口。
+// complete Checking of the stoppage (11 sections 7.2; 12 sections 5.5 2-14): T3a Use MemoryJournal.hold (assignment.completed)
+// The completion of the card was suspended before it was submitted. The rest was stopped until the usual writing was done. The release was then completed and the guard was sentenced to the same level as it was.
+// The scenery shelf is a real execution record. No.hold.hold Tests are available for replacement capabilities (11 Section 7.1) and no changes to the production interface for the execution of records.
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as realSleep } from 'node:timers/promises';
@@ -26,7 +26,7 @@ export interface CompleteStop {
   readonly assignmentId: AssignmentId;
   readonly stoppedAt: number;
   readonly events: readonly EventEnvelope[];
-  /** complete() 没写成（写入守卫拒绝）。 */
+  /** complete ( ) Not written. (Lettered by guards)*/
   readonly guardRejected: boolean;
 }
 
@@ -42,9 +42,9 @@ class FakeRun implements AgentRun {
     this.done = new Promise((resolve) => { this.#finish = resolve; });
   }
 
-  notify(): void { /* 替身不读输入 */ }
+  notify(): void { /* No double reading input*/ }
   pause(): Promise<void> { return Promise.resolve(); }
-  resume(): void { /* 替身没有进行中的模型调用 */ }
+  resume(): void { /* The double has no ongoing model call.*/ }
   stop(reason: StopReason): Promise<StopOutcome> {
     this.#finish({ outcome: reason === 'service_stopping' ? 'interrupted' : 'cancelled' });
     return Promise.resolve({ tools: [] });
@@ -88,7 +88,7 @@ function planItem(): PlanItemInput {
   };
 }
 
-/** 让订阅和调度的微任务跑完。 */
+/** Let the subscription and dispatch microtasks run.*/
 async function settle(): Promise<void> {
   for (let i = 0; i < 20; i += 1) await new Promise<void>((resolve) => { setImmediate(resolve); });
 }
@@ -99,7 +99,7 @@ async function readAll(journal: MemoryJournal<WorldState>): Promise<EventEnvelop
   return out;
 }
 
-/** 写一个文件并记下这次工具调用的 effects，核对才认这是本委派写出来的。 */
+/** Write a file and write down this tool call effects Check to find out this was the assignment.*/
 async function wrote(journal: MemoryJournal<WorldState>, ids: SeededIds, job: AssignmentJob, name: string): Promise<void> {
   const toolCallId = ids.next('tcl');
   const actor: ActorRef = { kind: 'agent', agentId: job.agent.agentId };
@@ -151,8 +151,8 @@ async function waiting(journal: MemoryJournal<WorldState>, ids: SeededIds, job: 
 }
 
 /**
- * 成员正在 complete：文件已核对、完成写入被 hold 卡住时停止整个根任务，再放开。
- * 停止先提交；完成那一批重判时委派已不在进行中，守卫拒绝。
+ * Members are in the process of complete: Document reconciled, written by hold Stop the whole mission when it's stuck and let go.
+ * Stop submitting first; the assignment is no longer in progress when the heavy sentences are completed, and the guards refuse.
  */
 export async function stopDuringComplete(): Promise<CompleteStop> {
   const clock = new FakeClock();
@@ -227,7 +227,7 @@ export async function stopDuringComplete(): Promise<CompleteStop> {
       try {
         await completing;
       } catch (error) {
-        // 预期失败：停下或放开之后完成写入被守卫拒绝，调用方已经在走别的失败。
+        // Expected failure: completion of the written-down by the guards after stopping or releasing, the caller is already failing elsewhere.
         if (!(error instanceof Error)) throw error;
       }
     }

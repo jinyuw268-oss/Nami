@@ -1,5 +1,5 @@
-// 场景 2-plan（12 第 5.5 节 2-1、2-2；04b 第 4.2 节）：adhoc 拟方案 → 用户修订 → 确认。
-// 2-1：确认前记录里没有子 Agent 开工。2-2：删一项、改派一项、换一项模型后，确认落地与修订后方案一致。
+// Scene 2-plan (12 Section 5.5 2-1, 2-2; 04b Section 4.2: adhoc Plan to modify user confirmation.
+// 2-1: No child in pre-confirmation records Agent Work commenced on 2-2: delete one item, reassign one item, replace one model, confirm landing in line with the revised programme.
 import type { AgentId, EventEnvelope, PlanId, TaskId } from '@product/protocol';
 import { SeededIds } from '@product/testkit';
 import { taskEnded } from './1-notes.js';
@@ -20,7 +20,7 @@ function defaultAgent(events: readonly EventEnvelope[]): AgentId | null {
   return null;
 }
 
-/** 临时组队根任务（plan_first）。 */
+/** Temporary team root tasks (plan_first). */
 export async function startAdhoc(s: Scenario, request: string): Promise<TaskId> {
   if (defaultAgent(await s.events()) === null) throw new Error('没有默认 Agent');
   const taskId = new SeededIds({ seed: s.script.ids.seed, clock: s.clock }).next('tsk');
@@ -43,7 +43,7 @@ function createdById(events: readonly EventEnvelope[]): Map<string, EventEnvelop
   return map;
 }
 
-/** 子任务上 purpose=work 的 assignment.started（用 assignment.created 对照）。 */
+/** On the sub-mission.purpose=work It's...assignment.started (Used)assignment.created-Cast.*/
 export function childWorkStarted(events: readonly EventEnvelope[], rootTaskId: TaskId): EventEnvelope<'assignment.started'>[] {
   const created = createdById(events);
   return events.filter((e): e is EventEnvelope<'assignment.started'> => {
@@ -53,7 +53,7 @@ export function childWorkStarted(events: readonly EventEnvelope[], rootTaskId: T
   });
 }
 
-/** 2-1：确认前不应有方案子任务、adhoc Agent、或子任务上的干活开工。 */
+/** 2-1: No programme sub-missions prior to confirmation, adhoc Agent Or work on the submission.*/
 export function childWorkBeforeConfirm(events: readonly EventEnvelope[], rootTaskId: TaskId): string[] {
   const problems: string[] = [];
   for (const e of events) {
@@ -95,7 +95,7 @@ export async function reviseForAcceptance(s: Scenario, planId: PlanId): Promise<
   ], USER);
 }
 
-/** 2-2 journal：确认后任务/Agent/模型与修订后方案一致。 */
+/** 2-2 journal: Mandate after confirmation/Agent/Models are consistent with the revised programme.*/
 export function matchAfterConfirm(events: readonly EventEnvelope[], rootTaskId: TaskId, planId: PlanId): string[] {
   const problems: string[] = [];
   const revised = [...events].reverse().find((e) => isEvent(e, 'plan.revised') && e.data.planId === planId);

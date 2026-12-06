@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeId, NODE_REQUIRED_ARGS, SECRET_PATTERNS, secretPatternFile, type SecretPattern } from '../src/index.js';
 
-// 样例都在运行时拼出来，源码里不出现像密钥的字面量（CR-14）。
+// The example is all spelled while running and no key-like fonts appear in the source code (CR-14).
 const BODY = `${'A1b2_-'.repeat(7)}Z`;
 const PEM = ['-----BEGIN', 'OPENSSH', 'PRIVATE', 'KEY-----'].join(' ');
 

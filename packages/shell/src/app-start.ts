@@ -1,5 +1,5 @@
-// 启动顺序（11 第 9.6 节）：先把 userData、crashDumps、日志目录改到数据目录，再等 ready，ready 之后才启动本机服务、开窗口。
-// 改路径必须在 ready 之前；这个顺序放在一个函数里，由测试固定下来。
+// Order of commencement (11 Section 9.6): First insert userData, crashDumps, the log directory goes to the data directory and waits ready, ready I'll start my own service, open the window.
+// The rerouting must be ready Before; this sequence is in a function, fixed by the test.
 import { configurePaths, type PathApp, type ShellPaths } from './paths.js';
 
 export interface AppLike extends PathApp {
@@ -14,7 +14,7 @@ export interface BootInput<T extends Startable> {
   app: AppLike;
   dataDir: string;
   makeDir(dir: string): void;
-  /** 路径设好之后才调（日志要写进 paths.logs）。 */
+  /** Set the path and then adjust it. (Log to be written)paths.logs). */
   build(paths: ShellPaths): T;
 }
 

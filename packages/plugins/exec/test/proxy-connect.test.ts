@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { echoThrough, harness, openTunnel, rawExchange, resolverOf, startEcho } from './support/proxy-harness.js';
 import { waitFor } from './support/proxy-fakes.js';
 
-// 06 第 4.3 节：过滤代理对 CONNECT 的处理——识别、判定、放行、拒绝；挂起另见 proxy-hold.test.ts，地址的处理另见 proxy-resolve.test.ts。
+// Section 4.3: Filtering agents CONNECT processing -- identification, determination, release, rejection; see also hanging proxy-hold.test.ts, for the treatment of addresses see also proxy-resolve.test.ts.
 
 const SITE = 'files.test';
 

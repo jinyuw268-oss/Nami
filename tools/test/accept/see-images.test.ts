@@ -1,4 +1,4 @@
-// 1-14 整条跑一遍：临时目录里放合成的 T5a 报告和 1-no-images 脚本，只连 127.0.0.1 的假模型，不发真实请求。
+// 1-14 Run the whole thing: Synthetic in the temporary catalogue.T5a Report 1-no-images Script, only a fake model of 127.0.0.1, no real request.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';

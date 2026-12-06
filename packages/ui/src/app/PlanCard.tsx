@@ -1,5 +1,5 @@
-// 方案卡片（07 第 5.3 节）：修订差异、主管中途改了的一行、权限预览。
-// 预览由状态容器按 重取；这里只画已经取到的结果，loading、404、409 都不画上一轮。
+// Programme card (07 sect. 5.3): Revision of differences, change of line for supervisor, preview of privileges.
+// Preview by state container press retrieving; here only the results have been drawn, loading 404,409 never drew a round.
 import { useEffect } from 'react';
 import type { EpochMs, TextField } from '@product/protocol';
 import type { PlanState, PlanStatus } from '@product/projection';
@@ -55,7 +55,7 @@ export function PlanCard({ revision, status, leadRevisions, formatTime, rows, no
   );
 }
 
-/** 任务视图里打开的那张卡片：挂上就取，修订号变了再取；卸下就停。 */
+/** The card that was opened in the mission view: hang on and take the revision number back; unload it and stop.*/
 export function PlanCardConnected({ plan, formatTime }: { readonly plan: PlanState; readonly formatTime: (at: EpochMs) => string }) {
   const store = useStore();
   const slot = useStoreSelector((snapshot) => snapshot.planCard);

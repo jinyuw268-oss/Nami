@@ -1,33 +1,33 @@
-// 越界推断（06 第 4.4 节第 3 档）：命令非零退出，错误输出里出现平台清单 sandbox.denialPatterns 列的提示（不分大小写），
-// 并能找出一个在边界外的路径，就记一条“推断的写入拦截”；找不出路径，目标记为 unknown。可能漏，也可能不准，所以只作第 2 档的补充。
-// 纯函数：什么算边界外，由这次运行的策略定：不在 write 里的，或在 write 里却被 writeDeny、writeDenyPatterns 盖住的。
+// Cross-border extrapolation (06 Section 4.4 3 tranche): Order not to quit, list of platforms in wrong output sandbox.denialPatterns Columns of hints (in case of case),
+// And you can find a path outside the border, and you can write a "inferred writing intercept"; you can't find a path, and the target is marked as unknown...may or may not, so I'll just add to the second tranche.
+// Pure function: What is outside the boundary, determined by the strategy of this operation: not write in, or write♪ And the inside is covered ♪writeDeny, writeDenyPatterns Covered.
 import path from 'node:path';
 import type { DenialRecord, SandboxPolicy } from '@product/contracts';
 import type { EpochMs } from '@product/protocol';
 import { compileGlob } from '../glob.js';
 import { isInside } from '../paths.js';
 
-/** 一次运行最多记几条推断；同一个路径只记一次。 */
+/** Run a few extrapolations at a time; only one in the same path.*/
 export const MAX_INFERRED = 5;
 
 export interface InferInput {
   exitCode: number | null;
-  /** 错误输出（够长的结尾就行，调用方只留最后一段）。 */
+  /** Wrong output.*/
   stderr: string;
-  /** 平台清单 sandbox.denialPatterns。 */
+  /** List of platforms sandbox.denialPatterns. */
   patterns: readonly string[];
   cwd: string;
   home: string;
-  /** 报错的程序自己的路径（shell 的名字常作为前缀写在错误行开头，如“<shell>: <路径>: …”），不当作被拦的目标。 */
+  /** Error-resulting program 's own path (in the case of a computer)shell The name is often written as prefix at the beginning of the wrong line, like "<shell>: < Path:..." >, not as the target of the stop.*/
   ignore?: readonly string[];
   policy: SandboxPolicy;
   at: EpochMs;
 }
 
-// kill 被拦：系统不写违规记录，只能从输出里认：shell 内建的 kill 和 kill 命令的报错都带 “kill” 和 “operation not permitted”。
+// kill Blocked: The system does not write a record of violations, but only recognizes them from the output: shell Built in-house.kill and kill" and the order is to be reported in error and error "kill" and "operation not permitted".
 const KILL_BLOCKED = /(?:^|[\s:/(])kill\b[^\n]*operation not permitted/i;
 
-// 以 /、./、../、~/ 开头的一段，到空白、引号、冒号、逗号、分号、右括号为止。
+// In the paragraph beginning with /,... /, ~ / to blank, quote, colon, comma, semicolon, to right brackets.
 const PATH_TOKEN = /(?:^|[\s'"`(=])((?:~|\.{1,2})?\/[^\s'"`:,;)]*)/g;
 
 function absolute(token: string, input: InferInput): string {
@@ -52,7 +52,7 @@ export function inferDenials(input: InferInput): DenialRecord[] {
   let signalBlocked = false;
   for (const line of hits) {
     if (KILL_BLOCKED.test(line)) {
-      // 发信号被拦：记一条 exec，这一行里的数字是进程号，不是路径
+      // The signal is blocked: remember one.exec, the number in this line is the process number, not the path.
       signalBlocked = true;
       continue;
     }

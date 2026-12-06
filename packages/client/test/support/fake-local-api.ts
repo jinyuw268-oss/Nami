@@ -1,6 +1,6 @@
-// 测试用的假本机接口：node:http 跑在回环上，按 protocol 的路由表分派（matchRoute）；凭据、登录码、命令的幂等回放按 08 最小地做，
-// 每条路由的行为可以在测试里换掉（on）。它是 ApiClient 契约测试“假的本机接口”那一边（08 第 10 节），真的那边等 gateway。
-// 令牌、流标识在运行时拼出（CR-14）。
+// Fake machine interface for testing: node:http Run on the loop, press.protocol. The route schedule is assigned (matchRoute); by the evidence, login code, the command is set back at 08 minimum,
+// Every route can be changed in the test.on It's...ApiClient The side of the contractual test "Fake HAB interface" is really that way.gateway.
+// token, flow identifier is spelled while running (CR-14).
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { API_VERSION, encodeSseFrame, matchRoute, parseJson, sessionExchangeRequest, type StreamFrame } from '@product/protocol';
 
@@ -16,9 +16,9 @@ export interface Received {
 
 export type Reply =
   | { readonly status: number; readonly json?: unknown; readonly text?: string; readonly bytes?: Uint8Array; readonly headers?: Readonly<Record<string, string>> }
-  | { readonly drop: true }      // 掐断连接，不回应
-  | { readonly hang: true }      // 一直不回应，直到服务器关闭
-  | { readonly stream: true };   // 写出 SSE 的回应头，之后由测试经 FakeStream 写帧
+  | { readonly drop: true }      // Cut the connection, no response.
+  | { readonly hang: true }      // Never responded until the server was shut down.
+  | { readonly stream: true };   // Write SSE♪ Response head, then tested ♪FakeStream Writing Frames
 
 export type Handler = (request: Received) => Reply | Promise<Reply>;
 
@@ -93,12 +93,12 @@ export class FakeLocalApi {
   readonly #handlers = new Map<string, Handler>();
   readonly #streams: FakeStream[] = [];
   readonly #commands = new Map<string, Readonly<Record<string, unknown>>>();
-  // void：出错是假本机接口自己的缺陷，让它成为未处理的拒绝、整个测试失败。
+  // void: Error is a fault in the false machine interface, making it an unprocessed rejection, and the whole test failed.
   readonly #server = createServer((req, res) => void this.#serve(req, res));
 
   static readonly #open = new Set<FakeLocalApi>();
 
-  /** 测试超时被放弃时它的 finally 不会跑，留着的服务器会让测试进程一直不退出；文件末尾统一关掉（harness 里登记）。 */
+  /** It's the test that was abandoned when the time was out.finally No running, the server that's kept keeps the test process going; it's closed at the end of the file (in a single way).harness- I'm not a cop.*/
   static async closeAll(): Promise<void> {
     await Promise.all([...FakeLocalApi.#open].map((api) => api.close()));
   }
@@ -115,18 +115,18 @@ export class FakeLocalApi {
     return api;
   }
 
-  /** 拼一个格式对的令牌或一次性码（前缀加 43 个 base64url 字符），每次不同。 */
+  /** Spelling a token or one-time code in one format (prefixed 43)base64url Characters), every time different.*/
   mint(prefix: 'ses' | 'dvt' | 'lgc'): string {
     this.#minted += 1;
     return `${prefix}_${String(this.#minted).padStart(43, 'T')}`;
   }
 
-  /** 换掉一条路由的行为；凭据照旧先查。 */
+  /** Change a route; check the old one.*/
   on(name: string, handler: Handler): void {
     this.#handlers.set(name, handler);
   }
 
-  /** 从现在起，这条路由收到的下一个请求。 */
+  /** From now on, this route is the next request received.*/
   next(name: string): Promise<Received> {
     return new Promise((resolve) => {
       this.#waiters.push({ name, resolve });
@@ -163,7 +163,7 @@ export class FakeLocalApi {
     const authorized = bearer !== undefined && this.tokens.has(bearer);
     const unauthenticated = fail(401, 'unauthenticated', { reason: bearer === undefined ? 'missing' : 'invalid' }, { 'WWW-Authenticate': 'Bearer' });
     if (match.kind !== 'found') {
-      // 08 第 1.1 节第 5 步：没登记的路径，没有有效凭据回 401，有才回 404。
+      // 08 Section 1.1 Step 5: Unregistered path, no valid document to return 401 and no return to 404.
       this.#send(res, !authorized ? unauthenticated : match.kind === 'not_found' ? fail(404, 'not_found') : fail(405, 'method_not_allowed'));
       return;
     }
@@ -198,7 +198,7 @@ export class FakeLocalApi {
     }
   }
 
-  // 08 第 7.2 节最小的一份：同一个幂等键回放首次的回应，并标 replayed。
+  // 08 The smallest part of Section 7.2: the same key replays the first response and the label replayed.
   #command(request: Received): Reply {
     const key = request.headers['idempotency-key'];
     if (key === undefined) return fail(400, 'idempotency_key_required');

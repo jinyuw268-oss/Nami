@@ -1,7 +1,7 @@
-// 会改东西的文件工具：fs_write、fs_edit、fs_move、fs_delete、fs_mkdir（06 第 3.3 节）。路径已是真实路径。
-// 写入先写同目录下的临时文件再改名，读的人不会看到写了一半的文件。
-// 只这一次批准的是目标文件本身时，同目录临时文件不在范围内，创建会被系统拒绝：这时直接写目标文件。
-// 越界写由系统拒绝，错误带确切路径（file-common.ts）。
+// File tools that change things: fs_write, fs_edit, fs_move, fs_delete, fs_mkdir (06 Section 3.3 ). Path is already real.
+// Write first, write temporary files under the same directory and change names. Readers will not see half the documents written.
+// Only this time was the target file itself, and the creation of the same directory temporary file was not in the realm and the system rejected: then the target file was written directly.
+// Cross-border writing is rejected by the system, with the error and the exact path (file-common.ts).
 import type { Stats } from 'node:fs';
 import { cp, lstat, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
@@ -10,7 +10,7 @@ import type { BlobStore, FsOp, FsOpResult } from '@product/contracts';
 import type { BlobRef } from '@product/protocol';
 import { MAX_FILE_BYTES, failure, looksBinary, sha256Hex } from './file-common.js';
 
-/** 删除前备份：单个文件 10 MB 以内、合计 100 MB 以内（06 第 3.3 节 fs_delete）。 */
+/** Delete backup: Single file 10 MB Total, within 100 MB Within (06 Section 3.3)fs_delete). */
 export const BACKUP_FILE_BYTES = 10 * 1024 * 1024;
 export const BACKUP_TOTAL_BYTES = 100 * 1024 * 1024;
 const MAX_LISTED_DELETES = 500;
@@ -44,7 +44,7 @@ async function replaceFile(real: string, bytes: Uint8Array, mode: number | undef
   } catch (error) {
     await rm(temporary, { force: true });
     if (!accessDenied(error)) throw error;
-    // 预期失败：同目录临时文件不在这次批准里。授予的是目标文件本身，直接写它。
+    // Expected failure: The same catalogue provisional document is not in this approval... is awarded to the target document itself, written directly.
     await writeFile(real, bytes, options);
     return;
   }
@@ -113,7 +113,7 @@ export async function moveOp(op: MoveOp, from: string, to: string): Promise<FsOp
     await rename(from, to);
   } catch (error) {
     if (typeof error !== 'object' || error === null || !('code' in error) || error.code !== 'EXDEV') throw error;
-    // 跨设备改名做不了：复制过去再删原来的
+    // I can't change my name across the device: copy it and delete it.
     await cp(from, to, { recursive: true, force: op.overwrite === true });
     await rm(from, { recursive: true });
   }
@@ -150,7 +150,7 @@ function listedDeletes(real: string, counted: Tally): string[] {
   return counted.files.length > MAX_LISTED_DELETES || counted.files.length === 0 ? [real] : counted.files;
 }
 
-/** 只把要删的文件拷进暂存，不删原文件（的第一段）。data 里的 backedUp 是最终结果要用的数。 */
+/** Only the documents to be deleted are being copied to the temporary deposit without deleting the original document (paragraph 1).data- Yes.backedUp It's the number of final results.*/
 export async function prepareDelete(op: DeleteOp, real: string, blobs: BlobStore): Promise<FsOpResult> {
   const inspected = await inspectDelete(op, real);
   if ('failure' in inspected) return inspected.failure;
@@ -160,7 +160,7 @@ export async function prepareDelete(op: DeleteOp, real: string, blobs: BlobStore
   for (const file of inspected.counted.files) {
     const size = inspected.counted.sizes.get(file) ?? -1;
     if (size < 0 || size > BACKUP_FILE_BYTES || backedUpBytes + size > BACKUP_TOTAL_BYTES) { skipped += 1; continue; }
-    // 文件备份按原样存（copy）：内容不经脱敏改写，命中已保存的密钥只在引用上标记（01 第 6.4 节）
+    // File backup is stored as it is (in original)copy): The contents are not rewritten without de-sensitization, the key saved in the hit is marked only by reference (01 Section 6.4)
     backups.push(await blobs.put(await readFile(file), 'application/octet-stream', { copy: true }));
     backedUpBytes += size;
   }
@@ -171,7 +171,7 @@ export async function prepareDelete(op: DeleteOp, real: string, blobs: BlobStore
   };
 }
 
-/** 第二段：原文件的备份已经入库，这里只删。backedUp 由第一段的 data 填，这里不重复备份。 */
+/** Second paragraph: Backup of original file is in the library, only deleted here.backedUp From the first paragraph data Fill it out, there's no duplicate backup.*/
 export async function finishDelete(op: DeleteOp, real: string): Promise<FsOpResult> {
   const inspected = await inspectDelete(op, real);
   if ('failure' in inspected) return inspected.failure;

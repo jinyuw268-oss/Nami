@@ -1,7 +1,7 @@
-// 工具调用的推算规则（04b 第 15 节 ToolCallState；04 第 5.3 节管线；05 第 4.4 节派发前复核）。
-// 等批准两态由 approval.requested 的 subject.stage 定：pre 是开始之前（awaiting_approval），dispatch 是已开始、派发前挂起；
-// 批准后回到原来那一步。作废、拒绝不在这里结束调用：随后的 tool.call_rejected、failed、interrupted 才结束它（05 第 8.3 节）。
-// waiting_resource（排队等桌面）由 desktop.lease_* 推出，桌面在阶段 4（04 第 5.3 节第 4 步）。
+// The extrapolation rule for the tool to be used (04b Section 15 ToolCallState 04 Section 5.3 Pipelines; Section 4.4 Pre-reviser).
+// When we approve the two forms of action approval.requested It's...subject.stage♪ It's time to go ♪pre Before start awaiting_approval), dispatch Yes, it has started, hung before dispatch;
+// Once approved, back to the original step.tool.call_rejected, failed, interrupted It's over.(05 I'm sorry 8.3 Section).
+// waiting_resource (Calling desktop) by desktop.lease_:: Launch, desktop in phase 4 (04 Section 5.3, step 4).
 import type { AgentId, ApprovalId, AssignmentId, DeclaredEffect, EpochMs, EventEnvelope, SandboxMode, Seq, ToolCallId } from '@product/protocol';
 import type { Projector } from '../projection.js';
 import { track, type Tracked } from '../tracked.js';
@@ -14,15 +14,15 @@ export type ToolCallStatus =
 
 export interface ToolCallState {
   toolCallId: ToolCallId; agentId: AgentId; assignmentId: AssignmentId; tool: string; summary: string;
-  /** 创建它的 tool.call_requested 的序号和时间。 */
+  /** Create it.tool.call_requested The serial number and the time.*/
   seq: Seq; ts: EpochMs;
   status: Tracked<ToolCallStatus>;
   approvalId?: ApprovalId;
-  /** 模型在参数里自报的作用（tool.call_requested 带了才有）：派发前复核从这里取，重启后照样有（05 第 4.1 节）。 */
+  /** The role of the model in self-reported parameters (tool.call_requested Take it here for pre-dispatch review, as in re-start (Section 4.1 05).*/
   declaredEffect?: DeclaredEffect;
-  /** 这次运行进没进系统沙箱（tool.call_started.sandbox；没写就不带这个键）。界面据此标“在沙箱外运行”。 */
+  /** This time, it's not in the sandbox.tool.call_started.sandbox; without this key). The interface is marked "run outside the sandbox".*/
   sandbox?: SandboxMode;
-  /** 失败时系统写的码。不放 error.message：那里可能有没核实的页面文字。outcome 只有结果未知才写。 */
+  /** The system writes the code when it fails.error.message: There may be unverified page text.outcome Only if the results are unknown.*/
   failure?: { kind: string; started: boolean; outcome?: 'unknown' };
 }
 

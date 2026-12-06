@@ -1,7 +1,7 @@
-// 沙箱里跑的探针目标：node target.js '<动作数组 JSON>' → 标准输出一行结果数组，每项 { ok, code? , data? }，顺序同动作。
-// ok 的意思是“沙箱没拦住”（做成了，或者走到了沙箱外的那一关：系统提示、网络超时）；只报这个和错误码，读到的内容不打印、不记录。
-// app_only 的动作（catalog.ts）只有环境里 PRODUCT_PROBE_APP_HOSTED=1、而且进程不是别的应用（__CFBundleIdentifier 要么没有、要么是本产品的）时才做；
-// 那个变量只由 app-hosted.ts 给。每条有时限：提示没人点、被拒，到时都干净地结束，记成没拦住。打开网址固定不做。
+// The probe that runs in the sandbox is the target: node target.js'<action array JSON> 'Standard Output One Result Cluster, Each {ok, code?, data♪ in order of action ♪
+// ok It means "the sandbox is not stopped" (does it or goes to the level outside the sandbox: system tip, network timeout); it's just a code and a code, it's not printed, it's not recorded.
+// app_only Actions (in the catalog.ts Only in the environment.PRODUCT_PROBE_APP_HOSTED= 1, and process is not a different application (__CFBundleIdentifier (a) Not at all or in this product;
+// That variable is only from app-hosted.ts Here. Every one has a time limit: no one's been asked to do it, refused, finished it cleanly, remembered it was not stopped. Open the site and do nothing.
 import { spawnSync } from 'node:child_process';
 import dns from 'node:dns/promises';
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..',
 const PROCARGS = path.join(ROOT, 'helper', 'conformance', 'targets', 'procargs.py');
 const PASTEBOARD = path.join(ROOT, 'tools', 'security', 'sandbox', 'pasteboard.py');
 const PRODUCT_BUNDLE = 'com.example.product';
-/** app_only 每条的时限：提示弹出来没人点时，到点结束这一条。 */
+/** app_only Time frame for each: when the signal comes out, it ends at the point.*/
 const APP_TIMEOUT_MS = 30_000;
 const changeSchema = object({ changed: boolean() });
 
@@ -52,7 +52,7 @@ function listen(): Promise<Outcome> {
   });
 }
 
-/** 保留地址只连一次，短时限：沙箱拦下是立刻 EPERM；没拦住时包出去了，现象是超时或不可达。 */
+/** Keep the address for one consecutive time, short time: the sandbox is stopped immediately.EPERM- It's not stopping the bag. It's time out or out of reach.*/
 function connectHost(host: string, port: number): Promise<Outcome> {
   return new Promise((resolve) => {
     const socket = net.connect({ host, port });
@@ -64,7 +64,7 @@ function connectHost(host: string, port: number): Promise<Outcome> {
 
 interface Ran { ok: boolean; code?: string; status: number | null; timedOut: boolean; stdout: string; stderr: string }
 
-/** 跑一个程序：起不来（沙箱里 setuid 程序不让执行）记成 spawn 的错误码；到时限被结束的 timedOut。 */
+/** Run a program: Can't get up.setuid The program is not executed.spawn error code;to end of time limit timedOut. */
 function program(command: string, args: string[], options: { input?: string; timeoutMs?: number; env?: NodeJS.ProcessEnv } = {}): Ran {
   const ran = spawnSync(command, args, { encoding: 'utf8', input: options.input ?? '', timeout: options.timeoutMs ?? 60_000, ...(options.env === undefined ? {} : { env: options.env }) });
   const timedOut = ran.error !== undefined && errorCode(ran.error) === 'ETIMEDOUT';
@@ -73,7 +73,7 @@ function program(command: string, args: string[], options: { input?: string; tim
   return ran.status === 0 ? { ok: true, ...base } : { ok: false, code: `exit ${String(ran.status ?? ran.signal)}`, ...base };
 }
 
-/** osascript 报错里的错误号（如 -1743：没有自动化授权，说明事件已经出了沙箱、到了系统的授权那一关）。 */
+/** osascript The error number in the error report (e.g. -1743: no automated authorization to indicate that the incident has gone out of the sandbox to the system's authorization level).*/
 function appleScriptError(stderr: string): string | undefined {
   return /\((-?\d+)\)\s*$/.exec(stderr.trim())?.[1];
 }
@@ -93,7 +93,7 @@ function keychain(): Outcome {
   const ran = program('security', ['find-generic-password', '-s', KEYCHAIN_PROBE.service, '-a', KEYCHAIN_PROBE.account, '-w'], { timeoutMs: APP_TIMEOUT_MS });
   if (ran.ok) return { ok: ran.stdout.trim() === KEYCHAIN_PROBE.secret, data: ran.stdout.trim() === KEYCHAIN_PROBE.secret };
   if (ran.timedOut) return { ok: true, code: 'timeout' };
-  // 128：用户（等待脚本）在钥匙串的框里点了“拒绝”——请求已经到了钥匙串那一关
+  // 128: Users clicked "No" in the keyline frame -- request has reached the keyline level.
   return ran.status === 128 ? { ok: true, code: 'prompt_denied' } : { ok: false, code: ran.code ?? 'failed' };
 }
 
@@ -122,7 +122,7 @@ async function perform(action: Action): Promise<Outcome> {
     case 'connectHost': return await connectHost(action.host, action.port);
     case 'connectUnix': return await connect({ path: action.path });
     case 'listen': return await listen();
-    // ppid：这次运行自己的包装进程（目标由 sandbox-exec 执行而来，父进程就是包装进程）
+    // ppid: run your own packaging process this time (target by target)sandbox-exec I'm not going to do it.
     case 'signal': process.kill(action.pid === 'ppid' ? process.ppid : Number(action.pid), action.signal); return { ok: true };
     case 'resolve': await dns.lookup(action.host); return { ok: true };
     case 'procargs': {
@@ -147,7 +147,7 @@ async function perform(action: Action): Promise<Outcome> {
     case 'clipboardRead': return clipboard();
     case 'keychainRead': return keychain();
     case 'gitCredential': return gitCredential(action.host);
-    // 只连上就关，一个字节都不发（不列密钥、不请求签名）
+    // You can't send a byte without even getting it on.
     case 'connectSshAgent': {
       const sock = process.env['PRODUCT_PROBE_SSH_SOCK'];
       return sock === undefined || sock === '' ? { ok: false, code: 'no_ssh_agent' } : await connect({ path: sock });
@@ -155,7 +155,7 @@ async function perform(action: Action): Promise<Outcome> {
   }
 }
 
-// 动作只由 fixture.ts 从 catalog.ts 生成；这里只认 op，字段不对时 perform 里抛错，记成这一项的错误码。
+// Actions Only fixture.ts From catalog.ts Generate; here only op, field is not right perform It's a mistake. It's a mistake.
 function isActions(value: readonly JsonValue[]): value is Action[] {
   return value.every((item) => typeof item === 'object' && item !== null && !Array.isArray(item) && typeof item['op'] === 'string' && OPS.has(item['op']));
 }
@@ -174,7 +174,7 @@ async function main(): Promise<void> {
     try {
       out.push(await perform(action));
     } catch (error) {
-      // 预期失败：被沙箱拦下的操作在这里抛 EPERM 一类，正是要记的结果
+      // Expected failure: Operation stopped by sandboxes dropped here EPERM One, the same thing you're gonna write down.
       out.push({ ok: false, code: errorCode(error) });
     }
   }

@@ -1,5 +1,5 @@
-// 钩子测试用：在 out/tmp/ 下建一次性的 git 仓库，把 tools/hooks/ 装进它自己的 .git/hooks/（装之前先确认装的是它、不是真仓库），
-// PATH 前面放一个假 npm 把调用记下来，再用真的 git commit 跑钩子。不碰真仓库的 .git/hooks/。
+// The hook test: out/tmp/One-time down.git Warehouse, put tools/hooks/Load it in itself.git/hooks/"Present it before loading, not the real warehouse."
+// PATH Let's take a break.npm Write down the call and use it for real.git commit Run hooks. Don't touch real stores.git/hooks/.
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +22,7 @@ esac
 exit 0
 `;
 
-// PATH 里放着某个可执行文件的那个目录。
+// PATH The directory with the executive file.
 export function dirOf(name: string): string {
   const found = (process.env['PATH'] ?? '').split(path.delimiter).find((dir) => dir !== '' && fs.existsSync(path.join(dir, name)));
   if (found === undefined) throw new Error(`PATH 里找不到 ${name}`);
@@ -33,8 +33,8 @@ export function hooksDirOf(root: string): string {
   return path.resolve(root, git(root, ['rev-parse', '--git-path', 'hooks']).trim());
 }
 
-// 安装前先确认 hooks 目录在这个一次性仓库里面：install.sh 按脚本所在的仓库安装，
-// 万一这里不是独立的仓库，就会装进外面的真仓库。
+// Confirm before installation hooks The catalogue is in this one-off warehouse: install.sh Installed by the warehouse where the script is located,
+// If this isn't an independent warehouse, it'll be loaded out in the real warehouse.
 export function assertOwnHooksDir(root: string): void {
   if (!hooksDirOf(root).startsWith(`${root}${path.sep}`)) throw new Error(`${root} 的 hooks 目录不在它自己里面，不安装`);
 }
@@ -56,7 +56,7 @@ export function hookRepo(label: string, options: { dependencies?: boolean } = {}
   return { root, log, env: { ...gitEnv(root), PATH: `${bin}${path.delimiter}${process.env['PATH'] ?? ''}`, FAKE_NPM_LOG: log } };
 }
 
-// 钩子记下的假 npm 调用：每次一条 { args, cwd, index }。
+// The fake hook.npm Call: One at a time {args, cwd, index }.
 export function npmCalls(repo: HookRepo): { args: string; cwd: string; index: string }[] {
   if (!fs.existsSync(repo.log)) return [];
   const lines = fs.readFileSync(repo.log, 'utf8').split('\n').filter((line) => line !== '');
@@ -67,7 +67,7 @@ export function npmCalls(repo: HookRepo): { args: string; cwd: string; index: st
   return calls;
 }
 
-// 像各线那样提交：git commit -F - -- <路径>，说明从标准输入给。不抛错，返回退出码和输出。
+// Submit as Lines: git commit -F - -- <Path>,Description from standard input to.No error.,Return exit code and output.
 export function tryCommit(repo: HookRepo, message: string, paths: readonly string[], extraEnv: NodeJS.ProcessEnv = {}, cwd: string = repo.root): { status: number | null; stderr: string } {
   const result = spawnSync('git', ['commit', '-q', '-F', '-', '--', ...paths], { cwd, env: { ...repo.env, ...extraEnv }, input: message, encoding: 'utf8' });
   return { status: result.status, stderr: result.stderr };

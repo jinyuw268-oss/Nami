@@ -1,4 +1,4 @@
-// 服务商配置（03 第 7.2、7.4、8.3 节）：能力四层逐项合成、兼容开关默认值、保存前的校验与 configHash。纯函数。
+// Service provider configuration (03 Section 7.2, 7.4, 8.3): Capabilities four layers by one, compatible switch default, pre-maintenance verification and configHash- Pure functions.
 import { createHash } from 'node:crypto';
 import type { ConfigError, EffectiveCapabilities } from '@product/contracts';
 import {
@@ -9,7 +9,7 @@ import {
 export type CapsSource = 'user' | 'tested' | 'discovered' | 'catalog';
 export interface CapsLayer { source: CapsSource; caps: Partial<ModelCapabilities> | undefined }
 
-/** 逐项合成：层按从高到低给；null、空数组算未知，往下一层找（03 第 7.2 节）。 */
+/** Project by project: layer from high to low; null, the empty number is unknown, look down.*/
 export function mergeCaps(layers: readonly CapsLayer[]): EffectiveCapabilities {
   const sources: EffectiveCapabilities['sources'] = {};
   const pick = <T>(key: string, get: (c: Partial<ModelCapabilities>) => T | null | undefined, fallback: T): T => {
@@ -58,7 +58,7 @@ export function mergeCaps(layers: readonly CapsLayer[]): EffectiveCapabilities {
   };
 }
 
-/** 实测层只有它测得到的几项（03 第 7.2 节）；跳过、出错的项不算。流式用量按这次的用量是否完整报了。 */
+/** Only a few of the layers it can detect (03 Section 7.2); skipping, the item that went wrong does not count.*/
 export function testedCaps(report: ConnectionTestReport): Partial<ModelCapabilities> {
   const verdict = (r: ConnectionTestReport['results']['tools']): boolean | null => (r.outcome === 'pass' ? true : r.outcome === 'fail' ? false : null);
   return {
@@ -74,13 +74,13 @@ const BASE_COMPAT: CompatFlags = {
   extraHeaders: {}, extraBody: {}, recordRaw: false,
 };
 
-/** 03 第 7.4 节只给了开关表，没给每种写法的默认值；Anthropic 的鉴权头按协议调研 1.A（暂定），版本头的默认值照 03 第 4.1 节。 */
+/** Section 7.4 is given only to the switch sheet and not to the default value for each writing; Anthropic The first of these is the study of the "Assisting of the Human Rights of the Child" (A/AC.105/C.1/L.18).A (tentative), 03 Section 4.1.*/
 export function defaultCompat(wireFormat: ProtocolId): CompatFlags {
   if (wireFormat === 'anthropic_messages') return { ...BASE_COMPAT, authHeader: 'x-api-key', anthropicVersion: '2026-10-21' };
   return { ...BASE_COMPAT };
 }
 
-/** 写法默认 < 目录接口的默认 < 配置里与目录不同的项。 */
+/** Write to default < directory interfaces < entries that differ from directories in the configuration.*/
 export function resolveCompat(wireFormat: ProtocolId, ...layers: readonly (Partial<CompatFlags> | undefined)[]): CompatFlags {
   return Object.assign(defaultCompat(wireFormat), ...layers.filter((l) => l !== undefined));
 }
@@ -89,7 +89,7 @@ const FORBIDDEN_HEADERS = ['authorization', 'x-api-key', 'cookie'];
 const RESERVED_BODY = ['model', 'messages', 'input', 'tools', 'stream'];
 export const SCRIPTED_URL = 'scripted://local';
 
-/** 配置里一个模型合成后的能力（实测层由调用方另给）。 */
+/** The ability to synthesize a model in the configuration (the layer of fact is given by the caller).*/
 export function configCaps(model: ProviderConfig['models'][number], tested?: Partial<ModelCapabilities>): EffectiveCapabilities {
   const { at: _at, ...discovered } = model.caps.discovered ?? { at: 0 };
   return mergeCaps([
@@ -98,7 +98,7 @@ export function configCaps(model: ProviderConfig['models'][number], tested?: Par
   ]);
 }
 
-/** 保存前的校验（03 第 3.1、7.2、7.4、8.3 节）。allowScripted 只在开发入口为真（8.3 节末）。 */
+/** Pre-storage verification (Section 3.1, 7.2, 7.4, 8.3).allowScripted Only the development entrance is authentic (end of section 8.3).*/
 export function validateConfig(cfg: ProviderConfig, opts: { allowScripted: boolean }): ConfigError[] {
   const errors: ConfigError[] = [];
   if (!providerIdSchema.check(cfg.providerId).ok) errors.push({ field: 'providerId', code: 'invalid_id', message: '标识只能是小写字母开头的 2 至 40 个小写字母、数字、短横线' });
@@ -124,8 +124,8 @@ export function validateConfig(cfg: ProviderConfig, opts: { allowScripted: boole
 }
 
 /**
- * 03 第 8.3 节只说“规范化后的摘要，判断实测是否仍有效”；7.2 节说地址、写法、兼容开关变了实测才失效，所以只摘这几项
- * 加鉴权方式（暂定）：改显示名、能力、超时不让实测作废。规范化用 RFC 8785，摘要是 SHA-256 小写十六进制。
+ * Section 8.3 states only that "a normative summary will determine whether the test is still valid" and Section 7.2 says address, writing, compatibility switch is not valid until the test is changed and so only these are taken.
+ * Accumulation (tentative): change of name, ability, timeout not to be invalidated.RFC 8785, summary is SHA-256 Lowercase hexadecimal.
  */
 export function configHash(cfg: ProviderConfig): string {
   const canonical = canonicalJson({ wireFormat: cfg.wireFormat, baseUrl: cfg.baseUrl, compat: cfg.compat, auth: cfg.auth });

@@ -1,6 +1,6 @@
-// 起点：把画面时钟、服务器时钟、状态容器、登录接起来，交给 render 画（07 第 2.2、3.1 节）。
-// 真实的环境（浏览器的时钟、定时器、随机数，location.hash，localStorage，react-dom 的 createRoot）全由调用方注入：
-// 它们读系统时间和随机数，要 check:injected 的豁免，豁免用户还没同意（P1-25 计划第 3 节），所以这里不碰。
+// Start: take the video clock, server clock, status container, log in and hand it over.render Draw (07 Section 2.2, 3.1).
+// Real environment (clocks, timers, random numbers, location.hash, localStorage, react-dom It's...createRoot The following is the name of the user:
+// They read the system time and random numbers.check:injected The exemption is open to users (see annex II).P1-25 Plan 3) so don't touch it here.
 import type { ReactElement, ReactNode } from 'react';
 import type { ApiClient, ClientClock } from '@product/client';
 import type { Projected, WorldState } from '@product/projection';
@@ -16,7 +16,7 @@ import { createUiStore, type FragmentPort, type UiStore } from './store/store.js
 import type { WorldModel } from './store/world.js';
 
 export interface AppDeps<S> {
-  /** 客户端要用画面时钟给的本地时钟（超时、退避、命令编号），所以由它来造。 */
+  /** The client uses the local clock given by the video clock (overtime, evasive, command number), so it's built.*/
   readonly createClient: (clock: ClientClock) => ApiClient;
   readonly world: WorldModel<S>;
   readonly env: ClockEnv;
@@ -27,14 +27,14 @@ export interface AppDeps<S> {
   readonly storage?: KeyValueStorage;
   readonly formatTime: (at: EpochMs) => string;
   readonly renderView?: (view: ViewKind) => ReactNode;
-  /** 显示状态导出（07 第 15 节）：只有地址片段带 probe=1 才造，造出来交给 expose 挂到页面上；不给就什么都不做。 */
+  /** Show status export (07 Section 15): address clip only probe It's not built until it's made.expose Hang on to the page; do nothing without giving it.*/
   readonly probe?: {
     readonly expose: (probe: DisplayStateProbe) => void;
     readonly worldOf: (world: Readonly<Projected<S>>) => WorldState;
   };
-  /** 状态容器造好后立刻交给调用方（预览入口用它按地址参数打开面板；正式入口不传）。 */
+  /** Once the status container is completed, it is handed over to the caller (preview entry opens panel by address parameters; official entrance is not transmitted).*/
   readonly onStore?: (store: UiStore<S>) => void;
-  /** 把根元素画到页面上（浏览器里是 createRoot(...).render）。 */
+  /** Draw root elements on the page.createRoot (...).render). */
   readonly render: (element: ReactElement) => void;
 }
 
@@ -52,7 +52,7 @@ export function startApp<S>(deps: AppDeps<S>): RunningApp {
   let probe: RunningProbe | undefined;
   if (deps.probe !== undefined && probeRequested(deps.fragment.read())) {
     probe = createDisplayStateProbe({ store, clock, env: deps.env, worldOf: deps.probe.worldOf, formatTime: deps.formatTime });
-    // 页面上只挂读的方法；stop 留给应用自己（stop() 时撤掉订阅）。
+    // (a) The method of showing only reading on the page; stop Leave it to the application.stop () Dismissed subscriptions.
     const { version, current, next, settled, motions, chatEntries } = probe;
     deps.probe.expose({ version, current, next, settled, motions, chatEntries });
   }
@@ -64,12 +64,12 @@ export function startApp<S>(deps: AppDeps<S>): RunningApp {
       store.start();
     }
   });
-  // 回到前台立即检查连接（08 第 8.4 节第 4 条）；画面时钟自己会在回到前台时画一帧。
+  // Back to the front desk, check the connection immediately (08 Section 8.4 Article 4); the video clock itself will draw a frame when it returns to the front desk.
   const offVisibility = deps.env.onVisibilityChange(() => {
     if (deps.env.isVisible() && storeStarted) store.wake();
   });
   deps.render(<Root auth={auth} store={store} formatTime={deps.formatTime} {...(deps.renderView === undefined ? {} : { renderView: deps.renderView })} />);
-  // void：beginSession 把预期失败翻成状态；抛出来的只会是缺陷，让它成为未处理的拒绝。
+  // void: beginSession Turning the expected failure into a state; the only thing left to throw is a flaw, making it an unprocessed refusal.
   void beginSession({ client, fragment: deps.fragment, auth });
   return {
     stop() {

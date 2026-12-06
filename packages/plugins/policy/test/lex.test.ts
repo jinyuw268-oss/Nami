@@ -15,7 +15,7 @@ function simple(command: Command | undefined): Extract<Command, { kind: 'simple'
   return command;
 }
 
-// 每条管道里每个命令的字；子壳写成 ['(', …里面的…, ')']，复合命令写成 [关键字, …字…, …各段…, 'end']
+// The words of every command in every pipe.;The subhull is written ['(',...Inside...., ')'],Composite commands written [Keywords,...Word...,...Paragraphs..., 'end']
 function shape(s: Script): string[][][] {
   return s.pipelines.map((p) => p.commands.map((c) => {
     if (c.kind === 'simple') return c.words.map((w) => w.text);

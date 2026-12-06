@@ -1,6 +1,6 @@
-// 文件操作的统一入口（06 第 3.2、3.3 节）：把 FsOp 的路径解析成真实路径，分给读、写各个操作，系统报的错换成工具错误码。
-// 这份代码就是将来文件工作进程（P1-20）里跑的那份：进沙箱时越界由系统拒绝；现在直接在本机服务进程里跑，没有沙箱，
-// 只给测试和还没接真沙箱的开发入口用（06 第 3.2 节的“备选”），不要当成有边界的实现。
+// Uniform access to file operations (06 Section 3.2, 3.3): FsOp The path is solved by a genuine path, which is divided into reading, writing of operations, and the error reported by the system is converted into a tool error code.
+// This code is the future file work process(P1-20 The one that ran: the system refused to cross the border when entering the sandbox; now runs directly into the machine service without sandboxes.
+// Only for the test and the uncut sandbox development portal (06 "optional" in Section 3.2), not as a boundary.
 import { basename, dirname, join, resolve } from 'node:path';
 import type { BlobStore, FsContext, FsOp, FsOpResult } from '@product/contracts';
 import { fromSystemError } from './file-common.js';
@@ -8,12 +8,12 @@ import { listOp, readOp, searchOp } from './file-read.js';
 import { deleteOp, editOp, mkdirOp, moveOp, writeOp } from './file-write.js';
 import { resolveReal } from './paths.js';
 
-/** 跟着符号链接走到真实路径（读、写、改、建目录）。 */
+/** Follow the symbol link to the real path.*/
 export function fileReal(workspace: string, input: string): string {
   return resolveReal(input, workspace).real;
 }
 
-/** 只解析所在目录，最后一段保持原样：删、改名认的是链接本身，不能把链接外面的目标删掉。 */
+/** Only the directory is deciphered, the last paragraph remains as it is: delete, the rename is the link itself, and the target outside the link cannot be deleted.*/
 export function fileEntry(workspace: string, input: string): string {
   const absolute = resolve(workspace, input);
   return join(resolveReal(dirname(absolute), workspace).real, basename(absolute));

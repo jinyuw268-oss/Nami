@@ -1,4 +1,4 @@
-// 设置页的固定文字（07 第 11.1 节“命令的沙箱”）：说明对着 06 第 4.1 至 4.3 节写，全是系统写的字。【暂定】措辞用户看过以后可以再调。
+// Sets the fixed text of the page (07 Section 11.1 "Dark of command"): notes to 06 Sections 4.1 to 4.3 are all system words. [tentative] users can re-adjust after they have read the wording.
 import type { SettingKey } from '@product/protocol';
 
 export type SandboxKey = Extract<SettingKey, 'exec.denyRead' | 'exec.allowUnixSockets' | 'exec.allowLocalBinding' | 'exec.netAllowAll'>;
@@ -7,7 +7,7 @@ export interface SandboxItemText {
   readonly key: SandboxKey;
   readonly kind: 'paths' | 'switch';
   readonly title: string;
-  /** 一段一条；反引号包起来的片段排成等宽字。 */
+  /** One article; the recitation wrapped in the same width.*/
   readonly lines: readonly string[];
 }
 

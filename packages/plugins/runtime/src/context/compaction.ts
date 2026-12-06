@@ -1,14 +1,14 @@
-// 超长时压缩（04 第 4.6 节，D-04）的判定与切分。摘要调用、写 agent.context_compacted 由做事循环做。
+// Excess time compression (04 Section 4.6, D-04) determination and cut. Summary call, written agent.context_compacted It's done by the circle.
 
-/** 04 第 3.7 节的默认值，可在设置里改。 */
+/** 04 Default value for Section 3.7, modified in settings.*/
 export interface CompactionLimits {
-  /** 超过容量的这个比例就先压缩。 */
+  /** The ratio above capacity is compressed first.*/
   trigger: number;
-  /** 原样保留最近几步。 */
+  /** Keep the last few steps as they are.*/
   keepSteps: number;
-  /** 保留的那几步合计超过容量的这个比例时少留几步，至少留 1 步。 */
+  /** The percentage of the total remaining steps above capacity is less than one step, at least.*/
   keepMaxShare: number;
-  /** 压缩后估算仍超过容量的这个比例，委派失败（context_overflow）。 */
+  /** The percentage estimated after compression to be still above capacity has failed (in the case of the United States of America)context_overflow). */
   overflow: number;
 }
 
@@ -18,7 +18,7 @@ export function tokensForBytes(bytes: number): number {
   return Math.ceil(bytes / 3);
 }
 
-/** 上一次调用实际的输入 token 数加新增内容的 UTF-8 字节数除以 3 向上取整；第一次调用没有前者，全部按字节估。 */
+/** Last call for actual input token Adds new content UTF-8 Bytes divided by 3 to round; no first call has the former, all valued by bytes.*/
 export function estimateContext(input: { lastInputTokens?: number; newBytes: number }): number {
   return (input.lastInputTokens ?? 0) + tokensForBytes(input.newBytes);
 }
@@ -32,14 +32,14 @@ export function overflowAfterCompaction(estTokens: number, capacity: number, lim
 }
 
 export interface CompactionPlan {
-  /** 被摘要取代的步（含两端），即 agent.context_compacted.replacedSteps。 */
+  /** Steps (with two ends) replaced by summary, i.e.agent.context_compacted.replacedSteps. */
   replace: { from: number; to: number };
-  /** 从这一步起原样保留。 */
+  /** Keep it as it is from this moment on.*/
   keepFromStep: number;
 }
 
 /**
- * steps 是还没被摘要取代的 history 各步，按步序递增。没有更早的步可以取代时返回 null（见 compactionAction）。
+ * steps It's not replaced by a summary.history Step by step, step by step. No earlier step can replace return.null (See compactionAction).
  */
 export function planCompaction(
   input: { steps: readonly { step: number; estTokens: number }[]; capacity: number },
@@ -59,8 +59,8 @@ export function planCompaction(
 export type CompactionAction = { kind: 'call' } | { kind: 'compact'; plan: CompactionPlan } | { kind: 'overflow' };
 
 /**
- * 调用模型之前做什么（04 第 4.6 节）：不超过触发线照常调用；超过就压缩；
- * 还没被取代的步都在要保留的几步里时不压缩，估算超过溢出线才失败，否则照常调用。
+ * (d) What is done before the model is called (04 Section 4.6): no more than the trigger line is routinely called; more than the compression;
+ * The steps that have not been replaced are kept uncompressed in the few steps to be kept, and estimates are not successful until the spill line is exceeded, or they are called as usual.
 */
 export function compactionAction(
   input: { estTokens: number; capacity: number; steps: readonly { step: number; estTokens: number }[] },

@@ -1,4 +1,4 @@
-// read_result 的分段读取（04 第 4.4 节）：偏移和长度按字节，每次最多 16 KB，起止都落在 UTF-8 字符边界。
+// read_result 04 Section 4.4: offset and length by by bytes up to 16 per bytes KB It's all over.UTF-8 Character boundary.
 import { id, type MessageId, type ToolCallId } from '@product/protocol';
 import { boundaryAtOrAfter, boundaryAtOrBefore, decode } from './utf8.js';
 
@@ -7,7 +7,7 @@ const toolCallId = id('tcl');
 
 export interface ResultSlice { text: string; start: number; end: number; total: number; done: boolean }
 
-/** 起点落在字符中间时退回这个字符的开头，不丢内容；长度不够一个字符时至少给一个字符，免得原地不动。 */
+/** The starting point is returned to the beginning of the character when it is in the middle, without losing its content; at least one character is given if the length is not enough for the character, so that it does not remain intact.*/
 export function sliceResult(bytes: Uint8Array, opts: { offset?: number; length?: number }): ResultSlice {
   const total = bytes.length;
   const length = Math.min(opts.length ?? READ_RESULT_MAX, READ_RESULT_MAX);
@@ -17,7 +17,7 @@ export function sliceResult(bytes: Uint8Array, opts: { offset?: number; length?:
   return { text: decode(bytes.subarray(start, end)), start, end, total, done: end >= total };
 }
 
-/** `res:<toolCallId>`；别的写法返回 null。 */
+/** `res:<toolCallId>`;other writing returns null. */
 export function parseResultRef(ref: string): ToolCallId | null {
   if (!ref.startsWith('res:')) return null;
   const checked = toolCallId.check(ref.slice(4));
@@ -26,7 +26,7 @@ export function parseResultRef(ref: string): ToolCallId | null {
 
 const messageId = id('msg');
 
-/** `msg:<消息标识>`（被截短的长消息的全文）；别的写法返回 null。 */
+/** `msg: `message identification' (full text of long message intercepted); otherwise return null. */
 export function parseMessageRef(ref: string): MessageId | null {
   if (!ref.startsWith('msg:')) return null;
   const checked = messageId.check(ref.slice(4));

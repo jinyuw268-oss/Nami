@@ -1,5 +1,5 @@
-// 本次任务内授权随根任务结束失效（05 第 6.3 节）：根任务 completed / cancelled 时
-// 写 grant.revoked（reason: task_ended）；出错、停下等你处理时不失效。
+// Mandate expires with termination of mandate (Section 6.3: mandate completed / cancelled Time
+// Write grant.revoked (reason: task_ended- It's a mistake. Stop and wait until you're done.
 import type { EventEnvelope, TaskId } from '@product/protocol';
 import { draft, isGuardRejection, SYSTEM, type Core } from './core.js';
 import type { PolicyWorld } from './state.js';
@@ -15,7 +15,7 @@ function endedRoot(event: EventEnvelope, world: PolicyWorld): TaskId | undefined
     if (task.parentId !== null) return undefined;
     return task.rootTaskId;
   }
-  // 推算还没任务分区时：信封上的 root 与 task 相同才当根任务
+  // Insulated unscruted partition: on envelope root and task Same thing as the mission.
   const root = event.scope.rootTaskId;
   if (root !== undefined && root !== taskId) return undefined;
   return root ?? taskId;
@@ -29,7 +29,7 @@ export function watchTaskGrants(core: Core): void {
       (g) => g.status.value === 'active' && g.scope === 'task' && g.rootTaskId === rootTaskId,
     );
     if (hit.length === 0) return;
-    // 不等：根任务结束事件的推算已落定，撤销进串行队列写；写不进去只可能是别处先撤了
+    // The extrapolation of the root end-of-mission event is set, and the queue is cancelled; failure to write may be the result of a departure elsewhere.
     void core.serial(async () => {
       const still = Object.values(core.world().grants).filter(
         (g) => g.status.value === 'active' && g.scope === 'task' && g.rootTaskId === rootTaskId,

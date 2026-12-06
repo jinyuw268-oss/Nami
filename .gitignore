@@ -1,5 +1,5 @@
-# 本地产物、依赖和机器文件不入库（11 第 10.2 节、00 第 7.1 节）。
-# 不要在这里忽略 agent形象/：原件目录要保持未跟踪、在 git status 里看得见。
+# Local products, dependence and machine files are not stored (11 § 10.2, 00 § 7.1).
+# Don't ignore it here.agent Image/: Original catalogue to remain untracked, in git status I can see it in there.
 node_modules/
 out/
 fixtures/local/
@@ -7,6 +7,6 @@ fixtures/local/
 .build/
 DerivedData/
 *.xcuserstate
-# tsc -b 与 esbuild 的产物（11 第 1.2 节 D-03；12 P1-01）。
+# tsc -b and esbuild of the § 1.2 D-03;12 P1-01).
 dist/
 dist-web/

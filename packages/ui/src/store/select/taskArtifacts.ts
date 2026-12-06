@@ -1,4 +1,4 @@
-// 任务产出（07 第 6.2 节）：名字来自 artifact.recorded。点开看原文时，有 blob 就用 blob.get 取字节。
+// Mission output (07 sect. 6.2): name from artifact.recorded When you read the original, yes.blob I'll use it.blob.get Take bytes.
 import type { ArtifactId, BlobRef, EventEnvelope, TextField } from '@product/protocol';
 
 export interface TaskArtifact {

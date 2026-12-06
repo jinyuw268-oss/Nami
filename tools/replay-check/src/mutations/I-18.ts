@@ -1,11 +1,11 @@
-// I-18 的坏记录（11 第 6.3 节）：从引用了大块内容的好记录出发，只破坏“引用有效”这一条。
-// 引用不存在的摘要：把一条事件里的引用（blobs 和 data 里同一份）改成另一个摘要，该摘要没有文件、也没被清理过，要配数据目录来源才查得出；
-// data 里的引用没列进 blobs；同一个摘要在两条事件里的 size 不一致（blobs 和 data 里一起改，别的规则照样过）。
+// I-18"The bad record (11, section 6.3): From a good record of the large quotes, only the "invalidation" clause is destroyed.
+// Quote a non-existent summary: use a reference in an event (in the case of a case)blobs and data The same) was replaced by a separate summary, which was not documented or cleared and was only found with the source of the catalogue of data;
+// data The references are not listed.blobs;the same summary in two events size Inconsistencies (inconsistent)blobs and data We'll change the rules.
 import { createHash } from 'node:crypto';
 import { blobRef, isPlainObject, type BlobRef, type EventEnvelope } from '@product/protocol';
 import { reseal, type Mutation } from '../../mutate.js';
 
-/** 把 value 里每个等于 from 的 BlobRef 换成 to，别的原样（深拷贝）。 */
+/** - Put it on.value Every one of them equals from It's...BlobRef Replace to The rest is the same.*/
 function swapRef(value: unknown, from: BlobRef, to: BlobRef): unknown {
   if (Array.isArray(value)) return value.map((item) => swapRef(item, from, to));
   if (!isPlainObject(value)) return value;

@@ -1,6 +1,6 @@
-// 过滤代理默认的域名解析：系统解析（含 /etc/hosts），IPv4 地址排在前面。
-// 排序是暂定：开发机常见的是只有 IPv4 能出去而域名同时有 AAAA 记录，先试 IPv4 能少一次必然的失败；只有 IPv6 的名字照样解析得到。
-// 域名解析一律由代理做，沙箱里不放解析服务（06 第 4.2 节“已知缺口”）；产品入口不换这个函数（06 第 4.3 节“开发入口的解析注入点”）。
+// Filter proxy default domain name resolution: system resolution (inclusive/)etc/hosts), IPv4 The address is in front.
+// Sorting is provisional: the only thing common to developers is IPv4 You can go out and you have a domain name.AAAA Record, try first.IPv4 One less inevitable failure; only IPv6 The name is sorted out.
+// The domain name resolution is always made by agents and no decomposition service is available in sandbox (06 Section 4.2 "known gap"); the product entry is not replaced by this function (06 Section 4.3 "Default injection point at the development portal".
 import dns from 'node:dns/promises';
 import type { HostResolver } from './types.js';
 

@@ -5,7 +5,7 @@ import { ProxyPortPool, type AcquireResult } from '../src/proxy/port-pool.js';
 import { waitFor } from './support/proxy-fakes.js';
 import { harness, openTunnel, resolverOf, startEcho } from './support/proxy-harness.js';
 
-// 06 第 4.3 节“按端口认人”：每个 Agent 每个根任务一个专用端口，任务结束收回；池满不共用；denyPorts 是池里除自己以外的全部端口。
+// 06 Section 4.3 "Recognition by port": Each Agent A dedicated port for each mission, with the mission back; pool not shared; denyPorts It's all the ports in the pool except for yourself.
 
 const ids = new SeededIds({ seed: 5, clock: new FakeClock() });
 const agentA = ids.next('agt');
@@ -14,7 +14,7 @@ const agentC = ids.next('agt');
 const task1 = ids.next('tsk');
 const task2 = ids.next('tsk');
 
-/** 不监听真端口的池：open 只是数数。 */
+/** The pool without listening to the real port: open Just counting.*/
 function fakePool(sizes: { initial: number; max: number; step: number }): { pool: ProxyPortPool; opened: number[] } {
   const opened: number[] = [];
   const pool = new ProxyPortPool({ ...sizes, open: () => { opened.push(41000 + opened.length); return Promise.resolve(41000 + opened.length - 1); } });

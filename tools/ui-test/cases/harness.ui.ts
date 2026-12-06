@@ -1,5 +1,5 @@
-// 运行架子自查：无窗口 Chrome 和单独运行的本机服务都起得来、能登录；收尾后记下的进程号都不在了、临时目录都删了；
-// 页面上、地址里都没有留下登录码。
+// Run the shelf self-check: no window Chrome Both the service and the service operated separately were available and login; the process numbers were missing after closing and the temporary catalogue was deleted;
+// There's no login on the page, no address.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ function alive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch {
-    // 预期失败：进程已经不在了。
+    // Expected failure: the process is gone.
     return false;
   }
 }

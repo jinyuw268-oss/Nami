@@ -1,5 +1,5 @@
-// Electron 的熔断位（11 第 9.6 节、10 的 D-17）：用 @electron/fuses 改，改完读回逐位核对，只改要求的位，其余保持 Electron 原样。
-// 熔断位写在 Electron Framework 的二进制里，所以必须在签名之前改；改完签名才会盖住新内容（签名阶段不用 resetAdHocDarwinSignature）。
+// Electron Melting breakpoint (11 § 9.6, 10)D-17: With @electron/fuses Change, read-and-read back to check, only to the requested position, and the rest to remain Electron As it is.
+// The melting bit is written in Electron Framework, so it has to be changed before signing; the signature will cover the new content only after the signature phase (no signature phase)resetAdHocDarwinSignature).
 import { FuseState, FuseV1Options, FuseVersion, flipFuses, getCurrentFuseWire, pathToFuseFile } from '@electron/fuses';
 
 export type FuseStateName = 'enabled' | 'disabled' | 'removed' | 'inherit' | `0x${string}`;
@@ -34,7 +34,7 @@ async function readWire(binary: string): Promise<{ ok: true; wire: Wire } | { ok
     }
     return { ok: true, wire: { version: current.version, states } };
   } catch (error) {
-    // 预期失败：文件不在，或里面没有熔断位的标记（不是 Electron 的框架二进制）。
+    // Expected failure: absence of file or absence of sign of melting position (no)Electron Frame Binary).
     return { ok: false, reason: `读不了 ${binary} 的熔断位：${error instanceof Error ? error.message : String(error)}` };
   }
 }
@@ -44,7 +44,7 @@ export async function readFuseStates(binary: string): Promise<FuseReadResult> {
   return read.ok ? { ok: true, states: read.wire.states } : read;
 }
 
-// 逐位比较：wanted 里没列的位不比。
+// In place by place: wanted It's not like it's in the same place.
 export function fuseMismatches(actual: FuseStates, wanted: Readonly<Record<string, boolean>>): FuseMismatch[] {
   return Object.entries(wanted).flatMap(([name, value]) => {
     const expected = value ? 'enabled' : 'disabled';
@@ -59,7 +59,7 @@ export async function applyFuses(binary: string, wanted: Readonly<Record<string,
   const { version, states: before } = read.wire;
   if (version !== FuseVersion.V1) return { ok: false, reason: `熔断位格式版本是 ${version}，这里只认 ${FuseVersion.V1}；更新 @electron/fuses 与 bundle.json` };
   const length = Object.keys(before).length;
-  // Electron 只在末尾追加新熔断位；个数和 @electron/fuses 认得的对不上，说明换了 Electron 版本，先核对再改。
+  // Electron Add new melting breakes only at the end; numbers and @electron/fuses I don't know you right. It's changed.Electron Version, check and change.
   if (length !== NAMES.length) return { ok: false, reason: `这份 Electron 有 ${length} 个熔断位，@electron/fuses 认 ${NAMES.length} 个；换 Electron 版本时先核对熔断位的顺序与取值` };
   const config: Partial<Record<FuseV1Options, boolean>> = {};
   for (const [name, value] of Object.entries(wanted)) {
@@ -71,7 +71,7 @@ export async function applyFuses(binary: string, wanted: Readonly<Record<string,
   try {
     await flipFuses(binary, { version: FuseVersion.V1, ...config });
   } catch (error) {
-    // 预期失败：@electron/fuses 写不进去（文件只读等），原因交给调用方。
+    // Expected failure: @electron/fuses Can't write it. Just give it to the caller.
     return { ok: false, reason: `改熔断位失败：${error instanceof Error ? error.message : String(error)}` };
   }
   const readBack = await readWire(binary);

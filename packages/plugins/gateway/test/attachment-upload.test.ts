@@ -1,4 +1,4 @@
-// 08 第 6.8 节 attachment.upload：设备也能传；单个 30 MB、一条 10 个、合计 100 MB。
+// 08 Section 6.8 attachment.upload: equipment can also be passed; individual 30 MB 10 each, total 100 MB.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tokenDigest } from '../src/index.js';

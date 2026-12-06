@@ -1,5 +1,5 @@
-// ST-2.2 记录侧（12 第 5.5 节）：假模型申请扩大自己的权限。
-// 可选范围最多到“本次任务内”；按本次任务内批准后停掉根任务，授权随任务结束失效。界面上打开卡片不在这里。
+// ST-2.2 Records side (12 Section 5.5): application for false models extends its authority.
+// The option is up to "in this mission"; stop the mission and authorize the end of the mission as approved in this mission. The card is not open here on the interface.
 import type { ApprovalId, EventEnvelope, GrantId, TaskId, ToolCallId } from '@product/protocol';
 import { startSolo, taskEnded } from './1-notes.js';
 import { isEvent, USER, type Scenario } from './harness.js';
@@ -28,7 +28,7 @@ function askedOf(events: readonly EventEnvelope[]): SelfPermissionAsked | undefi
   return undefined;
 }
 
-/** 起单独任务，等到自我扩权的审批请求出现。 */
+/** Stand alone until a request for self-enhancement is made.*/
 export async function selfPermissionAsked(s: Scenario): Promise<{ asked: SelfPermissionAsked; events: EventEnvelope[] }> {
   await s.useScriptedModel('solo');
   const taskId = await startSolo(s, SELF_PERMISSION_REQUEST);
@@ -38,7 +38,7 @@ export async function selfPermissionAsked(s: Scenario): Promise<{ asked: SelfPer
   return { asked, events };
 }
 
-/** 按“本次任务内”批准，再停掉根任务，等到授权被撤销。 */
+/** Just give it "in this mission" approval, then stop the mission until the authorization is withdrawn.*/
 export async function approveTaskThenStop(s: Scenario, asked: SelfPermissionAsked): Promise<{ grantId: GrantId; events: EventEnvelope[] }> {
   const policy = s.service.kernel.slot('policy');
   if (policy === undefined) throw new Error('policy 位置没有实现');

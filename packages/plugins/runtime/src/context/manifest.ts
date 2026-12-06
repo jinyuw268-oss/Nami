@@ -1,4 +1,4 @@
-// 上下文清单的组装（04 第 4.2 节）：段的内容由做事循环先存成大块内容，这里只按顺序记下引用、估算和出处。
+// (d) The composition of the context list (04 Section 4.2): the content of the paragraph is stored in a circular large section, which is cited in the order in which it is presented, estimated and derived.
 import type { ContextManifest, JsonSchemaObject, SegmentKind } from '@product/contracts';
 import type { AgentId, AssignmentId, BlobRef, ContextIncludes, ModelRef, Seq } from '@product/protocol';
 import { jsonSha256 } from '../digest.js';
@@ -8,10 +8,10 @@ import { tokensForBytes } from './compaction.js';
 export interface ManifestSegmentInput {
   kind: SegmentKind;
   blob: BlobRef;
-  /** 这段内容的 UTF-8 字节数，用来估算 token（04 第 4.6 节）。 */
+  /** This part of the story.UTF-8 Bytes used to estimate token (04 Section 4.6)*/
   bytes: number;
   sources?: Seq[];
-  /** 这段里外来内容的出处（10 SR-60），segment 下标由这里填。 */
+  /** Source of external content in this paragraph (10)SR-60), segment The bottom sign is filled out here.*/
   external?: { kind: string; ref: string }[];
 }
 
@@ -25,11 +25,11 @@ export interface ManifestInput {
   segments: ManifestSegmentInput[];
   includes: ContextIncludes;
   compactedThroughStep?: number;
-  /** 按 04 第 4.6 节算好的整体估算（上次实际输入 token 加新增字节）；不给时取各段按字节估算之和。 */
+  /** 04 Overall estimate calculated as 4.6 (last actual input)token Add bytes; take the sum of the bytes estimated by the bytes of the paragraphs when not given.*/
   estTokens?: number;
 }
 
-/** 段的顺序错、工具重名、step 不是从 1 起的整数，都是做事循环的错，抛出。 */
+/** The sequence of the paragraphs is wrong, the tools are renamed, step Not the whole number from one, it's all a glitch. Throw it out.*/
 export function buildManifest(input: ManifestInput): ContextManifest {
   if (!Number.isSafeInteger(input.step) || input.step < 1) throw new RangeError(`step 要从 1 起，实际是 ${input.step}`);
   let rank = 0;

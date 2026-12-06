@@ -1,5 +1,5 @@
-// 第一层的文件工具：fs_read、fs_list、fs_search、fs_write、fs_edit、fs_move、fs_delete、fs_mkdir（06 第 3.3 节）。
-// 每个工具：参数 Schema（校验和给模型的 JSON Schema 同出一份）、交给 05 的事实、一句话摘要、执行（经 FsCapability.file）和结果文字。
+// Documentation tools for the first tier: fs_read, fs_list, fs_search, fs_write, fs_edit, fs_move, fs_delete, fs_mkdir (06 Section 3.3 )
+// Each tool: parameters Schema (check and check for model)JSON Schema) 05, Summary of sentence, Enforcement (after FsCapability.file) and the text of the results.
 import { isAbsolute, join } from 'node:path';
 import type { DenialRecord, FsOp, FsOpResult, Tool, ToolExecContext, ToolOutcome, ToolResultPart } from '@product/contracts';
 import { array, boolean, integer, object, optional, refine, string, type ActionCategory, type Infer, type Schema, type ToolCallFacts } from '@product/protocol';
@@ -15,7 +15,7 @@ const regex = refine(string({ minLength: 1, maxLength: 2000 }), '要是合法的
     new RegExp(value);
     return true;
   } catch {
-    // 预期失败：模型给的不是合法的正则，按参数不合格报回去
+    // Expected failure: model giving a normal and non-legal pattern, reported back in the context of the parameters
     return false;
   }
 });
@@ -34,16 +34,16 @@ interface FileTool<S extends Schema<unknown>> {
   paths(args: Infer<S>): { path: string; access: PathAccess }[];
   toOp(args: Infer<S>): FsOp;
   summarize(args: Infer<S>): string;
-  /** 成功时给模型的内容。 */
+  /** The contents of the model when it succeeds.*/
   render(result: Extract<FsOpResult, { ok: true }>, args: Infer<S>, ctx: ToolExecContext): Promise<ToolResultPart[]> | ToolResultPart[];
 }
 
-/** 修改时间按 UTC 写成“年-月-日 时:分:秒”（工具里不用全局的 Date，CR-08）。 */
+/** Time to modify UTC"Year-month-day: Minutes: sec" (no global tool)Date, CR-08). */
 const MODIFIED_TIME = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'UTC' });
 
-// 不写“已请求你批准、可以重跑”：工具不知道审批有没有真的建出来，被拦后的重跑由管线做（06 第 4.4 节）
+// No, "Ask your permission to run again": the tool is not sure if the approval was actually built, and the stoppage rerun is done by the pipe.
 const DENIED_HINT = '系统沙箱拦下了这次访问。';
-/** 文件工具的时限：管线照它计时，同一个值也交给文件工作进程，到点那一次操作作废。 */
+/** Time frame for file tool: line-based timing, same value given to file work process, to be invalidated at point.*/
 const FILE_TOOL_TIMEOUT_MS = 30_000;
 const ATTACHMENT_READONLY = '附件目录只读，要改请先复制到工作文件夹';
 

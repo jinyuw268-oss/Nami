@@ -1,4 +1,4 @@
-// ST-0.1 第二类探针在应用那一侧的前置、收尾和报告。系统命令全换成假的：这里不碰钥匙串、git 凭据、计算器、tccutil。
+// ST-0.1 The second type of probe is pre-positioned, closing and reporting on the side of the application....The system commands are all fake: there's no key string here.git The proof, the calculator, tccutil.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

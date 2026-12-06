@@ -31,7 +31,7 @@ const fastClock = (): { sleep: (ms: number) => Promise<void>; now: () => number 
   return { sleep: (ms) => { now += ms; return Promise.resolve(); }, now: () => now };
 };
 
-/** 只有 app 这一个应用在跑，按次序给窗口（用完了停在最后一份）。 */
+/** Just...app This application is running, giving the window in order.*/
 const only = (app: string, ...rounds: (readonly FakeWindow[])[]) => (asked: string, round: number): readonly FakeWindow[] | undefined =>
   (asked === app ? rounds[Math.min(round, rounds.length - 1)] : undefined);
 

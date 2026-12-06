@@ -1,5 +1,5 @@
-// I-07 的坏记录：同一任务第二条 initial 的干活委派；改派的 trigger 指向不相干的事件；上一个委派还没结束又派一个。
-// 都从好记录里第一条不是 initial 的干活委派下手（好记录要有一次改派、重试或退回）。
+// I-07"and the second part of the same mission initial Job assignment; reassignment trigger Pointing at unrelated events; the last assignment is not over yet, and another one is.
+// Not the first one from the good record.initial I'm gonna have to re-assign, retest or return.
 import type { Mutation } from '../../mutate.js';
 import { dataOf, edit, type Match } from './edit.js';
 

@@ -1,8 +1,8 @@
-// 认证接口（08 第 3.5 节）：内置实现 plugins/gateway 内部用；换一个第三方 gateway 不要求实现它们（08 第 1.2、6.6 节）。
-// 线上类型在 protocol：SessionHolder、ListenerKind 取自 protocol/api（G 线）。
+// Authentication interface (08 Section 3.5): built-in plugins/gateway internal;for a third party gateway No requirement to fulfil them (Section 1.2, 6.6).
+// Line type in protocol: SessionHolder, ListenerKind From protocol/api (G Lines)
 import type { DeviceId, EpochMs, ListenerKind, PairingId, SessionHolder, SessionId } from '@product/protocol';
 
-/** 除留在电脑上的几类外与桌面相同（08 第 6.5 节）；预留的更高范围见 08 第 11 节。 */
+/** The same as desktop except for the categories left on the computer (Section 6.5 of 08); for a higher range reserved, see Section 11.*/
 export type DeviceScope = 'device';
 
 export type Principal =
@@ -22,29 +22,29 @@ export interface AuthService {
 }
 
 /**
- * 暂定：08 第 3.5 节把 pairing 写成 AuthService 的必填字段，只做桌面登录的实现（阶段 7 之前）给不出它。
- * 拆成两个接口，内置 gateway 按需同时实现；配对与设备登记一起到（阶段 7）。
+ * tentatively:08 Section 3.5 will read pairing Written AuthService, and then click the,Only desktop login realization(Phase 7 Before)I can't give it to you..
+ * Split into two interfaces, built in.gateway Simultaneously, as required; pairing with equipment registration (phase 7).
  */
 export interface PairingAuth { readonly pairing: PairingService }
 
 export interface PairingService {
   open(): { pairingId: PairingId; code: string; expiresAt: EpochMs };
-  /** 失败抛 08 第 2.3 节的错误。 */
+  /** Failed to throw 08 Section 2.3 error.*/
   redeem(code: string, who: { name: string; userAgent?: string }, ctx: ConnContext): Promise<{ deviceId: DeviceId; token: string; computerName: string }>;
   decide(pairingId: PairingId, decision: 'allow' | 'deny'): void;
   cancel(pairingId: PairingId): void;
 }
 
 /**
- * 设备登记与吊销（08 第 3.4 节）。D 是 WorldState.devices 的值 DeviceState，由 device.* 事件推算，在 projection；
- * 同 Journal<S> 写成类型参数（暂定）。令牌哈希放密钥库 gateway.device.<deviceId>，核对用 SecretStore.findByDigest。
+ * Equipment registration and cancellation (Section 3.4.08).D Yes.WorldState.devices Value DeviceState by device.:: Projection of events, in projection;
+ * Same Journal<S> Write Type Parameters (tentative). Assign Hash Key Library gateway.device.<deviceId>, check SecretStore.findByDigest.
  */
 export interface DeviceRegistry<D = unknown> {
   list(): D[];
   get(id: DeviceId): D | undefined;
   issue(name: string, ctx: ConnContext, pairingId: PairingId): { deviceId: DeviceId; token: string };
   rename(id: DeviceId, name: string): void;
-  /** 顺序固定：先删令牌缓存和密钥库里的哈希，再写 device.revoked，最后关闭该设备所有连接。 */
+  /** Order fixed: Delete the card cache and Hashi in the key library, and write device.revoked And finally shut down all the connections to the device.*/
   revoke(id: DeviceId, reason: 'user' | 'idle_expired' | 'self'): void;
   touch(id: DeviceId, ctx: ConnContext): void;
 }

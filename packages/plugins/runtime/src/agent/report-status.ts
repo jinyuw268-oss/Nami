@@ -1,4 +1,4 @@
-// report_status → agent.status_claimed（01 第 2.2、3.5 节；04 第 6.1 节；04b 第 6.4 节）：运行时代为登记模型自述，来源性质 model，不改任务状态。
+// report_status → agent.status_claimed (01 Section 2.2, 3.5; 04 Section 6.1; 04b Section 6.4: Operational age is self-explanatory for registration models, source nature model No change in mission status.
 import type { AssignmentJob, CollabResult, Journal, SubAgentHost } from '@product/contracts';
 import type { StatusClaim, TaskId } from '@product/protocol';
 
@@ -10,7 +10,7 @@ function tasksOf(view: unknown): Readonly<Record<string, TaskView | undefined>> 
   return typeof tasks === 'object' && tasks !== null ? tasks as Readonly<Record<string, TaskView | undefined>> : undefined;
 }
 
-/** 主管汇报进度：校验本根任务后写一条 agent.status_claimed。 */
+/** Manager reports on progress: one after the Bengen mission.agent.status_claimed. */
 export async function claimStatus(
   journal: Pick<Journal, 'append' | 'view'>,
   job: AssignmentJob,
@@ -39,7 +39,7 @@ export async function claimStatus(
   return { ok: true, text: '已向用户汇报进度（模型自述，未核实记录）。' };
 }
 
-/** 协作工具经 host 调用时，由 runtime 代写 status_claimed（产生者 runtime）。 */
+/** Collaboration tool host Called by runtime Substitute status_claimed (Producer runtime). */
 export function withReportStatus(
   host: SubAgentHost, journal: Pick<Journal, 'append' | 'view'>, job: AssignmentJob,
 ): SubAgentHost {

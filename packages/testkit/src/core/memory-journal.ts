@@ -1,7 +1,7 @@
-// MemoryJournal（11 第 4.4、7.1 节）：Journal、JournalCore、JournalStore 的内存替身，T3a 用；与内置执行记录跑同一组契约用例（journal-contract.ts）。
-// 一次写入照 01 第 6.5 节：串行处理；盖章（seq、id、ts、hash）；第三方来源改成 external；按目录校验（产生模块按 modules 认）；
-// guard 按最新推算同步判断；提交后依次更新推算、推送订阅者、让 append 返回。密钥检查等 SecretRedactor 的契约合并后再接。
-// hold、release、failNext 造出“停止与完成赛跑”“判定与开始之间”“写入失败”这类时机（11 第 7.1、7.2 节）。
+// MemoryJournal (11 Section 4.4,7.1): Journal, JournalCore, JournalStore The memory double.T3a Use; example of a group of contracts running with built-in execution records (in journal-contract.ts).
+// 01 S. 6.5: Serial; stamp (seq, id, ts, hash); third-party sources changed to external;checking by directory (producing module by modules Recognition;
+// guard Based on latest calculations; updated calculations after submission, to push the subscriber to append returns. Key check etc.SecretRedactor The contract is consolidated and then taken over.
+// hold, release, failNext Time to create a "stop and finish" between the decision and the beginning of the race.
 import type {
   AppendOptions, Clock, DraftBatch, IdGenerator, JournalAppendError, JournalCore, JournalRejectReason, JournalStore, ReadQuery,
 } from '@product/contracts';
@@ -12,19 +12,19 @@ import {
 import { tryChainHash } from './hash-chain.js';
 import { MemoryBlobs } from './memory-blobs.js';
 
-/** 推算规则：projection 包 createProjection 给出的对象就合这个形状。 */
+/** Deduced rules: projection Package createProjection The object given fits this shape.*/
 export interface MemoryProjection<S> { readonly projectionVersion: string; initial(): S; apply(state: S, event: EventEnvelope): S }
 
 export interface MemoryJournalOptions<S> {
   clock: Clock;
   ids: IdGenerator;
-  /** 给了就按它校验（01 第 2.5 节）；不给只查草稿的形状。 */
+  /** Give it to it, and not just look at the shape of the draft.*/
   catalog?: EventCatalog;
-  /** 服务端实时推算；不给时 view()、snapshot()、guard 都用不了。 */
+  /** service-end real-time extrapolation;no-time view (), snapshot (), guard It's not working.*/
   projection?: MemoryProjection<S>;
-  /** append() 盖的来源；插件经内核拿到的写入口各盖各的，那条路用 appendAs。 */
+  /** append () Source of the cover; the path to the entry of the plugin, which is obtained through the kernel, is separate.appendAs. */
   source?: SourceRef;
-  /** 插件标识 → 以哪个模块名写（01 第 2.5 节末条）。不在表里的：builtin.<名字>、test.<名字> 取名字，第三方取插件标识。 */
+  /** Plugin identification → Written in the name of which module (01 § 2.5 at the end of the section). Not in the table: builtin.The name.test.Name, third party, plugin.*/
   modules?: Readonly<Record<string, string>>;
 }
 
@@ -90,13 +90,13 @@ export class MemoryJournal<S = unknown> implements JournalCore<S>, JournalStore 
     this.#state = opts.projection?.initial();
   }
 
-  // ---- Journal 与 JournalCore ----
+  // ---- Journal and JournalCore ----
 
   append(drafts: DraftBatch, opts?: AppendOptions<S>): Promise<EventEnvelope[]> {
     return this.appendAs(this.#source, drafts, opts);
   }
 
-  /** drafts 是函数时：轮到这一批时先判 guard，再以 firstSeq = head + 1 同步调一次。 */
+  /** drafts Is a function: this is the first time the batch is in the turn guard Again.firstSeq = head+1 sync once.*/
   appendAs(source: SourceRef, drafts: DraftBatch, opts?: AppendOptions<S>): Promise<EventEnvelope[]> {
     return new Promise((resolve, reject) => {
       const batch: Batch<S> = { source, input: typeof drafts === 'function' ? drafts : [...drafts], opts, resolve, reject };
@@ -148,17 +148,17 @@ export class MemoryJournal<S = unknown> implements JournalCore<S>, JournalStore 
     };
   }
 
-  // TODO(P1-07-1)：清空全部历史要先有分段与检查点（01 第 6.6 节），调用即抛错。
+  // TODO (P1-07-1: The whole history must be emptied by a segment and a checkpoint (01 Section 6.6), and the call is error.
   async clearAll(req: { actor: ActorRef; confirmedVia: ConfirmedVia }): Promise<{ ok: true; removedSegments: number } | { ok: false; reason: 'root_tasks_running' }> {
     void req;
     throw new Error('MemoryJournal 还不支持清空全部历史（01 第 6.6 节；未结条目 P1-07-1）');
   }
 
-  // ---- 故障注入（11 第 7.1 节） ----
+  // - Fault injection (Section 7.1) -
 
   /**
-   * 下一批含匹配草稿的写入卡在提交前，别的写入照常；返回的 Promise 在卡住时完成。同时只能有一个。
-   * 草稿函数的批次按函数给出的草稿匹配；放开时按那时的状态和序号从 guard 起重来，函数再调一次。
+   * Next batch of written cards with matching drafts before submission, other written as usual; returned Promise It's done when it's stuck. Only one at the same time.
+   * Batch of the draft function matches the draft given by function; when release is made by the status and serial number of the time guard Start again, and the function is re-tuned.
    */
   hold(match: EventType | ((draft: EventDraft) => boolean)): Promise<void> {
     if (this.#hold !== undefined) throw new Error('已经有一个 hold 在等或卡着，先 release');
@@ -168,7 +168,7 @@ export class MemoryJournal<S = unknown> implements JournalCore<S>, JournalStore 
     });
   }
 
-  /** 放开卡住的那批（按放开时的状态重新判 guard 再提交）；还没卡到的，撤掉这次 hold。 */
+  /** Let go of the stuck ones.guard I'll do it again. I'm not getting stuck yet.hold. */
   release(): void {
     const hold = this.#hold;
     if (hold === undefined) throw new Error('没有要放开的 hold');
@@ -177,12 +177,12 @@ export class MemoryJournal<S = unknown> implements JournalCore<S>, JournalStore 
     if (held !== undefined) this.#enqueue(() => this.#process(held, true));
   }
 
-  /** 下一次写入失败（write_failed），什么都不写。 */
+  /** Next writing failed (%1)write_failed Nothing.*/
   failNext(error: Error): void {
     this.#failure = error;
   }
 
-  // ---- JournalStore（01 第 6.7 节） ----
+  // ---- JournalStore (01 § 6.7) -
 
   appendSealed(events: EventEnvelope[]): Promise<{ seq: Seq; hash: string }> {
     return new Promise((resolve, reject) => {
@@ -229,7 +229,7 @@ export class MemoryJournal<S = unknown> implements JournalCore<S>, JournalStore 
     return this.blobs.read(ref, offset, length);
   }
 
-  // ---- 内部 ----
+  // _ Internal _
 
   #enqueue(task: () => void): void {
     this.#queue = this.#queue.then(task);
@@ -265,7 +265,7 @@ export class MemoryJournal<S = unknown> implements JournalCore<S>, JournalStore 
     }
   }
 
-  /** 数组原样交回；函数先判 guard（不成立不调），再同步调一次，抛错、不是数组、返回 Promise 都按 invalid 拒绝。 */
+  /** return of arrays as they are; function first guard (no no-motion) ♪ Synchronize again, throw the wrong, not the array, return Promise Press both invalid Reject.*/
   #draftsOf(batch: Batch<S>): { drafts: readonly EventDraft[]; opts: AppendOptions<S> | undefined } | AppendError {
     const input = batch.input;
     if (typeof input !== 'function') return { drafts: input, opts: batch.opts };
@@ -280,7 +280,7 @@ export class MemoryJournal<S = unknown> implements JournalCore<S>, JournalStore 
     if (Array.isArray(out)) return { drafts: [...out], opts: undefined };
     if (out instanceof Promise) {
       const error = new AppendError('invalid', '函数必须是同步的：草稿函数不能写成 async、不能返回 Promise');
-      // 写成 async 的函数后来自己也可能失败：挂到交给调用方的这个错误上，不让它变成没人接的拒绝。
+      // Written async The function could fail: hang on to this mistake to the caller, not turn it into an unaccepted refusal.
       void out.catch((thrown: unknown) => {
         error.cause = thrown;
       });
@@ -296,7 +296,7 @@ export class MemoryJournal<S = unknown> implements JournalCore<S>, JournalStore 
     return verdict === true ? undefined : new AppendError('guard', verdict.reject);
   }
 
-  /** 校验、判 guard、盖章；不合格返回 AppendError，什么都不写。 */
+  /** Check, sentence.guard stamped;defeating return AppendError Nothing.*/
   #seal(source: SourceRef, batchDrafts: readonly EventDraft[], opts: AppendOptions<S> | undefined): EventEnvelope[] | AppendError {
     const trusted = source.plugin.startsWith('builtin.') || source.plugin.startsWith('test.');
     const module = this.#modules[source.plugin] ?? (trusted ? source.plugin.slice(firstPart(source.plugin).length + 1) : source.plugin);
@@ -332,7 +332,7 @@ export class MemoryJournal<S = unknown> implements JournalCore<S>, JournalStore 
     return sealed;
   }
 
-  /** 落盘之后：先更新推算，再推送订阅者。 */
+  /** After the drop: Update the extrapolation and then push the subscriber.*/
   #accept(events: readonly EventEnvelope[]): void {
     for (const event of events) {
       this.#events.push(event);
@@ -350,7 +350,7 @@ export class MemoryJournal<S = unknown> implements JournalCore<S>, JournalStore 
       try {
         subscriber.sink(event);
       } catch (error) {
-        // 订阅者自己出错不影响写入：异步抛出，让测试照样失败。
+        // The subscriber's own error does not affect writing: step out, and the test fails.
         queueMicrotask(() => {
           throw asError(error);
         });

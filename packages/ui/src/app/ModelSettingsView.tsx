@@ -1,6 +1,6 @@
-// 设置里“模型”一页的画法（07 第 11.1 节）：纯展示，数据、在途、错误都由使用方（ModelSettings）给。
-// 密钥只显示“已设置”（只写不读）；有没有密钥看 models.list 的问题码（no_credentials、key_store_locked；secrets.status 还没有查询的形状），
-// 没有密钥时“测试连接”不让点（D 定）；问题码按对照表写中文，不认识的写“这个模型暂时不能用”、原码放在“原文”下；模型回的话标“未核实”。
+// The drawing of the page "Model" in the settings (07 sect. 11.1): Pure display, data, in-transit, error is the user (ModelSettings Here.
+// Keys only show "seted" (written only; read only); no keys to read models.list. The problem code (no_credentials, key_store_locked; secrets.status No shapes have been asked.
+// "Ttest Connection" not allowed when key is not available (D); problem code in Chinese by comparison, unknown "this model is not working" and originals under "original"; model returns not verified.
 import type { ConnectionState } from '@product/client';
 import type { ConnectionTestReport, EpochMs, ModelRef, ModelSummary, QueryMap } from '@product/protocol';
 import { MODELS_TEXTS as T, TEST_ITEMS, TEST_ITEM_TEXT, problemText, testResultText } from '../text/models.js';
@@ -12,12 +12,12 @@ export type Offer = QueryMap['catalog.providers']['result'][number];
 export type KeyState = 'set' | 'missing' | 'locked';
 export interface Status { readonly busy: boolean; readonly errorText?: string }
 
-/** 等测试结果时连接断了或重新同步：被取消的测试不会写结果（阶段 1 只有停本机服务会取消它），不再等。 */
+/** When the test results are broken or synchronized: the cancelled test does not write the results (phase 1 only the stop-off service will cancel it), no longer.*/
 export function interruptsTest(connection: ConnectionState['kind']): boolean {
   return connection === 'disconnected' || connection === 'resyncing';
 }
 
-/** 这家服务商的密钥有没有设：它还没出现在 models.list 里（没配过）或模型带 no_credentials 是没设，带 key_store_locked 是锁着。 */
+/** Does the service provider have a key? It hasn't been found yet.models.list Lee (never matched) or model belt no_credentials It's not set.key_store_locked It's locked.*/
 export function keyState(models: readonly ModelSummary[], providerId: string): KeyState {
   const mine = models.filter((model) => model.ref.providerId === providerId);
   if (mine.some((model) => model.problems.includes('key_store_locked'))) return 'locked';
@@ -26,20 +26,20 @@ export function keyState(models: readonly ModelSummary[], providerId: string): K
 
 export interface ModelSettingsViewProps {
   readonly offer: Offer;
-  /** models.list 的全部；这一页只看这家的。 */
+  /** models.list Everything; this page is just for this family.*/
   readonly models: readonly ModelSummary[];
   readonly defaultModel: ModelRef | null;
-  /** 选中的模型（设默认、测试都用它）。 */
+  /** Selected models (set default, use all tests).*/
   readonly choice?: string;
   readonly keyValue: string;
   readonly keyStatus: Status;
   readonly defaultStatus: Status;
   readonly testStatus: Status;
-  /** 已受理，等结果。 */
+  /** It's accepted, wait for the results.*/
   readonly testing: boolean;
-  /** 与本机服务断开：保存密钥、设默认、测试连接停用。 */
+  /** Disconnect from the service: Save key, set default, test connection disabled.*/
   readonly frozen?: boolean;
-  /** 等结果时本机服务断开或重新同步了，上次的测试没做完。 */
+  /** When the results were out of service or synchronized, the last test was not finished.*/
   readonly unfinished?: boolean;
   readonly report?: ConnectionTestReport;
   readonly formatTime: (at: EpochMs) => string;

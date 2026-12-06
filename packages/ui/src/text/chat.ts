@@ -1,4 +1,4 @@
-// 对话视图的固定文字（07 第 5.2 节）。全是系统写的字；【暂定】：提问的几句是 定的文字，界面给用户看过以后可能再调。
+// The fixed text of the dialogue view (07 Section 5.2). All words written by the system; [tentative]: the question is given in the text, the interface being shown to the user and possibly to be adjusted later.
 import type { AssignmentStatus } from '@product/projection';
 
 export const CHAT_TEXTS = Object.freeze({
@@ -7,7 +7,7 @@ export const CHAT_TEXTS = Object.freeze({
   noTask: '还没有任务；在下面交代第一件事',
   toNewTask: '交代新任务：这句话会作为一件新任务，交给下面选的 Agent',
   toLead: '给主管的补充指示（纠偏）',
-  // 补充指示旁边的开关（07 第 5.4 节）。打开才让这次 agent.instruct 带 urgent。
+  // Switches next to additional instructions.agent.instruct- Yeah.urgent.
   urgent: '立即',
   urgentMeans: '打开会取消它正在进行的模型调用',
   newTask: '新任务',
@@ -20,12 +20,12 @@ export const CHAT_TEXTS = Object.freeze({
   question: '提问',
   asked: (name: string): string => `${name}问你`,
   inReply: '回答',
-  // 补充指示旁边的“Agent 看到了没有”（04 第 4.3 节；includedIn 有就是看到了）。
+  // "...by the instructions."Agent Seen any of these?includedIn I see it.
   instructionTo: (name: string): string => `你 → ${name} · 补充指示`,
   approvalNote: (name: string): string => `你 → ${name} · 批准时附的话`,
   seen: (name: string): string => `${name}看到了`,
   unseen: (name: string): string => `${name}还没看到`,
-  // （暂定）：提问的三种状态。
+  // (tentative): Three states of question.
   waitingAnswer: '等你回答',
   answered: '已回答',
   voided: (ended: string): string => `已作废：这次分派${ended}`,
@@ -38,7 +38,7 @@ export const CHAT_TEXTS = Object.freeze({
   seqTag: (seq: number): string => `#${seq}`,
 });
 
-/** 提问被作废时写的“这次分派已…”：按提问的那次委派怎么结束的取（依据是那条结束事件，04b 第 15 节）；没有结束状态可取时写“已结束”。 */
+/** Asked about the "this assignment...": how did the assignment end when asked about it (based on the end of the incident)04b Section 15: "Ended" if no end is desirable.*/
 export function endedText(status: AssignmentStatus | undefined): string {
   switch (status) {
     case 'completed': return '已完成';

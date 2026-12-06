@@ -39,7 +39,7 @@ test('roleOf：附带的 Node、辅助程序、Electron 的 Helper、其余都�
   assert.equal(roleOf(`${app}/Contents/Frameworks/Product Helper.app/Contents/MacOS/Product Helper`, layout), 'electronHelpers');
   assert.equal(roleOf(`${app}/Contents/MacOS/Product`, layout), 'app');
   assert.equal(roleOf(`${app}/Contents/Frameworks/Electron Framework.framework`, layout), 'app');
-  // 名字里带 Helper 但不在 Frameworks 下的，不算 Electron 的 Helper
+  // It's a name.Helper But not here.Frameworks- No, it doesn't count.Electron It's...Helper
   assert.equal(roleOf(`${app}/Contents/Resources/Helper.app`, layout), 'app');
 });
 

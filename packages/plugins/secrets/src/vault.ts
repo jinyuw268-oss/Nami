@@ -1,5 +1,5 @@
-// 密钥库的内部（03 第 9.3、9.4 节）：加密文件 vault.json 加可换的主密钥来源。值只在内存里，用时经 use 回调给出。
-// 不写事件、不管谁能调哪个方法：那是契约层（SecretStore、SecretRedactor）和 check:access 的事。
+// Internal key library (03 Section 9.3, 9.4): Encrypted files vault.json Add a swapable primary key source. Values are only in memory, timed use Call back.
+// No matter who can make the call: it's the contractual level.SecretStore, SecretRedactor and check:access About what.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -13,7 +13,7 @@ export const DEVICE_PREFIX = 'gateway.device.';
 const SALT_BYTES = 16;
 
 export interface VaultOptions {
-  dir: string;               // <数据目录>/secrets
+  dir: string;               // <Data Catalogue > /secrets
   source: KeySource;
   randomBytes: RandomBytes;
   clock: Pick<Clock, 'now'>;
@@ -42,12 +42,12 @@ export class Vault {
     return path.join(this.options.dir, 'vault.json');
   }
 
-  /** 打不开（主密钥来源或文件读不出来）只算“解不开”，不抛错：密钥库照常担任位置，脱敏只按模式（10 第 4.4 节规则 7）。 */
+  /** Unable to open (main key source or file unread) is "unable" and does not put aside: the key library is in its usual position and dissensitization is only in mode (10 Section 4.4 rule 7).*/
   static async open(options: VaultOptions): Promise<Vault> {
     try {
       return await Vault.load(options);
     } catch (error) {
-      // 预期失败：钥匙串或文件打不开（系统调用的 Error）。以 usable=false 和原因报出，不让服务起不来；别的抛出物照常抛出。
+      // Expected failure: key string or file unopenable (system call)Error I'm sorry.usable=false And the cause of it, so that service does not come to pass; and the other throws out as usual.
       if (!(error instanceof Error)) throw error;
       return new Vault(options, { locked: `主密钥或密钥文件读不出来：${error.message}` });
     }
@@ -58,7 +58,7 @@ export class Vault {
     const loaded = await options.source.load();
     const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
     if (text === undefined) {
-      // env 来源生成不了主密钥，环境变量不在时这个库就用不了，health 要报出来；本机文件来源第一次 set 时再生成。
+      // env The source cannot generate the primary key, the library cannot be used when the environment variable is absent.health To report; source first set It's a time to create.
       const state = loaded instanceof Uint8Array ? { key: loaded, salt: new Uint8Array(0), values: new Map() }
         : options.source.kind === 'env' ? { locked: `主密钥不可用：${loaded.unavailable}` } : {};
       return new Vault(options, state);
@@ -88,7 +88,7 @@ export class Vault {
     return problems.length === 0 ? { usable: true, ...base } : { usable: true, ...base, problem: problems.join('；') };
   }
 
-  /** 主密钥不可用时按 9.4 节生成新的主密钥和新文件，旧条目丢弃；env 来源生成不了。 */
+  /** Generate new primary key and new file when the main key is not available and old entries are discarded; env The source doesn't produce.*/
   set(slot: string, value: string): Promise<{ fingerprint: string } | { unavailable: string }> {
     return this.serial(async () => {
       let state = this.state;
@@ -124,7 +124,7 @@ export class Vault {
       .map(([slot, { value, setAt }]) => ({ slot, setAt, fingerprint: fingerprint(state.salt, value) }));
   }
 
-  /** 一个密钥位的元数据；没有就 undefined。 */
+  /** Metadata for a key; nothing undefined. */
   entry(slot: string): { setAt: number; fingerprint: string } | undefined {
     const state = this.state;
     const found = state.key === undefined ? undefined : state.values.get(slot);
@@ -136,7 +136,7 @@ export class Vault {
     return entry === undefined ? { missing: true } : fn(entry.value);
   }
 
-  /** 逐项比较全部设备令牌哈希，不因命中提前结束；长度不同先各取 SHA-256 再比。 */
+  /** Compare all devices with their tokens, not ending earlier; different lengths SHA-256- More.*/
   findByDigest(prefix: typeof DEVICE_PREFIX, digest: string): string | null {
     const state = this.state;
     if (state.key === undefined) return null;
@@ -150,7 +150,7 @@ export class Vault {
     return hit;
   }
 
-  /** 给匹配器的目标：设备令牌哈希不参与；includeShort 只给 health 列出太短的。 */
+  /** Target given to matchr: Device tokens not involved; includeShort Just give it to me.health List too short.*/
   targets(includeShort = false): { slot: string; value: string }[] {
     const state = this.state;
     if (state.key === undefined) return [];
@@ -168,7 +168,7 @@ export class Vault {
     atomicWrite(this.file, Buffer.from(serializeVaultFile(file), 'utf8'));
   }
 
-  /** 写入一个接一个；前一项失败不挡后一项，失败本身经返回的 Promise 交给调用方。 */
+  /** Write one after the other; the previous failure does not block the latter, the failure itself is returned Promise Give it to the caller.*/
   private serial<T>(task: () => Promise<T>): Promise<T> {
     const run = this.chain.then(task);
     this.chain = Promise.allSettled([run]);

@@ -1,4 +1,4 @@
-// 吞错的写法：空 catch、没用到错误变量、不带“预期失败”注释的 catch {}、回调为空的 .catch
+// Swallow Wrong: Empty catch, without the "expected failure" note catch♪ Back to empty ♪catch
 declare function run(): void;
 declare function cleanup(): void;
 declare function load(): Promise<void>;
@@ -35,7 +35,7 @@ export function e(): void {
   try {
     run();
   } catch (error) { // expect: CR-05
-    // 预期失败：注释不能让空的 catch 过关
+    // Expected failure: Notes cannot be empty catch Pass.
   }
 }
 

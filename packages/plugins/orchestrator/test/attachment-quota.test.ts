@@ -1,5 +1,5 @@
-// 一条附件的个数和合计（08 第 6.8 节）：编排在写入前拒绝，超了就不写事件。
-// 本机接口已经先查过；这里挡住不经接口的调用，避免直接写进 task.created。
+// Number and sum of an annex (08 Section 6.8): rejected before writing, exceeded non-written events.
+// The interface has been checked first; this blocks calls without interfaces and avoids direct writing task.created.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { OrchestratorError } from '@product/contracts';

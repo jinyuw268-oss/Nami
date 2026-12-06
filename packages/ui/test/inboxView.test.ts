@@ -1,4 +1,4 @@
-// “等你处理”（07 第 4、8.1 节）：顶栏有数量；清单里有开工前的方案和出错的任务。审批、提问、重启中断沿用原来的行。
+// "On your way" (07 Section 4,8.1): Quantity in the top column; pre-construction programs and error tasks in the list. Approval, question, re-opening of the break to the original line.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';

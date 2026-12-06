@@ -1,6 +1,6 @@
-// node --test 的自定义报告器（11 第 1.2 节 D-04）：pass、fail、summary、diagnostic 事件各写一行 JSON，
-// 供 verify、accept、check:trace 汇总；内置报告器的格式官方说会变，所以自写。文件路径相对当前目录（仓库根）。
-// 跳过、待办照实记下（skip、todo 字段），算不算失败由 verify 定。
+// node --test Custom reporter for the reporting (11 § 1.2 D-04): pass, fail, summary, diagnostic Write a line of events JSON,
+// For verify, accept, check:trace Summarize; the format of the built-in reporter is officially variable, so self-writing. The file path is relative to the current directory (storage root).
+// Skip, to-dos recorded (skip, todo Field)verify Done.
 import path from 'node:path';
 import { inspect } from 'node:util';
 import type { TestEvent } from 'node:test/reporters';

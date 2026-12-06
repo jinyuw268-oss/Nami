@@ -1,11 +1,11 @@
-// check:promises（11 第 3.2 节，CR-07）：每个异步调用要么 await、要么返回、要么写 void，不悬空。
-// 用类型检查器找“类型是 Promise（有可调用的 then）、却作为表达式语句丢在那里”的表达式，
-// 也看 && || ?? ?: 逗号两边的操作数；把 async 回调交给 forEach（它不等回调）也报。
-// 不报：赋值保存、await、void、node:test 的顶层调用（test、describe、it 及其 skip、only、todo 一类属性，返回 Promise 但本来就不用 await；
-// t.test() 这样的子测试要 await，照报）。
-// void 后面是 Promise 的，要写原因（CR-07）：这个 void 表达式占的某一行里有注释，或紧挨着的上一行是只有注释的一行。
-// 注释要有字，空的 // 不算。void 后面是 node:test 的顶层调用的不要求（它们本来就不用等）。
-// 有豁免清单（tools/check/allow/promises.json），条目要架构师同意。
+// check:promises (11) Section 3.2, CR-07: Every step of the way to call or await, either return or write void Not in the air.
+// "Currently, the type of "checker is, Promise (A callable)then"and left it as an expression"
+// See also & &??: the number of operations on both sides of the comma; and async Back up.forEach And report.
+// Not to report: saved by a value, await, void, node:test Top level call(s)test, describe, it and skip, only, todo Category Properties, Return Promise But it's not necessary.await;
+// t.test () Such subtests shall be await- I'll tell you what.
+// void And behind that is...Promise, write the reason (CR-07 This one.void The last line immediately following an expression in a line with an comment is a line with only an comment.
+// Note has words, empty / / does not count.void And behind that is...node:test The top level calls are not required.
+// List of exemptions (%)tools/check/allow/promises.json The entries are subject to the approval of the architect.
 import path from 'node:path';
 import ts from 'typescript';
 import { comments, isTsFile, memberName, memberTarget, SCOPE, startOf, stripParens, visit, type Place } from './lib/ast.js';
@@ -30,7 +30,7 @@ function isThenableMember(checker: ts.TypeChecker, type: ts.Type): boolean {
   return then !== undefined && checker.getTypeOfSymbol(then).getCallSignatures().length > 0;
 }
 
-// 表达式语句里可能悬空的子表达式：条件、逻辑运算、逗号两边各自判断，其余整体判断。
+// Subexpressions that may be suspended in expression statements: conditions, logic, comma judgements, and the rest of the whole.
 function dangling(checker: ts.TypeChecker, expr: ts.Expression): ts.Expression[] {
   const node = stripParens(expr);
   if (ts.isAwaitExpression(node) || ts.isVoidExpression(node) || ts.isYieldExpression(node)) return [];
@@ -50,7 +50,7 @@ function leftmost(expr: ts.Expression): ts.Expression {
   return current;
 }
 
-// 调用的是 node:test 导入的函数本身，或它的一级属性（test.skip、describe.only）：声明在 @types/node 的 test.d.ts 里，调用者又是导入的名字。
+// Called by node:test The imported function itself, or its first-level properties (test.skip, describe.only: Statement in @types/node It's...test.d.ts Lee, caller's name is another import.
 function isNodeTestCall(checker: ts.TypeChecker, call: ts.CallExpression): boolean {
   const callee = stripParens(call.expression);
   const root = leftmost(callee);
@@ -85,7 +85,7 @@ export const check: CheckDefinition = {
       };
       const notes = comments(source).filter((note) => /[^\s/*]/.test(note.text.replace(/^\/\/+|^\/\*+|\*+\/$/g, '')));
       const lineOf = (pos: number): number => source.getLineAndCharacterOfPosition(pos).line;
-      // 这个 void 有没有写原因：它占的某一行里有注释，或紧挨着的上一行只有注释。
+      // This.void Is there a reason for this: it has notes in one line or it's just notes in the next line.
       const explained = (node: ts.Node): boolean => {
         const first = lineOf(node.getStart(source));
         const last = lineOf(node.getEnd());

@@ -1,5 +1,5 @@
-// I-04 查的是推算规则：规则只经 track() 赋值，记录怎么改都造不出“值变了、依据里没有这条”。
-// 所以这里不造坏记录（mutations 为空），改造坏规则：真的世界推算规则，从第 fromSeq 条起把这条事件从依据里抹掉。
+// I-04 Checking out the rules of the calculations: the rules are only through.track ( ) Value, the record can't be changed. "Values don't change.
+// So it's not bad record.mutations"The rules of the world are not the rules of the world."fromSeq We'll erase this from the evidence.
 import { createWorldProjection, isTracked, type Projected, type Projection, type WorldState } from '@product/projection';
 import { isPlainObject, type Seq } from '@product/protocol';
 import type { Mutation } from '../../mutate.js';

@@ -1,5 +1,5 @@
-// 协作编排（04b，P1-18；P2-03）：单独交代（solo）与临时组队先拟方案（plan_first / adhoc）；模板开工阶段 8。
-// 委派的结束事件只由这里写（04 第 3.1 节）：做事循环只在 done 里交出结束方式和失败原因。
+// Collaborative organization (A/AC.254/5/Add.1)04b, P1-18; P2-03: Separately ()solo) and ad hoc teams ()plan_first / adhoc; template start phase 8.
+// The end-of-missions assignment is written here only (04 Section 3.1): the cycle of doing is only done Lee gave me the way it ended and the reason for the failure.
 import path from 'node:path';
 import type { Orchestrator } from '@product/contracts';
 import type { UsedWorkspace } from '@product/projection';
@@ -25,17 +25,17 @@ const KICK_ON = new Set([
   'agent.waiting_started', 'agent.waiting_ended',
 ]);
 
-/** 04b 第 5.2 节：每个根任务默认同时 4 个委派。 */
+/** 04b Section 5.2: Default of 4 assignments per mission*/
 const DEFAULT_PARALLEL = 4;
 
 export interface SoloOrchestrator extends Orchestrator {
-  /** 01 第 9.1 节第 4 步本领域的补写。 */
+  /** 01 Section 9.1 4 Supplementary in the field of stepbooks*/
   recoverDrafts(): Promise<EventDraft[]>;
-  /** 默认 Agent：最早写下的 origin 为 builtin、没有上级的 Agent；还没有时为 null。 */
+  /** Default Agent: As early as possible origin Yes builtin No superiors.Agent;as not yet null. */
   defaultAgentId(): AgentId | null;
-  /** 全部装配、恢复完成后开始调度。 */
+  /** All units, start dispatching when you're back on the line.*/
   begin(): Promise<void>;
-  /** 正常退出：停下进行中的循环，补写中断与暂停。 */
+  /** Normal exit: stop the ongoing cycle, finish and pause.*/
   shutdown(): Promise<void>;
 }
 
@@ -51,7 +51,7 @@ class Solo implements SoloOrchestrator {
 
   constructor(ctx: Ctx) {
     this.#ctx = ctx;
-    // collabOps 在开工后修订落地新委派时需要 kick；Scheduler 构造后再绑。
+    // collabOps Need to revise new assignments after start of work kick; Scheduler- We'll tie it up.
     const holder: { sched?: Scheduler } = {};
     const ops = collabOps(ctx, () => holder.sched?.kick());
     holder.sched = new Scheduler(ctx, ops);
@@ -85,7 +85,7 @@ class Solo implements SoloOrchestrator {
     if (before !== undefined) throw before;
     const spec = this.#ctx.world().agents[agentId]?.spec.value;
     if (spec === undefined) throw new OrchestratorFailure('not_found', `没有 Agent ${agentId}`);
-    // 临时组队：内置主管跟随默认模型，开工前先查默认模型（04b 第 1.1、9.3 节）。
+    // Temporary team: Internal supervisor follows default model and check default model before starting work (infrastructure)04b I'm sorry 1.1,9.3 Section).
     const modelRef = modelFor(this.#ctx.world(), planFirst ? null : spec.modelRef, this.#ctx.deps.models);
     const userAttachments = await requireAttachments(this.#ctx, input.userAttachments);
     const assignmentId = this.#ctx.deps.ids.next('asg');
@@ -147,21 +147,21 @@ class Solo implements SoloOrchestrator {
       try {
         await this.#ctx.write([defaultAgentDraft(this.#ctx.deps.ids.next('agt'), avatar)], noAgentInService);
       } catch (error) {
-        // 预期失败：写入那一刻已有在职的 Agent（用户抢先建了），就不再要默认的。
+        // Expected failure: write in the time of the engagement Agent (User builds first) Then no more default.
         if (!(error instanceof OrchestratorFailure)) throw error;
       }
     }
     await this.#syncAvatars();
     this.#unsubscribe = this.#ctx.deps.journal.subscribe(this.#ctx.deps.journal.head(), (e) => {
       if (e.type === 'provider.default_model_set') {
-        // void：订阅回调是同步的；换形象排进 #avatars 这条链，出错只记日志，下次默认模型变了或重启时再核对。
+        // void: Subscription echoes are synchronized; re-image #avatars This chain, error only logs, check next time the default model changes or restarts.
         void (this.#avatars = this.#avatars.then(() => this.#syncAvatars()).catch((error: unknown) => {
           this.#ctx.deps.log?.error('跟随默认模型的 Agent 换形象失败', { message: error instanceof Error ? error.message : String(error) });
         }));
         return;
       }
       if (!KICK_ON.has(e.type)) return;
-      // void：上游完成等事件可能让下游就绪；派出与拿席位在后台跑，失败只记日志。
+      // void: Upstream completions, etc., may be ready for downstream; dispatching and taking seats in the backstage, failing to keep a log.
       void dispatchReady(this.#ctx).then(() => this.#sched.kick()).catch((error: unknown) => {
         this.#ctx.deps.log?.error('就绪派出出错', { message: error instanceof Error ? error.message : String(error) });
       });
@@ -169,7 +169,7 @@ class Solo implements SoloOrchestrator {
     this.#sched.kick();
   }
 
-  /** 两批之间服务挂了也能在就绪时补上。 */
+  /** The service between the two sets can be filled when it's ready.*/
   async #syncAvatars(): Promise<void> {
     const since = this.#ctx.world().defaultModel.since;
     const drafts = await avatarDrafts(this.#ctx);
@@ -177,7 +177,7 @@ class Solo implements SoloOrchestrator {
     try {
       await this.#ctx.write(drafts, (w) => (w.defaultModel.since === since ? undefined : new OrchestratorFailure('precondition_failed', '默认模型又变了')));
     } catch (error) {
-      // 预期失败：写入前默认模型又变了，下一次通知会按新的再核对。
+      // Expected failure: the default model before writing has changed and the next notification will be rechecked.
       if (!(error instanceof OrchestratorFailure)) throw error;
     }
   }

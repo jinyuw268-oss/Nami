@@ -1,5 +1,5 @@
-// 事件信封（01 第 2.1、2.2 节）：类型照文档逐字段写，校验规则标注成对应的类型，测试用完整样例核对两边一致。
-// 数据（data）的格式由事件目录按类型规定（01 第 2.5 节，events/）；信封的校验只要求它是能写成 JSON 的值，按类型查数据在 catalog.ts。
+// Event envelope (01 Section 2.1, 2.2): Type by field of document, verification rules are marked as corresponding type, testing complete sample checks for consistency between the two sides.
+// Data (%1)data The format is specified by type in the catalogue of events (01 Section 2.5, events/); the envelope verification only requires it to be written JSON, check the data by type in catalog.ts.
 import type { EventPayloads } from './events/index.js';
 import {
   eventType, id, pluginId,
@@ -10,10 +10,10 @@ import { array, boolean, integer, json, literal, named, object, optional, refine
 export type Seq = number;
 export type EpochMs = number;
 
-/** 来源性质：这条事件表达的事实是谁确认的（01 第 2.2 节）。 */
+/** Source: Who confirmed the facts as expressed in the incident (01 § 2.2).*/
 export type Provenance = 'observed' | 'model' | 'external';
 
-/** 信任等级（02 第 4.1 节）；信封的 via 要用，所以放在这里。 */
+/** Level of trust (02 Section 4.1); in envelope via Use it, so put it here.*/
 export type TrustLevel = 'builtin' | 'third_party' | 'trusted';
 
 export interface SourceRef { plugin: PluginId; version: string }
@@ -33,20 +33,20 @@ export interface Scope {
   assignmentId?: AssignmentId;
 }
 
-/** hash 为 sha256 的十六进制。containsSecret：按原样存（BlobStore.put 带 copy）的内容命中已保存的密钥时才有，没命中不带（01 第 6.4 节）。 */
+/** hash Yes sha256 Hexadecimal.containsSecret: Save as is (BlobStore.put- Yeah.copy) content is only available when the key is saved, and is not included (01 Section 6.4).*/
 export interface BlobRef { hash: string; size: number; mime: string; name?: string; containsSecret?: true }
 
-/** 模型写的文字。界面原样显示并标注“模型写的”；推算规则只能整体转交，不得读取内容（CR-12）。 */
+/** Modeled text. Interfaces are presented in their original form and labeled "modeled"; extrapolation rules can only be transferred as a whole and cannot read content (in the form of a "mode"); CR-12). */
 export interface ModelText {
   readonly modelText: string;
   readonly truncated?: boolean;
   readonly fullRef?: BlobRef;
 }
 
-/** 各事件类型的数据格式由事件目录登记（01 第 2.5 节；EventPayloads 在 events/index.ts）；没登记的类型，数据是 unknown。 */
+/** Data formats for each type of event are registered in the catalogue of events (Section 2.5 of 01); EventPayloads Yes.events/index.ts); the type not registered, the data is unknown. */
 export type PayloadOf<T extends EventType> = T extends keyof EventPayloads ? EventPayloads[T] : unknown;
 
-/** 一条已写入的事件。字段名即代码里的字段名（01 第 2.1 节）。 */
+/** A written event. Field name is the field name in the code (01 Section 2.1).*/
 export interface EventEnvelope<T extends EventType = EventType> {
   seq: Seq;
   id: EventId;
@@ -65,12 +65,12 @@ export interface EventEnvelope<T extends EventType = EventType> {
   hash: string;
 }
 
-/** 生产者交给执行记录的草稿：去掉由执行记录和内核填写的字段。 */
+/** Draft of the execution record submitted by the producer: remove the fields filled out by the execution record and kernel.*/
 export type EventDraft<T extends EventType = EventType> =
   Omit<EventEnvelope<T>, 'seq' | 'id' | 'ts' | 'hash' | 'source' | 'v'> & { v?: number };
 
 const SHA256_HEX = /^[0-9a-f]{64}$/;
-// 语义化版本 主.次.修订，可带预发布后缀（02 第 2.1 节）。
+// Semantic version. Main.. sub., modified with pre-published suffix (02 Section 2.1).
 const SEMVER = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 
 const positive = integer({ min: 1 });

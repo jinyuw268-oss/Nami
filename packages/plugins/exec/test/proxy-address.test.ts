@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { canonicalAddress, isPublicAddress } from '../src/proxy/address.js';
 
-// 过滤代理的地址处理（06 第 4.3 节“先解析，再按地址另判”、05 第 5.2 节、10 SR-18）：交给 05 判的和实际去连的是同一个规范写法，
-// 指向本机的几种别名（0.0.0.0、::、IPv4 映射的 IPv6）必须先还原成本机地址，否则判定层按“公网”放行就连到了本机。
+// Address processing of filter agents (06 Section 4.3 "Decomposition first and then Alternative to Address", 05 Section 5.2, 10 SR-18 The same rule is given to the 05 and the actual connection is the same.
+// Several aliases (0.0.0.0: IPv4 Map IPv6 The cost machine's address must be returned before the decision level is connected to the Internet.
 
 test('[SR-18] canonicalAddress：规范的 IPv4 原样返回，IPv6 转小写并压缩', () => {
   assert.equal(canonicalAddress('127.0.0.1'), '127.0.0.1');

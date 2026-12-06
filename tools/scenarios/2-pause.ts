@@ -1,7 +1,7 @@
-// 场景 2-pause（12 第 5.5 节 2-20；04b 第 10 节；11 第 7.2 节）：在模型调用中、工具运行中、等批准时点暂停再继续；
-// 暂停期间无新模型/工具调用；继续后原委派接着做完（I-07）。复用 fixtures/scripts/1-restart 的 stream / gate / approval。
-// 等批准时点核对 04b 第 10 节：审批作废（abortReason paused），没开始的调用 tool.call_rejected（by: paused）。
-// 显示活动 user_decision(paused) 的 T4 等后切片（P2-14）。
+// Scene 2-pause (12 Section 5.5 2-20; 04b Section 10;11 Section 7.2: in the context of the model call, the tool is running and the approval point is suspended;
+// No new models/tools were called during the pause; the assignment was then completed (see para.I-07 I'm sorry, I'm sorry.fixtures/scripts/1-restart It's...stream / gate / approval.
+// Checking at approval 04b Section 10: Authorization to be invalidated (Section 10)abortReason paused) No call started tool.call_rejected (by: paused).
+// Show Activity user_decision (paused)T4 Slice later (Physical Slice later)P2-14).
 import { setTimeout as realSleep } from 'node:timers/promises';
 import type { EventEnvelope, TaskId } from '@product/protocol';
 import type { Gates } from '@product/testkit';
@@ -19,11 +19,11 @@ const POINT_MODEL: Readonly<Record<PausePoint, string>> = {
   approval: 'approval',
 };
 
-/** 推着假时钟等 p 落定；推不动就失败，避免挂住。 */
+/** Pushing a fake clock and waiting.p Set; fail if you don't move, avoid hanging up.*/
 export async function settles(s: Scenario, p: Promise<unknown>, what: string): Promise<void> {
   let done = false;
   let failure: unknown;
-  // 不等：p 要靠推假时钟才落定，结果经 done、failure 带出来。
+  // Not applicable: p It's only a time-out. It's a time-out.done, failure Bring it out.
   void p.then(() => { done = true; }, (error: unknown) => { done = true; failure = error; });
   await s.until(() => done, { virtualMs: 120_000, realMs: 20_000 }).catch((error: unknown) => {
     throw new Error(`${what}在有限步内没有结束：${error instanceof Error ? error.message : String(error)}`);
@@ -55,7 +55,7 @@ export async function reachPausePoint(s: Scenario, point: PausePoint): Promise<T
   return taskId;
 }
 
-/** 工具时点：先等 task.paused 落盘，再放行闸门。暂停要等正在跑的工具做完这一步才返回。 */
+/** Tools time: Wait task.paused Set the wheel, release the gate. The pause is to wait until the running tools are finished.*/
 export async function pauseRootNow(
   s: Scenario,
   taskId: TaskId,
@@ -80,9 +80,9 @@ export async function resumeRootNow(s: Scenario, taskId: TaskId): Promise<EventE
 }
 
 /**
- * 2-20 journal：task.paused(user) 到 task.resumed 之间无新 model/tool started；
- * 模型时点有 cancelReason=pause；工具时点进行中的工具有结束事件；
- * 继续后依次 resume_requested → resumed → assignment.resumed(after=paused)；委派数不变；任务做完。
+ * 2-20 journal: task.paused (user Here.task.resumed Nothing new between us.model/tool started;
+ * The model is here.cancelReason=pause; the tool in progress at the tool point is an end to the event;
+ * Continue with the next step.resume_requested → resumed → assignment.resumed (after=paused); no change in the number of assignments; tasks done.
  */
 export function judgePause(
   events: readonly EventEnvelope[],

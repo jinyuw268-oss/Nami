@@ -1,8 +1,8 @@
-// check:errors（11 第 3.2 节，CR-05）：不吞错。
-// 空 catch（里面只有注释也算空）；catch (e) 里没用到 e；catch {} 不带“预期失败”注释；
-// .catch(…)、.then(成功, 失败) 的失败回调是空的或只返回 undefined。
-// 预期内的失败写 `// 预期失败：<原因>`、只处理那一种、其余重新抛出，这样写不报。
-// 有豁免清单（tools/check/allow/errors.json），条目要架构师同意。
+// check:errors (11) Section 3.2, CR-05: No mistake.
+// Empty catch (only comments are empty); catch (e It's not working.e; catch{} Without the "expected failure" note;
+// .catch (...),.then (success, failure) Failure callback is empty or only returns undefined.
+// Expected failure: `Cause', deal with only one, and the rest re-disclose, so that it is not reported.
+// List of exemptions (%)tools/check/allow/errors.json The entries are subject to the approval of the architect.
 import ts from 'typescript';
 import { comments, isTsFile, memberName, parseSource, SCOPE, startOf, stripParens, visit, type Comment, type Place } from './lib/ast.js';
 import { underAny } from './lib/files.js';
@@ -29,7 +29,7 @@ function isNothing(expr: ts.Expression): boolean {
   return (ts.isIdentifier(node) && node.text === 'undefined') || ts.isVoidExpression(node);
 }
 
-// 回调的函数体什么也不做：没有语句、只有 return / return undefined / return void 0，或者表达式体就是 undefined / void 0。
+// Reverted functions do nothing: no statement, only return / return undefined / return void Or the expression is.undefined / void 0.
 function doesNothing(fn: ts.Expression): boolean {
   const node = stripParens(fn);
   if (!ts.isArrowFunction(node) && !ts.isFunctionExpression(node)) return false;

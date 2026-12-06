@@ -1,6 +1,6 @@
-// agent、team、memory、schedule、intervention 五个领域的 23 种事件（01 第 3.5 节；04 第 2、4.6、4.7、7、11 节；04b 第 9、10、12、16 节）。
-// 每种类型一份完整的合格样例、若干份不合格的样例（断言问题的路径）、说明里的元数据（产生者、来源性质、必填关联、关联号、大块内容）。
-// 样例里的标识都是合法的样子（前缀_ 加 26 位 Crockford Base32）；不放像密钥的字面量（CR-14）；不读 ModelText 的内容（CR-12）。
+// agent, team, memory, schedule, intervention 23 incidents in five areas (01 Section 3.5; 04 Section 2, 4.6, 4.7, 7, 11); 04b Sections 9, 10, 12, 16)
+// A complete sample of eligibility for each type, several examples of non-conformity (paths for asserting the problem), indicating metadata in the description (generator, origin, mandatory connection, association number, large body).
+// The logos in the sample are all legal._Add 26 places Crockford Base32;no fonts like keys (CR-14;do not read ModelText Content (in the form of CR-12).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -269,7 +269,7 @@ test('[I-02] 大块内容：agent.context_compacted、memory.updated、memory.re
   assert.deepEqual(issuePaths(coreEventCatalog.checkDraft(draftOf(archived, archived.data, { blobs: [BLOB] }), 'orchestrator')), ['blobs']);
 });
 
-// 路径由校验规则推出（modelTextPaths 读的是规则，不读说明的 modelText 字段，也不碰任何模型文字）。
+// Path is launched by the checksum (%1)modelTextPaths It's a rule. It's not a description.modelText Fields, and no model text.
 test('[CR-12] 模型写的文字字段：名字、岗位、状态自述、团队里的岗位与流程产出名；记忆和压缩摘要走大块内容，不是 ModelText', () => {
   const textPaths = (type: string): string[] => modelTextPaths(spec(type).payload);
   assert.deepEqual(textPaths('agent.created'), ['name', 'role.duties', 'role.title']);

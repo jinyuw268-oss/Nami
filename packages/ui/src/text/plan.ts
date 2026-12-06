@@ -1,4 +1,4 @@
-// 方案卡片的固定文字（07 第 5.3 节）。模型写的理由不拼进这些句子。
+// The fixed text of the program card (07 Section 5.3). The model is not spelled in these sentences.
 
 const CLIPPED = { maxMode: '档位', layers: '层', apps: '软件', mcpServers: '外部工具' } as const;
 export type ClippedField = keyof typeof CLIPPED;

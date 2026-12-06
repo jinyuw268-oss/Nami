@@ -1,5 +1,5 @@
-// 替身子 Agent 提供者插件入口：FakeSubAgentProvider 登记在扩展点 subagent_provider 上（04b 第 8 节）。
-// 只给测试用（11 第 3.3 节第二道查法）：打包产物里不该出现这个文件。
+// Body double.Agent Provider plugin entry: FakeSubAgentProvider Register at Extension subagent_provider Top (%1)04b I'm sorry 8 Section).
+// Only for testing (11 § 3.3 2nd track): This file should not be in the package.
 import type { BuiltinPlugin } from '@product/contracts';
 import { markTestOnly } from '../accept/test-only.js';
 import { FakeSubAgentProvider, type ProviderScript } from './fake-subagent.js';
@@ -13,7 +13,7 @@ export interface FakeSubAgentPluginOptions {
   id?: string;
 }
 
-/** orchestrator 从 ctx.points('subagent_provider') 收集担任者（id → impl）。 */
+/** orchestrator From ctx.points ('subagent_provider') Collecting the incumbent (id → impl). */
 export function fakeSubAgentPlugin(opts: FakeSubAgentPluginOptions): BuiltinPlugin & { readonly provider: () => FakeSubAgentProvider } {
   const provider = new FakeSubAgentProvider(opts.script, opts.id === undefined ? {} : { id: opts.id });
   return {

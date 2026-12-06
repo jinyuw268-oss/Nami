@@ -4,8 +4,8 @@ import type { ConnectionState } from '@product/client';
 import type { ComponentEntry, StreamFrame } from '@product/protocol';
 import { collapseBanners, connectionLabel, selectBanners, type Banner } from '../src/store/select/banners.js';
 
-// 07 第 4 节横幅层、8.5 节受保护部件、12.1 节连接状态。横幅只由 hello 的组件报告和连接状态算出，不读世界状态；
-// 回放、完全放开、装配漂移、代审、预算提醒等要 WorldState 的横幅等 B 线的推算规则合并后再加。
+// 07 4 Section Band Layer, 8.5 Section Protected Parts, 12.1 Section Connect Status. Bandars are only issued by hello (a) the component report and the connecting state are calculated, without reading the state of the world;
+// Playback, completely untie, assembly drift, review, budget alert, etc.WorldState, etc.B The rules of the line extrapolation are combined and added.
 
 type Hello = Extract<StreamFrame, { kind: 'hello' }>;
 

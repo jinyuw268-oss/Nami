@@ -19,7 +19,7 @@ test('[Z-384] 执行记录和密钥库都有担任者之前，插件的写入先
       ctx.provide('secrets', memorySecrets());
     },
   });
-  // 照 B2 的 builtin.journal：每次写入时取 secrets 位置，取不到就拒绝（01 第 6.5 节第 5 条）。
+  // Photo B2 It's...builtin.journal: Take each time written secrets No location, no access (Section 6.5, Article 5).
   const strict = stub('test.memory-journal', calls, {
     contributes: [{ kind: 'slot', slot: 'journal', version: 1 }],
     start: (ctx) => {
@@ -29,7 +29,7 @@ test('[Z-384] 执行记录和密钥库都有担任者之前，插件的写入先
           try {
             ctx.slot('secrets');
           } catch (error) {
-            // 预期失败：密钥库还没有担任者，照 B2 拒绝写入。
+            // Expected failure: Key Library not yet active, photo B2 Refuse writing.
             throw new Error(`密钥库没有担任者，拒绝写入：${error instanceof Error ? error.message : String(error)}`);
           }
           return core.appendAs(source, drafts, opts);

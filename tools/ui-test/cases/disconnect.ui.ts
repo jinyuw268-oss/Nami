@@ -1,7 +1,7 @@
-// 1-4（立项阶段 1 第 4 条；07 第 12.1 节；08 第 8.4 节；12 第 4.5 节）：强杀本机服务，5 秒内界面显示“与本机服务断开”和最后更新时间，
-// 不再显示任何 Agent 在工作。按显示状态导出判（12 第 4.5 节）：第一个 connection 为 disconnected 的帧，全部 Agent 的 activity 为 unknown；
-// 时限按页面自己的时钟：杀之前在页面里取一次 performance.timeOrigin + performance.now()，和那一帧的 wallAt 比（同一个时钟），
-// 杀进程在取值之后，量出来的只会偏长。横幅上的文字和整屏冻结再按画面查一遍（导出这一版没有横幅）。
+// 1-4 (Step 1 Article 4; 07 Section 12.1; 08 Section 8.4; 12 Section 4.5): Forced to kill the machine service, 5 seconds interface shows "disconnection from the machine service" and the final update time,
+// Do not show any more Agent At work. The sentence is given in the display (Section 4.5): first connection Yes disconnected♪ The frame, all of it ♪Agent It's...activity Yes unknown;
+// Time limit by page own clock: take it once before killing performance.timeOrigin + performance.now And that frame.wallAt The first time I saw a man in the world was when I was a kid.
+// After the kill process is taken, the measure is only long. The text and the whole screen on the banner are frozen and then re-check the image.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { processRegistry } from '@product/testkit';
@@ -12,7 +12,7 @@ import { startUiService } from '../service.js';
 const LIMIT_MS = 5000;
 const WAIT_MS = 60_000;
 
-/** 在页面里从 afterFrameId 往后一帧一帧等，返回第一个断开的帧。 */
+/** From Page afterFrameId One frame back, one frame back, and back to the first frame to be broken.*/
 async function firstDisconnected(arg: { readonly afterFrameId: number; readonly timeoutMs: number }): Promise<ProbeFrameView> {
   const probe = (globalThis as ProbeGlobal).__displayStateProbe;
   if (probe === undefined) throw new Error('页面上没有显示状态导出（地址片段没带 probe=1？）');

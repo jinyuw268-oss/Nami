@@ -1,9 +1,9 @@
-// 位置与扩展点的登记表（02 第 5.1 节）和装配顺序（7.2 节，D-03）。新增一项要先改 02 第 5.1 节。
-// remote 一栏：各位置、扩展点的可远程形式归接口所属的那一章，阶段 1 只有内置插件，一律 null（只能由进程内插件担任）。
+// Registration form for location and extension points (02 Section 5.1) and assembly order (7.2 Section), D-03. a new subparagraph should be added to read
+// remote Column: Positions, remote forms of extension point to the chapter of the interface, phase 1 only, with built-in plugins, all null (Only internal plugins)
 import type { PointSpec, SlotSpec } from '@product/contracts';
 import type { PointId, SlotId } from '@product/protocol';
 
-/** 02 第 7.2 节：执行记录最先，本机接口最后（start 时只登记，ready 时才监听）。 */
+/** Section 7.2: First in the execution record, last in the interface (in the current interface)start The blogger says: ready It's only time to listen.*/
 export const SLOT_ORDER: readonly SlotId[] = ['journal', 'secrets', 'policy', 'sandbox', 'models', 'runtime', 'orchestrator', 'gateway'];
 
 const NOT_GUARANTEED = '不再由本产品保证';
@@ -55,5 +55,5 @@ export function isPointId(value: unknown): value is PointId {
   return typeof value === 'string' && Object.hasOwn(POINT_SPECS, value);
 }
 
-/** 每个位置、扩展点现在支持的接口版本（02 第 2.4 节第 5 条）。阶段 1 都只有 1。 */
+/** For each location, the interface version (02 Section 2.4 Article 5) is now supported by the extension point. Phase 1 is only 1.*/
 export const SUPPORTED_CONTRIBUTION_VERSION = 1;

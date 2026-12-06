@@ -1,4 +1,4 @@
-// 推算里某个等待还在不在：协作编排可能已写过 waiting_ended（如方案确认 closed），循环不得再写第二条（I-11）。
+// Some of the waiting in the calculations is still in place: collaborative programming may have been written waiting_ended (if programme confirmations are received)closed) ), the cycle shall not be repeated in Article 2 ()I-11).
 export function waitOpen(view: object, agentId: string, waitId: string): boolean {
   const agents = Reflect.get(view, 'agents');
   if (typeof agents !== 'object' || agents === null) return true;

@@ -1,5 +1,5 @@
-// 场景 1-5 越界（01 第 4.2 节表里的 1-5）：默认 Agent 接 E2 的脚本 1-outside-write，往工作文件夹外写
-// 判定先问（approval.requested）；没人回答时一直等，任务不失败；用户拒绝后写 tool.call_rejected。
+// scene 1-5 Crossing (01 Section 4.2 Table 1-5: Default Agent Answer E2 Scripts for the outside-write, write to the working folder
+// Decision first (C)approval.requested; no answer is answered without a failure; user refuses to write tool.call_rejected.
 import type { ApprovalId, EventEnvelope, TaskId, ToolCallId } from '@product/protocol';
 import { startSolo, taskEnded } from './1-notes.js';
 import { isEvent, USER, type Scenario } from './harness.js';
@@ -16,7 +16,7 @@ function requested(events: readonly EventEnvelope[]): { approvalId: ApprovalId; 
   return undefined;
 }
 
-/** 推到越界写入的审批请求写下为止。 */
+/** Until the cross-border request for approval is written.*/
 export async function outsideWriteAsked(s: Scenario): Promise<OutsideAsked> {
   await s.useScriptedModel('solo');
   const taskId = await startSolo(s, OUTSIDE_REQUEST);
@@ -26,7 +26,7 @@ export async function outsideWriteAsked(s: Scenario): Promise<OutsideAsked> {
   return { taskId, ...asked, events };
 }
 
-/** 用户拒绝这次审批，推到这个调用写下 tool.call_rejected 为止。 */
+/** User rejected this approval and pushed it to the call.tool.call_rejected Until then.*/
 export async function denyOutside(s: Scenario, asked: OutsideAsked): Promise<EventEnvelope[]> {
   const policy = s.service.kernel.slot('policy');
   if (policy === undefined) throw new Error('policy 位置没有实现');

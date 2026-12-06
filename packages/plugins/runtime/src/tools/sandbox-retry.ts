@@ -1,5 +1,5 @@
-// 04 第 5.6 节：被系统沙箱拦下之后给模型的合并结果的说明行。“原因”的写法 04 没定，暂定“动作 + 对象”。
-// 给模型看的文字里“你”指模型，用户写“用户”。
+// Section 5.6: Description of the consolidated results of the model after being stopped by a system sandbox. The "cause" is undetermined, provisional "action + object".
+// The word "you" in the model, the user writes "user".
 import type { SandboxDeniedData } from '@product/protocol';
 
 const OP_TEXT: Readonly<Record<SandboxDeniedData['op'], string>> = { read: '读取', write: '写入', net: '联网', exec: '运行' };
@@ -10,7 +10,7 @@ export function denialReason(denial: SandboxDeniedData): string {
 
 export const retriedNote = (reason: string): string => `第一次被系统拦下（${reason}），用户批准后在沙箱外运行：`;
 
-/** 没重跑的四种情形：用户看过并拒绝、判定直接不允许没问用户、判定要用户本人来做、批准请求作废。 */
+/** Four cases in which no running rerun was repeated: the user saw and refused, the user was found to be directly excluded from asking the user, the user was found to be responsible for doing it himself, and the request was invalidated.*/
 export type NotApproved = 'denied' | 'policy' | 'handover' | 'voided';
 
 const NOT_APPROVED_TEXT: Readonly<Record<NotApproved, string>> = {

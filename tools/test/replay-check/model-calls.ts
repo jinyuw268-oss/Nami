@@ -1,6 +1,6 @@
-// B4 线（I-17、I-18、I-20、I-22）的测试用：造带模型调用的好记录和它引用的大块内容。
-// 事件的数据照 protocol 里 model.*、intervention.*、message.*、assignment.reported 的格式写（造完用 I-02 核过一遍，见各测试）；
-// 大块内容用真的 sha256，写成数据目录或导出目录里 blobs/sha256/ab/cd/<摘要> 的样子（01 第 6.4 节），好让不变量去核。
+// B4 Line (Line)I-17, I-18, I-20, I-22 Test: a good record of the model and the large piece of content it quotes.
+// Data of events protocol Lee.model.*, intervention.*, message.*, assignment.reported Formatting (defunct)I-02 Check it out. See the tests;
+// Big pieces, real.sha256, in the data directory or export directory blobs/sha256/ab/cd/The way it looks.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +27,7 @@ export function blobOf(text: string, mime = 'text/plain'): TestBlob {
   return { ref: { hash: createHash('sha256').update(bytes).digest('hex'), size: bytes.length, mime }, bytes };
 }
 
-/** 把大块内容写到 <目录>/blobs/sha256/ab/cd/<摘要>（数据目录和导出目录同一个摆法）。 */
+/** Write large pieces to < Directory > /blobs/sha256/ab/cd/< Summary > (data catalogue and export catalogue in the same way).*/
 export function writeBlobs(dir: string, blobs: Iterable<TestBlob>): void {
   for (const { ref, bytes } of blobs) {
     const file = path.join(dir, 'blobs', 'sha256', ref.hash.slice(0, 2), ref.hash.slice(2, 4), ref.hash);
@@ -42,7 +42,7 @@ export interface DeltaSpec { channel: Channel; part: number; text: string }
 export interface Includes { instructions: number[]; messages: string[]; reports: string[]; notices: string[] }
 export const NO_INCLUDES: Includes = { instructions: [], messages: [], reports: [], notices: [] };
 
-/** 一条事件的草稿：seq 由 sequence() 按顺序排，cause 默认指前一条。 */
+/** Draft of an event: seq By sequence () Ordered, cause Default refers to the first one.*/
 export interface Item { type: EventType; data: unknown; blobs?: BlobRef[]; actor?: EventEnvelope['actor']; scope?: EventEnvelope['scope']; plugin?: EventEnvelope['source']['plugin']; corr?: string; cause?: number | null }
 
 export function sequence(items: readonly Item[]): EventEnvelope[] {
@@ -58,7 +58,7 @@ export function sequence(items: readonly Item[]): EventEnvelope[] {
   }));
 }
 
-/** 每次调用发出的请求（WireManifest）：两次调用共用同一份，好让大块内容的去重（同一摘要被多条事件引用）有的可测。 */
+/** Requests sent each time they are called (in thousands of United States dollars)WireManifest: Two calls to share the same one, so that the bulk of the material can be weighed (the same summary is quoted in multiple events) and measurable.*/
 export const WIRE = blobOf('{"wire":1}', 'application/json');
 
 export function callStarted(n: number, includes: Partial<Includes> = {}, manifest: TestBlob = blobOf('{}', 'application/json'), wire: TestBlob = WIRE): Item {
@@ -86,7 +86,7 @@ export function deltaItems(n: number, deltas: readonly DeltaSpec[]): Item[] {
   });
 }
 
-/** 完整回复的内容：每个部件一项，按部件号排（models/parts.ts 的 build）。 */
+/** Full reply content: one for each component, by the number of the component (in the row)models/parts.ts It's...build). */
 export function responseOf(deltas: readonly DeltaSpec[]): TestBlob {
   const parts = new Map<number, { channel: Channel; text: string }>();
   for (const delta of deltas) {
@@ -119,7 +119,7 @@ export function callFinished(n: number, response: TestBlob, deltas: readonly Del
   };
 }
 
-/** 一次完整的调用：call_started、各片段、call_finished（对应 models/call.ts 成功路径写入的那一批）。response 不给就与片段一致。 */
+/** One full call: call_started# The pieces, call_finished (Reciprocal)models/call.ts The ones that succeeded in writing.response It's the same as the footage.*/
 export function wholeCall(n: number, deltas: readonly DeltaSpec[], opts: { includes?: Partial<Includes>; response?: readonly DeltaSpec[] } = {}): { items: Item[]; blobs: TestBlob[] } {
   const manifest = blobOf(JSON.stringify({ v: 1, call: n }), 'application/json');
   const response = responseOf(opts.response ?? deltas);
@@ -129,7 +129,7 @@ export function wholeCall(n: number, deltas: readonly DeltaSpec[], opts: { inclu
   };
 }
 
-/** 两次调用：第一次有文字、推理、工具参数三种部件，每个部件两段片段，交错到达；第二次只有一段文字。 */
+/** Two calls: first with text, reasoning, three components of the tool parameter, two segments per component, arrived staggered; second with only one text.*/
 export const FIRST_CALL: readonly DeltaSpec[] = [
   { channel: 'text', part: 0, text: 'Hello, ' },
   { channel: 'reasoning', part: 1, text: 'think' },

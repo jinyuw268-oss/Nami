@@ -122,7 +122,7 @@ test('[P2-07][Z-397] 装配：deps.plan 从 WorldState.plans 取方案；没有�
   assert.deepEqual(plan(PLAN, 1), { missing: 'revision' });
   assert.deepEqual(plan('pln_01ARZ3NDEKTSV4RRFFQ69G5FAW', 2), { missing: 'plan' });
   assert.deepEqual(planFromWorld(() => ({}))(PLAN, 2), { missing: 'plan' });
-  // sites 缺省当空表，不把别的字段塞进 PlanFacts
+  // sites Use default as empty watch without filling in other fields PlanFacts
   const noSites = { ...item }; delete (noSites as { sites?: unknown }).sites;
   const world2 = { plans: { [PLAN]: { ...world.plans[PLAN], latest: { value: { revision: 1, items: [noSites], by: { kind: 'user' } } } } } };
   assert.deepEqual(planFromWorld(() => world2)(PLAN, 1), {

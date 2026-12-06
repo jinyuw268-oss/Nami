@@ -1,4 +1,4 @@
-// FakeClock、SeededIds、SeededRandom、MemoryJournal、defineContract、tempDir()、processRegistry、fakeSecret()（11 第 4.2、4.4 节）。
+// FakeClock, SeededIds, SeededRandom, MemoryJournal, defineContract, tempDir (), processRegistry, fakeSecret ()(11 I'm sorry 4.2,4.4 Section).
 export { FakeClock, FAKE_CLOCK_START } from './fake-clock.js';
 export { SeededIds, SeededRandom } from './seeded.js';
 export { fakeSecret } from './fake-secret.js';

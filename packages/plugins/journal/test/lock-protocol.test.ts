@@ -1,5 +1,5 @@
-// WAL 开始事务时，walTryBeginRead 自己重试约 100 次（合计不到 10 秒）就抛 locking protocol。
-// busy_timeout 管不到这条路。这里把 shm 独占锁住，逼出这个错：修之前打开就抛，修之后再试一次能读。
+// WAL The blogger adds: walTryBeginRead You try it again about 100 times.locking protocol.
+// busy_timeout It's not gonna work. Here.shm Lock it up and force it to go wrong: open it up before it's done, then try it again.
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';

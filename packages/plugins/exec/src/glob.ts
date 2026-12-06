@@ -1,5 +1,5 @@
-// 文件工具用的路径通配（fs_list、fs_search 的 glob 参数）：`**` 任意层，`*` 一段里任意个字符，`?` 一段里一个字符，`{a,b}` 二选一。
-// 模式里没有 / 就按文件名在任意层匹配（`*.ts` 认得 src/a.ts）；有 / 就按相对路径从头匹配。路径一律用 / 分隔、相对被搜索的目录。
+// Path matching for file tool (in %2)fs_list, fs_search It's...glob Parameters:`**`Any level.`*`Any character in a paragraph,`?`A character in a single paragraph,`{a,b}`Two or one.
+// No / match by filename in mode (%2)`*.ts`Yes.src/a.ts); has / is a top-up match by relative path. The path is always separated by / relative to the searchable directory.
 
 function translate(pattern: string): string {
   let out = '';

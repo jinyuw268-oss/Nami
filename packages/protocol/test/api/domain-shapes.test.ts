@@ -1,4 +1,4 @@
-// 领域命令与 events.list 的线上格式（08 第 6.3、6.4 节；字段取 04b、05、01 的类型）。
+// Field commands and events.list, and then click the 04b..of the type of 05,01.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COMMAND_SHAPES, QUERY_LIST_PARAMS, QUERY_SHAPES, type Schema } from '../../src/index.js';

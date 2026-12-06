@@ -6,8 +6,8 @@ import type { ConnectionTestReport } from '@product/protocol';
 import { ModelSettingsView, interruptsTest, keyState, type ModelSettingsViewProps } from '../src/app/ModelSettingsView.js';
 import { offer, summary } from './support/modelFixtures.js';
 
-// 设置里最小的“模型”一页的画法（07 第 11.1 节）：只有预置的 DeepSeek；密钥只写不读，只显示“已设置”
-// 没有密钥时不让测（D 定）；问题码按对照表写中文，不认识的写“这个模型暂时不能用”、原码另放；测试结果三项照实写，模型回的话标“未核实”。
+// The smallest "model" page of the settings (07 § 11.1): only preset DeepSeek;keys only not read, only "set"
+// Do not detect when key is not available D The problem code is written in Chinese by comparison, "This model is not working" by unknown name, and the original is shown in the original; the test results are three written and the model returns the word "unverified".
 
 const noop = (): void => undefined;
 function view(extra: Partial<ModelSettingsViewProps>): string {

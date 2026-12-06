@@ -1,5 +1,5 @@
-// 宿主路由的公共写法（08 第 2.3、6.6 节 ②）：领域拒绝用返回值（CR-06），参数先过 protocol 的校验（CR-03），
-// 交回 gateway 的值先过 JSON 校验（领域对象是接口类型，不能直接当 JsonValue 用）。
+// Public description of host route (08 Section 2.3, 6.6 2: Fields refuse return value (CR-06) and parameters before protocol Validation (%2)CR-03),
+// Return gateway♪ First value ♪JSON Validation (areas for interface type, not direct JsonValue- I'll use it.
 import type { CommandOutcome, HostOutcome, UserActor } from '@product/contracts';
 import { json, type DomainErrorKind, type JsonValue, type Schema } from '@product/protocol';
 
@@ -18,7 +18,7 @@ export function rejected(code: string, kind: DomainErrorKind, message: string, d
   return { ok: false, rejection: { code, kind, message, ...(details === undefined ? {} : { details }) } };
 }
 
-/** applied 回 200：事件已写入；accepted 回 202：结果以之后的事件为准（protocol 的 CommandResult）。 */
+/** applied Back 200: Events are written; accepted The results are based on subsequent events (see A/AC.254/5/Add.1 and Corr.1).protocol It's...CommandResult). */
 export function done(status: CommandOutcome['status'], data?: unknown): HostOutcome<CommandOutcome> {
   return ok(data === undefined ? { status } : { status, data: asJson(data) });
 }
@@ -29,7 +29,7 @@ export function asJson(value: unknown): JsonValue {
   return checked.value;
 }
 
-/** 没登记形状的路由由宿主校验字段（08 第 6.1 节）；不合格回 422 `<领域>.invalid_params`。 */
+/** The unregistered shape of the road is checked by the host (08 Section 6.1); the failure to qualify returns 422 `area'.invalid_params '.*/
 export async function withParams<P, T>(domain: string, schema: Schema<P>, params: Params, run: (value: P) => Promise<HostOutcome<T>>): Promise<HostOutcome<T>> {
   const checked = schema.check(params);
   if (!checked.ok) {

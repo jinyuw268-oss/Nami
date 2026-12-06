@@ -1,4 +1,4 @@
-// 提问、回答、消息、纠偏（04b 第 7、10.1 节）：写了什么，正在跑或在等的做事循环被告知了什么。
+// Questions, answers, messages, corrections.04b Section 7,10.1: Writes what, runs or waits to be told what.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { OrchestratorError } from '@product/contracts';

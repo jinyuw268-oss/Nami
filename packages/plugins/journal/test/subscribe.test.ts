@@ -13,7 +13,7 @@ const open = (env: ContractEnv, store: MemoryJournal, recentLimit?: number): Pro
 
 const drafts = (from: number, count: number) => Array.from({ length: count }, (_, i) => purgedDraft(from + i));
 
-/** 收到第 untilSeq 条时完成。 */
+/** Copy that.untilSeq Done by the article.*/
 function collector(untilSeq: number): { seen: number[]; done: Promise<void>; sink(e: EventEnvelope): void } {
   const seen: number[] = [];
   let finish = (): void => undefined;

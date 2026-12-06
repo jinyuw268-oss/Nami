@@ -1,5 +1,5 @@
-// builtin.orchestrator 插件（02 第 5.1、5.4 节）：清单担任 orchestrator 位置；start 后 provide；ready 后开始调度，
-// 内置提供者取 runtime 位置；recover 补写中断与暂停（01 第 9.1 节第 4 步）；stop 停下进行中的循环再补写。
+// builtin.orchestrator Plugin (02 Section 5.1, 5.4): Listing as orchestrator Location; start Back provide; ready The government has been working on the issue of the police.
+// Inline provider runtime Location; recover (a) Remedial interruption and suspension (01 Section 9.1, step 4); stop Stop the loop and finish it.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PluginContext } from '@product/contracts';

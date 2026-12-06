@@ -7,7 +7,7 @@ function issues(result: { ok: boolean; issues?: readonly SchemaIssue[] }): reado
   return result.ok ? [] : result.issues ?? [];
 }
 
-// 取值都是中性的：check:platform、check:tests 对 packages/ 下的源码和测试拦系统相关的字面量，macOS 的真实取值在 packaging/ 里（P1-19 其余部分）。
+// The values are neutral: check:platform, check:tests Yeah.packages/The source code below and the amount of text associated with the test stop system, macOS The real value is packaging/Lee P1-19 (the remainder)
 const sample: PlatformManifest = {
   manifestVersion: 1,
   os: { family: 'demo', displayName: 'Demo OS' },
@@ -43,7 +43,7 @@ const sample: PlatformManifest = {
   lan: { bonjourNameCommand: ['name-demo', '--get', 'LocalHostName'] },
 };
 
-// 只写必填项：两个可选字段不写，数组和映射都是空的（06b 自己的 macOS 示例里 policy 五项就全是空数组）。
+// Write only the required entries: two optional fields are not written, and arrays and maps are empty (in case of a single field)06b Your own.macOS Example policy Five are empty arrays.
 const minimal: PlatformManifest = {
   manifestVersion: 1,
   os: { family: 'demo', displayName: 'Demo OS' },
@@ -57,7 +57,7 @@ const minimal: PlatformManifest = {
   desktop: { available: false, permissions: [], settingsUrls: {}, shortcutModifier: 'Control', agentHints: [] },
 };
 
-// 06b 第 9 节里除 helper.launchCommand、browser.executablePath 之外的全部字段，逐个抄自接口，不从被测代码里取。
+// 06b Section 9 helper.launchCommand, browser.executablePath All fields outside, copying from interface to interface, not from detected code.
 const REQUIRED = [
   'manifestVersion', 'os', 'runtime', 'helper', 'shell', 'env', 'policy', 'sandbox', 'browser', 'desktop',
   'os.family', 'os.displayName', 'runtime.node', 'runtime.service',
@@ -71,7 +71,7 @@ const REQUIRED = [
 ];
 const LEVELS = ['', 'os', 'runtime', 'helper', 'shell', 'env', 'policy', 'sandbox', 'browser', 'desktop', 'lan'];
 
-// 复制样例，在路径（用点连接，空串是根）指到的那个对象上做一点改动。
+// Copy the sample and make a little change in the object that the path points to.
 function edited(holderPath: string, change: (holder: Record<string, unknown>) => void): unknown {
   const root: unknown = structuredClone(sample);
   let holder: unknown = root;
@@ -128,7 +128,7 @@ test('[CR-03] 取值只能是 06b 第 9 节列的几个：route 可以是 A2，s
   assert.deepEqual(check('browser.channel', 'firefox'), [{ path: 'browser.channel', message: '应为 "chrome"，实际是字符串' }]);
   assert.deepEqual(check('desktop.shortcutModifier', 'Alt'), [{ path: 'desktop.shortcutModifier', message: '应为 "Meta"、"Control" 之一，实际是字符串' }]);
   for (const value of ['Meta', 'Control']) assert.deepEqual(check('desktop.shortcutModifier', value), [], value);
-  // shell.kind 现在只收两个。06b 还有第三个取值（Windows 的那个 shell），写进 packages/ 的源码会被 check:platform 拦，见计划“三处暂定”第 1 条。
+  // shell.kind Only two for now.06b There's a third value.Windows The one.shell) Write packages/The source code will be check:platform Stop, see the "three provisional" rule 1.
   for (const value of ['posix', 'cmd']) assert.deepEqual(check('shell.kind', value), [], value);
   assert.deepEqual(check('shell.kind', 'fish'), [{ path: 'shell.kind', message: '应为 "posix"、"cmd" 之一，实际是字符串' }]);
   assert.deepEqual(check('browser.cftAllowed', 'no'), [{ path: 'browser.cftAllowed', message: '应为布尔值，实际是字符串' }]);
@@ -185,7 +185,7 @@ test('[CR-03] 路径类字段里的变量只能是五个：八处都查，别的
     assert.deepEqual(check(path, [bad]).map((issue) => issue.path), [`${path}[0]`], path);
     assert.deepEqual(check(path, good), [], path);
   }
-  // 启动时就展开的三份清单（所有 Agent 共用）里 ${scratch} 没有值：06b 第 9 节“${scratch} 只在启动某个 Agent 的命令时才有值”
+  // Three lists that are on-start (all)Agent Common) $ {scratch♪ No value: 06b Section 9 scratch Only one that's starting Agent"and only when the order is given."
   for (const path of startup) {
     assert.deepEqual(check(path, [bad]).map((issue) => issue.path), [`${path}[0]`], path);
     assert.deepEqual(check(path, good.slice(0, 4)), [], path);
@@ -198,7 +198,7 @@ test('[CR-03] 路径类字段里的变量只能是五个：八处都查，别的
   assert.deepEqual(check('shell.args', ['-c', '${不查}']), []);
 });
 
-// 沙箱一栏的取值（06b 第 9 节）：loopback 默认 proxy_only，开关 exec.allowLocalBinding 打开时用 deny_product，原来的 all 去掉。
+// The value of the sandbox column (in the 06b Section 9 loopback Default proxy_only Switches.exec.allowLocalBinding Use when opening deny_product- Old.all Get rid of it.
 test('[CR-03] sandbox.loopback 只有 proxy_only、deny_product 两个（all 已去掉）；detection 三档；denialPatterns 的项不许为空', () => {
   for (const loopback of ['proxy_only', 'deny_product']) assert.deepEqual(check('sandbox.loopback', loopback), [], loopback);
   assert.deepEqual(check('sandbox.loopback', 'all'), [{ path: 'sandbox.loopback', message: '应为 "proxy_only"、"deny_product" 之一，实际是字符串' }]);
@@ -210,7 +210,7 @@ test('[CR-03] sandbox.loopback 只有 proxy_only、deny_product 两个（all 已
   assert.deepEqual(check('sandbox.denialPatterns', ['']), [{ path: 'sandbox.denialPatterns[0]', message: '长度应不少于 1' }]);
 });
 
-// 06b 第 9 节：lan 是可选的一栏（局域网 Host 白名单的备选名，08 D-16）；写了就至少一项、每项不空，路径变量不展开所以不查。
+// 06b Section 9 lan An optional column (LAN)Host Alternative name for white list,08 D-16); write at least one, each one, and the path variable is not spread, so don't look.
 test('[CR-03] lan：可以不写；写了 bonjourNameCommand 至少一项非空；不展开路径变量；不认识的键报错', () => {
   assert.equal(platformManifest.check(without('lan')).ok, true);
   assert.deepEqual(check('lan', {}), [{ path: 'lan.bonjourNameCommand', message: '缺少必填字段' }]);

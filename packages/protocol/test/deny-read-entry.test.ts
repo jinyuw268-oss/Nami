@@ -1,4 +1,4 @@
-// sandbox.denied 的 denyReadEntry（06 第 4.4 节）：被拦的读命中了设置 exec.denyRead 的哪一条，照设置里写的原样；没命中就没有这一项。
+// sandbox.denied It's...denyReadEntry (06 Section 4.4): Blocked readings are set exec.denyRead Which one, as it was written in the settings; none of this was hit.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sandboxDeniedData } from '../src/index.js';

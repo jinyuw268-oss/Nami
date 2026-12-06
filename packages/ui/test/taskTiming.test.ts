@@ -5,7 +5,7 @@ import { taskArtifacts } from '../src/store/select/taskArtifacts.js';
 import { taskTiming } from '../src/store/select/taskTiming.js';
 import { ROOT_EVENT_TYPES } from '../src/store/select/rootEvents.js';
 
-// 07 第 6.2 节：用时和产出都从事件缓存来。输出片段不进这份缓存。
+// 07 Section 6.2: Time and output from event cache. Output segment not included in the cache.
 
 const TASK = 'tsk_0123456789ABCDEFGHJKMNPQRS';
 const ASG = 'asg_0123456789ABCDEFGHJKMNPQRS';

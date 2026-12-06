@@ -1,6 +1,6 @@
-// npm run hooks:install（11 第 10.3 节）：包一层 tools/hooks/install.sh，把 pre-commit、commit-msg 复制进 git 的钩子目录。
-// 复制，不用 git config core.hooksPath（本机规则禁止运行 git config）。install.sh 按它自己所在的仓库安装，
-// 钩子目录由 git rev-parse --git-path hooks 给出，各工作树共用；别人的同名钩子不覆盖。
+// npm run hooks:install (11 Section 10.3): One layer tools/hooks/install.sh Take it.pre-commit, commit-msg Copy git The hook directory.
+// Copy it. No.git config core.hooksPath (The rules of this machine are closed to running.)git config).install.sh It was installed at its own warehouse.
+// The hook directory by git rev-parse --git-path hooks Give, work trees are shared; no other hooks are covered.
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { repoRoot } from '../check/lib/files.js';

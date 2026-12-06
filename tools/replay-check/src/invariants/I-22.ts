@@ -1,10 +1,10 @@
-// I-22 输出片段完整（01 第 10 节；11 第 6.2、6.3 节）：一次模型调用的全部 model.output_delta 按部件（part）拼起来，
-// 与 model.call_finished 记录的完整回复里对应的部件一致。分两层核：
-// ① 只看事件：同一部件的片段按 offset 首尾相接（offset 是该部件此前已收到的字符数，UTF-16 码元；缺一段或多一段，下一段的 offset 就对不上），
-//    部件的通道不变，call_finished 之后不再有片段，text 通道的字符数合计等于 call_finished.textLength；
-// ② 读得到完整回复（call_finished.response，数据目录或导出目录的 blobs/sha256/ab/cd/<摘要>）时，逐部件核内容。读不到就只做 ①，不报。
-// 每个部件只报最先断开的那一处（后面的偏移都跟着错，再报是噪声）；断开过的调用不再核总长和内容。
-// 开头在范围外的调用（部分导出没有 call_started）整个不查。01 没写的几处暂定，见各处注释，回复里另列。
+// I-22 Output segment complete (01 § 10; 11 § 6.2, 6.3): All called by a single model model.output_delta By Widget (part The #Girl #Feb14
+// and model.call_finished The corresponding components in the complete response recorded are identical.
+// 1 Only for event: a fraction of the same widget press offset First-end interface (in offset The number of characters the widget has received before, UTF-16 code elements; missing one or more paragraph, next offset I can't get it right.
+//    The channel of the component remains unchanged, call_finished The blogger says that the government is not going to be able to stop the protests.text The number of characters in the channel is equal to the number of characters in the channel call_finished.textLength;
+// 2 Read full reply (in English)call_finished.response, a data directory or a export directory blobs/sha256/ab/cd/When you're not reading, you're not reporting.
+// Each widget only reports the first part of the cut (the subsequent deviation is wrong, then the noise); the disconnected call is no longer nuclear in length and content.
+// Call from outside the range (partly exported no)call_started No, not at all.01. A few tentatives, not written. See the notes, and the responses are separate.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -17,7 +17,7 @@ type Channel = 'text' | 'reasoning' | 'tool_args';
 
 interface PartState {
   channel: Channel; length: number; text: string;
-  /** 暂定：片段的文字被截断（truncated，全文在 fullRef 里）时这一部件的真实长度不知道，不再核它的偏移、总长和内容。 */
+  /** Provisional: Snippets are cut off (in English)truncated, in full fullRef The true length of this component is unknown, no longer being verified for deviation, total length and content.*/
   unknown: boolean;
   broken: boolean; lastSeq: number;
 }
@@ -40,7 +40,7 @@ function readJsonBlob(record: VerifyRecord, ref: BlobRef): unknown {
 
 const KIND: Record<string, Channel> = { text: 'text', reasoning: 'reasoning', tool_call: 'tool_args' };
 
-/** 完整回复里一个部件的文字；工具调用参数是解析过的对象时，空对象算空。 */
+/** Full reply to text of a widget; empty objects count empty when the tool calls parameters are deciphered objects.*/
 function entryText(entry: Record<string, unknown>): string {
   if (entry['type'] === 'text') return typeof entry['text'] === 'string' ? entry['text'] : '';
   if (entry['type'] === 'reasoning') {
@@ -52,7 +52,7 @@ function entryText(entry: Record<string, unknown>): string {
   return isPlainObject(args) && Object.keys(args).length === 0 ? '' : JSON.stringify(args ?? null);
 }
 
-/** 部件按部件号排，与完整回复里非空的部件按顺序一一对上（models/parts.ts 的 build 按部件号排，没放出文字的部件也有一项，所以空项跳过）。 */
+/** Parts lined up by the number of the component, and the non-empty parts in the complete response are sequentially top-to-peer (in each case, the unit is not empty)models/parts.ts It's...build There's one item in the spare, by the number of the parts, not the text, so the blanks skip.*/
 function responseProblem(parts: ReadonlyMap<number, PartState>, content: readonly unknown[]): string | undefined {
   const entries = content.filter(isPlainObject);
   let cursor = 0;
@@ -89,7 +89,7 @@ function callIdOf(data: unknown): string | undefined {
 
 function onDelta(event: EventEnvelope, call: CallState, violations: Violation[]): void {
   const checked = modelOutputDeltaData.check(event.data);
-  if (!checked.ok) return;   // 数据不合格式是 I-02 的事
+  if (!checked.ok) return;   // Data is not formatted I-02 About what?
   call.counted = true;
   const data = checked.value;
   if (call.finishedSeq !== undefined) {
@@ -137,7 +137,7 @@ function onFinished(event: EventEnvelope, call: CallState, record: VerifyRecord,
   const response = readJsonBlob(record, checked.value.response);
   const message = isPlainObject(response) ? response['message'] : undefined;
   const content = isPlainObject(message) ? message['content'] : undefined;
-  if (!Array.isArray(content)) return;   // 读不到或不是 models/call.ts 写的格式：只核了序号和长度
+  if (!Array.isArray(content)) return;   // Can't read or not.models/call.ts Format: Serial numbers and length only verified
   const problem = responseProblem(call.parts, content);
   if (problem !== undefined) violations.push({ seq: event.seq, message: `${problem}（对 call_finished.response）`, basis });
 }
@@ -156,7 +156,7 @@ export const invariant: InvariantCheck = {
       if (event.type !== 'model.output_delta' && event.type !== 'model.call_finished') continue;
       const callId = callIdOf(event.data);
       const call = callId === undefined ? undefined : calls.get(callId);
-      if (call === undefined) continue;   // 部分导出里开头在范围外的调用
+      if (call === undefined) continue;   // Partially export calls that begin outside the range
       if (event.type === 'model.output_delta') onDelta(event, call, violations);
       else onFinished(event, call, record, violations);
     }

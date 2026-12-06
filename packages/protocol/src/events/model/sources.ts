@@ -1,6 +1,6 @@
-// （架构师 2026-12-03）：model.call_started 上给人看的外来内容摘要。
-// 取自本次 ContextManifest.externalSources，按清单顺序去重，最多 5 条；一条都没有就省略，不写空数组。
-// label 是短名（网页主机、文件路径、MCP 服务器名、发信 Agent 名、附件文件名）；写进事件后由执行记录的 journal 出口脱敏。
+// (Adviser 2026-12-03): model.call_started A popular external summary.
+// From this ContextManifest.externalSources heavy by list, maximum 5; none omitted, no empty arrays written.
+// label It's short name (web host, file path, MCP Server name, send Agent Name, attachment file name; entry of event by execution record journal The exit is dissensitized.
 import { array, object, oneOf, optional, string, type Schema } from '../../schema.js';
 
 export const EXTERNAL_SOURCE_KINDS = Object.freeze([
@@ -21,7 +21,7 @@ export const callSource: Schema<CallSource> = object({
   label: nonEmpty,
 });
 
-/** 1 至 5 条；不写空数组。 */
+/** Articles 1 to 5; empty arrays not written.*/
 export const callSources: Schema<CallSource[]> = array(callSource, { minLength: 1, maxLength: 5 });
 export const optionalCallSources = optional(callSources);
 

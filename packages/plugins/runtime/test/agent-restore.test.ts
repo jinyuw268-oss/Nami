@@ -1,5 +1,5 @@
-// 同一个委派继续（04 第 4.8 节第一行；04b 第 13 节）：重新 start 时带 job.resume，按最后一次模型调用的清单取回过程，
-// 再接上那次调用之后的回复和工具结果。本机服务重启（after: interrupted）时下一次调用加系统提示。
+// Continue with the same assignment (04 § 4.8, first line); 04b Section 13: Re-establishment start Timeband job.resume, take back the process by the last model call list,
+// Then we'll take on the call and the tool results.after: interrupted Next call and system tip.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { BlobStore, ModelGateway } from '@product/contracts';
@@ -66,7 +66,7 @@ test('继续时步数接着数：已经用完上限就不再调用模型（04 �
   assert.equal(gateway.calls.length, 0);
 });
 
-/** 压缩用：n 步各看一个不同的东西，最后一步报输入 token，把估算推过容量的 70%。 */
+/** Compression: n Look at one thing in one step, one last step in the input.token And push the estimate to 70% of the capacity.*/
 function looks(n: number, lastInput: number): ScriptedReply[] {
   return Array.from({ length: n }, (_, i) => ({
     toolCalls: [call('look', { text: String(i + 1) })], ...(i === n - 1 ? { usage: { input: lastInput, output: 10 } } : {}),
@@ -100,7 +100,7 @@ test('压缩后继续：这次委派已经看过的指示仍在 instructions 段
   assert.equal(text.split('上一任看过的').length, 2);
 });
 
-/** 造一次已经开始、没有正常结束的正式调用：清单用循环自己组好的那份。取消时把委派标成结束，循环不再往下调用。 */
+/** The formal call that has begun without a normal end: the list is recycled the part that you have assembled. When cancelled, the assignment is marked as over, the cycle is no longer called down.*/
 function stoppedCall(r: LoopRig, kind: 'interrupted' | 'cancelled'): Pick<ModelGateway, 'call' | 'capabilities'> {
   const inner = r.gateway;
   let once = false;

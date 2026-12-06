@@ -1,4 +1,4 @@
-// 2-1 / 2-2 T3a：场景 2-plan（12 第 5.5 节；04b 第 4.2 节）。确认前无子 Agent 开工；删项、改派、换模型后确认落地与方案一致。
+// 2-1 / 2-2 T3a: scene 2-plan (12 Section 5.5; 04b Section 4.2. No child prior to confirmation Agent Start work; delete, reassign, confirm landing in line with the program after changing the model.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

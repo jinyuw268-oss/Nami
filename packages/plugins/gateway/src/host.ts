@@ -1,2 +1,2 @@
-// gateway 调宿主的那组方法：契约在 contracts 的 gateway/host.ts（A7 的 8422e02，取自这里原来的草稿），这里只转出。
+// gateway The host's set of methods: the contract is in contracts It's...gateway/host.ts (A7 It's...8422e02 From the original draft here, only from here.
 export type { CommandOutcome, DomainRejection, GatewayHost, HostOutcome, UserActor } from '@product/contracts';

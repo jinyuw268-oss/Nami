@@ -1,4 +1,4 @@
-// 本包用例共用的替身：只认一个假密钥的脱敏器；流夹具的回放与归拢。
+// The package uses a common example of a double: a de-sensitizer with only one false key; a re-play and a convergence of flow traps.
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import type {
@@ -12,7 +12,7 @@ import { SseReader } from '../src/sse.js';
 
 export const SECRET = fakeSecret('model-key');
 
-/** 只认一个假密钥的脱敏器，流式时留住结尾 L−1 个字符（10 第 4.4 节规则 4 的最小做法）。 */
+/** A dissensitizer with only one fake key, and keep the ending when it's flowing.L-1 characters (10 minimum approach of Section 4.4 rule 4)*/
 export function testRedactor(): SecretRedactor {
   const label = '[已隐去：provider:scripted]';
   const redact = (text: string): Redacted<string> => {
@@ -60,7 +60,7 @@ export function testRedactor(): SecretRedactor {
 
 export const CAPTURES = fileURLToPath(new URL('../../../../../fixtures/stream-captures/', import.meta.url));
 
-/** 把一个流夹具的块原样喂给 SSE 读取层和解析器（11 第 5.5 节 T1）；byteByByte 时每次只喂一个字节。 */
+/** Feed a piece of a fluid trap as it is.SSE Read layer decompositioner (11 § 5.5)T1); byteByByte You feed only one byte at a time.*/
 export async function replayCapture(parser: StreamParser, name: string, byteByByte = false): Promise<ProviderStreamEvent[]> {
   const capture = await loadCapture(CAPTURES, name);
   const reader = new SseReader();
@@ -86,11 +86,11 @@ export interface StreamSummary {
   usage?: Usage;
   finish?: { stopReason: StopReason; raw: string };
   error?: ProviderErrorInfo;
-  /** finish 或 error 之后还有事件。 */
+  /** finish or error There were other incidents.*/
   trailing: number;
 }
 
-/** 把事件归拢成每个部件的全文，方便与夹具 .meta.json 的 checks 逐条比。 */
+/** Collate the event into the full text of each widget, conveniently and packaged.meta.json It's...checks By article.*/
 export function summarize(events: readonly ProviderStreamEvent[]): StreamSummary {
   const s: StreamSummary = { meta: [], keepalives: 0, text: {}, reasoning: {}, reasoningDone: [], tools: [], trailing: 0 };
   for (const e of events) {
@@ -112,7 +112,7 @@ export function summarize(events: readonly ProviderStreamEvent[]): StreamSummary
   return s;
 }
 
-/** 走 HTTP 的目标：写法默认的兼容开关，能力是“都支持”的一组；overrides 覆盖顶层字段。 */
+/** Let's go.HTTP Target: to write default compatible switches, with capabilities as a "all-support" group; overrides Overwrite Top Level Fields.*/
 export function httpTarget(wireFormat: ProtocolId, overrides: { compat?: Partial<CompatFlags>; caps?: Partial<EffectiveCapabilities>; baseUrl?: string; modelId?: string } = {}): ResolvedTarget {
   const caps: EffectiveCapabilities = {
     contextWindow: 128_000, maxOutputTokens: 4096, input: { images: true }, tools: { supported: true, parallel: true, choice: true },
@@ -125,7 +125,7 @@ export function httpTarget(wireFormat: ProtocolId, overrides: { compat?: Partial
   };
 }
 
-/** 适配器只看消息、工具和参数；meta 用一份固定值（清单不读）。 */
+/** The adaptor only looks at the message, tools and parameters; meta Use a fixed value (list not read).*/
 export function testRequest(over: Partial<ModelRequest> = {}): ModelRequest {
   return {
     model: { providerId: 'acme', modelId: 'acme-flash' }, messages: [{ role: 'user', content: [{ type: 'text', text: '你好' }] }],

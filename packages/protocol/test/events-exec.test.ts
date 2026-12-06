@@ -1,6 +1,6 @@
-// 执行环境五个领域的事件（computer、browser、desktop、helper、sandbox，共 23 种；01 第 3.8 节，06 第 10 节，06b 第 12 节）。
-// 每种类型：一份完整的合格样例（样例的类型就是数据接口，字段多一个少一个编译不过）、一份不合格的样例（断言问题路径）；
-// 必填关联、blobs、volatile 逐类型核对；sandbox.denied 的三档来源与 resolved 单独测。
+// Implementation of events in the five environmental areas (E/CN.15/1997/)computer, browser, desktop, helper, sandbox, 23;, 3.8, 06, 10, 06b Section 12)
+// (a) Each type: a complete and qualified sample (the type of sample is a data interface, one field more than one can be compiled), an unqualified sample (accusations of problem paths);
+// It will fill in the links.blobs, volatile (b) Type-by-type checks; sandbox.denied The third tranche of the World Bank's share of the world's largest resource, resolved Separately.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -150,7 +150,7 @@ test('[CR-11] 执行环境：23 种类型都登记在 EXEC_EVENTS 和核心目�
     assert.deepEqual(spec.provenance, ['observed'], spec.type);
     assert.equal(spec.durable, true, spec.type);
     assert.equal(spec.v, 1, spec.type);
-    assert.deepEqual(modelTextPaths(spec.payload), [], spec.type);   // [CR-12] 没有 ModelText 字段（06b 第 12 节：command、name 与 tool.call_requested.args 同等对待）
+    assert.deepEqual(modelTextPaths(spec.payload), [], spec.type);   // [CR-12 No, I'm not.ModelText Fields (%1)06b Section 12: command, name and tool.call_requested.args (Equal treatment)
   }
 });
 

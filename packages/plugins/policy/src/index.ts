@@ -1,4 +1,4 @@
-// @product/policy：操作归类、判定、审批队列、授权、权限上限、档位（00 第 4.1 节；05）。
+// @product/policy: Operational classification, determination, approval queue, authorization, maximum authority, slotting (Section 4.1; 05).
 export { decide } from './pure/decide.js';
 export { clippedFields, effectiveCeiling } from './pure/ceiling.js';
 export { createPolicyEngine, type BuiltinPolicyEngine } from './engine.js';

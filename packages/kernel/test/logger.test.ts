@@ -24,7 +24,7 @@ function parsed(line: string): Record<string, unknown> {
   return result.value;
 }
 
-/** 把 FAKE- 开头的词换成 [已隐去]，记下用了哪个出口。 */
+/** - Put it on.FAKE-The opening words are replaced by the words [implicited], and the exit is recorded.*/
 class FakeRedactor implements SecretRedactor {
   readonly version = 'v1';
   readonly outlets: RedactionOutlet[] = [];

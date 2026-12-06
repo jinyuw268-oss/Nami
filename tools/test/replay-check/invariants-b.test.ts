@@ -1,4 +1,4 @@
-// I-01、I-03、I-21：好记录全过；每个变异只让它那一条报出，序号准确（11 第 6.3 节）。
+// I-01, I-03, I-21: good record is over; each variation is given only the one, the serial number is correct (11 § 6.3).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

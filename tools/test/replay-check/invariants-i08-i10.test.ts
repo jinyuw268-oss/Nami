@@ -1,4 +1,4 @@
-// I-08、I-09、I-10（01 第 10 节）：好记录全过；每个变异只让它那一条报出，序号准确（11 第 6.3 节）。
+// I-08, I-09, I-10 (01 Section 10): Good record is over; each variation is given only the one and the serial number is accurate (11 Section 6.3).
 import { test } from 'node:test';
 import { assertGoodPasses, assertMutationsCaught, assertTailClean } from './collab-record.js';
 

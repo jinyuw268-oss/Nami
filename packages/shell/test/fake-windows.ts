@@ -1,4 +1,4 @@
-// 假的窗口宿主（窗口管理的测试用）。不开真窗口、不发鼠标键盘事件。
+// Fake window host (test for window management). No real window, no mouse keyboard events.
 import type { LoginCodeGrant } from '../src/service-run.js';
 import type { ServiceHandle } from '../src/supervisor.js';
 import type { ShellWindow, WindowHost, WindowSpec } from '../src/window-manager.js';

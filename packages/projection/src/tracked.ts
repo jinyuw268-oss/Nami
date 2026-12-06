@@ -1,10 +1,10 @@
-// 带依据的状态字段（01 第 7.2、7.4 节）：推算规则给 Tracked 字段赋新值时，只用 track() 构造，同时给出依据。
+// Based status field (01 Section 7.2, 7.4): extrapolation rule Tracked Fields only for new values track () Construct, with a basis.
 import type { EpochMs, Seq } from '@product/protocol';
 
-/** since：进入这个值的那条事件的时间；basis：依据的事件，至少包含进入这个值的那一条（01 第 7.2 节）。 */
+/** since: the time of the event entering this value; basis: the event on which the basis is based, containing at least the one that entered this value (01 Section 7.2).*/
 export interface Tracked<T> { value: T; since: EpochMs; basis: Seq[] }
 
-/** 另外的依据：一个序号、一条事件，或别的 Tracked 字段（取它的全部依据，组合状态的依据是各部分的并集）。 */
+/** Other grounds: a serial number, an event, or something Tracked Fields (take it all on the basis of the combination of parts).*/
 export type BasisSource = Seq | { readonly seq: Seq } | { readonly basis: readonly Seq[] };
 
 export function track<T>(value: T, event: { readonly seq: Seq; readonly ts: EpochMs }, ...more: readonly BasisSource[]): Tracked<T> {
@@ -19,7 +19,7 @@ export function track<T>(value: T, event: { readonly seq: Seq; readonly ts: Epoc
 
 const TRACKED_KEYS = ['basis', 'since', 'value'];
 
-/** 按形状认 Tracked：普通对象，恰好 value、since、basis 三个键，since 是数，basis 是数的数组。 */
+/** By Shape Tracked: Normal object, just right value, since, basis Three keys.since Yes, I do.basis It's a number.*/
 export function isTracked(value: unknown): value is Tracked<unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const keys = Object.keys(value).sort();

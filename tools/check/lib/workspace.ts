@@ -1,4 +1,4 @@
-// 按根 package.json 的 workspaces 列出工作区包（11 第 1.2 节）。只认“目录/*”和单个目录两种写法。
+// Press root package.json It's...workspaces Lists the workspace packages (11 Section 1.2). Only the "catalogue/*" and the "single catalogue" are used.
 import fs from 'node:fs';
 import path from 'node:path';
 import { readJsonFile, type JsonRecord } from './json.js';

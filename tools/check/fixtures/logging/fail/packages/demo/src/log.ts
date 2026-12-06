@@ -1,4 +1,4 @@
-// check:logging 的“应报”样例（CR-13；10 SR-79）。
+// check:logging"Recomplaint" sample.CR-13;10 SR-79).
 interface Logger { info(msg: string, fields?: unknown): void; warn(msg: string, fields?: unknown): void; error(msg: string, fields?: unknown): void; debug(msg: string, fields?: unknown): void }
 type ForwardedInput =
   | { kind: 'key'; type: 'down' | 'up'; key: string; code: string; modifiers: string[] }

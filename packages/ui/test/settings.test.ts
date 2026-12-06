@@ -15,8 +15,8 @@ import { createFakeClient } from './support/fakeClient.js';
 import { createFakeEnv } from './support/fakeEnv.js';
 import { cmdId, flush, harness, helloFrame, messageId, started, taskId } from './support/storeHarness.js';
 
-// 07 第 11.1 节“命令的沙箱”四项和“安全说明”：阶段 1 的设置页最小版。四项经 settings.set 发出，只对以后启动的命令生效；
-// 现在生效的值取 WorldState.settings，输入框没改过就是它。
+// Section 11.1 "Darkboxes of Order" and "Security Note": Minimum version of the set-up page for Phase 1.settings.set (a) Issue, effective only for subsequent commencement orders;
+// Values now valid WorldState.settings It's the input frame.
 
 const fmt = (at: number): string => `T${at}`;
 type Harness = ReturnType<typeof harness>;

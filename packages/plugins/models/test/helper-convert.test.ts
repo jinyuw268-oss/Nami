@@ -1,4 +1,4 @@
-// P2-19 /ImageConverter 经 HelperClient.call('img.convert')（06b §4.9），再交给 prepareImages。
+// P2-19 /ImageConverter The long run.HelperClient.call ('img.convert')(06b§ 4.9, then.prepareImages.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -1,4 +1,4 @@
-// 依赖就绪与不重复派活（04b 第 5.1、5.3 节；P2-04）：上游完成后下游才就绪派出；两上游同时完成只派一次。
+// Reliance on Readiness and Non-Repeative Delivery (Landing)04b Section 5.1, 5.3; P2-04: Upstream completion followed by downstream deployment; two upstream missions completed only once.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope, EventType, PlanId, PlanItemInput, TaskId } from '@product/protocol';
@@ -118,7 +118,7 @@ test('[P2-04][I-07] 两个上游同时完成：下游只派出一次（MemoryJou
     0,
     '卡住期间下游还不应提交派出',
   );
-  // 卡住期间再跑一轮派出：模拟另一上游完成路径同时写入；release 后守卫只让一批评过。
+  // (a) A further round of dispatch during the stabbing: simulation of another upstream completion path to be written simultaneously; release The guards only let one criticism.
   const raced = dispatchReady(new Ctx({
     journal: r.journal, clock: r.clock, ids: r.ids, providers: () => ({ builtin: r.runtime }),
   }));
@@ -127,7 +127,7 @@ test('[P2-04][I-07] 两个上游同时完成：下游只派出一次（MemoryJou
   try {
     await raced;
   } catch (error) {
-    // 预期失败：另一路已经派出，写入守卫拒绝这一批。
+    // Intended failure: the other route has been sent, written in the guards rejecting the batch.
     if (!(error instanceof OrchestratorFailure)) throw error;
   }
   await settle();

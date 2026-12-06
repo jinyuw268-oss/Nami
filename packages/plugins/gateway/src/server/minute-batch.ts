@@ -1,5 +1,5 @@
-// 按分钟合并（08 第 1.1 节的访问日志、5.4 的 api.auth_rejected）：同一个键在一分钟里只记一份、带次数，分钟一到整批交出。
-// 定时只经注入的 Clock（CR-08）；停止时把没交出的一批立刻交出。
+// Merge in minutes (Section 1.1 of 08 Visit log, 5.4)api.auth_rejected One in one minute, one in one, with the number, and the whole series in one minute.
+// It's only inoculated.Clock (CR-08- Give them what they haven't given up.
 import type { Clock } from '@product/contracts';
 import type { EpochMs } from '@product/protocol';
 
@@ -19,7 +19,7 @@ export class MinuteBatch<V> {
     this.#emit = emit;
   }
 
-  /** 键第一次出现时记下 value，之后只加次数。 */
+  /** Remember the key when it first appears value, and then only add a few.*/
   add(key: string, value: V): void {
     const now = this.#clock.now();
     if (this.#windowStart !== undefined && now >= this.#windowStart + MINUTE_MS) this.flush();
@@ -43,11 +43,11 @@ export class MinuteBatch<V> {
     this.#windowStart = now;
     const timer = new AbortController();
     this.#timer = timer;
-    // void：到点自己交出这一批；被 flush 取消是预期的结束，其余错误让它成为未处理的拒绝。
+    // void: hand over the batch by point; flush Canceling is the end of the expectations, and the rest of the mistakes make it an unprocessed rejection.
     void this.#clock.sleep(MINUTE_MS, timer.signal).then(() => {
       if (this.#timer === timer) this.flush();
     }, (error: unknown) => {
-      // 预期失败：这一批已被提前交出，等待被取消。
+      // Expected failure: this batch has been handed over ahead of schedule pending cancellation.
       if (!timer.signal.aborted) throw error;
     });
   }

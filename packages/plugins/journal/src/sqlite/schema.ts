@@ -1,9 +1,9 @@
-// 事实文件的表结构（01 第 6.2 节）：每个分段一张 events 表、四个索引、三个只追加触发器。
+// Table structure of the fact-finding document (01 section 6.2): one subparagraph per subparagraph events Table, four indices, three triggers only.
 import type { Seq } from '@product/protocol';
 
 export const TRIGGERS = ['events_no_update', 'events_no_delete', 'events_in_order'] as const;
 
-/** 建分段时把本分段的起始序号写成触发器里的字面量，新分段单独就能核对序号连续。 */
+/** When a sub-section is created, the beginning number of this sub-paragraph is written into the exact amount of the trigger, so that the new sub-paragraph can be identified separately for the sequence.*/
 export function factsSchema(firstSeq: Seq): string {
   if (!Number.isSafeInteger(firstSeq) || firstSeq < 1) throw new Error(`分段的起始序号必须是正整数，收到 ${firstSeq}`);
   return `

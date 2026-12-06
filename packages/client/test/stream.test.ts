@@ -23,7 +23,7 @@ function event(seq: number): StreamFrame {
   return { kind: 'event', event: envelope };
 }
 
-/** 直接接在假本机接口上的推送流；stream.live 经 ApiClient 的命令发。 */
+/** (b) A push stream directly attached to the false machine interface; stream.live The long run.ApiClient The orders are issued.*/
 function open(harness: Harness, after: number, transport: 'sse' | 'poll' = 'sse'): { stream: StreamConnection; states: ConnectionState[]; frames: StreamFrame[] } {
   const { api, clock, credentials, client } = harness;
   const http = { baseUrl: api.url, fetch: (url: string, init: RequestInit) => fetch(url, init), clock, credentials };

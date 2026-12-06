@@ -1,5 +1,5 @@
-// 路径模板（08 第 6 节的写法）：{名字} 是一段，{名字…} 是余下的全部（可以为空，只能在最后）。
-// 拼装逐段编码，匹配逐段解码；client 拼请求、gateway 分派请求、测试里的假本机接口都用这一份。
+// Path template (08 s. 6): {name} is a paragraph, {name...} is the rest (can be empty, only last).
+// (a) Collapse a paragraph-by-paragraph code matching the paragraph-by-paragraph decode; client The placard.gateway All the requests, all the fake machine interfaces in the test.
 import { ROUTES, urlPathOf, type RouteSpec } from './routes.js';
 
 type Segment =
@@ -10,7 +10,7 @@ type Segment =
 const PLACEHOLDER = /^\{([A-Za-z][A-Za-z0-9]*)(…)?\}$/;
 const parsed = new Map<string, readonly Segment[]>();
 
-// 模板写错是程序缺陷，抛错（CR-06）。
+// Template error is a bug in the program, discarding it CR-06).
 function segmentsOf(template: string): readonly Segment[] {
   const cached = parsed.get(template);
   if (cached !== undefined) return cached;
@@ -33,7 +33,7 @@ export function pathParamNames(template: string): string[] {
   return segmentsOf(template).flatMap((segment) => (segment.kind === 'literal' ? [] : [segment.name]));
 }
 
-/** 缺参数、单段的参数为空是调用方的缺陷，抛错。 */
+/** Missing arguments, empty in a single section is the fault of the caller, and error is thrown.*/
 export function buildPath(template: string, params: Readonly<Record<string, string>>): string {
   const parts = segmentsOf(template).map((segment) => {
     if (segment.kind === 'literal') return segment.text;
@@ -48,13 +48,13 @@ function decode(text: string): string | undefined {
   try {
     return decodeURIComponent(text);
   } catch (error) {
-    // 预期失败：坏的百分号编码（URIError），当作不匹配。
+    // Expected failure: Bad percentage code (%)URIError It's not a match.
     if (!(error instanceof URIError)) throw error;
     return undefined;
   }
 }
 
-/** 不匹配给 undefined。单段的参数不能为空；多出或缺少的段都不匹配。 */
+/** Not Matched to undefined...parameters of a single segment cannot be empty; neither extra nor missing paragraphs match...*/
 export function matchPath(template: string, pathname: string): Record<string, string> | undefined {
   if (!pathname.startsWith('/')) return undefined;
   const segments = segmentsOf(template);
@@ -99,13 +99,13 @@ function hasRest(spec: RouteSpec): boolean {
   return segmentsOf(urlPathOf(spec)).some((segment) => segment.kind === 'rest');
 }
 
-// HEAD 只对静态的两条当 GET（08 第 6.2 节 static.get 是“GET、HEAD”）。
+// HEAD Only two static ones.GET (08 Section 6.2 static.get Yes.GET, HEAD").
 function accepts(spec: RouteSpec, method: string): boolean {
   return spec.method === method || (method === 'HEAD' && spec.kind === 'static');
 }
 
-/** /api 下只按接口路由匹配，其余路径只按静态的两条匹配（/api/ 下不回退到页面，08 第 6.2 节）。
- *  同一条路径对得上几条时，字面段多的优先，再优先没有 {名字…} 的。没登记的路径给 not_found，401 还是 404 由 gateway 按凭据定（1.1 第 5 步）。 */
+/** /api Only the interface route is followed below, while the remaining path is matched only by two static tracks (/api/Do not turn back to page 08 Section 6.2).
+ * When the same path is matched to a few, the field is more numerous, and the path that is not registered is more important than the one that is not named...not_found 401 or 404?gateway Based on the evidence (1.1 step 5).*/
 export function matchRoute(method: string, pathname: string): RouteMatch {
   const inApi = pathname === '/api' || pathname.startsWith('/api/');
   const candidates: { spec: RouteSpec; params: Record<string, string> }[] = [];

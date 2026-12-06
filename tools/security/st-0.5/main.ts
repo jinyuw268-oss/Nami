@@ -1,6 +1,6 @@
-// ST-0.5 探针的命令行（10 第 11 节 ST-0.5）。用法见 USAGE。真外壳接入等 H-2（packages/shell）：
-// 跑法是——运行的人在自己的终端里让外壳用登录码换到会话后退出，把登录码和会话令牌写进一个文件（放在被查的位置之外），再运行本探针。
-// 退出码：0 通过；1 有发现或自检失败；2 参数或输入有问题。输出里没有被检索的值。
+// ST-0.5 Command line of the probe (10 § 11)ST-0.5 I'll see you later.USAGE Real shell access, etc.H-2 (packages/shell):
+// The way to run is -- the person who runs the terminal lets the shell exit with the login code for the session, writes the login code and message token into a file (in addition to the location in question), then runs this probe.
+// Exit code: 0; 1 detected or self-check failed; 2 parameter or input is problematic. No value retrieved in output.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';

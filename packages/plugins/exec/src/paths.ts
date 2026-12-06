@@ -1,10 +1,10 @@
-// 路径规范化与工作文件夹检查的纯规则（06 第 3.1 节）。
-// 这里只有几何事实：真实路径是什么、在不在某个目录里、工作文件夹合不合格。怎么归类归 05，
-// ResolvedPath、FsCapability 这些接口类型归 contracts，等 P1-07 之后由 resolveTarget、validateWorkspace 包一层再用这里的函数。
+// Pure rules for path standardization and work folder check (Section 3.1 of 06).
+// Here's only geometric fact: what's the real path, not in a directory, is the working folders not fit. How does it fit into 05?
+// ResolvedPath, FsCapability These interface types are attributed to contracts Wait.P1-07 Then by resolveTarget, validateWorkspace Pack one layer and use the function here.
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** 比较前统一做 Unicode NFC 规范化（06 第 3.1 节）。大小写是否敏感交给真实路径的结果，不自行判断。 */
+/** Do it before comparison.Unicode NFC Normalization (06 Section 3.1). Whether or not the case is sensitive to the result of the true path, does not determine.*/
 export function toCompareForm(value: string): string {
   return value.normalize('NFC');
 }
@@ -16,13 +16,13 @@ const stripTrailingSeparators = (value: string): string => {
   return value.slice(0, end);
 };
 
-/** 两个绝对路径指向同一个位置（NFC 后逐字相等，忽略末尾分隔符）。 */
+/** Two absolute paths point to the same position (NFC After that, word by word, ignore the end separator).*/
 export function sameLocation(a: string, b: string): boolean {
   if (!path.isAbsolute(a) || !path.isAbsolute(b)) return false;
   return stripTrailingSeparators(toCompareForm(path.resolve(a))) === stripTrailingSeparators(toCompareForm(path.resolve(b)));
 }
 
-/** child 在 parent 里面（含自己）。按路径段比较：同一个前缀的兄弟目录不算。两个都要是绝对路径。 */
+/** child Yes.parent Inside. Compared by path: the same prefixed brother catalogue does not count. Both are absolute paths.*/
 export function isInside(parent: string, child: string): boolean {
   if (!path.isAbsolute(parent) || !path.isAbsolute(child)) return false;
   const relation = path.relative(toCompareForm(path.resolve(parent)), toCompareForm(path.resolve(child)));
@@ -43,14 +43,14 @@ function kindOf(real: string): RealKind | undefined {
     const stat = fs.statSync(real);
     return stat.isFile() ? 'file' : stat.isDirectory() ? 'dir' : 'other';
   } catch {
-    // 预期失败：刚取到真实路径又被删掉，当作种类未知
+    // Expected failure: just removed from the real path as unknown
     return undefined;
   }
 }
 
 /**
- * 相对路径以 base 为准；先消去 ..，再对已存在的最长前缀取真实路径，接上不存在的余下部分。
- * 悬空的符号链接按它指向的位置算，因为往它写会写到目标处。绕成圈、层数过多时放弃解析，按不存在、原样拼接返回。
+ * Relative Path by base Which is, "Fix it" and then "Pretty it" to the last remaining part of the existing maximum prefix.
+ * The emptied symbol link is based on the position it points to, because writing to it leads to the target. Circles, over-scatters, drops, press non-existent, returns as it is.
  */
 export function resolveReal(input: string, base: string): RealPath {
   let pending = path.resolve(base, input);
@@ -71,7 +71,7 @@ export function resolveReal(input: string, base: string): RealPath {
       try {
         if (fs.lstatSync(current).isSymbolicLink()) target = path.resolve(path.dirname(current), fs.readlinkSync(current));
       } catch {
-        // 预期失败：这一段本来就不存在（lstat 报不存在），不是符号链接，接着往上找已存在的前缀
+        // Intended failure: this paragraph does not exist (lstat It's not a symbol link. Then go up and look for an existing prefix.
         target = undefined;
       }
       if (target !== undefined) {
@@ -87,7 +87,7 @@ export function resolveReal(input: string, base: string): RealPath {
   return { real: pending, exists: false };
 }
 
-/** 本机的位置：主目录、数据目录、应用包，以及平台清单列出的敏感位置（06 第 3.1 节“选定时的检查”）。 */
+/** Location of the machine: master directory, data catalogue, application package, and sensitive position as listed in the Platform List (06 Section 3.1 "Check at Selection").*/
 export interface MachineLocations {
   home: string;
   dataDir: string;
@@ -102,8 +102,8 @@ export type WorkspaceRefusal =
 export type WorkspaceCheck = { ok: true; real: string } | { ok: false; reason: WorkspaceRefusal };
 
 /**
- * 工作文件夹合不合格：必须是已存在的目录，按真实路径判断；不得是文件系统的根、主目录本身、数据目录或其中的位置，
- * 也不得包含数据目录、应用包或敏感位置（06 第 3.1 节）。选定工作文件夹等于授权“里面随便写”，范围过大就架空了。
+ * Work folders are not eligible: they must be existing directories, judged by the true path; they must not be the root of the file system, the main directory itself, the data directory or the location therein,
+ * Neither should it contain a catalogue of data, application packages or sensitive locations (06 Section 3.1). Selecting a work folder is authorized to "write in it" and is too wide to be built.
 */
 export function checkWorkspacePath(input: string, machine: MachineLocations): WorkspaceCheck {
   if (!path.isAbsolute(input)) return { ok: false, reason: 'not_absolute' };

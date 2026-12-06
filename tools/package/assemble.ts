@@ -1,5 +1,5 @@
-// 拼 .app（11 第 9.3 节第 6 步）：@electron/packager 的参数与调用。熔断位在“额外资源拷完之后、签名之前”改（签名要盖住改过的框架二进制）。
-// packager 的类型文件引了 @types/debug（仓库没装，也不为此加依赖），所以参数形状在这里自己写，运行时再核对 packager 是个函数、返回的是目录列表。
+// Spell.app (11 Section 9.3 6 Steps): @electron/packager The parameters and call. The melting slots are changed before "the extra resources are copied."
+// packager Type file leads @types/debug (Stockroom is not installed and does not depend on it) So the parameter shape is written here and checked when running packager It's a function. It's a list of directories that returns.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isRecord } from '../check/lib/json.js';
@@ -49,7 +49,7 @@ export interface PackagerInput {
 
 const RESOURCES = 'Contents/Resources/';
 
-// 暂存目录里要当额外资源拷进 Contents/Resources/ 的项：取 layout 里各项在 Resources 下的第一段，暂存里有才列。
+// We'll need to make extra copies in the temporary directory.Contents/Resources/Item: layout The rest of the stuff is here.Resources Next paragraph, there's a list of talent in the spare.
 function extraResources(config: BundleConfig, stageDir: string): string[] {
   const { node, service, ui, platform, licenses } = config.layout;
   const tops = new Set<string>();
@@ -94,7 +94,7 @@ export function writeEntitlementFiles(dir: string, config: BundleConfig): Record
   return { app: write('app'), electronHelpers: write('electronHelpers'), node: write('node'), helper: write('helper') };
 }
 
-// 真的 packager：按名字动态加载（不让 TypeScript 去读它的类型文件），再核对形状。
+// Really?packager: Load by name dynamic (not allowed)TypeScript Read the type of file, check the shape.
 export async function loadPackager(): Promise<{ ok: true; packager: PackagerFn } | { ok: false; reason: string }> {
   const specifier = '@electron/packager';
   try {
@@ -110,7 +110,7 @@ export async function loadPackager(): Promise<{ ok: true; packager: PackagerFn }
       },
     };
   } catch (error) {
-    // 预期失败：没装 @electron/packager（没跑 npm ci），把原因交给调用方。
+    // Expected failure: not installed@electron/packager"I didn't run."npm ci Give the caller the reason.
     return { ok: false, reason: `加载不了 @electron/packager：${error instanceof Error ? error.message : String(error)}；先运行 npm ci` };
   }
 }
@@ -139,7 +139,7 @@ export async function assemble(input: AssembleInput, packager: PackagerFn): Prom
     fs.renameSync(produced, app);
     return { ok: true, app, fuses };
   } catch (error) {
-    // 预期失败：packager 或钩子抛错（签名失败、熔断位改不了），原因交给调用方。
+    // Expected failure: packager Or the hook is thrown wrong, because it's the caller.
     return { ok: false, reason: `拼包失败：${error instanceof Error ? error.message : String(error)}` };
   } finally {
     fs.rmSync(input.packagerOut, { recursive: true, force: true });

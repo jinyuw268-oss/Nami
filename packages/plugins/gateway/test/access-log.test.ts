@@ -1,4 +1,4 @@
-// 访问日志（08 第 1.1 节）与 api.auth_rejected 的合并（5.4）：假时钟推进分钟，记下的日志行和事件草稿逐条比。
+// Visit log (Section 1.1 of 08) and api.auth_rejected Merged (5.4): false clock advance minutes, log lines and draft events per article.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Principal } from '@product/contracts';

@@ -1,4 +1,4 @@
-// ImgConvert 自测：06b 第 4.9 节（解码首帧、等比缩小、png/jpeg、默认期限）。
+// ImgConvert Self-measured: 06b Section 4.9 (decoded headline, and the equivalent is reduced, png/jpeg- The default period.
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -32,7 +32,7 @@ final class ConvertTests: XCTestCase {
     ) else {
       throw NSError(domain: "ImgConvertTests", code: 1)
     }
-    // 填一块不透明色，避免空图被编码器特殊处理。
+    // Fill out a non-transparent colour to avoid the blanks being specifically processed by the encoder.
     ctx.setFillColor(red: 0.2, green: 0.4, blue: 0.8, alpha: 1)
     ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
     guard let image = ctx.makeImage(),
@@ -126,7 +126,7 @@ final class ConvertTests: XCTestCase {
     }
 
     let input = try writePNG(width: 8, height: 8, name: "tiny.png")
-    // deadlineMs 为 0：进入函数后立即过期，覆盖默认期限语义（到期回 deadline_exceeded）。
+    // deadlineMs is 0: Expire immediately after entering the function, overwrites the syntax of the default term (expiring back)deadline_exceeded).
     XCTAssertThrowsError(
       try convertImage(ImgConvertRequest(inPath: input, outPath: out, format: .png, deadlineMs: 0))
     ) { error in

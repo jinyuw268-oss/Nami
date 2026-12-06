@@ -1,11 +1,11 @@
-// 本机服务这一侧的文件执行器（06 第 3.2 节）：每个 Agent 一个长期运行的文件工作进程，经沙箱启动器（channel）起在系统沙箱里，
-// 文件工具的调用都交给它做，边界由系统沙箱守，不靠工作进程自觉。接在 LocalFsDeps.files 上。
-//   * 边界（策略）变了——换了工作文件夹、设置改了、执行边界升降——就关掉旧的、按新策略起一个；起不来或中途崩了，下一次调用重新起。
-//   * 同一个 Agent 的文件调用排队：先写后读读得到，换工作进程时也不会有请求夹在中间。
-//   * 要删、要盖的原文件先由工作进程拷进暂存区；这里校验摘要、存进大块内容库（copy: true）以后才让它真删、真盖。
-// 存不进去就丢掉暂存、回 io_error，原文件不动。引用换成库给的（含 containsSecret）。
-// * 边界上带了 onceWritable / onceReadable（只这一次的批准）时，按这一次调用另起一个文件工作进程
-//     可写、可读清单是常驻的再加上这几条，做完就退。常驻进程不放进这次的策略、也不因此重起。
+// Document Executor on this side of the machine service (06 Section 3.2): Each Agent A long-run file work process, via sandbox starter (channel The #SilkCharlie is a very important tool for the development of the country.
+// The file tools are all called by him, and the borders are secured by the system sandbox, not by the process of work.LocalFsDeps.files Go, go, go, go!
+//   * Borders change -- change work folders, change settings, implement border rises and drops -- and then turn the old one off, start one up, follow the new strategy; fail to rise or collapse, and call again next time.
+//   * Same.Agent The file is queuing: write first and read later, and there will be no requests to be caught in the middle when changing work processes.
+//   * To delete, original files to be covered are first being copied by the work process into the temporary storage area; here the extract is checked and stored in a large repository (see also the text box).copy: true I'll make it real later, real cover.
+// If you can't get in there, you can lose your savings. Go back.io_error, the original file remains unchanged. The reference is replaced by the library.containsSecret).
+// * It's on the border.onceWritable / onceReadable (this approval only) with this call for a separate document work process
+//     Write, readable lists are permanent and these are added, and they leave after. The permanent representation process does not include this strategy, nor does it lead to a re-start.
 import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BlobStore, Clock, FsContext, FsOp, FsOpResult, IdGenerator, PathRule, SandboxLauncher, SandboxPolicy } from '@product/contracts';
@@ -18,10 +18,10 @@ import { FileWorkerSession, cutOff, whenAborted } from './client.js';
 import { oncePaths } from './once.js';
 import { BACKUP_DIR_NAME } from './wire.js';
 
-/** 会删掉或盖掉已有内容的操作：先暂存再改。 */
+/** The operation that deletes or covers existing content: save it and change it.*/
 const STAGED_OPS: ReadonlySet<FsOp['op']> = new Set(['delete', 'write', 'edit', 'move']);
 
-/** 给文件工作进程算策略（06 第 4.2 节：不联网、只能运行自己、写工作文件夹和草稿区）。边界为 none 的不问。 */
+/** Calculates the strategy for the document work process (06 Section 4.2: without networking, only running the work folder and draft area). The boundary is none No questions.*/
 export interface FsWorkerPolicySource {
   policyFor(request: { context: FsContext; scratch: ScratchLayout }): Promise<SandboxPolicy>;
 }
@@ -30,14 +30,14 @@ export interface FileWorkerExecutorDeps {
   launcher: SandboxLauncher;
   blobs: BlobStore;
   ids: IdGenerator;
-  /** 每次操作的超时照它排定（FsContext.timeoutMs）。 */
+  /** Timeout of each operation according to schedule (in thousands of years)FsContext.timeoutMs). */
   clock: Clock;
-  /** 系统临时目录的真实路径（草稿区放在它下面）。 */
+  /** The true path of the temporary directory of the system (the draft area is below it).*/
   tempRoot: string;
   policy: FsWorkerPolicySource;
   /**
-   * 工作进程怎么起：Node 可执行文件和入口脚本（平台清单的 runtime.node、打包出的 file-worker 入口）。
-   * 启动参数由这里拼：必带的 Node 参数（NODE_REQUIRED_ARGS，11 第 9.1 节）在前，然后是脚本，最后是备份暂存目录。
+   * How does the process start: Node Executable documents and entry scripts (for the Platform list)runtime.node It's packed.file-worker The entrance.
+   * Start parameters spell here: mandatory Node Parameters (%2)NODE_REQUIRED_ARGS Section 9.1) in front, then script, and finally back up the temporary directory.
    */
   worker: { node: string; script: string };
 }
@@ -58,8 +58,8 @@ export class FileWorkerExecutor implements FileExecutor {
   }
 
   /**
- * context.signal 触发或过了 context.timeoutMs，这一次就作废：还在排队的不发给工作进程，已经发出去的不再等；
- * 工作进程留着（它按到达的先后一个一个做，后面的照样排在它后面）。
+ * context.signal Triggered or crossed.context.timeoutMs This time it is invalidated: the non-issuance process is still in line, and the non-issuance has been sent out;
+ * Keep the work process.
 */
   async execute(op: FsOp, context: FsContext): Promise<FsOpResult> {
     const cutoff = this.#cutoff(context);
@@ -74,7 +74,7 @@ export class FileWorkerExecutor implements FileExecutor {
     try {
       const turn = await Promise.race([before.then(() => 'go' as const), whenAborted(cutoff.signal).then(() => 'cut' as const)]);
       if (turn === 'cut') {
-        // 不等：作废的这一个不占轮次，前一个做完就直接让给后面的
+        // The one that's not in the second place, the one that's done before is given to the back.
         void before.then(release);
         return cutOff(cutoff.signal);
       }
@@ -88,7 +88,7 @@ export class FileWorkerExecutor implements FileExecutor {
     }
   }
 
-  /** 调用方的 signal 和 timeoutMs 合成一个：哪个先到都作废，reason 写明是哪一个。 */
+  /** Caller signal and timeoutMs The first one is a piece of paper that is not available to anyone.reason Name which one.*/
   #cutoff(context: FsContext): { signal: AbortSignal; dispose(): void } {
     const cut = new AbortController();
     const timer = new AbortController();
@@ -102,12 +102,12 @@ export class FileWorkerExecutor implements FileExecutor {
         try {
           await this.#deps.clock.sleep(limit, timer.signal);
         } catch {
-          // 预期失败：操作先结束，计时被取消，sleep 以拒绝收场
+          // Expected failure: the operation was terminated and the timing cancelled, sleep To refuse to close the scene.
           return;
         }
         cut.abort(`超过 ${limit} 毫秒没做完`);
       };
-      // 不等：计时在后台走，dispose 时取消
+      // The difference is that the time is running out of the backstage, and the time is not the time to go.dispose Cancel
       void watch();
     }
     return {
@@ -119,14 +119,14 @@ export class FileWorkerExecutor implements FileExecutor {
     };
   }
 
-  /** 这个 Agent 的工作进程不要了（委派结束、Agent 被删）。 */
+  /** This.Agent The work process is not going to be completed (end of assignment, end of assignment, end of assignment).Agent Deleted.*/
   async release(agentId: string): Promise<void> {
     const live = this.#live.get(agentId);
     this.#live.delete(agentId);
     if (live !== undefined) await live.session.close();
   }
 
-  /** 服务停下时：全部收掉。 */
+  /** When the service stops: Take it all.*/
   async closeAll(): Promise<void> {
     await Promise.all([...this.#live.keys()].map((agentId) => this.release(agentId)));
   }
@@ -136,7 +136,7 @@ export class FileWorkerExecutor implements FileExecutor {
     await ensureScratch(scratch);
     const backupDir = join(scratch.tmp, BACKUP_DIR_NAME);
     const once = oncePaths(context.boundary);
-    // 完全放开（sandbox none）没有清单可加，常驻进程已经什么都能写。有沙箱、并且这一次多了路径，才另起一次性进程。
+    // Unlock completely (sandbox none There is no list, the resident process can write anything... and there are sandboxes and this time there are multiple paths before another one-off process can start.
     if (context.boundary.sandbox === 'enforce' && (once.writable.length > 0 || once.readable.length > 0)) {
       return this.#once(op, context, signal, scratch, backupDir, once);
     }
@@ -146,9 +146,9 @@ export class FileWorkerExecutor implements FileExecutor {
   }
 
   /**
-   * 按这一次调用（context.toolCallId）起一个文件工作进程，做完就关。
-   * 不放进 #live：常驻进程的策略指纹不变，也不会被关掉。
-   * 启动说明的主体仍是 fs_worker（LaunchRequest 上还没有 toolCallId，契约字段等 E）。
+   * Press this call (%1)context.toolCallId Start a file process, close it.
+   * # Not in #live The strategy of the permanent process remains the same and will not be turned off.
+   * The subject of the startup note is still fs_worker (LaunchRequest Not yet.toolCallId, contract fields etc.E).
    */
   async #once(
     op: FsOp, context: FsContext, signal: AbortSignal, scratch: ScratchLayout, backupDir: string,
@@ -201,7 +201,7 @@ export class FileWorkerExecutor implements FileExecutor {
     }
   }
 
-  /** 会改掉已有内容的：先 stage，入库成功再 commit。其余一次做完。 */
+  /** It's gonna change what's in it: first.stage♪ The library will be successful ♪commit The rest of the time.*/
   async #run(session: FileWorkerSession, workspace: string, op: FsOp, signal: AbortSignal, backupDir: string): Promise<FsOpResult> {
     if (!STAGED_OPS.has(op.op)) return session.call(workspace, op, signal);
     const staged = await session.call(workspace, op, signal, 'stage');
@@ -219,9 +219,9 @@ export class FileWorkerExecutor implements FileExecutor {
   }
 
   /**
-   * 把工作进程暂存的备份存进大块内容库。失败就 discard 暂存文件（删掉草稿区里的那份），调用方不再 commit。
-   * 这些文件不是 BlobStore.stage() 的句柄：暂存区在沙箱写得进的草稿区，数据目录的 stage() 工作进程写不进。
-   * 丢掉它们就是 06 第 3.3 节说的 discard()。
+   * Save the backup of the work process in a large content library.discard Retention file (delete the draft section) and caller no longer commit.
+   * These papers are not.BlobStore.stage () Script: temporary storage area in the draft area that can be entered in the sandbox, data catalogue stage () Incomplete work process.
+   * Losing them is exactly what Section 3.3 says.discard ().
    */
   async #ingest(result: Extract<FsOpResult, { ok: true }>, backupDir: string): Promise<{ ok: true; refs: BlobRef[] } | { ok: false; failure: FsOpResult }> {
     const staged = result.effects?.backups ?? [];
@@ -231,7 +231,7 @@ export class FileWorkerExecutor implements FileExecutor {
       for (const item of staged) {
         if (stored.has(item.hash)) continue;
         const bytes = await readFile(join(backupDir, item.hash));
-        // 暂存目录在 Agent 能写的草稿区里：摘要对不上就是被人动过，不当成备份存，原文件也不动
+        // Save directory in Agent The draft section that you can write: The summary is not right or has been moved, not as a backup, and the original file is still intact.
         if (sha256Hex(bytes) !== item.hash) {
           await discard(backupDir, staged);
           return { ok: false, failure: failed(`备份的摘要对不上，没有存：${item.hash}；原文件没有改动`) };
@@ -249,7 +249,7 @@ export class FileWorkerExecutor implements FileExecutor {
   }
 }
 
-/** 删掉草稿区里暂存的备份。重复删不出错。 */
+/** Remove the backup left in the draft section. Repeat, no error.*/
 async function discard(backupDir: string, staged: readonly { hash: string }[]): Promise<void> {
   for (const item of staged) await rm(join(backupDir, item.hash), { force: true });
 }
@@ -257,7 +257,7 @@ async function discard(backupDir: string, staged: readonly { hash: string }[]): 
 function attach(op: FsOp['op'], done: Extract<FsOpResult, { ok: true }>, staged: Extract<FsOpResult, { ok: true }>, refs: readonly BlobRef[]): FsOpResult {
   const effects = done.effects ?? { created: [], modified: [], deleted: [] };
   const withBackups = refs.length === 0 ? effects : { ...effects, backups: [...refs] };
-  // 删除的 backedUp / notBackedUp 在第一段就算好了；第二段只负责删，不能拿它的 data
+  // Deleted backedUp / notBackedUp The first paragraph is fine; the second paragraph is only for deletion, not for it.data
   if (op === 'delete') return { ...done, data: staged.data, effects: withBackups };
   if (refs.length === 0) return done;
   return { ...done, effects: withBackups };

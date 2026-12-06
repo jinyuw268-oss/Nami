@@ -1,6 +1,6 @@
-// 本机服务进程的一生（08 第 9.1 至 9.5 节；02 第 7.2 节）：参数 → 通道（桌面模式先等 boot）→ starting 各阶段 → 装配根启动 →
-// 本机接口开始监听 → ready（单独运行带第一个登录码）→ components → 等 stop 或信号 → stopping → 关本机接口 → 装配根停止。
-// 标准输入输出、真实的时钟和随机数都从 ServiceIo、ServiceSources 进来，这里没有一处直接碰 process（入口在 main.ts）。
+// The lifetime of the machine service process (08 Sections 9.1 to 9.5; 02 Section 7.2): Parameters Query Channel (desktop mode first)boot)→ starting Phases: →, assembly root starts
+// We're listening to this interface.ready (run alone with first login)components Wait.stop Or a signal.stopping♪ Turn off the interface ♪ ♪ Bang assembly roots stop ♪
+// Standard input output, real clocks and random numbers from ServiceIo, ServiceSources Come in. There's no direct contact.process (Incoming entrance main.ts).
 import type { BuiltinPlugin, Clock, IdGenerator, LocalApi, Random } from '@product/contracts';
 import type { WorkspaceCheck } from '@product/exec';
 import { Channel, type ChannelProblem, type Kernel, type OwnerAdmin } from '@product/kernel';
@@ -19,15 +19,15 @@ export interface ServiceIo {
   readonly argv: readonly string[];
   readonly cwd: string;
   readonly pid: number;
-  /** 标准输入连着终端吗（08 第 9.4 节）。 */
+  /** Standard input attached to terminal?*/
   readonly stdinIsTerminal: boolean;
-  /** 标准输出：管道消息，每条一行。 */
+  /** Standard output: Pipeline message, line by line.*/
   write(text: string): void;
-  /** 标准错误：给人看的文字。 */
+  /** Standard error: a text that is visible.*/
   notice(text: string): void;
   onInput(chunk: (text: string) => void, end: () => void): void;
   onSignal(handler: () => void): void;
-  /** 写入失败即停（01 第 6.5 节）：立即以这个码结束进程。 */
+  /** Writing failed or stopped (01 Section 6.5): the process is immediately concluded by this code.*/
   exit(code: number): never;
 }
 
@@ -38,7 +38,7 @@ export interface ServiceSources {
   ids: IdGenerator;
 }
 
-/** 组装生产清单要的：执行记录写不进去时的回调（builtin.journal 的 onWriteFailed）、启动参数、本机接口的地址（监听之前是空表）。 */
+/** For assembly production lists: the return of the execution record when it is not included (in the case of the builtin.journal It's...onWriteFailed), start parameters, address of the interface (a blank watch before listening).*/
 export interface ServiceHooks {
   onWriteFailed(error: Error): void;
   readonly args: ServiceArgs;
@@ -46,17 +46,17 @@ export interface ServiceHooks {
 }
 
 export interface ServiceSetup {
-  /** 生产清单（不含 builtin.gateway：它要端口和组件报告，由这里装）；开发入口另加替身。 */
+  /** Production lists (excluding builtin.gateway: It reports on ports and components, which are loaded here; the development portal is supplemented by a double.*/
   plugins(hooks: ServiceHooks): readonly BuiltinPlugin[];
   version: string;
   projectionVersion: string;
-  /** 只有开发入口给：装配根起来以后、本机接口开始监听之前调一次（如把脚本化假模型设成默认模型）。 */
+  /** Only the development portal is available: once the assembly is in place, the interface is adjusted before the listening starts (e.g., the scripting simulation model is set as the default model).*/
   afterStart?(kernel: Kernel): Promise<void>;
-  /** 建任务时检查工作文件夹（06 第 3.1 节）；world 是执行记录这一刻的推算（设置要现读）。不给就不查（只装一部分插件的测试）。 */
+  /** Check the work folders while building the task (06 Section 3.1); world It's a calculation for the moment of the record (set to read now). No check.*/
   checkWorkspace?(hooks: ServiceHooks): (path: string, world: unknown) => WorkspaceCheck;
 }
 
-/** 暂定：没引入 ws 依赖，服务端愿意给的推送传输按优先顺序只有这两种（08 第 8.5、8.6 节）。 */
+/** Provisional: Not included ws Dependence, only two are preferred for the delivery of the service (Section 8.5, 8.6).*/
 const TRANSPORTS: readonly StreamTransport[] = ['sse', 'poll'];
 
 const SERVICE_FAILED_CODE: Readonly<Record<ServiceStartError['stage'], FailedCode>> = { assembly: 'assembly_invalid', kernel: 'internal' };
@@ -128,7 +128,7 @@ export async function runService(io: ServiceIo, sources: ServiceSources, setup: 
     checkWorkspace: (path, world) => workspaceCheck?.(path, world) ?? { ok: true, real: path },
     scratch: () => scratchPort.admin,
     background: (label, run) => {
-      // 不等：命令已经回了 202，做完以后它自己写事件；失败只给坐在旁边的人看，停服务也不等它
+      // The order is back at 202, and after it's finished, it writes its own story; failure is shown to the people sitting next to it, and the service is stopped and not waiting for it.
       void run(stopping.signal).catch((error: unknown) => {
         io.notice(`${label}没做完：${error instanceof Error ? error.message : String(error)}`);
       });
@@ -174,7 +174,7 @@ export async function runService(io: ServiceIo, sources: ServiceSources, setup: 
     listening = await gateway.start({ dataDir: args.dataDir, mode: args.mode });
   } catch (error) {
     if (!(error instanceof Error && 'code' in error && error.code === 'EADDRINUSE')) throw error;
-    // 预期失败：--port 给的端口被占了。
+    // Expected failure: -port The port is occupied.
     await service.stop('shell');
     return fail('port_unavailable', `端口 ${String(args.port)} 已被占用`);
   }
@@ -198,8 +198,8 @@ export async function runService(io: ServiceIo, sources: ServiceSources, setup: 
 }
 
 /**
- * 停止的顺序与各段的上限（08 第 9.5 节）：先关监听器，等没处理完的请求固定用 gateway 自己的 2 秒、不接管道或 service.stop 带的宽限；
- * 整个停止过程的宽限（默认 10 秒，到点外壳强制结束）里剩下的时间留给停插件、停内核、写结束事件。
+ * Order of cessation and ceiling of paragraphs (08 Section 9.5): first turn off the listening device and wait for unprocessed requests to be fixed gateway Your own 2 seconds, not taking over the tunnel or service.stop (b) Band-wielding;
+ * The remaining time in the broad limit for the entire stop process (default 10 seconds to the mandatory end of the shell) is reserved for the stopper, the core, the end of the event.
 */
 export async function stopInOrder(gateway: Pick<LocalApi, 'stop'>, service: Pick<RunningService, 'stop'>, reason: PipeStopReason): Promise<void> {
   await gateway.stop({ reason });

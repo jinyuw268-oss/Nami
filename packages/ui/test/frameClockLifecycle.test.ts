@@ -4,7 +4,7 @@ import { createFrameClock } from '../src/clock/frameClock.js';
 import { createServerClock } from '../src/clock/serverTime.js';
 import { createFakeEnv } from './support/fakeEnv.js';
 
-// 07 第 3.4 节：页面不可见不排帧、回到前台立即画一帧；帧回调里再 invalidate、退订、clientClock、dispose。
+// Section 3.4: Pages are not visible, and a frame is drawn immediately back to the front desk; frame is retraced invalidate-withdrawn, clientClock, dispose.
 
 function setup() {
   const env = createFakeEnv(1_000_000);

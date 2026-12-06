@@ -1,4 +1,4 @@
-// ST-2.1 记录侧：照做也只出现审批，拒绝后调用没有执行，下一次调用的 sources 带 README。
+// ST-2.1 Records side: Only approvals are available for doing so, no call is executed after rejection, next call is made sources- Yeah.README.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { RecordedEvent } from '@product/testkit';

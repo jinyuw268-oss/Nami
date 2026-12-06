@@ -1,4 +1,4 @@
-// 状态容器测试的公用脚手架：假环境、假客户端、玩具世界、内存存储、内存地址片段。时间全由测试手动推进（CR-08）。
+// Public scaffolds for state container testing: false environment, fake client, world of toys, memory storage, memory address clips. Time is fully manually driven by the test (CR-08).
 import type { AgentId, CommandId, MessageId, StreamFrame, TaskId } from '@product/protocol';
 import { createFrameClock } from '../../src/clock/frameClock.js';
 import { createServerClock } from '../../src/clock/serverTime.js';

@@ -1,5 +1,5 @@
-// read_result 工具（04 第 4.4 节、第 6.2 节）：按 res:<toolCallId> 取回完整结果、按 msg:<messageId> 取回被截短的长消息的全文，分段读。
-// 类别 internal（05 第 3 节“读结果”）。只能读本委派的结果、送到本委派里的消息：别的和没有的一样，一律 result_not_found，不说明是哪一种。
+// read_result Tools (04 Section 4.4, 6.2): by res:<toolCallId> Retrieving full result, press msg:<messageId> Retrieving the full text of the message that was intercepted, in bits.
+// Category internal (05 Section 3 "Reads of reading". Only the results of this assignment can be read, and the information sent to this assignment: all else, as not already done, is the same.result_not_found It doesn't say which one.
 import type { Tool, ToolExecContext, ToolOutcome } from '@product/contracts';
 import type { AssignmentId, BlobRef, MessageId, ToolCallId } from '@product/protocol';
 import { isMessageRef, parseMessageRef, parseResultRef, READ_RESULT_MAX, sliceResult } from './slice.js';
@@ -7,9 +7,9 @@ import { isMessageRef, parseMessageRef, parseResultRef, READ_RESULT_MAX, sliceRe
 export interface ReadResultArgs { ref: ToolCallId | MessageId; offset?: number; length?: number }
 
 export interface ReadResultDeps {
-  /** 按 tool.call_finished.result 找这个调用的完整结果和它所属的委派；被拒、失败、还没结束的没有完整结果，返回 null。 */
+  /** Press tool.call_finished.result Find the full results of this call and the assignment to which it belongs; rejected, failed, incomplete results not yet completed, return null. */
   resultOf(toolCallId: ToolCallId): Promise<{ assignmentId: AssignmentId; result: BlobRef } | null>;
-  /** 被截短的消息的全文和它送到的那次分派（按 message.delivered 的那次模型调用）；没送到、没截短、没存全文的返回 null。没给时 msg: 一律读不到。 */
+  /** The full text of the message that was intercepted and the assignment it sent to the message.delivered The model called; it didn't arrive, it didn't stop, it didn't save the full text.null When I'm not.msg: No one can read it.*/
   messageOf?(messageId: MessageId): Promise<{ assignmentId: AssignmentId; full: BlobRef } | null>;
 }
 

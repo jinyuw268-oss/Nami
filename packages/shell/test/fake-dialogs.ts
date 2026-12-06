@@ -1,10 +1,10 @@
-// 假的系统对话框和假的服务句柄（本人确认、选文件夹、提示框的测试用）。不弹真对话框。
+// Fake system dialogue box and fake service handle (personal confirmation, folder selection, prompt box testing). No real dialogue box.
 import type { ShellToService } from '@product/protocol';
 import type { AlertSpec, ConfirmAnswer, ConfirmSpec, Dialogs, PickFolderSpec } from '../src/dialogs.js';
 import type { LoginCodeGrant } from '../src/service-run.js';
 import type { ServiceHandle } from '../src/supervisor.js';
 
-/** 假的服务句柄：记下写给服务的消息；accepting=false 时模拟“服务已经没了，写不进去”。 */
+/** (a) False service handle: write down the information written to the service; accepting=false The simulation "service is gone, it can't be written."*/
 export class FakeService implements ServiceHandle {
   readonly sent: ShellToService[] = [];
   accepting = true;
@@ -21,7 +21,7 @@ export class FakeService implements ServiceHandle {
 interface PendingConfirm { spec: ConfirmSpec; signal: AbortSignal; answer(value: ConfirmAnswer | undefined): void; fail(): void }
 interface PendingPick { spec: PickFolderSpec; signal: AbortSignal; answer(value: readonly string[] | null): void; fail(): void }
 
-/** 假的系统对话框：弹出时只是登记，由测试决定“你点了什么”。signal 触发时按真实现的约定关掉并返回空结果。 */
+/** Fake system dialogue box: pops up only when registered, and the test determines what you ordered.signal Turn off the real deal and return the empty result when you trigger.*/
 export class FakeDialogs implements Dialogs {
   readonly confirms: PendingConfirm[] = [];
   readonly picks: PendingPick[] = [];
@@ -48,7 +48,7 @@ export class FakeDialogs implements Dialogs {
   }
 }
 
-/** 让已经排队的 Promise 回调跑完。 */
+/** Let the already lined up.Promise Backtracking is over.*/
 export async function flush(): Promise<void> {
   for (let i = 0; i < 5; i += 1) await Promise.resolve();
 }

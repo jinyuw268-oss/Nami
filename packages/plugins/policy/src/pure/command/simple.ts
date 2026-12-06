@@ -1,26 +1,26 @@
-// 简单命令归类之前的两步（05 第 3.5 节第 2、3 步）：去掉外壳找出真正运行的程序；平台的 commandRules 怎么对上。
-// 只找程序和参数，不定类别：sudo、xargs 只记下来，类别由归类按 05 的规则表定。
-// 外壳名单照；npx、docker exec、direnv exec 这类环境运行器不剥（Claude Code 同）。
+// Two steps before simple command classification (05 Section 3.5 2, 3: the procedure for removing the shell to find the real running; the platform commandRules How do you do it?
+// Only the procedures and parameters, in an uncertain category: sudo, xargs Just write down, the categories are classified by the 05 rule.
+// (a) A shell list; npx, docker exec, direnv exec This type of environment operator is not stripped (Claude Code Same.
 import type { PolicyPlatformData } from '@product/protocol';
 import type { Word } from './lex.js';
 
 export interface Invocation {
-  readonly argv: readonly Word[];   // 去掉外壳以后：程序名加参数；只有变量赋值时为空
-  readonly sudo: boolean;           // 经 sudo 运行，归类另记 system_config
-  readonly xargs: boolean;          // 经 xargs 运行，参数按“不确定”处理
-  readonly inline?: Word;           // sh -c '…'、flock … -c '…' 一类的字符串，归类递归切开
-  readonly guessed?: true;          // 外壳带了不认识的选项，猜它不带取值；猜错时程序名不对，归类不得据此放低
+  readonly argv: readonly Word[];   // After the shell is removed: program name plus parameters; only variable values are empty
+  readonly sudo: boolean;           // The long run.sudo Run, group in separate entries system_config
+  readonly xargs: boolean;          // The long run.xargs Run, parameters are processed by "uncertainty"
+  readonly inline?: Word;           // sh -c '...', flock... -c'...'type string, grouping in a retangible cut-off
+  readonly guessed?: true;          // The shell is accompanied by unknown options, guess it's not a value; if you're wrong, the program name is wrong, and the classification should not be downgraded on that basis.
 }
 
 export type CommandRule = PolicyPlatformData['commandRules'][number];
 
 interface Wrapper {
-  readonly flags?: ReadonlySet<string>;       // 不带取值的选项；有这一栏的外壳，两栏都没有的选项记 guessed
-  readonly withValue: ReadonlySet<string>;    // 带一个取值的选项
-  readonly notRunning?: ReadonlySet<string>;  // 出现在第一个参数时不运行后面的命令（command -v 只查找）
-  readonly assignments?: true;                // 选项后面还可以有 NAME=…（env）
-  readonly positionals?: number;              // 选项后面、命令前面的固定参数个数（timeout 的时长、flock 的锁文件）
-  readonly inlineOption?: ReadonlySet<string>; // 固定参数后面跟这个选项时，下一个字是交给 sh -c 的命令
+  readonly flags?: ReadonlySet<string>;       // options without value;cases with this column, with options not available in either column guessed
+  readonly withValue: ReadonlySet<string>;    // Options with a value
+  readonly notRunning?: ReadonlySet<string>;  // Command not running after when appearing in the first parameter (command -v Only search)
+  readonly assignments?: true;                // There's still a way to go.NAME=...(env)
+  readonly positionals?: number;              // option, the number of fixed parameters in front of the command (in the order)timeout The time, flock_Other Organiser
+  readonly inlineOption?: ReadonlySet<string>; // When you fix the parameters and this option, the next word is given to sh -c Command
   readonly flag?: 'sudo' | 'xargs';
 }
 
@@ -49,13 +49,13 @@ function baseName(text: string): string {
   return text.slice(text.lastIndexOf('/') + 1);
 }
 
-/** 程序名：第一个字最后一个斜杠后面的部分；没有字时为 undefined。 */
+/** Name of application: Part after the last slash of the first word; for those who do not have words undefined. */
 export function programName(argv: readonly Word[]): string | undefined {
   const first = argv[0];
   return first === undefined ? undefined : baseName(first.text);
 }
 
-// 跳过外壳自己的选项，返回下一个字的位置；有 flags 一栏时，两栏都不认识的选项（不含 --x=… 写法）记下来
+// Skip the shell's own option and return to the next word position; yes flags Options unknown to either column when in one column (excluding --x Write it down.
 function skipOptions(words: readonly Word[], start: number, wrapper: Wrapper, unknown: { guessed: boolean }): number {
   let at = start;
   for (;;) {
@@ -95,7 +95,7 @@ export function unwrap(words: readonly Word[]): Invocation {
   return unknown.guessed ? { ...got, guessed: true } : got;
 }
 
-// sh、bash 一类带 -c（可与别的单字母选项合写，如 -lc）时，选项后的第一个字是要运行的命令
+// sh, bash The kind of belt--c (may be combined with other single-letter options, such as -lc) When the first word after the option is to run the command
 function shellString(argv: readonly Word[]): Word | undefined {
   const name = programName(argv);
   if (name === undefined || !SHELLS.has(name)) return undefined;
@@ -107,7 +107,7 @@ function shellString(argv: readonly Word[]): Word | undefined {
   return undefined;
 }
 
-// 只认 * 一种通配，表示任意个字符
+// * Only a matching character
 function globMatches(pattern: string, text: string): boolean {
   const parts = pattern.split('*');
   const head = parts[0] ?? '';
@@ -123,7 +123,7 @@ function globMatches(pattern: string, text: string): boolean {
   return true;
 }
 
-/** 对上的平台命令规则，按清单里的先后。argv 是去掉外壳以后的程序名加参数。 */
+/** The rules of the platform commands on the top, in order of the list.argv It's the program name and parameters after the shell is removed.*/
 export function matchingRules(rules: readonly CommandRule[], argv: readonly string[]): CommandRule[] {
   const first = argv[0];
   if (first === undefined) return [];
@@ -134,7 +134,7 @@ export function matchingRules(rules: readonly CommandRule[], argv: readonly stri
   }));
 }
 
-/** 命令键：前 keyArity 个词，含程序名。 */
+/** Command Key: Front keyArity A word, including a program name.*/
 export function commandKey(argv: readonly string[], keyArity: number): string[] {
   return argv.slice(0, keyArity);
 }

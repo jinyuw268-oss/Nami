@@ -1,4 +1,4 @@
-// 显示文件名经选项存（01 第 6.4 节）：put 的 opts.name、暂存 commit 的 opts.name 原样记进 BlobRef.name，不清洗；不给就不带这个字段。
+// Display file name to save by option (01 Section 6.4): put It's...opts.name,Saturous commit It's...opts.name As it is.BlobRef.name, not cleaning; not giving or not taking this field.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';

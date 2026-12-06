@@ -1,5 +1,5 @@
-// I-01 的坏记录（11 第 6.3 节）：改一条 data（不重算，链在那条断开）；删中间一条；跳号。
-// 后两种把指向被删或被改号那条的 cause 一并接上、重算后面的 hash，只留下序号不连续这一处。
+// I-01 Section 6.3: replace the article data (No recalculation, chain is broken) Delete the middle one, jump.
+// The last two pointed to the deleted or changed number.cause We'll get it together. We'll rerun the rest.hash Only leave a serial number here.
 import { middleOf, reseal, type Mutation } from '../../mutate.js';
 
 export const mutations: readonly Mutation[] = [

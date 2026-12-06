@@ -25,10 +25,10 @@ interface World {
 }
 
 interface Script {
-  /** 每次起某一项时给的结果：退出码，可附报告。数组按次序用。 */
+  /** Results for each entry: exit code, attached to the report... array in order...*/
   readonly results: Readonly<Record<string, readonly { exit: ChildExit; report?: readonly CheckOutcome[]; load?: number }[]>>;
   readonly scan?: () => Promise<PromptScan>;
-  /** 子进程要等被杀才结束（测监看、SIGTERM）。 */
+  /** The process of sub-procession is not over until it is killed (seeing the surveillance, and then monitoring the process is over).SIGTERM). */
   readonly hang?: boolean;
 }
 
@@ -93,7 +93,7 @@ test('[Z-473] 条件不满足什么都不起：用户不空闲、锁屏、负载
   for (const entry of cases) {
     const { deps, world } = harness({ results: {} }, entry.over);
     const abort = new AbortController();
-    // 睡了 30 次（半小时）之后让它停：这期间一项也不许起。
+    // Sleeping 30 times and then stopping it: not a single one for this period.
     let sleeps = 0;
     const sleep = deps.sleep;
     const counting: RunnerDeps = { ...deps, sleep: async (ms, signal) => { await sleep(ms, signal); sleeps += 1; if (sleeps >= 30) abort.abort(); } };
@@ -158,7 +158,7 @@ test('[Z-473] 不通过（退出码 1）记 fail，不重试；参数不对（2�
 test('[Z-473] 计时类失败时负载在 20 以上：等负载低于 20 再试一次，这一次的结果才算数', async () => {
   const plan: readonly PlanEntry[] = [{ id: 'restart', args: ['restart'], timing: true }];
   const loaded = harness({ results: { restart: [{ exit: exit(1), load: 30 }, { exit: exit(1), load: 5 }] } });
-  // 第一次失败后负载是 30：先等；每次睡之后负载降 10。
+  // The first failure was 30:30: First; after each sleep, load drops 10.
   const sleep = loaded.deps.sleep;
   const dropping: RunnerDeps = { ...loaded.deps, sleep: async (ms, signal) => { await sleep(ms, signal); if (loaded.world.load >= 20) loaded.world.load -= 10; } };
   const result = await runLoop(dropping, new AbortController().signal, plan);
@@ -254,7 +254,7 @@ test('[Z-473] 收到 SIGTERM：子进程被停、这一项不算一次尝试、�
   assert.equal(stateOf(result.status, 'a').attempts, 0);
   assert.equal(stateOf(result.status, 'a').state, 'pending');
 
-  // 子进程忽略 SIGTERM：到了宽限期补一发 SIGKILL。
+  // Subprocess Ignored SIGTERM: By grace period SIGKILL.
   const stubborn = harness({ results: {}, hang: true });
   const ctl = new AbortController();
   const base = stubborn.deps.spawnCheck;

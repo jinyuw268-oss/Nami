@@ -1,18 +1,18 @@
-// 控件探测（05 第 10.4 节）：判定需要的控件事实，由辅助程序在发出点击、按键前读出（06b 的 ui.element_at、ui.focused）。
+// Control detection (05 Section 10.4): determination of the control fact, read by the secondary program before clicking and pressing (06b It's...ui.element_at, ui.focused).
 import type { AppIdentity } from '@product/protocol';
 
 export interface ElementProbe {
-  /** 软件有没有给出控件信息。 */
+  /** The software gave any information about the controls.*/
   readable: boolean;
-  /** 辅助功能接口的角色，如按钮、文本框。 */
+  /** The role of the auxiliary interface, such as buttons, text box.*/
   role?: string; subrole?: string;
-  /** 名字、标题、说明里第一个非空的，最多 200 字。 */
+  /** Name, title, first non-empty in the description, 200 words at most.*/
   label?: string;
   enabled?: boolean;
-  /** 安全输入框；不读它的值。 */
+  /** Safety input box;no value read.*/
   secure?: boolean;
   windowTitle: string;
   app: AppIdentity;
-  /** 角色 + 文字 + 所在窗口的摘要；发出时核对用。 */
+  /** Role + text + summary of the window in which the role is located; check when sending.*/
   digest: string;
 }

@@ -1,5 +1,5 @@
-// 你给的附件在写入前核对（04b 第 2.6 节）：每个 blob 在库里，摘要和大小对得上，才定 ref 和 kind。
-// 不对就整条拒绝（attachment.not_found），什么都不写。个数和大小的上限归 08，这里不查。name 原样记。
+// Check your attachments before writing (04b Section 2.6: Each blob In the library, the summary and size match.ref and kind.
+// Rejected in its entirety (in its entirety)attachment.not_found Nothing. The upper limit of the number and size is 08, not here.name The original.
 import { createHash } from 'node:crypto';
 import type { BlobStore } from '@product/contracts';
 import type { BlobRef, TaskId, UserAttachment, UserAttachmentInput } from '@product/protocol';
@@ -8,7 +8,7 @@ import { OrchestratorFailure } from './errors.js';
 
 const IMAGE_MIME = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
 
-/** ref 是 att: 加摘要前 12 位；这个根任务里已经有别的摘要占了这 12 位，就加长到 16 位。 */
+/** ref Yes.att: Add 12 bits to the summary; this root has already had another 12 bit, and it's 16 bits.*/
 export function attachmentRef(hash: string, taken: ReadonlyMap<string, string>): string {
   const short = `att:${hash.slice(0, 12)}`;
   const owner = taken.get(short);
@@ -47,8 +47,8 @@ export async function sealUserAttachments(
   return { ok: true, attachments };
 }
 
-/** 核对并盖章。rootTaskId 用来避开这个根任务里已经用过的 ref。没有附件就返回 undefined。 */
-/** 确认或修订方案时，把方案项里的 ref 解成根任务里记过的全文（04b 第 2.6 节）。对不上的略过：提方案时已经查过。 */
+/** Check and stamp.rootTaskId It's a way to avoid the mission that's already been used.ref... andgoback without an attachment.undefined. */
+/** When confirming or revising a programme, make sure that the programme ref Retrieve as full text in the root task (04b Section 2.6. Approximate over-reconciled: the proposal was already examined.*/
 export function expandAttachmentRefs(
   known: Readonly<Record<string, UserAttachment>> | undefined, refs: readonly string[] | undefined,
 ): UserAttachment[] | undefined {
@@ -63,7 +63,7 @@ export function expandAttachmentRefs(
 const MAX_COUNT = 10;
 const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
 
-/** 个数和合计（08 第 6.8 节）。本机接口先查；这里再拦一次，超了就不核对、不写事件。 */
+/** Number and sum (08 Section 6.8). This interface is checked first; stop here again, over check, not write an incident.*/
 function overQuota(inputs: readonly UserAttachmentInput[]): OrchestratorFailure | undefined {
   if (inputs.length > MAX_COUNT) return new OrchestratorFailure('invalid', '一条最多 10 个附件');
   let total = 0;

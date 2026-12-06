@@ -1,4 +1,4 @@
-// 场景记录的规范化（11 第 5.6 节）：两次运行、换了临时目录，规范化以后要逐行相同；该比的字段一变就不同。
+// Regularization of scene records (11 Section 5.6): Run twice, change the temporary directory and standardize it by line; the field of the match is different.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';

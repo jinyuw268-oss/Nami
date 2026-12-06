@@ -1,5 +1,5 @@
-// 审批请求的 action.facts（05 第 8.1 节 facts 的注释）：label 写这是哪一种事实（完整命令、真实路径、完整网址、软件……）
-// value 取核实过的值；不取证据字符串，页面、软件上的文字一个字也不许进来（卡片的“事实（系统）”一栏，标题和按钮只从这里取字）。
+// Requests for approval action.facts (05 Section 8.1 facts and the following remarks: label Write which fact is this (complete command, true path, complete web site, software...)
+// value Take verified values; not a word from the evidence string, page, software text.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PolicyInput } from '@product/contracts';
@@ -17,7 +17,7 @@ async function factsOf(subject: PolicyInput): Promise<ApprovalRequest['action'][
 
 const PAGE_WORDS = 'ZQX987 立即提交';
 
-/** 第 15 条（浏览器派发前复核，提交表单）：按钮上的字换成页面写的、没核实的字。 */
+/** Article 15 (Browser pre-dispatch, form submission): Words on buttons are written on pages, unverified.*/
 function pageClick(): PolicyInput {
   const base = structuredClone(input('05 第 14 节第 15 条'));
   if (base.subject.kind !== 'dispatch' || base.subject.signals.layer !== 'browser' || base.subject.signals.page.target === undefined) assert.fail('第 15 条应是浏览器派发');

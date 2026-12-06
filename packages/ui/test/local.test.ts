@@ -5,7 +5,7 @@ import {
   defaultLocalState, dismiss, shouldShow, withDraft, withMemorySeen, withPending, withoutPending, type PendingCommand,
 } from '../src/store/local.js';
 
-// 07 第 2.3 节：界面本地状态十二项；凡是任务、Agent、审批的状态都不放这里。默认值与几个纯的改法。
+// Section 2.3: The interface has twelve local status items; all tasks, Agent The approval status is not here. Default values are a few pure modifications.
 
 const cmd = (n: number): CommandId => `cmd_${String(n).padStart(26, '0')}` as CommandId;
 const agent = 'agt_00000000000000000000000001' as AgentId;

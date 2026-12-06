@@ -1,5 +1,5 @@
-// 判定里与系统无关的数据（05 第 3.5、3.6、4.3、5.2、12.4 节）：档位表、规则代码、关键词表、公共后缀与共享托管表、支付网站。
-// 判定函数只查这些表，不在代码里散写条件（4.3）；改了任何一张表就改 RULES_VERSION，它写进每条 policy.decided。
+// Data not related to the system in the determination (Section 3.5, 3.6, 4.3, 5.2, 12.4): slotting table, code of rules, keyword list, public suffix and shared hosting form, payment website.
+// The determination function only checks these tables, and does not create a disassembly condition in the code (4.3); changes any of the forms are made RULES_VERSION It's written in every note.policy.decided.
 import type { ActionCategory, ApprovalMode, RuleCode } from '@product/protocol';
 
 export const RULES_VERSION = 'policy-rules/2026-11-12.1';
@@ -15,7 +15,7 @@ const ASK: Row = { read_only: 'ask', workspace_auto: 'ask', full_access: 'ask' }
 const HANDOVER: Row = { read_only: 'handover', workspace_auto: 'handover', full_access: 'handover' };
 const NEVER: Row = { read_only: 'deny', workspace_auto: 'deny', full_access: 'deny' };
 
-/** 4.3 的档位表：每个类别在三档的基本结果。 */
+/** 4.3 Slotting table: Basic results for each category in the third tranche*/
 export const MODE_TABLE: Readonly<Record<ActionCategory, Row>> = {
   collab: ALWAYS, internal: ALWAYS, fs_read: ALWAYS, browse: ALWAYS, desktop_observe: ALWAYS, mcp_read: ALWAYS, cmd: ALWAYS,
   fs_write: WRITE, desktop_input: WRITE, download: WRITE,
@@ -34,7 +34,7 @@ export const MODE_TABLE: Readonly<Record<ActionCategory, Row>> = {
   catastrophic: NEVER, product_protected: NEVER,
 };
 
-/** 先问、拒绝、交给你时记的规则（4.1 的注释、4.3 的依据一栏）；只看不动档的拒绝另记 mode.read_only。 */
+/** First, refuse, hand over to you the rule of the time record (note 4.1, column 4.3); only unsettled refusals are recorded separately mode.read_only. */
 export const CATEGORY_RULE: Readonly<Record<ActionCategory, RuleCode>> = {
   collab: 'allow.base', internal: 'allow.base', fs_read: 'allow.base', browse: 'allow.base', desktop_observe: 'allow.base',
   mcp_read: 'allow.base', cmd: 'allow.base', fs_write: 'allow.base', desktop_input: 'allow.base', download: 'allow.base',
@@ -49,13 +49,13 @@ export const CATEGORY_RULE: Readonly<Record<ActionCategory, RuleCode>> = {
   desktop_app: 'C-44', payment: 'C-41.payment', catastrophic: 'C-41.catastrophic', product_protected: 'protected',
 };
 
-/** H1 开着时完全放开下仍先问的对外动作（2.5）。 */
+/** H1 Open it and let go of the external movement (2.5) that's still asked.*/
 export const OUTWARD: ReadonlySet<ActionCategory> = new Set(['send', 'publish', 'submit']);
 
-/** 不给“以后都”的类别（6.2，D-07）。 */
+/** No "for all that" category (6.2, D-07). */
 export const NO_ALWAYS: ReadonlySet<ActionCategory> = new Set(['secrets', 'system_config']);
 
-/** 页面按钮、控件文字的对外关键词（3.6、10.3），只让判定变严。小写比较。 */
+/** Page button, external keyword of the control text (3.6, 10.3), to make the decision more severe.*/
 export const OUTWARD_WORDS: readonly { readonly words: readonly string[]; readonly category: ActionCategory }[] = [
   { words: ['购买', 'buy', '支付', '付款', 'pay', 'checkout', '下单', 'place order', '订阅', 'subscribe'], category: 'payment' },
   { words: ['发送', 'send'], category: 'send' },
@@ -65,34 +65,34 @@ export const OUTWARD_WORDS: readonly { readonly words: readonly string[]; readon
   { words: ['不保存', "don't save", 'discard'], category: 'discard_changes' },
 ];
 
-/** 支付网站（3.6；未核实是否完整）。 */
+/** Payment website (3.6; incomplete not verified). 5*/
 export const PAYMENT_HOSTS: readonly string[] = ['checkout.stripe.com', 'paypal.com', 'pay.weixin.qq.com', 'alipay.com'];
 
-/** 公共后缀与共享托管（5.2；完整性未核实）：这些域不能批成“含子域名”。 */
+/** Public suffix and shared hosting (5.2; completeness not verified): These domains cannot be batched with "insulated sub-domains".*/
 export const PUBLIC_SUFFIXES: ReadonlySet<string> = new Set([
   'co.uk', 'org.uk', 'ac.uk', 'com.cn', 'net.cn', 'org.cn', 'gov.cn', 'edu.cn', 'com.au', 'co.jp', 'com.br', 'com.hk', 'com.tw',
   'github.io', 'gitlab.io', 'vercel.app', 'netlify.app', 'pages.dev', 'workers.dev', 'appspot.com', 'cloudfront.net',
   'herokuapp.com', 'azurewebsites.net', 'firebaseapp.com', 'web.app', 'fly.dev', 'onrender.com',
 ]);
 
-/** 下载后算“程序”的扩展名（3.6）。 */
+/** The extension of the "Program" after downloading (3.6).*/
 export const PROGRAM_EXTENSIONS: readonly string[] = [
   '.exe', '.msi', '.dmg', '.pkg', '.app', '.deb', '.rpm', '.appimage', '.sh', '.bat', '.cmd', '.ps1', '.command', '.jar', '.iso', '.img',
 ];
 
-/** shell 启动文件和 .gitconfig（3.4 叠加 system_config）；平台的配置位置另由 systemConfigPaths 给。 */
+/** shell Start File.gitconfig (3.4 superseding)system_config;places of the platform configuration are also systemConfigPaths Here.*/
 export const SHELL_CONFIG_NAMES: ReadonlySet<string> = new Set([
   '.bashrc', '.bash_profile', '.bash_login', '.profile', '.zshrc', '.zshenv', '.zprofile', '.zlogin', '.gitconfig',
 ]);
 
-/** 内联代码的关键词表（3.5 第 4 步）。 */
+/** Keylist for Inline Code (3.5 Step 4).*/
 export const INLINE_KEYWORDS: readonly { readonly words: readonly string[]; readonly category: ActionCategory }[] = [
   { words: ['os.remove', 'os.unlink', 'os.rmdir', 'shutil.rmtree', 'rmSync', 'unlinkSync', 'rmdirSync', 'fs.rm(', 'fs.unlink(', 'FileUtils.rm'], category: 'fs_delete' },
   { words: ['requests.post', 'requests.put', 'requests.patch', 'requests.delete', 'httpx.post', 'httpx.put', 'axios.post', 'axios.put', "method: 'POST'", 'method:"POST"'], category: 'submit' },
   { words: ['eval(', 'exec(', 'os.system', 'subprocess', 'child_process', 'execSync', 'base64'], category: 'cmd_opaque' },
 ];
 
-/** 带内联代码的解释器和它们接代码的选项（3.5 第 4 步）。 */
+/** Interpreters with inline codes and their options for code-connecting (3.5 Step 4).*/
 export const INTERPRETERS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ['python', new Set(['-c'])], ['python3', new Set(['-c'])], ['node', new Set(['-e', '--eval', '-p', '--print'])],
   ['ruby', new Set(['-e'])], ['perl', new Set(['-e', '-E'])], ['deno', new Set(['eval'])], ['bun', new Set(['-e', '--eval'])],

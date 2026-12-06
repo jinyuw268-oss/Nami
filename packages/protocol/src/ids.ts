@@ -1,9 +1,9 @@
-// 标识与名字的格式（01 第 2.1 节、第 5.1 节；02 第 2.1 节）。
-// 时间有序的标识：`前缀_` 加 26 位 Crockford Base32，前 10 位是毫秒时间（大端），后 16 位随机；同一前缀下按字符串比较就是按时间先后。
-// 类型写成模板字面量（`tsk_${string}`）：字面量直接可用，不同前缀的标识混用编不过；外部来的字符串过了校验才收窄成它。
+// Format of the logo and name (01 Section 2.1 Section 5.1 Section 02 Section 2.1)
+// Time-scheduled marking: `prefix _ ' plus 26 bits Crockford Base32 10 bits is millisecond time (large end), 16 bits is random; a string-by-string comparison is the same prefix.
+// Type into template font (in `tsk_${string}`: The font is directly available, the prefixed identifiers cannot be combined; external strings are over-checked before they narrow down.
 import { named, refine, string, type Schema } from './schema.js';
 
-/** 01 第 2.1 节列出的全部前缀，后面是文档里的名字（有类型名的写类型名，只有字段名的写字段名）。 */
+/** 01 All prefixes listed in Section 2.1, followed by the name in the document (written type names with a type name, field names with field names only).*/
 const ID_NAMES = {
   evt: 'EventId', tsk: 'TaskId', pln: 'PlanId', asg: 'AssignmentId', agt: 'AgentId', mdl: 'ModelCallId', tcl: 'ToolCallId',
   apr: 'ApprovalId', grt: 'GrantId', hof: 'HandoffId', msg: 'MessageId', art: 'ArtifactId', cps: 'ComputerSessionId',
@@ -54,7 +54,7 @@ export function id<P extends IdPrefix>(prefix: P): Schema<Id<P>> {
   return named(ID_NAMES[prefix], refine(string(), rule, (value: string): value is Id<P> => pattern.test(value)));
 }
 
-/** 按时间和随机源拼一个标识。时间不是 [0, 2^50) 里的整数、random.next() 不在 [0, 1) 是程序缺陷，抛错（CR-06）。 */
+/** A single mark by time and random source. Time is not the integer in [0, 2 ^50], random.next () Not in [0, 1) is a bug in the program, error is thrown (CR-06). */
 export function makeId<P extends IdPrefix>(prefix: P, timeMs: number, random: { next(): number }): Id<P> {
   if (!Object.hasOwn(ID_NAMES, prefix)) throw new Error(`makeId 不认识这个前缀：${prefix}`);
   if (!Number.isSafeInteger(timeMs) || timeMs < 0 || timeMs >= TIME_LIMIT) {
@@ -71,7 +71,7 @@ export function makeId<P extends IdPrefix>(prefix: P, timeMs: number, random: { 
   return `${prefix}_${time}${tail}`;
 }
 
-/** 插件标识（02 第 2.1 节）：builtin.<名字>、test.<名字>，或 2 至 6 段的倒写域名；每段小写字母开头、只含小写字母数字和短横线，总长不超过 64。 */
+/** Plugin identification (Section 2.1: builtin.The name.test.<name>, or inverted domain names for paragraphs 2 to 6; each lowercase letter starts with a lowercase number and short-wire length of no more than 64.*/
 export type PluginId = `${string}.${string}`;
 
 const SEGMENT = /^[a-z][a-z0-9-]*$/;
@@ -92,7 +92,7 @@ export const pluginId: Schema<PluginId> = named('PluginId', refine(
   (value: string): value is PluginId => isPluginId(value, false),
 ));
 
-/** 事件类型（01 第 5.1 节）：核心是“领域.事情”，全部小写、单词之间用下划线；第三方是 ext.<第三方插件标识>.<事情>，<事情> 不含点。 */
+/** Type of event (01 Section 5.1): The core is "areas, things", all lowercases, underlined between words; third party is ext."Third Party Plugin." "Situation", "Situation", "Situation".*/
 export type EventType = `${string}.${string}`;
 
 const CORE_TYPE = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/;

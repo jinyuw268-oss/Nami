@@ -1,5 +1,5 @@
-// 场景 1-notes（12 第 4.5 节 1-1、1-2）：默认 Agent 接脚本 1-notes，用户单独交代“新建 notes.txt”，
-// 做事循环真的调 fs_write 写进工作文件夹，再 deliver；跑到根任务完成或失败为止。
+// Circumstances 1-notes (12 Section 4.5 1-1, 1-2: Default Agent Catch scripts 1-notes, the user will say "New" on its own notes.txt",
+// It's a real turn of events.fs_write Write to work folder, and then deliver;run until the mission is completed or failed.
 import type { AgentId, EventEnvelope, TaskId } from '@product/protocol';
 import { SeededIds } from '@product/testkit';
 import { isEvent, USER, type Scenario } from './harness.js';
@@ -11,7 +11,7 @@ export interface SoloRun { taskId: TaskId; events: EventEnvelope[] }
 
 const taskOf = (e: EventEnvelope): unknown => (typeof e.data === 'object' && e.data !== null ? Reflect.get(e.data, 'taskId') : undefined);
 
-/** 交代一个单独任务给默认 Agent，不等它做完。 */
+/** Send a single task to default Agent Wait till it's done.*/
 export async function startSolo(s: Scenario, request: string): Promise<TaskId> {
   const agentId = defaultAgent(await s.events());
   if (agentId === null) throw new Error('没有默认 Agent');
@@ -22,7 +22,7 @@ export async function startSolo(s: Scenario, request: string): Promise<TaskId> {
 
 export const taskEnded = (taskId: TaskId) => (all: readonly EventEnvelope[]): boolean => all.some((e) => ENDED.has(e.type) && taskOf(e) === taskId);
 
-/** 交代一个单独任务给默认 Agent，推到它结束。 */
+/** Send a single task to default Agent Push it to the end.*/
 export async function soloTask(s: Scenario, request: string): Promise<SoloRun> {
   const taskId = await startSolo(s, request);
   return { taskId, events: await s.until(taskEnded(taskId)) };

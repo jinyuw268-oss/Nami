@@ -1,7 +1,7 @@
-// I-05 “已完成”只来自系统观察（01 第 10 节）：逐条推算，任务的状态变成 completed 的那一条，依据里要有来源性质为 observed 的
-// task.completed；子任务的这条由同一委派的 assignment.completed 引起；根任务的由 deliver 引起。
-// 暂定（01 没写细）：根任务的“由 deliver 工具调用引起”认两种 cause——via 为 deliver 的 assignment.completed（04b 第 7 节同一批写入的顺序），
-// 或 tool 为 deliver 的那次工具调用的任一事件。cause 在部分导出的范围之前、看不到的不报。
+// I-05"Finalized" only from system observation (01 § 10): calculated by article, the mission state becomes completed The one that is based on the origin of the observed It's...
+// task.completed; the sub-mission is the same assignment assignment.completed Caused; root mission deliver It's causing...
+// Provisional (01 without details): Root mission "by deliver The tool calls for "recognition"cause--via Yes deliver It's...assignment.completed (04b Section 7 is the same order of writing)
+// or tool Yes deliver The one that the tool called.cause Until the partial export range, the invisible is not reported.
 import { createWorldProjection, type TaskState } from '@product/projection';
 import type { EventEnvelope, Seq } from '@product/protocol';
 import type { InvariantCheck } from '../../invariant.js';

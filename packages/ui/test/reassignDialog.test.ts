@@ -7,7 +7,7 @@ import { ReassignForm } from '../src/app/TaskActions.js';
 import { mergeChangedFiles } from '../src/store/select/reassignFiles.js';
 import { flush, started } from './support/storeHarness.js';
 
-// 04b 第 10.2 节、07 第 6.4 节：改派列出上一任改过的文件，框里可以新建 Agent。上限由服务端算。
+// 04b Section 10.2, 07 Section 6.4: reassignment to list documents that were re-assigned in the previous post, which can be created in the box Agent...the ceiling is calculated by the service end.
 
 const FROM = 'agt_0123456789ABCDEFGHJKMNPQRS' as AgentId;
 const OTHER = 'agt_22222222222222222222222222' as AgentId;

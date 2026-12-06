@@ -1,4 +1,4 @@
-// 场景 2-stop-task（04b 第 10 节表、第 10.3 节）。12 没有单列条目（2-14 是停整个任务，2-13 是纠偏），不新开验收条目。
+// Scene 2-stop-task (04b No separate entries (2-14 for the whole stop and 2-13 for correction) and no new acceptance entries.
 import fs from 'node:fs';
 import type { AgentRun, AgentRuntime, AssignmentJob, ModelSummary, StopOutcome, StopReason, SubAgentHost } from '@product/contracts';
 import { createOrchestrator } from '@product/orchestrator';
@@ -30,9 +30,9 @@ class Run implements AgentRun {
     this.host = host;
     this.done = new Promise((resolve) => { this.#finish = resolve; });
   }
-  notify(): void { /* 替身不读输入，也不自己调模型 */ }
+  notify(): void { /* The double doesn't read and does not make his own model.*/ }
   pause(): Promise<void> { return Promise.resolve(); }
-  resume(): void { /* 同上 */ }
+  resume(): void { /* Ibid.*/ }
   stop(reason: StopReason): Promise<StopOutcome> {
     this.calls.push(`stop:${reason}`);
     this.#finish({ outcome: reason === 'service_stopping' ? 'interrupted' : 'cancelled' });

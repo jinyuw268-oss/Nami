@@ -1,15 +1,15 @@
-// computer、browser、desktop、helper、sandbox 五个领域的事件（01 第 3.8 节；完整数据归 06 第 10 节，声明在 06b 第 12 节，冲突时以 06b 为准）。
-// 23 种类型全部归 06、由 exec 产生、来源性质 observed、要落盘；没有字段是 ModelText（06b 第 12 节：command、name 与 tool.call_requested.args 同等对待）。
-// 类型照文档逐字段写，校验规则标注成同名接口，编译器核对一个方向，测试用完整样例核对另一个方向。
+// computer, browser, desktop, helper, sandbox Events in five areas (01 Section 3.8; complete data in 06 Section 10, Statement 06b Section 12, in case of conflict 06b I'm sure I'll be fine.
+// 23 All types to 06, by exec Generating, source nature observed, to drop the disc; no fields are ModelText (06b Section 12: command, name and tool.call_requested.args Equal treatment)
+// Type by field of document, check rules are marked as an interface with the same name, compiler checks one direction, test the other with a full sample.
 //
-// 目录要素（01 第 3.8 节）：必填关联 agentId 的是 computer.session_started、computer.process_started、desktop.lease_*、desktop.app_blocked
-// sandbox.denied 的 subject 为插件或 MCP 服务器时没有 Agent，不设必填；desktop.permission_missing 可带 scope.agentId、不必填（01 第 4.1 节）。
-// corr：06b 第 12 节只说“由工具调用引起的，corr 填那次的 toolCallId”，没有哪一种必带，全部 'optional'（01 第 2.3 节）。
+// Catalogue element (01 Section 3.8): mandatory association agentId Yes.computer.session_started, computer.process_started, desktop.lease_*, desktop.app_blocked
+// sandbox.denied It's...subject is a plugin or MCP Not on the server.Agent, which shall not be filled in, desktop.permission_missing- Yeah, I can.scope.agentId, do not have to fill (Section 4.1. )
+// corr: 06b Section 12 just says, "The tools are called, corr Fill out that one.toolCallId"No one has to be taken, all of them."optional'(01 Section 2.3.)...
 //
-// 暂定（交接说明里逐条报给架构师）：
-//   · 06b 第 12 节把 processId、denialId、blockId、observationId、serverId 写成 string；01 第 2.1 节的前缀表给了 prc、dny、blk、obs、mcp，这里照前缀表用标识校验。
-// · HelperCommand：取 06b 第 4.1 节表里已定的指令（含阶段 2 起的 img.convert）；keychain.*（只在 03 D-09 选方案乙时实现，commands 里也不列）与 ui.tree（首版不做）不列。
-//   · queuePosition、waitedMs、heldMs、lowLevelDiscarded、count 等数字文档没写范围，一律取非负整数；computer.session_started.epoch 文档写“恒为 1”，校验只要求正整数。
+// Provisional (report to architect by article in handover note):
+//    06b Section 12 processId, denialId, blockId, observationId, serverId Written string;01 Section 2.1 prefixed to prc, dny, blk, obs, mcp Here, check the prefix with the logo.
+//  HelperCommand: Take 06b 4.1. Instructions already in the Schedule (including phase 2 img.convert); keychain.* (only 03)D-09 The first step is to make it possible for the government to take action.commands♪ And I don't want to be in ♪ui.tree (first edition not) No.
+//    queuePosition, waitedMs, heldMs, lowLevelDiscarded, count When a digital document is not written in range, the non-negative integer is taken; computer.session_started.epoch Document writing "consistent with one" and verification only requires positive integers.
 import { defineEvents } from '../catalog.js';
 import { blobRef, type BlobRef, type EpochMs } from '../envelope.js';
 import {
@@ -22,9 +22,9 @@ import { appIdentity, computerId, epochMs, sandboxMode, sha256Hex, type AppIdent
 const nonEmpty = string({ minLength: 1 });
 const count = integer({ min: 0 });
 
-// ---- 06 第 2.1、2.2、6.4 节与 06b 第 3.2 节的取值（事件数据用到的部分） ----
+// - 06 Section 2.1, 2.2, 6.4 and 06b Section 3.2 extracts (part of event data used) -
 
-/** 一个可被操作的桌面；本机桌面固定为 'local'（06 第 2.1 节；01 第 2.1 节“写法 06 定”）。 */
+/** An actionable desktop; the desktop of this machine is fixed to 'local'(06 Section 2.1;01 Section 2.1 "Form 06 Dec. " )*/
 export type DesktopId = string;
 export const desktopId: Schema<DesktopId> = named('DesktopId', nonEmpty);
 export type ComputerKind = 'local' | 'isolated' | 'cloud';
@@ -36,7 +36,7 @@ export const SESSION_END_REASONS = ['agent', 'idle', 'user_closed', 'crashed', '
 export type SessionEndReason = (typeof SESSION_END_REASONS)[number];
 export const sessionEndReason: Schema<SessionEndReason> = named('SessionEndReason', oneOf(SESSION_END_REASONS));
 
-/** 接管、你动了鼠标键盘、停止：作废等待中的动作的三种原因（06 第 2.2 节）。 */
+/** Take over, you move the mouse keyboard, stop: three reasons for the action that is pending (06 Section 2.2).*/
 export type PauseReason = 'takeover' | 'user_input' | 'stop';
 export const pauseReason: Schema<PauseReason> = named('PauseReason', oneOf(['takeover', 'user_input', 'stop']));
 
@@ -44,7 +44,7 @@ export const LEASE_RELEASE_REASONS = ['done', 'idle', 'yield', 'stopped', 'cance
 export type LeaseReleaseReason = (typeof LEASE_RELEASE_REASONS)[number];
 export const leaseReleaseReason: Schema<LeaseReleaseReason> = named('LeaseReleaseReason', oneOf(LEASE_RELEASE_REASONS));
 
-/** 辅助程序的指令名（06b 第 4.1 节表）。 */
+/** Command name of the secondary program (in %2)06b Section 4.1 Table)*/
 export const HELPER_COMMANDS = [
   'sys.hello', 'sys.ping', 'sys.shutdown', 'perm.check', 'perm.request', 'perm.open_settings', 'win.list_apps', 'win.list_windows', 'win.focus',
   'cap.window', 'in.lease', 'in.fence', 'in.click', 'in.drag', 'in.scroll', 'in.key', 'in.type', 'watch.user_input', 'ui.element_at', 'ui.focused',
@@ -53,7 +53,7 @@ export const HELPER_COMMANDS = [
 export type HelperCommand = (typeof HELPER_COMMANDS)[number];
 export const helperCommand: Schema<HelperCommand> = named('HelperCommand', oneOf(HELPER_COMMANDS));
 
-/** 辅助程序握手时报告的能力（06b 第 3.2 节）。 */
+/** Capacity to report when handshakes are conducted (in the case of supplementary procedures)06b Section 3.2.*/
 export interface HelperCapabilities {
   capture: { window: boolean; app: boolean; maxEdge: number };
   windows: { list: boolean; frontmost: boolean; hitTest: boolean };
@@ -78,10 +78,10 @@ export const helperCapabilities: Schema<HelperCapabilities> = named('HelperCapab
 export interface ComputerSessionStartedData {
   computerSessionId: ComputerSessionId; agentId: AgentId;
   kind: ComputerSessionKind; provider: ComputerKind; computerId: ComputerId;
-  profileId?: string;                                  // 浏览器
-  desktopId?: DesktopId; leaseId?: LeaseId;            // 桌面
+  profileId?: string;                                  // Browser
+  desktopId?: DesktopId; leaseId?: LeaseId;            // Desktop
   browser?: { channel: string; version: string; headless: boolean };
-  epoch: number;                                       // 恒为 1
+  epoch: number;                                       // Constant to 1
 }
 export const computerSessionStartedData: Schema<ComputerSessionStartedData> = named('ComputerSessionStartedData', object({
   computerSessionId: id('cps'), agentId: id('agt'), kind: computerSessionKind, provider: computerKind, computerId,
@@ -116,11 +116,11 @@ export const computerActionsVoidedData: Schema<ComputerActionsVoidedData> = name
   computerSessionId: id('cps'), epoch: integer({ min: 1 }), reason: pauseReason, voidedToolCallIds: array(id('tcl')), lowLevelDiscarded: count,
 }));
 
-/** 后台进程启动；06 据 started/exited 推算 WorldState.processes（06 第 2.3 节）：running 起于本条、止于 process_exited。 */
+/** Backstage process initiated;06 started/exited Extrapolation WorldState.processes (06 Section 2.3): running Start with this Article and end with process_exited. */
 export interface ComputerProcessStartedData {
   processId: ProcessId; agentId: AgentId; toolCallId: ToolCallId; runId: RunId; name: string; command: string;
-  pid: number;                  // 目标进程的进程号，列进 volatile；06 推算 WorldState.processes（06 第 2.3 节）
-  sandbox: SandboxMode;         // 这次运行进没进系统沙箱（06b 第 12 节）
+  pid: number;                  // Process number of the target process, in volatile;06 extrapolation WorldState.processes (06 Section 2.3)
+  sandbox: SandboxMode;         // This time, it's not in the sandbox.06b Section 12)
 }
 export const computerProcessStartedData: Schema<ComputerProcessStartedData> = named('ComputerProcessStartedData', object({
   processId: id('prc'), agentId: id('agt'), toolCallId: id('tcl'), runId: id('run'), name: string(), command: string(), pid: integer({ min: 0 }),
@@ -129,9 +129,9 @@ export const computerProcessStartedData: Schema<ComputerProcessStartedData> = na
 
 export interface ComputerProcessExitedData {
   processId: ProcessId; exitCode: number | null; signal: string | null;
-  reason: 'exited' | 'stopped' | 'assignment_ended' | 'service_restart'; output?: BlobRef;   // stopped：Agent 的 cmd_stop 或停止流程
-  leftovers?: { pid: number; command: string }[];   // 停止时查到的、只报告不结束的后代（06b 第 12 节）
-  reaped?: number;                                  // 主进程退出后组里还活着、被一并结束的进程个数（06b 第 12 节）
+  reason: 'exited' | 'stopped' | 'assignment_ended' | 'service_restart'; output?: BlobRef;   // stopped: Agent It's...cmd_stop Or stop the process.
+  leftovers?: { pid: number; command: string }[];   // Only descendants of the non-concluded report were found at the time of the suspension (see table 2).06b Section 12)
+  reaped?: number;                                  // Number of processes that are still alive and that are completed together after the main process has been withdrawn (%)06b Section 12)
 }
 export const computerProcessExitedData: Schema<ComputerProcessExitedData> = named('ComputerProcessExitedData', object({
   processId: id('prc'), exitCode: union(integer(), literal(null)), signal: union(string(), literal(null)),
@@ -151,7 +151,7 @@ export const browserPageLoadedData: Schema<BrowserPageLoadedData> = named('Brows
 
 export interface BrowserRequestBlockedData {
   computerSessionId: ComputerSessionId; blockId: Id<'blk'>; url: string;
-  reason: 'not_listed' | 'download' | 'undeclared_submit' | 'scheme' | 'popup' | 'product_address';   // product_address：05 PolicyView.productEndpoints 里的地址
+  reason: 'not_listed' | 'download' | 'undeclared_submit' | 'scheme' | 'popup' | 'product_address';   // product_address:05 PolicyView.productEndpoints Address in the
   held: boolean; toolCallId?: ToolCallId;
   download?: { filename: string; mime?: string; size?: number };
 }
@@ -193,7 +193,7 @@ export const desktopLeaseReleasedData: Schema<DesktopLeaseReleasedData> = named(
 
 export interface DesktopPermissionMissingData {
   permission: PermissionKind; detectedBy: 'preflight' | 'capture_failed' | 'input_failed';
-  toolCallId?: ToolCallId; howToFix: string;           // 平台清单里的说明与设置页地址
+  toolCallId?: ToolCallId; howToFix: string;           // Description and settings in the Platform List
 }
 export const desktopPermissionMissingData: Schema<DesktopPermissionMissingData> = named('DesktopPermissionMissingData', object({
   permission: permissionKind, detectedBy: oneOf(['preflight', 'capture_failed', 'input_failed']), toolCallId: optional(id('tcl')), howToFix: string(),
@@ -223,7 +223,7 @@ export interface HelperConnectedData {
   version: string; protocolVersion: number; commands: HelperCommand[];
   transport: 'stdio' | 'loopback' | 'remote'; route: 'A' | 'A2' | 'B';
   os: { name: string; version: string; arch: string }; capabilities: HelperCapabilities;
-  listenPort?: number;          // 传输为 loopback 时有；列进 volatile。06 推算成 helperListenPort，05 拼进 productEndpoints
+  listenPort?: number;          // Transfer to loopback occasional;inscription volatile 6.06 Calculated helperListenPort,05 Spell productEndpoints
 }
 export const helperConnectedData: Schema<HelperConnectedData> = named('HelperConnectedData', object({
   version: nonEmpty, protocolVersion: integer({ min: 1 }), commands: array(helperCommand),
@@ -240,11 +240,11 @@ export const helperDisconnectedData: Schema<HelperDisconnectedData> = named('Hel
   reason: oneOf(['exit', 'crash', 'protocol_error', 'timeout', 'service_stopping']), exitCode: optional(integer()), willRestart: boolean(), restartInMs: optional(count),
 }));
 
-/** 回环连接的相互认证失败（06b 第 2.3 节）。同一来源同一分钟内合并成一条。 */
+/** Mutual authentication of loop links failed (in thousands of years)06b Section 2.3. The same source is merged into one article within the same minute.*/
 export interface HelperAuthRejectedData {
   transport: 'loopback' | 'remote';
   stage: 'malformed' | 'helper_proof' | 'peer_closed' | 'timeout';
-  count: number;                                       // 这一分钟内的次数
+  count: number;                                       // Number of times in this minute
   firstAt: EpochMs;
 }
 export const helperAuthRejectedData: Schema<HelperAuthRejectedData> = named('HelperAuthRejectedData', object({
@@ -253,7 +253,7 @@ export const helperAuthRejectedData: Schema<HelperAuthRejectedData> = named('Hel
 
 // ---- sandbox.* ----
 
-/** 系统沙箱或过滤代理拦下一个动作（阶段 1 验收 1-6 查它）。detectedBy 三档来源见 06 第 4.4 节。 */
+/** The next action is blocked by the system sandbox or filter agent (phase 1 acceptance 1-6 check it).detectedBy See section 4.4 for third tranche source 06.*/
 export interface SandboxDeniedData {
   denialId: Id<'dny'>; runId?: RunId;
   subject:
@@ -262,12 +262,12 @@ export interface SandboxDeniedData {
     | { kind: 'plugin'; pluginId: PluginId }
     | { kind: 'mcp_server'; serverId: McpServerId };
   op: 'read' | 'write' | 'net' | 'exec';
-  target: string;                                      // 路径，或“主机:端口”，找不出时为 'unknown'
-  resolved?: string;                                   // 05：op 为 net、代理挂起时，代理解析到的地址
+  target: string;                                      // Path, or "Maximity: Port", if not found unknown'
+  resolved?: string;                                   // 05: op Yes net, the proxy hangs up, the proxy understands the address
   detectedBy: 'os_report' | 'exit_status' | 'proxy';
   held: boolean;
-  late?: boolean;                                      // 命令结束后才由 sandbox-watch 收到的，不进那次工具结果（06 第 4.4 节）
-  denyReadEntry?: string;                              // 被拦的读命中了设置 exec.denyRead 的哪一条，照设置里写的原样；没命中就没有（06 第 4.4 节）
+  late?: boolean;                                      // After the command is over sandbox-watch Received, not in the results of that tool (06 Section 4.4)
+  denyReadEntry?: string;                              // The stopper's got a setup.exec.denyRead Which one, as written in the settings; missed (06 Section 4.4)
 }
 export const sandboxDeniedData: Schema<SandboxDeniedData> = named('SandboxDeniedData', object({
   denialId: id('dny'), runId: optional(id('run')),
@@ -286,10 +286,10 @@ export const sandboxDenialResolvedData: Schema<SandboxDenialResolvedData> = name
   denialId: id('dny'), outcome: oneOf(['allowed', 'denied', 'abandoned']), approvalId: optional(id('apr')),
 }));
 
-export interface SandboxScratchClearedData { agentId: AgentId; bytes: number }   // 你清空了草稿区（06 第 4.2 节 ScratchAdmin.clear）
+export interface SandboxScratchClearedData { agentId: AgentId; bytes: number }   // You cleared the draft area.ScratchAdmin.clear)
 export const sandboxScratchClearedData: Schema<SandboxScratchClearedData> = named('SandboxScratchClearedData', object({ agentId: id('agt'), bytes: count }));
 
-// ---- 目录 ----
+// Contents
 
 export interface ExecEventData {
   'computer.session_started': ComputerSessionStartedData;

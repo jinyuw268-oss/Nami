@@ -1,6 +1,6 @@
-// 走本人确认通道的三条命令（08 第 6.4、7.5 节；02 第 8.1 节）：交给内核的管理操作，请求挂起到有结果或过期。
-// 清空全部历史排在阶段 9：阶段 1 直接回 unsupported，不调内核、不弹确认框。
-// 四个本人确认码不带点，是 G 放行的例外；root_tasks_running 同样是 08 的通用码（409）。
+// Three orders to make a personal confirmation of the passage (08 Section 6.4, 7.5; 02 Section 8.1): to be placed in the nuclear management operation, with the request to be hung to a fruitful or expired date.
+// Clear all history in phase 9:1 and go back.unsupported No kernel, no confirmation.
+// Four of them have no code. Yes.G (b) Exceptions to release; root_tasks_running Same as 08, common code (409).
 import type { CommandOutcome, HostOutcome, UserActor } from '@product/contracts';
 import type { AdminContext, AdminFailure, AdminResult, OwnerAction } from '@product/kernel';
 import { object, pluginId, slotId, type DomainErrorKind } from '@product/protocol';
@@ -32,7 +32,7 @@ async function outcomeOf(result: Promise<AdminResult>): Promise<HostOutcome<Comm
   return rejected(settled.reason, failure.kind, failure.message);
 }
 
-/**是谁做的，加上这次命令的 commandId（内核写进事件的 corr）。 */
+/**Who did it? Plus this order.commandId (kernel in case of incident)corr). */
 function by(actor: UserActor): AdminContext {
   return actor.commandId === undefined ? { actor } : { actor, commandId: actor.commandId };
 }

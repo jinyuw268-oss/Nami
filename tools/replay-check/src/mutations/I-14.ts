@@ -1,13 +1,13 @@
-// I-14 的坏记录（11 第 6.2 节“停止后仍开始调用”）：好记录里要有一次停止（stop_requested 加同一批的 assignment.cancelled），
-// 之后还有别的委派的模型调用和工具调用。把停止之后最后一次模型调用或工具调用挂到被停下的委派上；
-// 另一种还把那条 assignment.cancelled 改到不存在的委派上，只剩 stop_requested 管着。at 是被挂过去的那次调用。
+// I-14"The bad record" (11 Section 6.2 "Always call after stop"): a good record should be stopped once.stop_requested Add the same one.assignment.cancelled),
+// There are other accredited models and tools to call... the last call to the model or tool after the stoppage is hung on the stoppage assignment;
+// The other one still has that one.assignment.cancelled To an assignment that doesn't exist, only one.stop_requested- I don't care.at It was the call that got hung up.
 import type { EventEnvelope } from '@product/protocol';
 import type { Mutation } from '../../mutate.js';
 import { dataOf, edit, indexOf, where } from './edit.js';
 
 const GONE = 'asg_7ZZZZZZZZZZZZZZZZZZZZZZZZZ';
 
-/** 第一条 assignment.cancelled 取消的委派。 */
+/** Article I assignment.cancelled Cancelled assignments.*/
 function stopped(good: readonly EventEnvelope[]): string {
   const cancelled = good[indexOf(good, where('assignment.cancelled'), '取消委派')];
   const assignmentId = cancelled === undefined ? undefined : dataOf(cancelled).assignmentId;
@@ -15,7 +15,7 @@ function stopped(good: readonly EventEnvelope[]): string {
   return assignmentId;
 }
 
-/** 把最后一条 type 挂到 assignmentId 上；它必须在第一条取消之后。 */
+/** Put the last one on.type Hang on assignmentId On; it must be cancelled after the first.*/
 function moveLast(events: readonly EventEnvelope[], type: string, assignmentId: string): { events: EventEnvelope[]; at: number } {
   const nth = events.filter(where(type)).length - 1;
   const { events: out, edited } = edit(events, where(type), `最后一条 ${type}`, (e) => ({ scope: { ...e.scope, assignmentId: assignmentId as `asg_${string}` } }), nth);

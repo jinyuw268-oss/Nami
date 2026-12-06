@@ -1,4 +1,4 @@
-// 并行跑检查脚本（11 第 1.3 节第 3 步“可以并行，全部跑完再汇总”）；每个检查写 out/reports/check-<名>-<运行号>.json。
+// Parallel running to check scripts (11 Section 1.3 3 "Systems, all run and sum together"); each check written out/reports/check--Log number.json.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseJsonObject } from '../check/lib/json.js';
@@ -15,11 +15,11 @@ function readCounts(root: string, report: string): { findings: number; allowUsed
   return { findings: Array.isArray(findings) ? findings.length : 0, allowUsed: Array.isArray(allowUsed) ? allowUsed.length : 0 };
 }
 
-// verify 给个别检查多带的参数（检查名 → 参数）。secrets 的 --artifacts：out/reports/ 里有各检查的报告和测试的 ndjson 日志，
-// 11 第 3.2 节要求由跑它的脚本指过来；安装包目录由 check:release 管（H 线）。步 3 跑在本次测试之前，扫的是此前留下的报告。
+// verify Individually check multiple parameters (check name parameters).secrets It's...artifacts: out/reports/It's got reports from every inspection and tests.ndjson The log,
+// Section 3.2 requires that it be run by a script; the installation package catalogue is by check:release Pipe (P)H Step 3. Run before this test, sweeps the reports that were left behind.
 export const VERIFY_CHECK_ARGS: Readonly<Record<string, readonly string[]>> = { secrets: ['--artifacts', 'out/reports'] };
 
-// 退出码 0 通过；1 且写出了报告是“有问题”；其余（含没写出报告就退出）算脚本自己出错。
+// Exit code 0 passed; 1 written report is "problem"; the rest counts as a script per se error.
 export async function runCheckScripts(root: string, names: readonly string[], runId: string, extraArgs: readonly string[], perCheckArgs: Readonly<Record<string, readonly string[]>> = {}): Promise<CheckRun[]> {
   return Promise.all(names.map(async (name) => {
     const report = `out/reports/check-${name}-${runId}.json`;

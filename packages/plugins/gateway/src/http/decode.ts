@@ -1,20 +1,20 @@
-// 1.1 第 8 步的校验（08 第 2.1、5.2、5.3 节）：内容类型、体积、JSON、字段。登记了形状的路由（protocol 的 QUERY_SHAPES、
-// COMMAND_SHAPES）按它严格校验；没登记的只要求是 JSON 对象，字段交给归属章的领域方法校验（08 第 6.1 节）。
-// 查询串照 client 的写法拆回来（client/src/http.ts 的 prepare）：十进制整数成数、true/false 成布尔、同名几项成数组，
-// QUERY_LIST_PARAMS 里的参数只有一项也成数组。登记成字符串、但值长得像数的查询参数会被认成数（events.list 的 corr 就是，
-// 现在的 corr 都带前缀不会撞上）；要改的时候改这里。
+// 1.1 Step 8 verification (08 Section 2.1, 5.2, 5.3): content type, volume, JSON, field. The shape's route is registered (protocol It's...QUERY_SHAPES,
+// COMMAND_SHAPES)Hand it to the test; the only requirement not registered is JSON Object, field is submitted to the field method of attribution (08 Section 6.1).
+// Query Strings client, and then remove the text.client/src/http.ts It's...prepare): Integer decimal, true/false In a single array,
+// QUERY_LIST_PARAMS Only one parameter in it is also in arrays. Registers as a string, but search parameters with a value equal to the number are recognized (in the case of a single array)events.list It's...corr It's just...
+// Now.corr They're all prefixes that don't hit them; change here when you want to.
 import {
   COMMAND_SHAPES, errorResponse, isPlainObject, json, pairingRedeemRequest, parseJson, QUERY_LIST_PARAMS, QUERY_SHAPES, sessionExchangeRequest,
   type ErrorResponse, type JsonValue, type RouteSpec, type Schema,
 } from '@product/protocol';
 
 export const BODY_LIMITS = Object.freeze({
-  defaultBytes: 256 * 1024,   // 5.3：JSON 请求体
+  defaultBytes: 256 * 1024,   // 5.3: JSON Request
   smallBytes: 4 * 1024,       // session、pairing
   secretBytes: 16 * 1024,     // PUT /secrets
 });
 
-// 两个公开的 POST 不在 CommandMap 里（client 用 login、pair 调它们），请求体的形状另在 shapes.ts。
+// Two public ones.POST No, I'm not.CommandMap Lee client Use login, pair The shape of the request is different.shapes.ts.
 const SHAPES = new Map<string, Schema<unknown>>([
   ['session.exchange', sessionExchangeRequest],
   ['pairing.redeem', pairingRedeemRequest],

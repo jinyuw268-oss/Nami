@@ -1,4 +1,4 @@
-// createGateway 接在真的回环端口上（只监听 127.0.0.1，端口由系统分配）：LocalApi 的四个方法、启动口令换会话、查宿主、推送流的 hello。
+// createGateway Connect to the real loop port (only listening 127.0.0.1 ports are allocated by the system): LocalApi Four ways to start a password exchange, check the host, push the stream.hello.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +12,7 @@ import { countingRandom, FakeDevices, MemoryLog, Recorder } from './support.js';
 
 const BOOT = `lgc_${'b'.repeat(43)}`;
 
-/** 回应体里按路径取值；不是 JSON 就让测试失败。 */
+/** _Other Organiser JSON It's a test failure.*/
 function at(text: string, ...path: string[]): JsonValue | undefined {
   const parsed = parseJson(text, json());
   if (!parsed.ok) throw new Error(`回应体不是 JSON：${text.slice(0, 80)}`);
@@ -35,7 +35,7 @@ function gatewayHarness(uiDir?: string) {
 
 interface Reply { status: number; headers: Record<string, string | string[] | undefined>; text: string }
 
-/** 用 node:http 直接发，Host 头可以自己写（fetch 不让改）。 */
+/** Use node:http Directly, Host The head can write itself.fetch No change.*/
 function send(port: number, method: string, path: string, headers: Record<string, string> = {}, body?: unknown): Promise<Reply> {
   return new Promise((resolve, reject) => {
     const payload = body === undefined ? undefined : JSON.stringify(body);
@@ -95,7 +95,7 @@ test('[E-14] mintLoginCode：缺省给窗口、60 秒；换到的会话 holder �
   }
 });
 
-/** 开一条推送流：回应头到了就交出，正文读到连接关闭。 */
+/** Open a push stream: hand over the response when it's over, read the text to the connection shut down.*/
 function openStream(port: number, token: string): Promise<{ status: number; headers: Record<string, string | string[] | undefined>; text: Promise<string> }> {
   return new Promise((resolve, reject) => {
     const req = httpRequest({ host: '127.0.0.1', port, method: 'GET', path: '/api/v1/stream?after=0', headers: { authorization: `Bearer ${token}` } }, (res) => {

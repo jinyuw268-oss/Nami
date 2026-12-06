@@ -1,4 +1,4 @@
-// 2-11 T3a：本次任务内 / 以后都允许的越界写（05 第 6.2、6.3、6.5 节；fileWorker 让批准后的写入真落盘）。
+// 2-11 T3a: cross-border writings permitted within the current mandate / thereafter (Section 6.2, 6.3, 6.5; fileWorker The real deal after approval.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,7 +19,7 @@ function outside(s: Scenario): string {
 }
 
 test('[2-11] 本次任务内：同路径本任务不再问；结束后 task_ended 撤销；下一任务再问；以后都跨任务；撤销后再问', async () => {
-  // 进程内 LocalFs：批准后按判定放行即可写出（不经真沙箱）；fileWorker 只服务 onceWritable 那条路径
+  // Within Process LocalFs: written on a decision-based release after approval (without real sandboxes); fileWorker Service only onceWritable That path.
   const s = await Scenario.open({ root: ROOT, script: GRANTS_SCRIPT });
   try {
     await s.useScriptedModel('solo');

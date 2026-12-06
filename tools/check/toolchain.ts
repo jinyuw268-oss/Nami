@@ -1,6 +1,6 @@
-// check:toolchain（11 第 1.1 节每一行的核对；11 第 3.2 节）：正在用的 Node 等于 .node-version、engines.node 与之一致、
-// 内置 SQLite 不低于 3.51.3、装着的 TypeScript 等于根 package.json 锁的版本、packaging/node-runtime.json 的摘要字段齐全；
-// macOS 上 xcodebuild -version 与 packaging/macos/toolchain.json 一致；helper/macos/Package.swift 在时最低系统版本与之一致。
+// check:toolchain (11) Checks per line in section 1.1;11 Section 3.2: In use Node Equals.node-version, engines.node The blogger adds:
+// Internal SQLite Not less than 3.51.3, disguised TypeScript Same as root.package.json The lock version, packaging/node-runtime.json The summary fields are complete;
+// macOS Go, go, go!xcodebuild -version and packaging/macos/toolchain.json (a) Consistency; helper/macos/Package.swift The minimum system version is consistent with it.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,7 +43,7 @@ function readXcode(): NonNullable<ToolchainEnv['xcode']> {
     const out = execFileSync('xcodebuild', ['-version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     return { version: /^Xcode (\S+)/m.exec(out)?.[1] ?? '', build: /^Build version (\S+)/m.exec(out)?.[1] ?? '' };
   } catch (error) {
-    // 预期失败：没装 Xcode 或 xcodebuild 跑不起来，作为一条问题报出，不当成脚本自己出错。
+    // Expected failure: not installed Xcode or xcodebuild Can't run, it's a problem, not a script.
     return { error: error instanceof Error ? error.message.split('\n')[0] ?? error.message : String(error) };
   }
 }

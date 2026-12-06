@@ -1,11 +1,11 @@
-// 按页读存储（01 第 6.7 节 readRange 每次最多 limit 条）：读、订阅的补发、重启补齐、快照都用它。
+// Read-to-do storage (01 § 6.7)readRange Up to the maximum limit Article: Read, subscribe to the complementary, restart and finish the supplement, use all the snapshots.
 import type { JournalStore } from '@product/contracts';
 import type { EventEnvelope, Seq } from '@product/protocol';
 
-/** 每页几条。 */
+/** A few pages.*/
 export const READ_PAGE = 500;
 
-/** 从 afterSeq 之后按页读到 untilSeq（含）为止；存储读出的序号不连续是存储的缺陷，抛错。 */
+/** From afterSeq Read to untilSeq (Incl.) Until: Unreconciled serial numbers from storage are storage defects, error is thrown.*/
 export async function* readPages(store: JournalStore, afterSeq: Seq, untilSeq: Seq): AsyncGenerator<EventEnvelope> {
   let cursor = afterSeq;
   while (cursor < untilSeq) {

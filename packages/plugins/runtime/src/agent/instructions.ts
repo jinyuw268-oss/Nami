@@ -1,20 +1,20 @@
-// 用户的指示进上下文（04 第 4.3、4.8 节）：两步之间取发给这个 Agent、对着这个任务或没指定任务、还没看到的，放进 inbox 并列进 includes.instructions
-// 新委派（重试、改派、退回）开头带上这个任务以前看过的全部，压缩以后这个任务的全部单独成 instructions 段，不被摘要掉。
-// 指示是用户写的原话，不是模型文字。附件（userAttachments）阶段 2 才进上下文（4.9）。
+// User's instructions are in context (04 Section 4.3, 4.8): sent between two steps Agent I'm not sure I'm seeing it. Put it in.inbox Parallel includes.instructions
+// New assignments (retries, reassignments, returns) begin with all the things that have been seen before this mission, and then the whole task is reduced to a single one.instructions The section, not summarized.
+// Instructions are the original words written by the user, not the model text. Attachments (Appendix).userAttachments Phase 2 is not in context (4.9).
 import type { ModelMessage } from '@product/contracts';
 import type { AgentId, EpochMs, Seq, TaskId, UserAttachment } from '@product/protocol';
 import { renderAttachments, toAttachmentView } from './attachment-context.js';
 
-/** 循环读的 InstructionState 字段（04b 第 15 节），按结构对上。 */
+/** Cycle reading.InstructionState Fields (%1)04b Section 15, Align top by structure*/
 export interface InboxInstruction {
   seq: Seq; ts: EpochMs; kind: 'instruction' | 'approval_note'; agentId: AgentId; taskId?: TaskId; text: string;
-  /** “立即”（04 第 4.3 节）。推算里总有；循环只在 true 时取消进行中的模型调用。 */
+  /** "immediately" (04 Section 4.3). There is always in the calculations; circulation is only true. When the current model is cancelled.*/
   urgent?: boolean;
   userAttachments?: UserAttachment[];
   includedIn?: { seq: Seq };
 }
 
-/** 把附件行贴到原文后面。没有附件时原样返回，不改一个字符。 */
+/** Paste attachment lines behind the original text. Return as you have without attachments, without changing a character.*/
 export function withAttachmentLines(
   text: string, attachments: readonly UserAttachment[] | undefined, pathOf: ((attachment: UserAttachment) => string) | undefined, seesImages: boolean,
   purgedOf?: (attachment: UserAttachment) => boolean,
@@ -26,7 +26,7 @@ export function withAttachmentLines(
 
 export type InboxInstructions = Readonly<Record<number, InboxInstruction>>;
 
-/** 发给这个 Agent 的；带任务的只给这个任务的委派。按序号先后。 */
+/** Send this to me.Agent; with a mission only assigned to this mission... by serial number.*/
 export function instructionsFor(state: InboxInstructions, agentId: AgentId, taskId: TaskId): InboxInstruction[] {
   return Object.values(state).filter((i) => i.agentId === agentId && (i.taskId === undefined || i.taskId === taskId)).sort((a, b) => a.seq - b.seq);
 }
@@ -40,7 +40,7 @@ export function inboxInstruction(
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
-/** 世界时 “YYYY-MM-DD HH:MM UTC”（不经 Date，CR-08）；日期按公历从 1970-01-01 起的天数换算。 */
+/** " World time "YYYY-MM-DD HH:MM UTC" (without)Date, CR-08); date converted from 1970-01-01 days of official calendar.*/
 export function utcText(ts: EpochMs): string {
   const days = Math.floor(ts / 86_400_000);
   const minutes = Math.floor((ts - days * 86_400_000) / 60_000);
@@ -56,7 +56,7 @@ export function utcText(ts: EpochMs): string {
   return `${year}-${pad(month)}-${pad(day)} ${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)} UTC`;
 }
 
-/** instructions 段：这个任务的全部指示原文，带时间（4.1）。 */
+/** instructions Paragraph: All the instructions for this mission, in original language, with time (4.1).*/
 export function instructionsSegment(
   items: readonly InboxInstruction[], pathOf?: (attachment: UserAttachment) => string, seesImages = false, purgedOf?: (attachment: UserAttachment) => boolean,
 ): ModelMessage {
@@ -68,7 +68,7 @@ export function instructionsSegment(
 
 const NONE: ReadonlySet<number> = new Set();
 
-/** 继续时清单里的 instructions 段，以及这次委派已经看过、还要留在 #mine 里的指示。 */
+/** On the list of the way forward.instructions# And this assignment has been read and left #mine The instructions from the inside.*/
 export function resumeInstructions(
   kept: readonly ModelMessage[], compacted: boolean, seen: readonly InboxInstruction[], firstSeq: number,
 ): { carried: InboxInstruction[]; mine: InboxInstruction[]; kept?: ModelMessage[]; already: ReadonlySet<number> } {
@@ -82,7 +82,7 @@ export function resumeInstructions(
   return { carried, mine, ...(kept.length === 0 ? {} : { kept: [...kept] }), already };
 }
 
-/** 有清单里的段就用那段；压缩之后新收进的再并上。没有段时按原来的规则从推算重拼。 */
+/** Use that part of the list; re-entry after compression... and re-entry when there is no period, extrapolating the re-entry from the original rule.*/
 export function segmentInstructions(
   kept: readonly ModelMessage[] | undefined, compacted: boolean, carried: readonly InboxInstruction[], mine: readonly InboxInstruction[], already?: ReadonlySet<number>,
   pathOf?: (attachment: UserAttachment) => string, seesImages = false, purgedOf?: (attachment: UserAttachment) => boolean,

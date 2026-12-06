@@ -1,5 +1,5 @@
-/* 设计变量（07 第 2.4 节）。颜色、间距、字号全部写在这里，别处不写数值；这些数值是暂定的，要用户看了再定：
-   换风格只改本文件。状态色的类别（红、黄、灰、蓝灰）取自 07 第 4 节的横幅表。字体只用系统字体，不带网络字体。 */
+/* Design variables (07 Section 2.4). Colours, spacing, all characters written here and no values written elsewhere; these values are provisional and subject to user review and determination:
+   The change style is only for the document. The status category (red, yellow, grey, blue ash) is taken from the banner table in Section 07. Fonts are only in system fonts, without network fonts.*/
 :root {
   --font-body: system-ui, sans-serif;
   --font-size-body: 14px;

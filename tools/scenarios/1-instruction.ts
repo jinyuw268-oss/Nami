@@ -1,6 +1,6 @@
-// 场景 1-instruction（04 第 4.3 节；04b 第 10 节的纠偏、重试）：默认 Agent 接脚本 1-instruction，卡在闸门工具上时
-// 用户对这个任务追加一条指示（带 target）；闸门放开后下一次模型调用的 includes.instructions 列出它，模型据此交 fail
-// 用户点重试，新分派的第一次调用又列出这条指示，之后的调用不再列；交付。
+// Circumstances 1-instruction (04 Section 4.3; 04b Section 10 correction, retry: Default Agent Catch scripts 1-instruction When it's stuck on the gate tools
+// Add an additional instruction to this task (with)target); next model to be called after the gate is released includes.instructions List it and model it.fail
+// User point retry, first call for new assignment with this instruction, and subsequent calls are no longer listed; delivery...
 import type { AgentId, AssignmentId, EventEnvelope, PayloadOf, Seq, TaskId } from '@product/protocol';
 import type { Gates } from '@product/testkit';
 import { startSolo, taskEnded } from './1-notes.js';
@@ -16,7 +16,7 @@ export type CallStarted = EventEnvelope<'model.call_started'> & { data: PayloadO
 
 const tail = (events: readonly EventEnvelope[]): string => events.slice(-8).map((e) => e.type).join(', ');
 
-/** 推到闸门工具卡住，对这个任务追加一条不急的指示；闸门不放。 */
+/** Push the tools to the gate and add an unhurt instruction to this mission; the gate stays open.*/
 export async function instructWhileHeld(s: Scenario, gates: Gates): Promise<Held> {
   await s.useScriptedModel('solo');
   const taskId = await startSolo(s, INSTRUCTION_REQUEST);
@@ -29,13 +29,13 @@ export async function instructWhileHeld(s: Scenario, gates: Gates): Promise<Held
   return { taskId, agentId, assignmentId, seq };
 }
 
-/** 放开闸门，推到任务结束（脚本里模型看到指示后交 fail）。 */
+/** Release the gate and push it to the end of the mission.fail). */
 export async function releaseUntilEnded(s: Scenario, gates: Gates, held: Held): Promise<EventEnvelope[]> {
   gates.release(INSTRUCTION_GATE);
   return s.until(taskEnded(held.taskId));
 }
 
-/** 点重试，推到新分派让任务再次结束。 */
+/** Try again, push it to the new assignment and finish it again.*/
 export async function retryUntilEnded(s: Scenario, held: Held): Promise<Retried> {
   const assignmentId = await s.orchestrator().retry({ taskId: held.taskId }, USER);
   const events = await s.until((all) => {
@@ -45,7 +45,7 @@ export async function retryUntilEnded(s: Scenario, held: Held): Promise<Retried>
   return { assignmentId, events };
 }
 
-/** 这个分派的模型调用（model.call_started），按先后。 */
+/** This assigned model calls (model.call_started I'll be right back.*/
 export function callsOf(events: readonly EventEnvelope[], assignmentId: AssignmentId): CallStarted[] {
   return events.flatMap((e) => (isEvent(e, 'model.call_started') && e.scope.assignmentId === assignmentId ? [e] : []));
 }

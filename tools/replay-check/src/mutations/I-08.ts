@@ -1,4 +1,4 @@
-// I-08 的坏记录：没有判定就开始；先问的审批被拒仍开始；判定为拒绝仍开始。
+// I-08 The negative record: no judgement begins; no advance approval begins; no refusal proceeds.
 import type { Mutation } from '../../mutate.js';
 import { dataOf, edit, seqOf, where, type Match } from './edit.js';
 

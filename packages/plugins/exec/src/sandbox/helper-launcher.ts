@@ -1,13 +1,13 @@
-// SandboxLauncher 的真实现（06 第 4.5 节、06b 第 6 节）：用辅助程序的 sandbox-run 启动目标，用 sandbox-probe 报本机支持什么。
-// 做的事：把 LaunchRequest 拼成启动说明写进包装进程的标准输入（后面接着目标的标准输入）；包装进程的标准输出、标准错误就是目标的；
-// 包装进程退出后读 <数据目录>/exec/runs/<runId>/result.json 得到 RunResult。结果文件里有 setupError（或没有结果文件）就是启动失败。
-// 启动失败只能在包装进程退出后才知道（启动成功没有信号），所以 launch() 返回的进程的 exited 给出 { kind: 'setup_failed' }（带 SandboxSetupError），
-// exited 永不拒绝（没人等的拒绝会让本机服务进程退出）；不会退回不加规则运行（06b 第 10.1 节）；找不到辅助程序这类 spawn 本身的失败，launch 直接拒绝。
-// 结果文件的读法（06b 第 6.4 节）：有 result.json 以它为准；两个文件都没有 = 目标没起来，按启动失败；只有 started.json（解析不了也算）
-// = 包装进程中途没了、目标可能已经运行：wrapperLost，先核对标记里的进程号和启动时间再把孤儿的进程组收掉（orphans.ts），运行目录留着查；.started.json.tmp-* 忽略。
-// 不做：违规记录（第 2 档由常驻的 sandbox-watch 收，在 command-run 里并进结果，这里 denials 恒为空），第 3 档推断也在 command-run 里做。
-// 第 0 步（06 第 4.5 节）：命令行和环境里有本产品自己的令牌就不启动，以 SecretInEnvError 拒绝（token-scan.ts）
-// 命令、文件工作进程、插件、MCP 服务器都经这里起，调用方不另扫。
+// SandboxLauncher The real realization of the right to life (Section 4.5, 06, 06b Section 6: Use of supporting procedures sandbox-run Start target. Use it.sandbox-probe The machine's got something to support.
+// ♪ Doing the thing: putting ♪LaunchRequest (a) Synthetic input (subsequently followed by target) in the initial description of the packaging process; standard output of the packaging process, where standard error is the objective;
+// Read <Data Catalogue > / after the packaging process has been withdrawn exec/runs/<runId>/result.json Got it.RunResult...in the outcome document setupError It's a failure to start.
+// The failure to start is known only after the packaging process has been withdrawn (no signal of the start success), so launch () The process of return exited Give {kind: 'setup_failed♪ (bands)SandboxSetupError),
+// exited Never refuse (no one will wait to get this service out); no back to unruly running (06b Section 10.1: No ancillary programs found spawn The failure of the government is not a matter of right.launch Directly reject.
+// Interpretation of the outcome document (A/AC.254/5/Add.1)06b Section 6.4: Yes result.json Whichever is the case; neither file = target is missing and the startup failed; only started.json"I can't solve it."
+// = The packaging process is gone and the target may have been operational: wrapperLost, check the process numbers in the marker and start time before removing the process group of the orphan (orphans.ts), the directory is kept; started.json.tmp-:: Neglect.
+// Not done: violation record (schedule 2)sandbox-watch Here, here.command-run In the middle of the results, here.denials The third is still in the same box.command-run In.
+// Step 0 (06 Section 4.5): the command line and the environment have its own tokens not to be activated, so that SecretInEnvError Reject token-scan.ts)
+// Command, file work process, plugin, MCP The servers are all here, and the caller is not cleaning.
 import { spawn, type ChildProcessByStdio } from 'node:child_process';
 import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -22,12 +22,12 @@ import { psProbe, reapOrphan, type ProcessProbe } from './orphans.js';
 import { SecretInEnvError, productTokenFields, type TokenField } from './token-scan.js';
 import { DEFAULT_GRACE_MS, buildLaunchSpec, sandboxSupportSchema, wrapperResultSchema } from './wire.js';
 
-/** 包装进程退出后，再等输出管道自己结束的时间；逃出进程组的后代攥着管道时靠它收尾。 */
+/** After the packaging process is out, wait for the output pipe to end itself; the children of the process group who escape from the process group will end up with it.*/
 export const DEFAULT_DRAIN_MS = 200;
 
 export type SetupErrorCode = SandboxSetupErrorCode;
 
-/** 包装进程的启动失败：setupError，或包装进程没留下可用的结果文件。装配处和 command-run 映射成 sandbox_setup_failed。 */
+/** Failed to start packing process: setupError or the packaging process leaves no available outcome document...command-run Map sandbox_setup_failed. */
 export class SandboxSetupError extends Error {
   override readonly name = 'SandboxSetupError' as const;
   readonly code: SetupErrorCode;
@@ -39,21 +39,21 @@ export class SandboxSetupError extends Error {
 }
 
 export interface HelperLauncherDeps {
-  /** 辅助程序（product-helper）的路径；随应用发布，位置见 packaging/macos/bundle.json 的 layout.helper。 */
+  /** Auxiliary (Appliced)product-helper) path; as applied, release, location packaging/macos/bundle.json It's...layout.helper. */
   helperPath: string;
-  /** 数据目录的真实路径；包装进程在 <数据目录>/exec/runs/<runId>/ 写结果。 */
+  /** Real path to the data directory; packaging process in <Data directory>/exec/runs/<runId>/ Write Results.*/
   dataDir: string;
-  /** 本机服务的进程号；包装进程监视它，它不在了就结束整棵树。 */
+  /** The process number of the machine service; the packaging process monitors it, and it ends the whole tree without it.*/
   servicePid: number;
   clock: Clock;
-  /** 请求里没给 graceMs 时用的宽限，默认 3000。包装进程在启动说明里拿到，之后改不了。 */
+  /** It's not in the request.graceMs Time-use allowance, default 3000. Packaging process is obtained in the startup instructions, and it can't be changed.*/
   graceMs?: number;
   drainMs?: number;
-  /** 包装进程没了以后核对孤儿用；默认读系统的 ps。测试里换。 */
+  /** The packaging process was not followed by a reconciliation of orphans; the default reading system ps...the test changes.*/
   processes?: ProcessProbe;
-  /** 本机服务的 watch：起不来时 probe() 的 detection 里去掉 os_log，让上面知道没有系统日志这一档。 */
+  /** This is the service.watch: When it's too late probe ()detection Get it out of there.os_log Let's show them there's no system log.*/
   watchState?: () => 'ready' | 'unavailable' | 'other';
-  /** 第 0 步扫到本产品的令牌时，拒绝之前先交出位置（不带值），装配处写 secret.leak_blocked；不该拒绝。 */
+  /** Zero to the token of this product, hand over position (without value) and assemble writing before refusing to do so secret.leak_blocked- I'm sorry.*/
   reportLeak?(subject: LaunchRequest['subject'], fields: readonly TokenField[]): Promise<void>;
 }
 
@@ -61,14 +61,14 @@ type Piped = ChildProcessByStdio<Writable, Readable, Readable>;
 
 function startWrapper(helperPath: string, subcommand: 'sandbox-run' | 'sandbox-probe'): Promise<Piped> {
   return new Promise((resolve, reject) => {
-    // 包装进程自己不需要环境变量；目标的环境由启动说明给
+    // The packaging process does not itself require environmental variables; target environment is described by the start-up
     const child = spawn(helperPath, [subcommand], { stdio: ['pipe', 'pipe', 'pipe'], env: {} });
     child.once('error', (error) => { reject(new SandboxSetupError('spawn_failed', `${helperPath}：${error.message}`)); });
     child.once('spawn', () => { resolve(child); });
   });
 }
 
-/** 管道的另一头先关了（包装进程读完说明、目标不读标准输入就退出）时写会 EPIPE，这不是错误，结果由结果文件说明；别的错误照常抛。 */
+/** The other end of the pipe is closed (read the description of the packaging process, exit without reading standard input)EPIPE It was not a mistake, the outcome was stated in the outcome document; the other mistakes were set aside as usual.*/
 function ignoreBrokenPipe(error: NodeJS.ErrnoException): void {
   if (error.code !== 'EPIPE') throw error;
 }
@@ -83,11 +83,11 @@ async function readResult(dataDir: string, runId: RunId): Promise<WrapperResult 
   try {
     text = await readFile(join(dir, RESULT_FILE), 'utf8');
   } catch {
-    // 预期失败：包装进程在写结果之前就没了（读不到启动说明时连运行号都不认得），由调用方按“已启动”标记分情况
+    // Intended failure: Packaging process lost before results were written (not even operational number recognized at startup), by caller markdown by "started"
     return undefined;
   }
   const checked = parseJson(text, wrapperResultSchema);
-  // 结果文件读得出才收掉整个运行目录；读不出的留着（里面的“已启动”标记还要看，也方便查）
+  // The entire operating directory is only lost when the outcome document is read; the unreadable (the sign "started" inside is still visible and easy to check)
   if (checked.ok) await rm(dir, { recursive: true, force: true });
   return checked.ok ? checked.value : undefined;
 }
@@ -116,12 +116,12 @@ class HelperProcess implements SandboxedProcess {
     } else {
       child.stdin.end(request.stdin);
     }
-    // exited 永不拒绝：#settle 里的失败都收成 setup_failed
+    // exited Never reject:#settle♪ And the failures in it all come to fruition ♪setup_failed
     this.exited = new Promise<RunExit>((resolve) => {
       child.once('exit', (code) => {
-        // 不等：结果经 resolve 交给 exited
+        // Different: Results resolve Here.exited
         void this.#settle(code, streamsEnded, deps).then(resolve, (error: unknown) => {
-          // 收尾本身出了意外（读结果文件之外的失败）：照样收成 setup_failed，exited 不拒绝
+          // The end itself was unexpected (failures outside the outcome document): the harvest was the same setup_failed, exited No, I don't.
           this.#done = true;
           resolve({ kind: 'setup_failed', error: new SandboxSetupError('sandbox_failed', `收尾包装进程的结果时出错：${error instanceof Error ? error.message : String(error)}`) });
         });
@@ -153,7 +153,7 @@ class HelperProcess implements SandboxedProcess {
     };
   }
 
-  /** 没有可用的结果文件：看“已启动”标记。没有标记 = 没起来（调用方按启动失败）；有（解析不了也算）= 目标可能已经运行，结果未知。 */
+  /** No outcome document available: "Start" tag: no tag = no; yes (no decomposition or calculation) = the target may have been run and the results unknown.*/
   async #lostRun(deps: HelperLauncherDeps): Promise<RunExit | undefined> {
     const read = await readStartedMarker(deps.dataDir, this.runId);
     if (read.state === 'none') return undefined;
@@ -190,7 +190,7 @@ export class HelperSandboxLauncher implements SandboxLauncher {
     const text = Buffer.concat(chunks).toString('utf8');
     const checked = parseJson(text, sandboxSupportSchema);
     if (code !== 0 || !checked.ok) throw new SandboxSetupError('sandbox_failed', `sandbox-probe 没有给出可用的结果（退出码 ${code ?? '无'}）`);
-    // sandbox-watch 起不来时没有系统日志这一档（06b 第 6.5 节）：只剩系统直接报错和从输出推断
+    // sandbox-watch There is no system log in this file when you can't get up (06b Section 6.5: Only systems directly report errors and extrapolate from outputs
     if (this.#deps.watchState?.() === 'unavailable') return { ...checked.value, detection: checked.value.detection.filter((tier) => tier !== 'os_log') };
     return checked.value;
   }

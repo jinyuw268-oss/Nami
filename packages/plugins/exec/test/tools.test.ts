@@ -13,7 +13,7 @@ import { tempDir } from './support/fixtures.js';
 import { lostLauncher } from './support/lost-launcher.js';
 
 const tick = (): Promise<void> => new Promise((resolve) => { setImmediate(resolve); });
-// 上限按墙上时间给 60 秒，不按轮次数（轮次转得快，机器忙、磁盘慢时几秒就用完，会误报“等不到”）
+// The maximum is 60 seconds, not the number of rounds.
 async function until(condition: () => boolean): Promise<void> {
   const deadline = process.hrtime.bigint() + 60_000_000_000n;
   while (!condition() && process.hrtime.bigint() < deadline) await tick();
@@ -71,7 +71,7 @@ test('[06-3.3] 参数说明和校验出自同一份 Schema：必填、可选、�
       return typeof checked === 'object' && checked !== null && 'error' in checked;
     };
     assert.equal(rejects('cmd_run', { command: 'ls', extra: 1 }), true);
-    // 重跑由管线做，模型的参数里没有 retryOf（任何工具都没有）
+    // Reruns are done by the pipe.retryOf"No tools."
     assert.equal(rejects('cmd_run', { command: 'ls', retryOf: 'tcl_1' }), true);
     for (const tool of found.tools.values()) assert.equal('retryOf' in ((tool.inputSchema as { properties: object }).properties), false, tool.name);
     assert.equal(rejects('cmd_run', { command: 'ls', timeoutSec: 3601 }), true);
@@ -223,7 +223,7 @@ test('[06-3.3] 文件工具被沙箱拦下（denied_by_sandbox）：写 sandbox.
     assert.equal(outcome.error?.kind, 'denied_by_sandbox');
     assert.deepEqual(outcome.sandboxDenied, [7]);
     assert.deepEqual(found.denials.map((record) => [record.op, record.target]), [['write', target]]);
-    // 说明里不再提批准和 retryOf，被拦后的重跑由管线做
+    // No more references to ratification and retryOf The rerun is done by the pipe.
     assert.match(textOf(outcome), /系统沙箱拦下了这次访问/);
     assert.doesNotMatch(textOf(outcome), /retryOf|批准/);
   });
@@ -273,7 +273,7 @@ test('[06-4.4] cmd_run：沙箱拦截写 sandbox.denied 并在结果里说明；
     const outcome = await call(found, 'cmd_run', { command: 'x' });
     assert.deepEqual(found.denials.map((record) => record.op), ['write', 'exec']);
     assert.deepEqual(outcome.sandboxDenied, [1, 2]);
-    // 不再写“已请求你批准，批准后可以用 retryOf 重跑”
+    // "No more, please. You can do it once you've approved."retryOf Run again."
     assert.match(textOf(outcome), /系统沙箱拦下了写入 outside\.txt。/);
     assert.doesNotMatch(textOf(outcome), /retryOf|批准/);
     assert.match(textOf(outcome), /要结束你自己起的后台进程，用 cmd_stop/);
@@ -369,7 +369,7 @@ test('[06-3.3] cmd_start、cmd_output、cmd_stop：起、看、停；偏移接�
     assert.ok(processId !== undefined, textOf(started));
     found.env.launcher.processes[0]?.emit('stdout', 'listening\n');
     let first = await call(found, 'cmd_output', { processId });
-    // 输出要经过几步才进窗口：看到了再往下，不靠固定的轮次数
+    // Output takes a few steps to enter the window: see the next down, not by the fixed number of wheels
     const deadline = process.hrtime.bigint() + 60_000_000_000n;
     while (!/listening/.test(textOf(first)) && process.hrtime.bigint() < deadline) { await tick(); first = await call(found, 'cmd_output', { processId }); }
     assert.match(textOf(first), /listening/);

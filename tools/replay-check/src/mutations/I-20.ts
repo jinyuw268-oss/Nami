@@ -1,7 +1,7 @@
-// I-20 的坏记录（11 第 6.3 节）：从含 model.call_started 的好记录出发（调用的 includes 列了指示、消息、结果回传、审批附言），只破坏“模型输入可追溯”这一条。
-// 指示进了请求却没列：把一次调用 includes.instructions 里的某条拿掉，这条指示之后的调用里再没有谁列它；审批附言同理。
-// 列了不是指示的事件、指向本条之后的事件、不存在的消息和结果回传：往 includes 里多加一项，别的都不动。at 是该次调用（或指示之后的第一次调用）的序号。
-// 好记录里要有一个列了指示的调用、一个列了审批附言的调用、一条本调用之后的指示；没有就抛。
+// I-20 and the bad record of the United Nations (11 s. 6.3): from model.call_started And the good record goes.includes The instructions, the message, the results, the approval of the attachment) are only to destroy the "model input is retroactive".
+// Instructions entered but not listed: call once includes.instructions There's no one in the call after this instruction. The approval is the same.
+// Lists events not directed, pointing to events after this article, and returns the information and results that do not exist: includes Reido plus one, and nothing else.at It's the serial number of the call (or the first call after the instruction).
+// A good record is to have a call that contains instructions, a list that approves the call of the attachment, a copy of the instruction that follows the call; and no one leaves.
 import { isPlainObject, type EventEnvelope } from '@product/protocol';
 import { reseal, type Mutation } from '../../mutate.js';
 
@@ -36,14 +36,14 @@ function withList(good: readonly EventEnvelope[], index: number, key: Key, list:
 
 const callIndexes = (good: readonly EventEnvelope[]): number[] => good.flatMap((event, index) => (event.type === 'model.call_started' ? [index] : []));
 
-/** 第一个满足条件的调用（下标）；没有就抛。 */
+/** First call to meet the condition (subscript); no, no, no.*/
 function firstCall(good: readonly EventEnvelope[], what: string, ok: (event: EventEnvelope) => boolean = () => true): number {
   const index = callIndexes(good).find((i) => ok(at(good, i)));
   if (index === undefined) throw new Error(`好记录里没有能造“${what}”的调用`);
   return index;
 }
 
-/** 列了某一类指示的调用：includes.instructions 里有序号指向 type 的事件。 */
+/** The call for a given type of instruction is indicated: includes.instructions Order of Rey.type The events.*/
 function listing(good: readonly EventEnvelope[], type: string): { call: number; seq: number } {
   for (const call of callIndexes(good)) {
     const seq = listOf(at(good, call), 'instructions').find((n) => good.some((event) => event.seq === n && event.type === type));
@@ -52,7 +52,7 @@ function listing(good: readonly EventEnvelope[], type: string): { call: number; 
   throw new Error(`好记录里没有哪个调用的 includes.instructions 列了 ${type}`);
 }
 
-/** 拿掉 listing 的那一条；at 是它之后的第一次调用（指示到了以后，这个委派的调用里再没有谁列它）。 */
+/** Take it off.listing The one with the one; at It was the first call since it was made.*/
 function dropListed(good: readonly EventEnvelope[], type: string): { events: EventEnvelope[]; at: number } {
   const { call, seq } = listing(good, type);
   const next = callIndexes(good).find((i) => at(good, i).seq > seq);
@@ -61,7 +61,7 @@ function dropListed(good: readonly EventEnvelope[], type: string): { events: Eve
   return { events: withList(good, call, 'instructions', kept), at: at(good, next).seq };
 }
 
-/** 往第一个调用的 key 列表里加一项。 */
+/** Call to the first call key Add a list.*/
 function addToFirstCall(good: readonly EventEnvelope[], key: Key, extra: (call: EventEnvelope) => unknown, what: string): { events: EventEnvelope[]; at: number } {
   const index = firstCall(good, what);
   const call = at(good, index);

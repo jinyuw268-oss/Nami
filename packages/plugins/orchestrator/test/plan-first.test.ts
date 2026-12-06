@@ -1,4 +1,4 @@
-// plan_first 开工（04b 第 1.1、9.3 节；P2-03 切片 A）：临时组队用内置主管（默认 Agent）拟方案，确认前没有子任务开工。
+// plan_first Start of work (in the case of 04b Section 1.1, 9.3; P2-03 Slice A): Temporary team with built-in supervisor (default)Agent- To plan, no sub-missions before confirmation.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { OrchestratorError } from '@product/contracts';

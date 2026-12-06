@@ -1,5 +1,5 @@
-// 模型接入的设置一面（03 第 3.1 节 ModelAdmin）：改动类方法只接受桌面会话（预算设一个数例外）；写 provider.*、usage.budget_set、
-// usage.price_table_updated。查询模型列表、查找本机服务要 HTTP，还没接；连接测试三项见 connection-test.ts（10.1 节）。
+// Set side of model access (03 Section 3.1)ModelAdmin: Change class approach only accepts desktop sessions (budget with one exception); write provider.*, usage.budget_set,
+// usage.price_table_updated...inquiries for model lists, and search for the service HTTP No, I'm not. I'll see you three times.connection-test.ts (Section 10.1)
 import type { CatalogProviderOffer, ConfigError, ConnectionTestCancelled, DiscoveredModel, ModelAdmin, ModelFailure, PriceTableFile } from '@product/contracts';
 import { configFromCatalog } from './catalog.js';
 import {
@@ -12,7 +12,7 @@ import { runConnectionTest, sumUsage } from './connection-test.js';
 import { GatewayCore, type ModelsDeps } from './gateway.js';
 
 const MANUAL_SOURCE = 'manual';
-/** 03 第 8.7 节：拒绝时错误形状同 ConfigError；接口返回 void，所以抛出这个，本机接口转成 400。 */
+/** 03 Section 8.7: Misform shape at rejection ConfigError interface returns void So throw this out and turn the interface to 400.*/
 export class ConfigRejected extends Error {
   override readonly name = 'ConfigRejected';
   readonly errors: ConfigError[];
@@ -36,7 +36,7 @@ export class ModelService extends GatewayCore implements ModelAdmin {
     for (const e of await this.deps.journal.append(drafts)) this.book.apply(e);
   }
 
-  /** 默认模型被删或被停用时同一批清空（03 第 8.7 节“连带”）。 */
+  /** The same emptied default model when deleted or disabled (03 Section 8.7 "Contra".).*/
   private clearDefaultIf(gone: (ref: ModelRef) => boolean, actor: ActorRef): EventDraft[] {
     const ref = this.book.defaultModel;
     return ref !== null && gone(ref) ? [draft('provider.default_model_set', { modelRef: null }, actor)] : [];
@@ -68,7 +68,7 @@ export class ModelService extends GatewayCore implements ModelAdmin {
     return { error: { callId: this.deps.ids.next('mdl'), kind: cfg === undefined ? 'not_found' : 'capability_missing', stage: 'prepare', message, retryable: false, attempts: 0 } };
   }
 
-  /** 只连本机回环地址（03 第 8.5 节）；要 HTTP，随 P1-22 接，现在什么也找不到。 */
+  /** Only the return address to the ring (03 Section 8.5); HTTP- Yeah, sure.P1-22 Pick up, there's nothing to find.*/
   async detectLocal(): Promise<{ catalogId: ProviderId; baseUrl: string; models: string[] }[]> {
     return [];
   }
@@ -110,7 +110,7 @@ export class ModelService extends GatewayCore implements ModelAdmin {
     try {
       table = await source.fetchLatest(new AbortController().signal);
     } catch (error) {
-      // 预期失败：价格来源联网失败，原样告诉你（03 第 11.4 节）。不是 Error 的照常抛出。
+      // Expected failure: failed price source networking, as it is (03 Section 11.4 ).Error The usual.
       if (!(error instanceof Error)) throw error;
       return { error: this.deps.secrets.redact(error.message, 'journal').value };
     }
@@ -123,7 +123,7 @@ export class ModelService extends GatewayCore implements ModelAdmin {
     await this.write([draft('usage.price_table_updated', { source: table.sourceId, version: table.version, fetchedAt: table.fetchedAt, table: ref, entries: table.entries.length }, actor, [ref])]);
   }
 
-  /** 03 第 3.1、12 节：设一个数手机也可以；“不设上限”（null）只收桌面会话；本来没有预算时取消什么都不写。 */
+  /** Section 3.1, 12: a number of mobile phones can also be set; "no ceiling" (art.null Only desktop sessions; canceling nothing when there is no budget.*/
   async setBudget(rootTaskId: TaskId, budget: BudgetInput | null, actor: ActorRef): Promise<void> {
     if (budget !== null) {
       if (actor.kind !== 'user') throw new Error('设置预算只接受你本人的操作（03 第 3.1 节）');
@@ -144,7 +144,7 @@ export class ModelService extends GatewayCore implements ModelAdmin {
         : !resolved.cfg.enabled || !resolved.model.enabled ? { field: 'modelRef', code: 'invalid_id', message: '这个模型已停用' }
           : resolved.caps.contextWindow === null ? { field: 'modelRef', code: 'capacity_required', message: '这个模型缺上下文长度' } : undefined;
       if (error !== undefined || resolved === undefined) throw new ConfigRejected(error === undefined ? [] : [error]);
-      target = { providerId: resolved.cfg.providerId, modelId: resolved.model.modelId };   // 别名记成本名，models() 按本名列
+      target = { providerId: resolved.cfg.providerId, modelId: resolved.model.modelId };   // I'm not sure if I'm a good friend.models () By title
     }
     const current = this.book.defaultModel;
     if (target === null ? current === null : current !== null && current.providerId === target.providerId && current.modelId === target.modelId) return;
@@ -167,7 +167,7 @@ export class ModelService extends GatewayCore implements ModelAdmin {
   }
 }
 
-/** 读完执行记录里已有的配置再交出；stop 退订。 */
+/** Read the configurations in the execution record and hand them over; stop Unsubscribed.*/
 export async function createModels(deps: ModelsDeps): Promise<{ service: ModelService; stop: () => void }> {
   const { book, stop } = await ModelBook.load(deps.journal);
   return { service: new ModelService(deps, book), stop };

@@ -1,22 +1,22 @@
-// 常驻的 sandbox-watch（06 第 4.4 节第 2 档；06b 第 6.5 节）：
-// 本机服务启动时起一个 `<辅助程序> sandbox-watch`，所有运行共用；它每行打一条违规记录到标准输出，生命周期（就绪、出错）打到标准错误。
-// 这里做：起它、等“就绪”、按运行标记（runId）把记录归到各次运行、噪声和硬链接的归类（watched.ts）、它自己退了就重起、停服务时收掉它。
-// 只是尽力而为：机器忙时系统的日志流会整批丢记录，没有提示。所以“没收到记录”只表示没收到，不表示命令没被沙箱拦；
-// 就绪不了（起不来、10 秒自测没读到、连着退出）时状态是 unavailable，装配处据此在 SandboxSupport.detection 里去掉 os_log，只剩第 1、3 档。
-// 结果定下以后才到的记录交给 close(onLate)，由调用方只写事件、不转成申请。登记不靠计时器：过了迟到的窗口，下一次有记录进来或有新登记时顺手清掉。
+// Permanent sandbox-watch (06) Section 4.4, 2nd tranche; 06b Section 6.5:
+// A `"saux-watch" is used to start this service; it records every line of violations to standard output, and hits a standard error over the life cycle (ready, error).
+// Here: Start it, wait for "ready" and press the run mark.runId) to classify the records into the categories of operations, noise and hard links (watched.ts It goes back and it's back and it's taken away when the service stops.
+// (b) Just try to do the best possible: the log stream of the machine's busy system is to be completely lost without hints. So "forfeiture" means nothing but confiscation, not not the order not being stopped by sandboxes;
+// I can't get it up.unavailable The assembly is based on this.SandboxSupport.detection Get it out of there.os_log It's only one, three.
+// We'll have the records when it's done.close (onLate) by the caller only writes events and does not convert to applications. Registration does not depend on timers: after the late window, the next time the caller is recorded or the new registration is cleared.
 import { spawn, type ChildProcessByStdio } from 'node:child_process';
 import type { Readable } from 'node:stream';
 import type { Clock, DenialRecord, Logger, WatchedDenial, WatchLifecycle } from '@product/contracts';
 import { id, integer, literal, object, oneOf, parseJson, string, union, type RunId, type Schema } from '@product/protocol';
 import { recordsOf, type LinkContext } from './watched.js';
 
-/** 等“就绪”的上限：辅助程序自己 10 秒没读到自测记录就报错退出，这里再留一点余量。 */
+/** Wait till the "ready" cap: the auxiliary program itself gives up the wrong amount of time without reading the self-measurement record in 10 seconds.*/
 export const DEFAULT_READY_TIMEOUT_MS = 12_000;
-/** 结果定下以后，还认多久的迟到记录（F2 量过最慢约 3.3 秒）。 */
+/** When the results are set, how long will it take to be late?F2 I'm gonna take it over the slowest time I can get.*/
 export const DEFAULT_LATE_WINDOW_MS = 5_000;
-/** 正常停止时给它多久退出，之后对整个进程组发 SIGKILL。 */
+/** How long does it have to quit when normal stops? Then it's organized for the whole process.SIGKILL. */
 export const DEFAULT_STOP_GRACE_MS = 2_000;
-/** 起不来或半路退出后，最多再试几次。 */
+/** I can't get up or quit half way, but try again.*/
 export const MAX_ATTEMPTS = 2;
 
 const watchedSchema: Schema<WatchedDenial> = object({
@@ -38,15 +38,15 @@ export interface WatchDeps {
   stopGraceMs?: number;
 }
 
-/** 一次运行的记录：命令一开始就登记，结束后调 close，不要了调 release。 */
+/** Record of one operation: register at the beginning of the order and re-route after completion close Don't make any noise.release. */
 export interface RunWatch {
-  /** 到现在收到的（已归类、已去噪声）。 */
+  /** So far received (categorized, out of noise).*/
   records(): DenialRecord[];
-  /** 已有记录就马上给；没有就最多等 ms 毫秒，等到第一条就给。给的是到那时为止收到的全部。 */
+  /** Just give it as soon as you have a record; no more, no more.ms milliseconds, and when the first one comes, it's all that's been received by then.*/
   settle(ms: number): Promise<DenialRecord[]>;
-  /** 结果定下了：之后到的交给 onLate，不再进 records()。返回到这一刻为止收到的全部（收口和登记截止是同一步，中间不漏）。 */
+  /** It's a deal.onLate No more.records ()...return all received up to this point (the same step is taken with the closure of the registration and is not missing).*/
   close(onLate: (records: DenialRecord[]) => void): DenialRecord[];
-  /** 不要了（启动失败等）：不再收，也不报迟到的。 */
+  /** No, no, no, no, no.*/
   release(): void;
 }
 
@@ -60,7 +60,7 @@ interface Tracked {
 
 type Piped = ChildProcessByStdio<null, Readable, Readable>;
 
-/** 把字节流切成行；最后一行没有换行就留着等下一块。 */
+/** Cut the byte stream into line; keep the next piece without a change in the last line.*/
 class LineSplitter {
   readonly #decoder = new TextDecoder();
   #rest = '';
@@ -89,12 +89,12 @@ export class SandboxWatch {
     return this.#state;
   }
 
-  /** 它现在的进程号（测试和收尾用）；没有在跑为 undefined。 */
+  /** It's the current process number (test and end of the process); it's not running as undefined. */
   get pid(): number | undefined {
     return this.#child?.pid;
   }
 
-  /** 起它并等就绪；最多试 MAX_ATTEMPTS 次。一直不行：状态 unavailable（没有系统日志这一档），不抛错。 */
+  /** Raise it and wait; try it at the most MAX_ATTEMPTS I can't do it. State of the day.unavailable No system logs, no error.*/
   async start(): Promise<WatchState> {
     if (this.#state !== 'idle') return this.#state;
     this.#state = 'starting';
@@ -114,7 +114,7 @@ export class SandboxWatch {
     return false;
   }
 
-  /** 起一次：就绪返回 true；起不来、退出、等不到就绪返回 false（进程已收掉）。 */
+  /** Start once: Ready to return true; can't get up, quit, can't wait to return false Process is closed.*/
   #launchOnce(): Promise<boolean> {
     return new Promise<boolean>((resolve) => {
       const child = spawn(this.#deps.helperPath, ['sandbox-watch'], { stdio: ['ignore', 'pipe', 'pipe'], env: {} });
@@ -128,7 +128,7 @@ export class SandboxWatch {
         resolve(ready);
       };
       const timeout = new AbortController();
-      // 以 exit 为准、不等 close：它的子进程（log stream）攥着管道不放时 close 永远不来
+      // Here.exit Yes, it does not.close: its subprocess (log stream♪ When the pipes are still running ♪close Never.
       const exited = new Promise<void>((done) => {
         child.once('exit', () => {
           child.stdout.destroy();
@@ -155,22 +155,22 @@ export class SandboxWatch {
       });
       child.once('exit', (code) => {
         if (this.#child === child) this.#child = undefined;
-        // 就绪之前退出（日志流不可用时退出码 69）：这一次不成；就绪之后退出：没在停的话重起
+        // Exit before readiness (exit code 69 when log stream is not available): Not this time; exit after readiness: re-start if not stopped
         if (!settled) settle(false);
         else if (wasReady && !this.#stopping) {
           this.#deps.log.warn('sandbox-watch 中途退出，重起（重起期间的记录补不回来）', { code: code ?? -1 });
-          // 不等：重起在后台做，成败只改状态
+          // Different: Restarting in the backstage, and only change in the state of success.
           void this.#relaunch();
         }
       });
-      // 不等：到点还没就绪就收掉这个进程，launchOnce 按失败返回
+      // The process is not yet ready, but it is not yet ready to be completed.launchOnce Press Failed Back
       void this.#deps.clock.sleep(this.#deps.readyTimeoutMs ?? DEFAULT_READY_TIMEOUT_MS, timeout.signal).then(() => {
         if (settled) return;
         this.#deps.log.warn('sandbox-watch 等不到就绪（自测记录没读到），收掉它');
         this.#killGroup(child);
         settle(false);
       }, (cause: unknown) => {
-        // 预期失败：先就绪、退出或出错了，计时被取消；别的失败照常抛出
+        // Expected failure: pre-ready, exit or error, timed off; other failures dropped as usual
         if (!timeout.signal.aborted) throw cause;
       });
     }).then(async (ready) => {
@@ -187,7 +187,7 @@ export class SandboxWatch {
     if (!ready) this.#deps.log.warn('sandbox-watch 重起不了：之后的运行没有系统日志这一档的拦截记录');
   }
 
-  /** 还活着的（等不到就绪的）进程收掉，等它真的退出。 */
+  /** The process is still alive, and it's gone.*/
   async #reap(): Promise<void> {
     const child = this.#child;
     if (child !== undefined) this.#killGroup(child);
@@ -200,12 +200,12 @@ export class SandboxWatch {
     try {
       process.kill(-pid, 'SIGKILL');
     } catch {
-      // 预期失败：它没来得及自己做进程组长，或进程组已经没了；退回对它本人发信号
+      // Expected failure: it could not have been a process leader or a process team; it sent back a signal to itself.
       child.kill('SIGKILL');
     }
   }
 
-  /** 停服务：对它本人发 SIGTERM，宽限到了还在就对整个进程组 SIGKILL（log stream 在它的组里，管道断了也不会自己退）。 */
+  /** Interrupted: for the person.SIGTERM It's still the whole process group.SIGKILL (log stream In its group, the pipe is broken and it won't go back.*/
   async stop(): Promise<void> {
     this.#stopping = true;
     this.#state = 'stopped';
@@ -219,7 +219,7 @@ export class SandboxWatch {
     const graceful = await Promise.race([
       this.#exited.then(() => true),
       this.#deps.clock.sleep(this.#deps.stopGraceMs ?? DEFAULT_STOP_GRACE_MS, grace.signal).then(() => false, (cause: unknown) => {
-        // 预期失败：它在宽限内退出了，计时被取消；别的失败照常抛出
+        // Expected failure: it exited within grace and was cancelled; other failures were dropped as usual
         if (!grace.signal.aborted) throw cause;
         return true;
       }),
@@ -229,7 +229,7 @@ export class SandboxWatch {
     await this.#exited;
   }
 
-  /** 登记一次运行；要在启动命令之前登记，记录可能比 launch 返回得还早。 */
+  /** Register one run; register before start-up order, record may be compared launch It's early to return.*/
   track(runId: RunId, options: LinkContext): RunWatch {
     this.#sweep();
     const tracked: Tracked = { options, records: [], wake: new Set() };
@@ -237,13 +237,13 @@ export class SandboxWatch {
     return {
       records: () => [...tracked.records],
       settle: async (ms) => {
-        // 它不在了（起不来、重起中）就没有可等的：马上给空，不让每条失败的命令白等 500 毫秒
+        // It's gone. It's not gonna wait: empty now, so every failed order is not gonna wait 500 milliseconds.
         if (tracked.records.length === 0 && this.#state === 'ready') {
           const abort = new AbortController();
           await Promise.race([
             new Promise<void>((resolve) => { tracked.wake.add(resolve); }),
             this.#deps.clock.sleep(ms, abort.signal).catch((cause: unknown) => {
-              // 预期失败：等到了记录，计时被取消；别的失败照常抛出
+              // Expected failure: when the record is reached, the timing is cancelled; other failures are thrown out as usual
               if (!abort.signal.aborted) throw cause;
             }),
           ]);

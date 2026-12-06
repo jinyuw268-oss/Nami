@@ -10,11 +10,11 @@ import { runPackage, type PackageDeps } from '../../package/main.js';
 import { copyResources } from '../../package/stage.js';
 import { makeTempDir, writeFiles } from '../support.js';
 
-// 11 第 9.3 节第 5 步：打包用的平台清单里，指向应用包里的东西的路径只许相对应用包目录写，见到绝对路径打包就失败。
-// 管的是 runtime.node、runtime.service、helper.executable 三个“相对应用根”的字段（06b 第 9 节）；
-// shell.program、sandbox 各清单等写的是系统自己的位置（/bin/zsh、/System），本来就是绝对路径，不在此列。
+// 11 Section 9.3 Step 5: The list of platforms for packing indicates that the path to the application package is only relative to the package catalogue, and the absolute path pack fails.
+// What's the matter?runtime.node, runtime.service, helper.executable Three "relative application root" fields (in the 06b Section 9;
+// shell.program, sandbox The lists, for example, are the locations of the system itself (/bin/zsh,/System It's an absolute path, not here.
 
-// 绝对路径一律建在 out/tmp/ 下（CR-15）：检查只看“是不是绝对路径”，写哪里无所谓。
+// The absolute path is set.out/tmp/Down (%1)CR-15: Check to see if "is it absolute" and write it anywhere.
 const ABS = makeTempDir('abs');
 function abs(...parts: string[]): string {
   return path.join(ABS, ...parts);
@@ -55,7 +55,7 @@ test('绝对路径：三个字段各自写成绝对路径都报，说明字段�
 
 test('绝对路径的各种写法：斜杠开头、~、盘符、反斜杠开头（UNC）、带协议的网址；../ 跳出应用包也不许', () => {
   const layout = config().layout;
-  // 后面几种是别的系统的写法，用拼的方式给出（只是字符串，不会被当文件去读）。
+  // The latter are written in other systems, given in a spelling (only string, not as a file).
   const tilde = [String.fromCharCode(0x7e), 'node'].join('/');
   const drive = ['C', ':\\', 'node', '\\', 'node.exe'].join('');
   const driveSlash = ['c', ':/', 'node/node.exe'].join('');
@@ -86,7 +86,7 @@ test('相对路径要和打包配置的应用包布局一致：写偏了（node�
   assert.ok(platformPathProblems(manifest((m) => { m.helper.executable = 'Contents/Helpers/other'; }), layout).some((line) => line.includes('helper.executable')));
 });
 
-// ——— 文件层面：copies 里的平台清单 ———
+// - Documentation level: copies The list of platforms in which--
 
 function project(platformText: string | undefined): string {
   const root = makeTempDir('platform-proj');

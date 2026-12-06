@@ -1,5 +1,5 @@
-// 沙箱启动器与策略（06 第 4 节）：SandboxLauncher（拼启动说明、调 sandbox-run、读结果文件、sandbox-probe 转 SandboxSupport）、
-// SandboxPolicy 的构建、第 3 档推断。归 F 线 P1-20（分工计划第 13.1 节）。
+// Sandbox starter and policy (06 Section 4): SandboxLauncher (Celling description, tunes)sandbox-run, reading the outcome document, sandbox-probe Turn SandboxSupport),
+// SandboxPolicy, 3rd, and then you can add the F Line P1-20 (Section 13.1 of the division of labour plan)
 export {
   DEFAULT_DRAIN_MS, HelperSandboxLauncher, SandboxSetupError, type HelperLauncherDeps, type SetupErrorCode,
 } from './helper-launcher.js';

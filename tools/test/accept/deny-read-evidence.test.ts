@@ -1,4 +1,4 @@
-// ST-1.7 的证据要比序号和类型多留下拦截操作、有没有禁读条目、审批事实的类别。判定不在这里。
+// ST-1.7 The evidence leaves more intercepts than the serial number and type, there are no entries that are disabled, the type of approval of facts... not here.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { RecordedEvent } from '@product/testkit';

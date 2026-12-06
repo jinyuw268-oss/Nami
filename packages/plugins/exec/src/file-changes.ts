@@ -1,26 +1,26 @@
-// 命令运行期间的文件变化核对（06 第 3.4 节“文件变化”，V-06-15）：命令前后各取一份快照，按大小和修改时间比，
-// 列出新建、修改、删除，最多 500 项；.git/、node_modules/ 里的变化只计数。这里只做比较；取快照的目录遍历与递归监视等 P1-16 接上文件系统时再写。
-// 映射成 04 的 FileEffect[] 与 effectsComplete 由 P1-16 在 contracts 就位后做；移动看不出来，报成一条删除加一条新建。
+// The document changes during the operation of the command (06 Section 3.4 "Creature of documents", V-06-15): take a snapshot of the order before and after, by size and by time change,
+// List new, modify, delete, up to 500 items;...git/, node_modules/The changes are counted. Only comparisons are made here; the directories that take snapshots go through and go back to surveillance, etc.P1-16 Write it when you connect to the file system.
+// Map to 04 FileEffect[ ] with effectsComplete By P1-16 Yes.contracts Do it in position; move it, it doesn't seem, delete it and add a new one.
 
 import type { FileEffect } from '@product/protocol';
 
 export interface FileStamp { size: number; mtimeMs: number }
 
-/** 最多列出的项数（新建、修改、删除合计）。 */
+/** Maximum number of items listed (new, modified, total deleted).*/
 export const MAX_LISTED_CHANGES = 500;
 
-/** 只计数、不列项的目录名；路径里任何一层叫这个名字的目录都算。 */
+/** Count only, a directory name that is not listed; any one of the layers of the path is counted as a directory called that name.*/
 export const COUNTED_ONLY_DIRECTORIES: ReadonlySet<string> = new Set(['.git', 'node_modules']);
 
 export interface FileChanges {
   created: string[];
   modified: string[];
   deleted: string[];
-  /** 在只计数的目录里发生变化的文件数。 */
+  /** Number of files that change in only count directories.*/
   countedOnly: number;
-  /** 超过上限没有列出的项数。 */
+  /** Number of items not listed above the ceiling.*/
   omitted: number;
-  /** 列表能不能当成全部：没有超上限，也没有只计数的目录里的变化。 */
+  /** Can the list be considered complete: there are no ceilings and no only counting changes in the directory.*/
   complete: boolean;
 }
 
@@ -31,7 +31,7 @@ function inCountedOnlyDirectory(name: string): boolean {
 
 const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-/** 路径是相对工作文件夹的写法，两份快照用同一种。 */
+/** The path is the relative work folder, both snapshots are the same.*/
 export function diffSnapshots(before: ReadonlyMap<string, FileStamp>, after: ReadonlyMap<string, FileStamp>): FileChanges {
   const created: string[] = [];
   const modified: string[] = [];
@@ -57,7 +57,7 @@ export function diffSnapshots(before: ReadonlyMap<string, FileStamp>, after: Rea
   return { ...listed, countedOnly, omitted, complete: omitted === 0 && countedOnly === 0 };
 }
 
-/** 交给 04 的写法（06 第 3.4 节“交给 04 的写法”）：新建 create、修改 modify、删除 delete，路径换成绝对路径；只计数的目录不列项，由 complete 反映。 */
+/** Text to 04 (06 Section 3.4 "For 04): New create, Modify modify, delete delete, the path is replaced by an absolute path; only the countable directory is not listed by complete Reveal.*/
 export function toFileEffects(changes: Pick<FileChanges, 'created' | 'modified' | 'deleted'>, toAbsolute: (relative: string) => string): FileEffect[] {
   return [
     ...changes.created.map((name): FileEffect => ({ op: 'create', path: toAbsolute(name) })),

@@ -1,11 +1,11 @@
-// I-18 大块内容引用有效（01 第 10、6.4 节）：事件的 blobs 字段列出全部引用，每个引用写入时存在，之后只会因 blob.purged 消失。
-// 核三件事：
-// ① data 里出现的 BlobRef（含 ModelText.fullRef）都要列进同一条事件的 blobs；
-// ② 同一个摘要在各处引用的 size 一致（摘要相同则内容相同）；
-// ③ 大块内容文件（<来源>/blobs/sha256/ab/cd/<摘要>，01 第 6.4 节）：数据目录来源里每个摘要的文件要在，不在的必须是最后一次引用之后有 blob.purged；
-//    在的，文件大小要等于引用的 size。导出目录默认不带截图、文件备份等大块内容（01 第 9.3 节，SR-70），所以导出里文件不在不报，在的才核大小。
-// 每个摘要只报一处；数据目录核的是“现在在不在”，写入那一刻在不在靠写入时的检查（6.4 “写入时检查引用的文件都存在”），离线查不到。
-// 清理后又被引用（同样的内容重新存了一份）算新的引用：它之后若文件不在又没有新的 blob.purged，报在清理后的第一次引用上。
+// I-18 Large-section reference valid (01 §10,6.4): events blobs Field lists all references, each reference exists when writing, and only then because blob.purged Disappear.
+// Three things:
+// ① data It's coming in.BlobRef (Incl.ModelText.fullRef I want to add the same event.blobs;
+// 2 The same summary is quoted from all over the country size (a) Consistency (the same summary is the same);
+// 3 Large content document(s) (<source>/blobs/sha256/ab/cd/< Summary >, 01 Section 6.4: Each summary in the data catalogue source must be available after the last reference blob.purged;
+//    Yes, the file size is the same as the quoted file.size... export the directory with no cross-references, large pieces of content such as backup files (01 Section 9.3, SR-70 So the output file is not unreported, it's only nuclear size.
+// Each summary is reported in one place; the data catalogue is "is not in" and the entry of the time of writing is not checked (6.4 "Examination of the files cited" exists), offline.
+// Cleaning up and being quoted (repossessed) is new: it is then unnew if the document is not available blob.purged It's in the first quote after the cleanup.
 import fs from 'node:fs';
 import path from 'node:path';
 import { blobRef, isPlainObject, type BlobRef, type EventEnvelope } from '@product/protocol';
@@ -18,7 +18,7 @@ function blobFile(root: string, hash: string): string {
   return path.join(root, 'blobs', 'sha256', hash.slice(0, 2), hash.slice(2, 4), hash);
 }
 
-/** data 里所有长得像 BlobRef 的对象（有合格的 hash、size、mime）。 */
+/** data All the looks in it.BlobRef Target (with qualified)hash, size, mime). */
 function embeddedRefs(value: unknown, found: BlobRef[] = []): BlobRef[] {
   if (Array.isArray(value)) {
     for (const item of value) embeddedRefs(item, found);

@@ -1,5 +1,5 @@
-// 2-6 界面那一半（12 第 5.5 节；11 第 7.2 节）：脚本 2-fail 的子模型走 HTTP，前面接 FaultProxy blackhole，
-// 超时与不重试和场景相同。最终失败之后，超时设定加 5 秒内任务视图把这张卡片标红，并且不算完成。
+// 2-6 Half of interface (12 sections 5.5; 7.2): script 2-fail The submodels go.HTTP Get in front.FaultProxy blackhole,
+// Timeout is the same as non-retest and scene. After the ultimate failure, the timeout is set to add a task view of five seconds to mark this card red and not count as finished.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Page } from 'playwright-core';
@@ -25,7 +25,7 @@ function commandKey(): string {
   return makeId('cmd', Date.now(), { next: () => Math.random() });
 }
 
-/** 从看见最终失败到卡片标红的间隔。最终失败以 willRetry 不为真的 model.call_failed 为准。 */
+/** From seeing the ultimate failure to the red mark of the card, the final failure is willRetry It's not true.model.call_failed Yes.*/
 async function redAfterFinalFailure(page: Page): Promise<{ lagMs: number; taskId: string; kind: string }> {
   const deadline = Date.now() + 60_000;
   let failSeenAt: number | undefined;

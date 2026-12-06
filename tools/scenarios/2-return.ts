@@ -1,5 +1,5 @@
-// 场景 2-return（04b 第 6.6 节；P2-15 软件开发精简版的退回）：乙依赖甲，甲完成后乙退回，
-// 同批 task.reopened 与新委派（reason reopened）；甲改完乙再完成。没有单列验收条目。
+// Scene 2-return (04b Section 6.6; P2-15 Revert to the streamlined software development: B-dependent, and B-returned after completion of A,
+// Same amount task.reopened With the new assignment (A)reason reopened- A-and then it's done. - There's no single entry for acceptance.
 import type { EventEnvelope, PlanId, TaskId } from '@product/protocol';
 import { startAdhoc, stopRoot, waitProposed } from './2-plan.js';
 import { isEvent, USER, type Scenario } from './harness.js';
@@ -30,7 +30,7 @@ function taskSeqs(events: readonly EventEnvelope[], type: 'task.completed' | 'ta
   return events.filter((e) => isEvent(e, type) && e.data.taskId === taskId).map((e) => e.seq);
 }
 
-/** 甲已完成，或乙已结束，或已经退回：用来结束等待，避免退回没发生时挂住。 */
+/** A completed, or B closed or returned: used to end the waiting and avoid hanging back when it did not happen.*/
 export function returnOrSettled(events: readonly EventEnvelope[], rootTaskId: TaskId): boolean {
   let tasks: Record<'a' | 'b', TaskId>;
   try {
@@ -43,7 +43,7 @@ export function returnOrSettled(events: readonly EventEnvelope[], rootTaskId: Ta
   return taskSeqs(events, 'task.completed', tasks.b).length > 0 || taskSeqs(events, 'task.failed', tasks.b).length > 0;
 }
 
-/** 退回之后甲再完成、乙也完成。 */
+/** After returning, complete A and complete B.*/
 export function revisedAndDone(events: readonly EventEnvelope[], rootTaskId: TaskId): boolean {
   let tasks: Record<'a' | 'b', TaskId>;
   try {
@@ -59,7 +59,7 @@ export function revisedAndDone(events: readonly EventEnvelope[], rootTaskId: Tas
   return aDone.length > 0 && bDone.length > 0;
 }
 
-/** 04b 第 6.6 节：task.reopened → assignment.created（reopened，attempt+1，trigger 指向同批退回）。 */
+/** 04b Section 6.6: task.reopened → assignment.created (reopened, attempt+1, trigger- I'm pointing back to the same batch.*/
 export function judgeReturn(events: readonly EventEnvelope[], rootTaskId: TaskId): { notes: string[]; problems: string[] } {
   const notes: string[] = [];
   const problems: string[] = [];

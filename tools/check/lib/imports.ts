@@ -1,6 +1,6 @@
-// 收集一个源文件里的全部导入，并给说明符分类（11 第 3.2 节 check:direction 用，CR-04）。
-// 导入的写法不止 import：export … from、import x = require()、动态 import()、require()、类型里的 import('x')，
-// 还有三斜线指令 /// <reference types="node" /> 与 lib="dom"，它们能绕开 tsconfig 的 types、lib（11 第 2.1 节），所以一并收。
+// Collect all imports from a source file and classify them to an indicator (11 Section 3.2)check:direction Use it.CR-04).
+// Imported more than just writing import: export... from, import x = require () Development import (), require ( ) in type import ('x'),
+// And three-slash commands// <reference types="node"/ > with lib="dom"They can be bypassed.tsconfig It's...types, lib (11 Section 2.1 ), so together.
 import { builtinModules } from 'node:module';
 import path from 'node:path';
 import ts from 'typescript';
@@ -47,7 +47,7 @@ export function collectImports(file: string, text: string): ImportRef[] {
   return found.sort((a, b) => a.at - b.at).map((item) => item.ref);
 }
 
-// 工作区包名都带同一个 @作用域/ 前缀时，用它认出“写错的包名”；没有带 @ 的包名就不判断。
+// The area packages are all the same when they are @field/prefixed, and they recognize the "wrongly written package name" with it; the name of the package without @ is not judged.
 function workspaceScope(names: ReadonlySet<string>): string | undefined {
   for (const name of names) {
     if (name.startsWith('@') && name.includes('/')) return name.slice(0, name.indexOf('/') + 1);

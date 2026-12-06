@@ -1,10 +1,10 @@
-// check:injected（11 第 3.2 节，CR-08；E-03）：packages/ 里时间、等待、随机数只能经注入的 Clock、Random、IdGenerator。
-// 不许直接用：Date、performance、setTimeout、setInterval、Math.random、crypto 的随机函数（randomUUID、getRandomValues、randomBytes、
-// randomInt、randomFill、randomFillSync）；也不许换个写法拿到它们：解构（const { random } = Math）、别名（const D = Date）、
-// 经 globalThis、self、window、global 去取、导入 node:timers、node:timers/promises、node:perf_hooks、从 node:crypto 具名导入随机函数。
-// 别名也追：const M = Math; M.random()、const C = globalThis.crypto; C.randomUUID()、const { crypto: C } = globalThis、const G = globalThis; G.setTimeout。
-// Date 只当类型用（参数类型、返回类型）不报；名字相同的局部变量、对象属性不报（用类型检查器看名字指向哪里）。
-// 真实时钟的实现和安全随机数（令牌、密钥）在豁免清单（tools/check/allow/injected.json）里逐项登记，要架构师同意（11 第 2.3 节第 10 项）。
+// check:injected (11) Section 3.2, CR-08; E-03): packages/Inner time, wait. Random numbers can only be injected.Clock, Random, IdGenerator.
+// No direct use: Date, performance, setTimeout, setInterval, Math.random, crypto Random function (randomUUID, getRandomValues, randomBytes,
+// randomInt, randomFill, randomFillSync); and not get them in another way: deconstruct (const { random } = Math aliases ()const D = Date),
+// The long run.globalThis, self, window, global Go get it. Import it.node:timers, node:timers/promises, node:perf_hooks From node:crypto Import random functions by name.
+// And the alias: const M = Math; M.random (), const C = globalThis.crypto; C.randomUUID (), const { crypto: C } = globalThis, const G = globalThis; G.setTimeout.
+// Date When type is not reported (parameter type, return type); local variable with the same name, object attribute is not reported (checker type to where the name is pointed).
+// Real clocks are on the list of exemptions (alerts, keys) for real clocks and security random numbers.tools/check/allow/injected.json) Registration by line, with the consent of the architect (11 Section 2.3 item 10).
 import ts from 'typescript';
 import { cryptoBindings, isTsFile, memberName, memberTarget, startOf, stripParens, visit, type ModuleBindings, type Place } from './lib/ast.js';
 import { underAny } from './lib/files.js';
@@ -22,7 +22,7 @@ const BANNED_MODULES: ReadonlySet<string> = new Set(['node:timers', 'timers', 'n
 
 const HINT = '时间、等待、随机数经注入的 Clock（now、sleep）、Random、IdGenerator 取；真实时钟和安全随机数的实现要登记豁免，先报架构师';
 
-// 标识符在类型位置或是声明、属性名这类“不是取值”的位置。
+// Identifiers are in type positions or declare, attribute names are "not value" positions.
 function notAValue(node: ts.Identifier): boolean {
   const parent = node.parent;
   if (ts.isPropertyAccessExpression(parent) && parent.name === node) return true;
@@ -40,7 +40,7 @@ export const check: CheckDefinition = {
   run(ctx) {
     const { program, checker, sourceOf } = analyse(ctx, SCOPE);
     const found: RawFinding[] = [];
-    // 名字指向的是不是全局（语言自带或 @types 里的声明），而不是项目里自己的变量。
+    // Is the name pointing to the global context (language & @types Not your own variable in the project.
     const isGlobal = (node: ts.Identifier): boolean => {
       const symbol = checker.getSymbolAtLocation(node);
       const declarations = symbol?.declarations ?? [];
@@ -56,8 +56,8 @@ export const check: CheckDefinition = {
         found.push({ rule: 'CR-08', file, ...at, message, hint: HINT });
       };
       const crypto: ModuleBindings = cryptoBindings(source);
-      // 这个表达式拿到的是哪个“根”：全局对象（globalThis、self、window、global）、Math、crypto。
-      // 顺着 const 别名和从全局对象解构出来的名字往回找（const M = Math、const C = globalThis.crypto、const { crypto: C } = globalThis），最多找 8 层。
+      // Which root is this expression: the global object?globalThis, self, window, global), Math, crypto.
+      // Here you go.const Find back aliases and deconstructed names from global objects (see below).const M = Math, const C = globalThis.crypto, const { crypto: C } = globalThis- I'm looking for a maximum of eight floors.
       const rootOf = (expr: ts.Expression, depth = 0): Root | undefined => {
         const node = stripParens(expr);
         if (depth > MAX_ALIAS_DEPTH) return undefined;

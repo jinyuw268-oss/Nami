@@ -1,4 +1,4 @@
-// 性能记录只记数：Node 对不上就该拒绝；计数只数开始了的模型调用和工具调用。
+// Performance records are only counted: Node It's not right to refuse; counting only the start-up model calls and the tools call.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { countCalls, nodeMismatch } from '../../scenarios/perf.js';

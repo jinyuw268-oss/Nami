@@ -1,5 +1,5 @@
-// assignment.*、artifact.recorded、handoff.delivered、message.* 的数据（04b 第 2.3 至 2.5、6、7、8、16 节）：
-// 每种一份完整的合格样例、至少一份不合格的样例。样例先标注成导出的数据接口，再交给 coreEventCatalog.checkDraft。
+// assignment.*, artifact.recorded, handoff.delivered, message.* Data (%)04b Sections 2.3 to 2.5, 6, 7, 8, 16:
+// Each complete and qualified sample, at least one unqualified sample.coreEventCatalog.checkDraft.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -35,7 +35,7 @@ function issues(type: EventType, data: unknown, over: Partial<EventDraft> = {}):
   return result.ok ? [] : result.issues.map((issue) => issue.path);
 }
 
-/** 去掉一个字段（不合格样例用）；不读字段的值。 */
+/** Remove one field (unqualified sample); value of unread field.*/
 function without(value: object, key: string): Record<string, unknown> {
   return Object.fromEntries(Object.entries(value).filter(([name]) => name !== key));
 }

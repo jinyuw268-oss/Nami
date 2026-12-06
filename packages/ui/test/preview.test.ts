@@ -16,8 +16,8 @@ import { createFakeEnv } from './support/fakeEnv.js';
 import { cmdId, flush, messageId, taskId } from './support/storeHarness.js';
 import { approval, assignment, ids, question, task, toolCall, world } from './support/chatFixtures.js';
 
-// 预览用的静态客户端（--preview --sample）：录好的快照和事件，不连服务；界面照常显示，命令一律拒绝。
-// 这里用一份手写的小世界验证客户端本身和“从客户端到页面”的整条路；真正的样例世界在 tools/ui-sample。
+// Static client for preview (---preview --sample: Recorded snapshots and events, not service; interfaces show the usual, and orders are denied.
+// Here is a handwritten little world to verify the client itself and the whole path of "from client to page"; the real world is in tools/ui-sample.
 
 const A1 = ids.asg(1);
 const A2 = ids.asg(2);

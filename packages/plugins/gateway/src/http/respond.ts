@@ -1,7 +1,7 @@
-// 响应的外形（08 第 2.1、2.2 节）：每个 API 响应带的头；错误体按 2.3；429 与 503 带 Retry-After（秒），401 带 WWW-Authenticate。
+// Response to physical appearance (08 Section 2.1, 2.2): Each API head of response belt; error press 2.3; 429 with 503 band Retry-After (secs), 401 strip WWW-Authenticate.
 import { API_VERSION, errorResponse, type ErrorExtra, type ErrorResponse, type GeneralErrorCode, type JsonValue } from '@product/protocol';
 
-/** text 是已经编码好的 JSON 体（长轮询的帧不按 JsonValue 走类型）；bytes 是页面文件，类型在 headers 里。有 bytes 或 text 就不看 body。 */
+/** text It's already coded.JSON Body (the frame of the long-duration inquiry is not pressed JsonValue (a) Type of travel; bytes is the page file, type in headers Yes.bytes or text I don't want to see it.body. */
 export interface ApiResponse {
   readonly status: number; readonly headers: Readonly<Record<string, string>>; readonly body?: JsonValue; readonly text?: string; readonly bytes?: Uint8Array;
 }
@@ -21,7 +21,7 @@ export function jsonText(status: number, text: string, headers: Readonly<Record<
   return { status, headers: { ...API_HEADERS, ...headers }, text };
 }
 
-/** ErrorResponse 的 details 是 unknown（客户端那一侧的类型），这里只放 JSON 能写出的值。 */
+/** ErrorResponse It's...details Yes.unknown The type on the client side, it's only here.JSON It's worth writing.*/
 function bodyOf(error: ErrorResponse): JsonValue {
   const { code, message, retryable, details, errorId } = error.body.error;
   const out: Record<string, JsonValue> = { code, message, retryable };

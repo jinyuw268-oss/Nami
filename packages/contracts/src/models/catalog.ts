@@ -1,43 +1,43 @@
-// 服务商目录文件 packages/plugins/models/catalog/providers.json 的格式（03 第 8.1 节）与价格来源扩展点 price_source（03 第 11.4 节）。
+// Servicer Directory File packages/plugins/models/catalog/providers.json Format (Section 8.1) and extension point of price sources price_source (03 I'm sorry 11.4 Section).
 import type { CompatFlags, EpochMs, ModelCapabilities, ModelTimeouts, PackId, PriceEntry, ProviderId } from '@product/protocol';
 
-/** 协议写法（00 第 6.3 节）：目录里的接口只用这三种；protocol 的 ProtocolId 是它加 ext.*、test.scripted。 */
+/** (b) Protocol writing (00 Section 6.3): only three interfaces are used in the catalogue; protocol It's...ProtocolId It's a plus.ext.*, test.scripted. */
 export type WireFormat = 'openai_chat' | 'openai_responses' | 'anthropic_messages';
 
 export interface ProviderCatalog { catalogVersion: string; checkedAt: string; providers: CatalogProvider[] }
 export interface CatalogProvider {
-  /** other：既不是厂商云端也不是本机服务，例如自建的转发网关。 */
+  /** other: Neither the factory cloud nor the service, such as the self-built relay gateway.*/
   id: ProviderId; displayName: string; kind: 'cloud' | 'local' | 'other';
-  /** 品牌标识（工位牌、标签用）。 */
+  /** Brand identification (workspace plates, label).*/
   brand: string;
-  /** 默认形象包（09）；没有专属形象的填 09 的通用形象包。 */
+  /** Default image package (09); generic image package with no unique image.*/
   defaultAvatar: PackId;
-  /** 到哪里取密钥（07 引导第 3 步）；auth 为 none 的条目为空串。 */
+  /** To where to get the key (07 guide step 3); auth Yes none entry is empty.*/
   keyHelpUrl: string;
   endpoints: { wireFormat: WireFormat; baseUrl: string; recommended?: true; compat?: Partial<CompatFlags> }[];
-  /** 本地服务为 none 或 optional_key，不要求填密钥。 */
+  /** Local service is none or optional_key, does not require a key.*/
   auth: 'api_key' | 'none' | 'optional_key';
-  /** discovery：有没有模型列表接口。 */
+  /** discovery: Is there a model list interface?*/
   discovery: boolean; timeouts?: Partial<ModelTimeouts>;
   models: { modelId: string; displayName: string; aliases?: string[]; caps: Partial<ModelCapabilities>; timeouts?: Partial<ModelTimeouts> }[];
   errorRules?: { kind: 'context_overflow' | 'refused' | 'quota'; status?: number; code?: string; messageIncludes?: string }[];
-  /** 在价格目录里的服务商标识（03 第 11.4 节）。 */
+  /** Service provider identification in price catalogues (03 Section 11.4).*/
   priceKeys?: { models_dev?: string; litellm?: string };
-  /** 抄自官方定价页的参考价，只用来预填手填表单（03 第 11.4 节）。 */
+  /** Reference price copied from official pricing pages, used only for prefilling of hand-filled forms (03 Section 11.4).*/
   priceHints?: PriceEntry[];
-  /** notes：给你看的说明，例如 Ollama 的上下文。 */
+  /** notes: A note for you, for example Ollama The context.*/
   docs: { api?: string; pricing?: string; models?: string }; notes: string[];
-  /** 每个条目都要有出处；basis：docs 是查官方文档得来的，tested 是实测过（03 第 8.1 节）。 */
+  /** Each entry must have its place of origin; basis: docs It's from official files.tested It's been measured.(03 I'm sorry 8.1 Section). */
   verified: { at: string; refs: string[]; basis: 'docs' | 'tested' } | 'unverified';
 }
 
-/** 价格来源扩展点（00 第 4.2 节）。内置三个：models.dev（默认）、LiteLLM 价格文件、手填。 */
+/** Price source extension point (Section 4.2).models.dev (default), LiteLLM Price files, hand-filled.*/
 export interface PriceSource {
   id: string; displayName: string;
   license: { name: string; url: string; note?: string };
-  /** 随产品附带的快照；异步是为了能由第三方进程担任（03 第 3.3 节）。 */
+  /** Scattered with product; walk so that it can be performed by a third party process (03 Section 3.3).*/
   bundled(): Promise<PriceTableFile | null>;
-  /** 只在你点“更新价格”时调用。 */
+  /** Only call when you order the "update price".*/
   fetchLatest?(signal: AbortSignal): Promise<PriceTableFile>;
 }
 export interface PriceTableFile { sourceId: string; version: string; fetchedAt: EpochMs; entries: PriceEntry[] }

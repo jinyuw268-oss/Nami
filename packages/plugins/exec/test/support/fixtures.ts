@@ -1,4 +1,4 @@
-// 测试的公用件：临时目录都建在 out/tmp/ 下（CR-15），不碰用户主目录里的真实文件；平台清单用中性取值（同 protocol 的清单测试）。
+// Public: temporary catalogues are all available out/tmp/Down (%1)CR-15) without touching the real files in the user's home directory; the platform list is given neutral values (same)protocol)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,7 +6,7 @@ import type { PlatformManifest } from '@product/protocol';
 
 const TMP_ROOT = fileURLToPath(new URL('../../../../../../out/tmp/', import.meta.url));
 
-/** 建一个临时目录（真实路径），返回路径和清理函数。 */
+/** Create a temporary directory (real path), return path and clean function.*/
 export function tempDir(prefix: string): { dir: string; cleanup(): void } {
   fs.mkdirSync(TMP_ROOT, { recursive: true });
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(TMP_ROOT, `exec-${prefix}-`)));

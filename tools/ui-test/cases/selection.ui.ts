@@ -1,4 +1,4 @@
-// 验收 2-15（12 第 5.5 节；07 第 10 节）：对话里选中 Agent，切到任务视图，探针 selection 不变，仍有 data-selected。
+// Acceptance 2-15 (12 sections 5.5; 07 section 10): Selected in dialogue Agent, cut to task view, probe selection No change. There's still one.data-selected.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { processRegistry } from '@product/testkit';

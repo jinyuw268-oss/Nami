@@ -86,7 +86,7 @@ test('P1-22 两种写法从模型接入走到回环的夹具服务器：调用�
   }
 });
 
-/** 借现成的夹具改写工具名、参数和回答，凑出连接测试要的回复；只改内容，块的写法不动。 */
+/** Rewrite toolnames, parameters and answers with readily available kits to extract the response required for the connection test; change only the contents and block writings remain unchanged.*/
 async function rewritten(fixture: string, pairs: readonly (readonly [string, string])[]): Promise<CaptureResponse> {
   const c = await loadCapture(CAPTURES, fixture);
   const edit = (s: string): string => pairs.reduce((acc, [from, to]) => acc.replaceAll(from, to), s);
@@ -105,7 +105,7 @@ test('P1-22、03 第 10.1 节：连接测试三项经两种写法走到回环夹
       await loadCapture(CAPTURES, `${prefix}-text`), await rewritten(`${prefix}-text`, [['你好！', 'Red']]),
     ];
     const caps: Partial<ModelCapabilities> = { input: { images: true }, reasoning: { supported: true, canTurnOff: true, efforts: [], streams: 'full', replay: 'all_turns' } };
-    // Chat 写法照 DeepSeek 目录条目的接口默认带回 reasoning_content。
+    // Chat Write a picture.DeepSeek Directory interfaces are brought back by default reasoning_content.
     const { server, journal, service } = await loopback(wire, path, responses, caps, wire === 'openai_chat' ? { reasoningField: 'reasoning_content' } : {});
     try {
       const report = await service.testConnection({ providerId: 'acme', modelId: 'deepseek-flash' }, { kind: 'user' });

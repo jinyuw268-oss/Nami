@@ -1,4 +1,4 @@
-// 做事循环（04 第 3.2–3.6、4.3、4.7、4.8 节）：一步一次模型调用；等待在两步之间；结束事件由协作编排写。
+// Cycle of business (04 Section 3.2-3.6, 4.3, 4.7, 4.8): one-step model to be called; waiting between two steps; ending event to be programmed in a collaborative manner.
 import type {
   AgentRun, AgentRuntime, AppendOptions, AssignmentJob, BlobStore, Clock, IdGenerator, Journal, ModelGateway, ModelMessage, ModelRequest, PauseReason, RunInput,
   StopOutcome, StopReason, SubAgentHost, Tool, ToolCallBatchContext, ToolResultPart,
@@ -27,34 +27,34 @@ import { waitOpen } from './wait-open.js';
 
 type AssignmentStatus = 'queued' | 'running' | 'waiting' | 'interrupted' | 'completed' | 'failed' | 'cancelled';
 
-/** 循环要读的推算：WorldState 合这个形状（委派状态的取值照 04b 第 3.3 节）。 */
+/** The extrapolation of the cycle to read: WorldState This shape.04b Section 3.3.*/
 export interface LoopWorld {
   assignments: Readonly<Record<string, { status: { value: AssignmentStatus }; paused: boolean; takenOver: boolean }>>;
-  /** 两步之间收进 inbox 的消息、等的回答到了没有（04b 第 15 节 MessageState）。 */
+  /** In between two steps.inbox The news, did you get the answer?04b Section 15 MessageState). */
   messages: InboxMessages;
-  /** 用户的指示和 Agent 看到了没有（04b 第 15 节 InstructionState）。 */
+  /** User's instructions and Agent See?04b Section 15 InstructionState). */
   instructions: InboxInstructions;
 }
 
 export interface AgentLoopDeps {
   journal: Pick<Journal<LoopWorld>, 'append' | 'view' | 'read'> & { blobs: BlobStore };
-  /** capabilities 取容量，判断要不要压缩（04 第 4.6 节）；不认识的模型不压缩。 */
+  /** capabilities Take the capacity, and decide whether to compress (04 Section 4.6); uncorded models do not compress.*/
   model: Pick<ModelGateway, 'call' | 'capabilities'>;
-  /** 装配时用共享的依赖建管线，再加上这次运行的前提检查和 onSettled（打转计数）。 */
+  /** When assembled, build a shared, dependent pipe line, plus this operation pre-screening and onSettled (Crunching)*/
   pipeline(hooks: { startGuard: NonNullable<AppendOptions['guard']>; onSettled(call: SettledCall): void }): Pick<RuntimeToolPipeline, 'run'>;
   tools(job: AssignmentJob): Promise<Tool[]>;
   providerOf(tool: Tool): { providerId: string } | undefined;
-  /** 身份和任务两段的文字，由上下文组装给（04 第 4.1 节）；循环不读模型文字。 */
+  /** The text of the identity and task paragraphs, which is assembled by context (04 Section 4.1); circular unread model text.*/
   brief(job: AssignmentJob): { system: string; task: string };
   clock: Clock;
-  /** 等待的 waitId。 */
+  /** Waiting.waitId. */
   ids: Pick<IdGenerator, 'next'>;
   limits?: { maxSteps?: number; noCompletion?: number };
 }
 
 type Yield = NonNullable<SettledCall['yield']>;
 
-/** done 的结果：失败时带原因，协作编排照它写 assignment.failed（04 第 3.1 节）。 */
+/** done Result: Failures are cause-driven, and collaborative programming is done accordingly assignment.failed (04 Section 3.1)*/
 export type RunEnd = Awaited<AgentRun['done']>;
 
 const MAX_STEPS = 200;
@@ -67,7 +67,7 @@ function isLoopWorld(state: unknown): state is LoopWorld {
   return typeof state === 'object' && state !== null && typeof Reflect.get(state, 'assignments') === 'object';
 }
 
-/** 只写文字的一步的摘要值（4.7 text_only）。check:modeltext 的豁免只限这一个函数：只求摘要，不解析、不落盘、不进日志。 */
+/** Summary value of one step to text only (4.7)text_only).check:modeltext The exemption is limited to this function: summary only, no resolution, no setting, no log.*/
 function textDigest(message: ModelMessage): string {
   return sha256Hex(utf8Bytes(message.content.map((p) => (p.type === 'text' ? p.text : '')).join('')));
 }
@@ -101,7 +101,7 @@ class Loop implements AgentRun {
   readonly #guard = new LoopGuard();
   readonly #tools = new AbortController();
   readonly #history = new History();
-  /** 这一步服务商说过超长、已压缩过一次（04 第 4.6 节）。 */
+  /** This step was said by the service provider to be too long, and has been compressed once.*/
   #overflowed = false;
   #notices: { kind: NoticeKind; text: string }[] = [];
   #pause: PauseReason | undefined;
@@ -113,20 +113,20 @@ class Loop implements AgentRun {
   #batch: StopOutcome['tools'] = [];
   #found: AgentLoopDetectedData[] = [];
   readonly #failed = new Set<ToolCallId>();
-  /** 这一批模型给的调用；结算里不在其中的是沙箱外重跑，归到刚结算的那个原调用（管线逐个、按顺序结算）。 */
+  /** This batch of models gives you a call; outside the sandbox, the settlement is not reruning to the original call that just came through (lines by line, sequentially).*/
   #calls = new Set<ToolCallId>();
   #last: ToolCallId | undefined;
   readonly #retried = new Map<ToolCallId, ToolCallId>();
   #started = false;
   #finished = false;
-  /** 这一批里要求等待的第一个（04 第 3.5 节）。 */
+  /** The first item in this instalment (04 Section 3.5).*/
   #yielded: Yield | undefined;
-  /** 被叫醒后还没到的那一次等待（04 第 3.4 节）。到了或过期就清掉。 */
+  /** The one that was not there when he woke up.*/
   #open: Yield | undefined;
-  /** 收进过 inbox 的消息；还没随一次已开始的模型调用送出的在 #undelivered（准备阶段被拦下的下一次再列）。 */
+  /** I've been in.inbox# I've never seen a model call #undelivered Next time you're stopped from the preparation phase.*/
   readonly #taken = new Set<MessageId>();
   #undelivered: MessageId[] = [];
-  /** 收进过 inbox 的指示，和消息一样：还没随一次已开始的模型调用列进 includes 的在 #unlisted。 */
+  /** I've been in.inbox Instructions, as in the message: not yet used with the model that has begun includes# In the #unlisted. */
   readonly #seen = new Set<Seq>();
   #unlisted: Seq[] = [];
   #carried: InboxInstruction[] = [];
@@ -144,8 +144,8 @@ class Loop implements AgentRun {
     this.done = this.#main();
   }
 
-  /** 叫醒就行：醒来读推算看到了什么（指示、消息），不看通知里的正文。
- * “立即”按序号读推算里的 urgent（04 第 4.3 节）：只取消进行中的模型调用，不碰工具。*/
+  /** Just wake up: wake up and read what the extrapolation sees, not the text of the notice.
+ * "Step-into-time" is the word for the "sequence"urgent (04 Section 4.3): Only call off ongoing models, without touching tools.*/
   notify(input: RunInput): void {
     if (input.kind === 'instruction' && this.#instructionUrgent(input.seq)) this.#model?.abort('urgent_instruction');
     this.#wake?.();
@@ -192,7 +192,7 @@ class Loop implements AgentRun {
     return this.#pause !== undefined || s?.paused === true || s?.takenOver === true;
   }
 
-  /** 写 tool.call_started、model.call_started 时的前提（5.3 第 5 步、3.2 第 7 条）；给出的原因管线照写进 by。 */
+  /** Write tool.call_started, model.call_started The premise of the time (5.3 Step 5, 3.2 Article 7); the reasons given are taken into account in the line of reference by. */
   readonly #startGuard = (state: unknown): true | { reject: string } => {
     const s = isLoopWorld(state) ? this.#state(state) : undefined;
     if (this.#stopped !== undefined || s === undefined || s.status.value !== 'running') return { reject: 'stop' };
@@ -217,7 +217,7 @@ class Loop implements AgentRun {
     const seen = this.#instructions().filter((i) => i.includedIn !== undefined);
     if (this.#job.resume === undefined) {
       this.#carried = seen;
-      // 新委派第一次调用列出带过来的指示；推算的 includedIn 仍只记最早那次。
+      // The first call for new assignment listed the instructions brought; calculated includedIn Still only the first time.
       this.#unlisted = seen.map((i) => i.seq);
     } else {
       const restored = await restoreContext(this.#d.journal, this.#job);
@@ -244,7 +244,7 @@ class Loop implements AgentRun {
         continue;
       }
       if (this.#step >= maxSteps) return this.#fail('step_limit', `已经调用了 ${maxSteps} 次模型，超过每次委派的上限`);
-      // 3.2 第 5 条：原来等的还没到，也没有新的指示或消息，就回到等待。有新输入则先调用模型。
+      // 3.2 Article 5: Before the original order has arrived, and there are no new instructions or messages, then you return to waiting. If new input comes, you call the model first.
       if (this.#stillWaiting() && this.#fresh().length === 0 && !this.#freshMessages()) {
         const y = this.#open;
         if (y !== undefined) {
@@ -311,7 +311,7 @@ class Loop implements AgentRun {
     }
   }
 
-  /** 管线用的前提检查：放行就说明这个调用要写 tool.call_started 了，停止时据此报“开始了、没做完”。 */
+  /** Presume check for pipe lines: release means this call is written.tool.call_started It's over. It's "started, not finished."*/
   readonly #startedBy = (state: unknown): true | { reject: string } => {
     const verdict = this.#startGuard(state);
     if (verdict === true) this.#started = true;
@@ -335,7 +335,7 @@ class Loop implements AgentRun {
     }));
   }
 
-  /** 3.4：只写文字。原来的等待还没到就回到等待，这次不计入催交差。 */
+  /** 3.4: Write only. The original wait is not yet there, this time, not counting the call.*/
   async #textOnly(message: ModelMessage, stopReason: string): Promise<RunEnd | undefined> {
     if (this.#stillWaiting()) return undefined;
     const warning = this.#guard.recordTextOnly(textDigest(message));
@@ -350,7 +350,7 @@ class Loop implements AgentRun {
     return undefined;
   }
 
-  /** 写 agent.loop_detected；有卡住的就结束（4.7），提醒进下一次调用。 */
+  /** Write agent.loop_detected; end if you have a stuck (4.7) and remind next call.*/
   async #report(found: AgentLoopDetectedData[]): Promise<RunEnd | undefined> {
     if (found.length === 0) return undefined;
     const { agentId } = this.#job.agent;
@@ -377,20 +377,20 @@ class Loop implements AgentRun {
     return { rootTaskId: this.#job.rootTaskId, taskId: this.#job.taskId, agentId: this.#job.agent.agentId, assignmentId: this.#job.assignmentId };
   }
 
-  /** 停在两步之间：告诉等 pause() 的人，等 resume、notify 或 stop 叫醒；给了 deadline 的到点也醒。 */
+  /** Stop between two steps: tell me what to do.pause () People, etc.resume, notify or stop Wake up; yes.deadline And the point is awake.*/
   async #between(deadline?: EpochMs): Promise<void> {
     for (const resolve of this.#idle.splice(0)) resolve();
     const timer = new AbortController();
     await new Promise<void>((resolve) => {
       this.#wake = resolve;
-      // 不 await：先被别的叫醒时 timer.abort() 让 sleep 以中止拒绝；到点、中止都只是叫醒，醒来后循环自己再核对时间。
+      // No, no.await: When someone else wakes up timer.abort () Jean sleep To abort the refusal; at point, the suspension was just waking up and then re-recycling the time.
       if (deadline !== undefined) void this.#d.clock.sleep(Math.max(0, deadline - this.#d.clock.now()), timer.signal).then(() => resolve(), () => resolve());
     });
     timer.abort();
     this.#wake = undefined;
   }
 
-  /** 3.5：两步之间等；编排已写 waiting_ended 则不补写（I-11）。 */
+  /** 3.5: Between two steps and so on; organized waiting_ended Do not fill (I-11). */
   async #wait(y: Yield): Promise<RunEnd | undefined> {
     this.#open = y;
     const { agentId } = this.#job.agent;
@@ -423,12 +423,12 @@ class Loop implements AgentRun {
     }
   }
 
-  /** 发给这个 Agent、还没随模型调用送出的消息。 */
+  /** Send this to me.Agent I haven't heard from the model yet.*/
   #freshMessages(): boolean {
     return pendingFor(this.#d.journal.view().messages, this.#job.agent.agentId, this.#job.assignmentId, this.#job.rootTaskId).some((m) => !this.#taken.has(m.messageId));
   }
 
-  /** 3.4：原来等的还没到、也没过期。回答到了或过了期限就清掉；过期时补“对方没有在期限内回答”。 */
+  /** 3.4: The original wait is not yet due and it's not expired. Answers are cleared when the deadline is reached or has passed; the expiry is replaced by "the other party has not answered within the deadline".*/
   #stillWaiting(): boolean {
     const y = this.#open;
     if (y === undefined) return false;
@@ -455,7 +455,7 @@ class Loop implements AgentRun {
     return instructionsFor(this.#d.journal.view().instructions, this.#job.agent.agentId, this.#job.taskId);
   }
 
-  /** 还没看到的指示：推算里没有 includedIn，这次委派也还没收进 inbox。 */
+  /** No sign of instructions yet: No one in the calculations.includedIn And this assignment was confiscated.inbox. */
   #fresh(): InboxInstruction[] {
     return this.#instructions().filter((i) => i.includedIn === undefined && !this.#seen.has(i.seq));
   }
@@ -476,7 +476,7 @@ class Loop implements AgentRun {
     return attachmentPack(task, taskItems, more, (attachment) => this.#attachmentPath(attachment), seesImages(this.#d.model.capabilities(this.#job.modelRef)), (attachment) => this.#dir.isPurged(this.#job.agent.agentId, this.#job.rootTaskId, attachment.ref));
   }
 
-  /** 4.3：列进这次 model.call_started 的指示和消息，调用开始了（不是准备阶段就被拦下）才算列过、送达。 */
+  /** 4.3: Enter this one.model.call_started The instructions and the message, the call starts (not being stopped during the preparation phase), is counted, delivered.*/
   async #delivered(callId: ModelCallId | undefined): Promise<void> {
     if (callId === undefined) return;
     this.#unlisted = [];
@@ -493,7 +493,7 @@ class Loop implements AgentRun {
     return this.#d.journal.append([{ type, provenance: 'observed', actor: { kind: 'agent', agentId: this.#job.agent.agentId }, scope: this.#scope(), corr: this.#job.assignmentId, data }]);
   }
 
-  /** 3.2 第 6 条：调用前估算，超过容量 70% 先压缩；没有可取代的步又超过 90% 就失败（4.6）。 */
+  /** 3.2 Article 6: Pre-call estimates, 70% of capacity, compression; no alternative step, more than 90%, fails (4.6%).*/
   async #beforeCall(system: string, task: string, fixed: number): Promise<RunEnd | undefined> {
     const capacity = this.#d.model.capabilities(this.#job.modelRef)?.contextWindow ?? null;
     if (capacity === null) return undefined;
@@ -504,7 +504,7 @@ class Loop implements AgentRun {
     return this.#compact(action.plan, { system, task, fixed, estTokens, capacity });
   }
 
-  /** 服务商说超长（4.6 末条）：这一步还没压缩过就立即压缩一次再来，否则失败。 */
+  /** The service provider said it was too long (4.6, last): before it was compressed, it would be compressed again immediately, or it would fail.*/
   async #overflow(system: string, task: string, fixed: number, message: string, callId: ModelCallId): Promise<RunEnd | undefined> {
     if (this.#overflowed) return this.#fail('context_overflow', message, callId);
     this.#overflowed = true;
@@ -514,7 +514,7 @@ class Loop implements AgentRun {
     return this.#compact(plan, { system, task, fixed, estTokens: this.#history.estimate(fixed), capacity });
   }
 
-  /** 4.6：用同一个模型摘要被取代的步，失败就只留事实清单；写 agent.context_compacted 后才做下一次正式调用。 */
+  /** 4.6: The steps to replace the same model summary leave only the list of facts; agent.context_compacted I'll be on the next call.*/
   #compact(plan: CompactionPlan, at: { system: string; task: string; fixed: number; estTokens: number; capacity: number | null }): Promise<RunEnd | undefined> {
     return compactHistory({
       job: this.#job, blobs: this.#d.journal.blobs, history: this.#history, scope: () => this.#scope(),
@@ -526,7 +526,7 @@ class Loop implements AgentRun {
     }, plan, at);
   }
 
-  /** 摘要调用（purpose summary，费用照常计入）；不算一步（暂定）。被拒、失败、取消都按“摘要失败”处理。 */
+  /** Summary Call(s)purpose summary, the costs are always included; not one step (tentative). Rejected, failed, cancelled, treated as "failed summary".*/
   async #summarize(system: string, task: string, replaced: ModelMessage[]): Promise<{ message: ModelMessage; callId: ModelCallId } | undefined> {
     const summary = [...this.#history.summary()];
     const prompt: ModelMessage = { role: 'user', label: { kind: 'rules', ref: SUMMARY_PROMPT.version }, content: [{ type: 'text', text: SUMMARY_PROMPT.text }] };
@@ -545,7 +545,7 @@ class Loop implements AgentRun {
     return out.ok ? { message: out.response.message, callId: out.response.callId } : undefined;
   }
 
-  /** 按 4.1 的顺序存各段、组上下文清单，并收外来内容的短名。 */
+  /** 4.1. Lists of the paragraphs in the order in which they are listed, with short names for external content.*/
   #manifest(sections: Section[], tools: Tool[], includes: ContextIncludes, pack?: { externalTask: { kind: 'attachment'; ref: string }[]; externalInstructions: { kind: 'attachment'; ref: string }[] }): Promise<{ ref: BlobRef; sources?: CallSource[] }> {
     const named = [
       ...taskAttachmentsOf(this.#d.journal.view(), this.#job.taskId),
@@ -589,7 +589,7 @@ class Loop implements AgentRun {
       instructions: [...this.#unlisted], messages: [...this.#undelivered], reports: [], notices: notices.map((n) => n.kind),
       ...(pack.refs.length === 0 ? {} : { userAttachments: pack.refs }),
     };
-    // TODO(P1-17-2) 分派一直用开工时的 job.modelRef；改了模型从下一次调用起生效（04 第 2.2 节）还没做。
+    // TODO (P1-17-2 I've been assigned to work hours.job.modelRef; modified model effective from next call (04 Section 2.2) not done.
     return {
       model: this.#job.modelRef, system, messages: [taskMessage(pack.taskText), ...pack.taskImages, ...instructions, ...carriedImages, ...summary, ...history],
       tools: tools.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })),

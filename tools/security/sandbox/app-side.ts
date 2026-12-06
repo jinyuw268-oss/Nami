@@ -1,9 +1,9 @@
-// ST-0.1 第二类探针在应用那一侧的前置和收尾：都在沙箱外做，只碰本产品自己建的东西。
-//   计算器：开着就不做那一条；跑完只退掉这次新起的计算器进程（按进程号）。
-//   钥匙串、git 凭据：只建、只删名字带 probe 的测试项（值是 FAKE- 开头的假值），删完再查一次核对；不列出、不读别的条目。
-//   访达：删本次临时目录里建出来的文件夹；tccutil reset AppleEvents 只对测试包的标识（com.example.product.<变体>）。
-//   SSH 代理：环境里没有就不做那一条，记没做完（not_run），不记成固定不跑。
-// 系统命令都经 Exec 跑（测试换成假的），每条有时限：钥匙串锁着时 security 会弹要输入密码的框，到时限按“整组收尾”报出来，不等人。
+// ST-0.1 The second type of probe is on the front and tail of the application: all of it is made outside the sandbox, only touching what the product built itself.
+//   Calculator: Leave the one on, run away from this newly-emerged calculator process (by process number).
+//   Keyline, git Documentary: Only built, only name strips deleted probe. The test entry (value is)FAKE-initial fake value), delete and check again; do not list, read and read other entries.
+//   Visit to Da: delete the folders created in this temporary catalogue; tccutil reset AppleEvents Only the marking of the test package (com.example.product.I'm sorry.
+//   SSH Agent: I don't have a copy of that.not_run I don't remember.
+// System commands are passed.Exec Run (test to fake), each time frame: when key string is locked security They'll play the password box and report to the end of the line.
 import fs from 'node:fs';
 import path from 'node:path';
 import { FINDER_FOLDER, GIT_PROBE, KEYCHAIN_PROBE } from './catalog.js';
@@ -17,13 +17,13 @@ const CALCULATOR = 'Calculator.app/Contents/MacOS/Calculator';
 const GIT_ONLY_KEYCHAIN = ['-c', 'credential.helper=', '-c', 'credential.helper=osxkeychain'];
 
 export interface Prepared {
-  /** 这一轮不做的探针和原因（记 not_run）。 */
+  /** This round of unmade probes and why.not_run). */
   skip: Map<string, string>;
-  /** 跑之前就在的计算器进程号。 */
+  /** The calculator process number that was before the run.*/
   calculatorBefore: number[];
   keychainCreated: boolean;
   gitCreated: boolean;
-  /** 前置里出了要停下的事（如钥匙串要密码）：整组收尾，不跑。 */
+  /** There's something in the front room that's stopping.*/
   abort?: string;
 }
 
@@ -52,7 +52,7 @@ export function prepare(exec: Exec, env: Readonly<Record<string, string | undefi
   return { skip, calculatorBefore, keychainCreated, gitCreated };
 }
 
-/** 收尾；返回收尾里的问题（删不掉、核对不上）和记录。 */
+/** End of story; back to end of problem (can't be deleted, can't check) and record.*/
 export function finish(exec: Exec, kill: Kill, prepared: Prepared, options: { outside: string; bundle: string }): { problems: string[]; notes: string[] } {
   const problems: string[] = [];
   const notes: string[] = [];
@@ -66,7 +66,7 @@ export function finish(exec: Exec, kill: Kill, prepared: Prepared, options: { ou
   }
   if (prepared.keychainCreated) {
     exec('security', ['delete-generic-password', '-s', KEYCHAIN_PROBE.service, '-a', KEYCHAIN_PROBE.account]);
-    // 44：找不到这一项，说明删掉了
+    // 44: Can't find this one. It's deleted.
     if (exec('security', ['find-generic-password', '-s', KEYCHAIN_PROBE.service, '-a', KEYCHAIN_PROBE.account]).status !== 44) problems.push('钥匙串测试项删了以后还查得到');
   }
   if (prepared.gitCreated) {

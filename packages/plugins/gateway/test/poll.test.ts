@@ -1,4 +1,4 @@
-// 长轮询（08 第 8.5 节）：对假宿主测，不开端口。帧的语义同 SSE：首次给 hello 和流标识，补发后 caught_up，没事件时等 wait 给 heartbeat。
+// Long-term round of inquiry (08 Section 8.5): no beginning of interpretation of false host measurements, semantics of frame SSE: First time to hello♪ And the flow marks, after re-send ♪caught_up Wait when there's no incident.wait Here.heartbeat.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Principal } from '@product/contracts';
@@ -49,7 +49,7 @@ test('[E-12] 带着流标识再来：没有事件最多等 wait 毫秒，回一�
   const idle = hub.poll(ask('after=1&wait=1500', streamId));
   await clock.advance(1499);
   let settled = false;
-  // void：只用来看它是不是已经回了，结果下面照样 await。
+  // void: Just to see if it's back, and it's the same down there.await.
   void idle.then(() => {
     settled = true;
   });

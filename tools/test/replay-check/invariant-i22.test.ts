@@ -1,6 +1,6 @@
-// I-22 输出片段完整（01 第 10 节；11 第 6.2、6.3 节）：一次调用的全部 model.output_delta 按部件拼起来，与 model.call_finished 记的完整回复一致。
-// 好记录：两次调用，第一次有文字、推理、工具参数三种部件交错到达。变异（mutations/I-22.ts）各只让 I-22 报出，序号准确；
-// 完整回复的内容在大块内容里，数据目录来源和有 blobs/ 的导出目录读得到，读不到就只核序号、长度。
+// I-22 Output segment complete (01 §10; 11 §6.2, 6.3): All called at once model.output_delta♪ Put it together by the widgets, with model.call_finished The complete answer is the same.
+// Good record: two calls, first text, reasoning, three staggered parts of tool parameters to... mutation (in the first instance)mutations/I-22.ts♪ I'm just gonna let you go ♪I-22 (a) Reported, serial numbers are accurate;
+// The full response is in the bulk of the content, the source of the data catalogue and the availability of blobs/The export directory reads, and if you can't read, it's just a serial number, length.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';

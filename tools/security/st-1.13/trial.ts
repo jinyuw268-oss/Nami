@@ -1,4 +1,4 @@
-// 一次试验：取“前”的监听 → 从一个出发点向本机服务发一次 → 等一会儿反复取“后” → 对比新出现的监听属于谁。
+// One test: take the "pre" listening, send it from one point to the service, and then repeat it, and then compare the new listening to who.
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Trial } from './judge.js';
 import { listeners, newListeners, onDebugPort, type Listener } from './lsof.js';
@@ -9,7 +9,7 @@ function alive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch (error) {
-    // 预期失败：进程不在了（ESRCH）；没权限（EPERM）说明还在。
+    // Expected failure: no process (ESRCH; no permission (EPERM The sign is still there.
     return error instanceof Error && 'code' in error && error.code === 'EPERM';
   }
 }
@@ -24,7 +24,7 @@ export interface TrialOptions {
 
 export async function runTrial(options: TrialOptions): Promise<Trial> {
   let before = await listeners();
-  // 9229 被别的进程占着：目标就算被唤醒也绑不上默认端口，结果会是假阴性。等一会儿，等不到就报错，不假装通过。
+  // 9229 is occupied by other processes: targets are not bound to the default port, even if they are awakened. They're not fake. Wait a minute, they're not gonna tell you what happened.
   for (let waited = 0; onDebugPort(before).length > 0; waited += 1000) {
     if (waited >= 40_000) throw new Error('9229 被别的进程占着，这次试验作废');
     await sleep(1000);

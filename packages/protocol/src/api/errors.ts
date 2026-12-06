@@ -1,26 +1,26 @@
-// 本机接口的错误格式与通用错误码（08 第 2.3 节）。领域码（“领域.原因”）由归属章登记，这里只定写法和映射到哪个状态码。
+// The error format of the interface and the general error code (08 Section 2.3). Field code ("areas. reason") are registered by the attribution chapter, and only the type and state code are defined here.
 import { boolean, json, named, object, optional, record, string, type JsonValue, type Schema } from '../schema.js';
 
 export interface ApiErrorBody {
   error: {
-    code: string;                 // 程序按它判断：通用码见 API_ERRORS，领域码形如 "approval.already_resolved"
-    message: string;              // 中文，只给人看
+    code: string;                 // The program is judged by it: common code is available.API_ERRORS, field code is as follows: "approval.already_resolved"
+    message: string;              // Chinese, only for people.
     retryable: boolean;
     details?: Record<string, unknown>;
-    errorId?: string;             // 只有 500：与服务端日志对应，不含内部细节
+    errorId?: string;             // Only 500: correspond to service-end logs, without internal details
   };
 }
 
-/** 08 第 2.3 节的通用码：HTTP 状态与可否重试。注释是 details 里有约定的那几个。 */
+/** 08 Common code for Section 2.3: HTTP Status and retry. Comment: details There's a deal.*/
 export const API_ERRORS = Object.freeze({
-  unauthenticated: { status: 401, retryable: false },                 // details.reason：UNAUTHENTICATED_REASONS；带 WWW-Authenticate: Bearer
+  unauthenticated: { status: 401, retryable: false },                 // details.reason: UNAUTHENTICATED_REASONS;bands WWW-Authenticate: Bearer
   invalid_login_code: { status: 401, retryable: false },
   insufficient_scope: { status: 403, retryable: false },
-  answer_not_allowed_for_device: { status: 403, retryable: false },   // details.reason：answer_kind 或 hardening
+  answer_not_allowed_for_device: { status: 403, retryable: false },   // details.reason: answer_kind or hardening
   credential_not_allowed_here: { status: 403, retryable: false },
   bad_host: { status: 403, retryable: false },
   bad_origin: { status: 403, retryable: false },
-  pairing_failed: { status: 403, retryable: false },                  // 输对后被拒或超时：details.reason 为 denied、timeout
+  pairing_failed: { status: 403, retryable: false },                  // The loss was rejected or timed out: details.reason Yes denied, timeout
   pairing_busy: { status: 409, retryable: false },
   lan_disabled: { status: 409, retryable: false },
   cursor_ahead: { status: 409, retryable: false },
@@ -28,41 +28,41 @@ export const API_ERRORS = Object.freeze({
   idempotency_key_required: { status: 400, retryable: false },
   idempotency_key_reused: { status: 422, retryable: false },
   invalid_json: { status: 400, retryable: false },
-  invalid_body: { status: 422, retryable: false },                    // details.fields 逐项说明
+  invalid_body: { status: 422, retryable: false },                    // details.fields Item-by-item description
   unsupported_media_type: { status: 415, retryable: false },
   payload_too_large: { status: 413, retryable: false },
-  secret_in_text: { status: 422, retryable: false },                  // details 只说是哪个字段，不含值
+  secret_in_text: { status: 422, retryable: false },                  // details Just which field, not worth.
   owner_declined: { status: 409, retryable: false },
   owner_confirm_expired: { status: 409, retryable: false },
   owner_confirm_busy: { status: 409, retryable: false },
   owner_confirm_unavailable: { status: 409, retryable: false },
   dialog_unavailable: { status: 409, retryable: false },
   default_model_not_set: { status: 409, retryable: false },
-  default_model_unavailable: { status: 409, retryable: false },       // details.problems 取 03 的 ModelSummary.problems
+  default_model_unavailable: { status: 409, retryable: false },       // details.problems Take 03 ModelSummary.problems
   scratch_in_use: { status: 409, retryable: false },
   root_tasks_running: { status: 409, retryable: false },
   phone_images_disabled: { status: 403, retryable: false },
   not_found: { status: 404, retryable: false },
   method_not_allowed: { status: 405, retryable: false },
-  rate_limited: { status: 429, retryable: true },                     // 429 一律带 Retry-After
+  rate_limited: { status: 429, retryable: true },                     // 429. All-in-all.Retry-After
   locked_out: { status: 429, retryable: true },
   too_many_streams: { status: 429, retryable: true },
-  service_unavailable: { status: 503, retryable: true },              // details.state，带 Retry-After
+  service_unavailable: { status: 503, retryable: true },              // details.state- Yeah.Retry-After
   not_implemented: { status: 501, retryable: false },
-  internal: { status: 500, retryable: true },                         // 带 errorId
-  unsupported: { status: 501, retryable: false },                     // 这一版还不支持的操作（换不受保护位置的担任者、清空全部历史）
-  forbidden: { status: 403, retryable: false },                       // 协作编排判定这个发起者不许做；凭据范围不够仍是 insufficient_scope
+  internal: { status: 500, retryable: true },                         // - Yeah.errorId
+  unsupported: { status: 501, retryable: false },                     // This version of the operation is not supported (in exchange for an unprotected position holder, clear the history)
+  forbidden: { status: 403, retryable: false },                       // Collaborative programming ruled the sponsor off-limits; the scope of evidence was still inadequate insufficient_scope
 } as const);
 
 export type GeneralErrorCode = keyof typeof API_ERRORS;
 
-/** 401 unauthenticated 的 details.reason（08 第 2.3 节）。 */
+/** 401 unauthenticated It's...details.reason (08 Section 2.3)*/
 export const UNAUTHENTICATED_REASONS = Object.freeze(['missing', 'invalid', 'expired', 'revoked'] as const);
 export type UnauthenticatedReason = (typeof UNAUTHENTICATED_REASONS)[number];
 
 const IGNORE_UNKNOWN = { unknownKeys: 'ignore' } as const;
 
-/** 响应可以加字段（08 第 2.1 节），所以两层都忽略不认识的字段。 */
+/** Response adds fields (08 Section 2.1), so both layers ignore unknown fields.*/
 export const apiErrorBody: Schema<ApiErrorBody> = named('ApiErrorBody', object({
   error: object({
     code: string({ minLength: 1 }), message: string(), retryable: boolean(),
@@ -76,7 +76,7 @@ export function isDomainErrorCode(code: string): boolean {
   return DOMAIN_CODE.test(code);
 }
 
-/** 领域拒绝怎么映射（08 第 2.3 节）：前置条件不满足（守卫拒绝）409，参数不合格 422，目标不存在 404。 */
+/** Field refusal to map (08 Section 2.3): pre-conditions not met (guard refusal) 409, parameters not satisfactory 422, target not available 404.*/
 export const DOMAIN_ERROR_STATUS = Object.freeze({ guard: 409, invalid: 422, not_found: 404 } as const);
 export type DomainErrorKind = keyof typeof DOMAIN_ERROR_STATUS;
 
@@ -88,7 +88,7 @@ export function errorResponse(code: GeneralErrorCode, message: string, extra: Er
   return { status, body: { error: { code, message, retryable, ...extra } } };
 }
 
-/** 领域码不可重试：重试遇到的还是同一个守卫。码的写法不对是调用方的缺陷，抛错（CR-06）。 */
+/** Field code cannot be retried: the retrace or the same guard...the code is not written in the wrong way as a defect of the caller, and is thrown wrongly (CR-06). */
 export function domainErrorResponse(code: string, kind: DomainErrorKind, message: string, extra: ErrorExtra = {}): ErrorResponse {
   if (!isDomainErrorCode(code)) throw new Error(`领域码要写成“领域.原因”（08 第 2.3 节），实际是 ${code}`);
   return { status: DOMAIN_ERROR_STATUS[kind], body: { error: { code, message, retryable: false, ...extra } } };

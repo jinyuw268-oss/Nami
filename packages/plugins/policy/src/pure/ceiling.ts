@@ -1,4 +1,4 @@
-// 权限上限、执行边界、方案里网站的写法（05 第 5.2、7.2、9.2 节），都是纯函数；引擎从推算取状态后调这里。
+// Maximum permission, execution boundaries, writing of the website in the program (Section 5.2,7.2,9.2) are pure functions; engines are adjusted here from extrapolation status.
 import type { ApprovalMode, Grant, GrantMatcher, Layer, PermissionCeiling, SiteRule } from '@product/protocol';
 import type { ExecBoundary, PathRule } from '@product/contracts';
 import { PUBLIC_SUFFIXES } from './data.js';
@@ -12,7 +12,7 @@ function both<T>(a: 'any' | T[], b: 'any' | T[], same: (x: T, y: T) => boolean):
   return b === 'any' ? [...a] : a.filter((x) => b.some((y) => same(x, y)));
 }
 
-/** 交集（7.2）：maxMode 取较严，层、软件、外部工具服务器取交集（any 视为全集）。 */
+/** Intersection (7.2): maxMode Stricter, layered, software, external tool servers to cross-set (any♪ It's a whole set ♪*/
 export function effectiveCeiling(own: PermissionCeiling, lead?: PermissionCeiling): PermissionCeiling {
   if (lead === undefined) return own;
   return {
@@ -23,11 +23,11 @@ export function effectiveCeiling(own: PermissionCeiling, lead?: PermissionCeilin
   };
 }
 
-/** 方案新建的 Agent（7.1）：负责人的有效上限，层再与方案项的 layers 取交集。 */
+/** New project Agent (7.1): Effective ceiling for responsible persons, tiers of re-engineering and programme layers Take the intersection.*/
 export const ceilingForLayers = (lead: PermissionCeiling, layers: readonly Layer[]): PermissionCeiling =>
   ({ ...lead, layers: lead.layers.filter((l) => layers.includes(l)) });
 
-/** 被压回的字段（7.2 policy.ceiling_applied.clipped）。 */
+/** Fields under pressure (7.2)policy.ceiling_applied.clipped). */
 export function clippedFields(requested: PermissionCeiling, effective: PermissionCeiling): (keyof PermissionCeiling)[] {
   const out: (keyof PermissionCeiling)[] = [];
   if (requested.maxMode !== effective.maxMode) out.push('maxMode');
@@ -38,7 +38,7 @@ export function clippedFields(requested: PermissionCeiling, effective: Permissio
   return out;
 }
 
-/** 文件工具“只这一次”批准的对象：写类进可写，读禁读位置进可读。命令的“只这一次”不进这里。 */
+/** The document tool "only this time" is approved: write writing to write, read to read. The "only this time" command is not here.*/
 export function oncePaths(matchers: readonly GrantMatcher[]): { writable: PathRule[]; readable: PathRule[] } {
   const writable: PathRule[] = [];
   const readable: PathRule[] = [];
@@ -52,7 +52,7 @@ export function oncePaths(matchers: readonly GrantMatcher[]): { writable: PathRu
   return { writable, readable };
 }
 
-/** 执行边界（9.2）；outsideOnce：命令重跑整条出沙箱。once 只在 sandbox 为 enforce 时附上。 */
+/** Implementation of the border (9.2); outsideOnce- Orders to rerun the whole sandbox.once Only sandbox Yes enforce It's attached.*/
 export function boundary(
   mode: ApprovalMode, grants: readonly Grant[], who: Who, outsideOnce: boolean,
   once: { writable: readonly PathRule[]; readable: readonly PathRule[] } = { writable: [], readable: [] },
@@ -73,7 +73,7 @@ export function boundary(
 
 const HOST = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}$/;
 
-/** 方案里的网站写法（5.2 末条）：example.com 只这一个，*.example.com 含子域名；其他写法记进 problems。 */
+/** The website of the programme (Article 5.2, end): example.com Just this one, *.example.com ensacore domain names;other writing entries problems. */
 export function validateSites(entries: readonly string[]): { rules: SiteRule[]; problems: string[] } {
   const rules: SiteRule[] = [];
   const problems: string[] = [];

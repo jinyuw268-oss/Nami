@@ -10,7 +10,7 @@ import { selectChat } from '../src/store/select/chat.js';
 import { started } from './support/storeHarness.js';
 import { approval, assignment, ids, instruction, question, task, toolCall, userMessage, world } from './support/chatFixtures.js';
 
-// 07 第 5.2 节、（文字暂定）：提问三种状态的显示；审批卡片嵌在工具调用行下面；回答发 message.send。
+// 07 Section 5.2 (tentative text): display of three states of question; approval card embedded under tool call lines; answer sent message.send.
 
 const A1 = ids.asg(1);
 

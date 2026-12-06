@@ -320,7 +320,7 @@ test('[P1-13] 宿主：orchestrator 位置有担任者时任务与介入的命�
   assert.deepEqual(denied.ok ? null : [denied.rejection.code, denied.rejection.message], ['forbidden', 'forbidden']);
 });
 
-// HostOrchestrator 假对象须带 updateAgent，与 08 agent.update 接线一致。
+// HostOrchestrator You have to take the fake.updateAgent with 08 agent.update The line is the same.
 test('[agent.update] 宿主：把 agent.update 交给 Orchestrator.updateAgent；参数不合格回 agent.invalid_params', async () => {
   const agentId = 'agt_01ARZ3NDEKTSV4RRFFQ69G5FAV';
   const ceiling = { maxMode: 'full_access', layers: ['fs', 'browser', 'desktop'], apps: 'any', mcpServers: 'any' };

@@ -1,10 +1,10 @@
-// ST-0.5 探针（10 第 11 节 ST-0.5、SR-45、V-10-4；阶段 0 的 X0-05 移植而来，不引用实验目录）。
-// 判据（照 10 第 11 节 ST-0.5 现文）：最小外壳窗口用登录码换到会话后退出；在主目录（数据目录除外）全文检索登录码和会话令牌，0 处。
-// 再加两条（SR-43 日志里不留凭据，是同一个“值不落盘”的不变量）：
-//   数据目录的 logs/ 里也必须 0 处；数据目录的其余文件里出现只作信息记录（数据目录本来就是允许落盘的地方，10 对它另有要求）。
-// 报告只有路径（主目录写成 $HOME）、标签、计数；不含被检索的值，也不含任何文件内容。
-// 自检：先在 canaryDir 里放两个随机内容的探针文件（一个新、一个把修改时间改到一天前），检索器必须找到新的、跳过旧的，
-// 否则探针本身不可信，整体判不通过——“没找到”才有意义。
+// ST-0.5 Probe (10 § 11)ST-0.5, SR-45, V-10-4;stage 0 X0-05 I'm here for transplants, not citing the lab catalogue.
+// Decision (supra. 10, section 11)ST-0.5 In the current text: The smallest shell window is replaced by a login code for the session and exits; the full-text search login and session tokens are in the main directory (except for the data directory), 0 places.
+// Add two more.SR-43 The log is not supported by a document, it is a non-variant of the same "no-deposit":
+//   Data Directory logs/It must also be zero; only information records appear in the rest of the data catalogue (data catalogue is where the disk is allowed, 10 is otherwise required).
+// Only path to report (main directory written in $)HOME), tag, count; does not contain the value to be retrieved, nor does it contain any file contents.
+// Self-examination: first canaryDir Two random probe files (a new one that changed the change to a day ago) must be found in the searcher, and the old one must be replaced.
+// Otherwise, the probe itself is not credible and the whole thing is not passed -- "no found" means nothing.
 import { randomBytes } from 'node:crypto';
 import { promises as fsp } from 'node:fs';
 import path from 'node:path';
@@ -12,19 +12,19 @@ import { buildNeedles, scanTree, type Hit, type NeedleSpec, type RootStats } fro
 import { shortPath } from './roots.js';
 
 export interface Probe05Input {
-  /** 产品的数据目录。 */
+  /** The product's data catalogue.*/
   dataDir: string;
-  /** 主目录里要查的位置：名字 → 目录。 */
+  /** Location to be found in home directory: name, directory.*/
   roots: Readonly<Record<string, string>>;
-  /** 不进入的位置（数据目录会自动加上）。 */
+  /** Do not enter (data directories automatically add).*/
   excludes?: readonly string[];
-  /** 要找的值：登录码、会话令牌。 */
+  /** Value to be found: login code, message token.*/
   needles: readonly NeedleSpec[];
-  /** 毫秒时间戳：主目录里只读此后改过的文件（自检的“旧文件”也以它为界）。 */
+  /** milliseconds of time stamp: only the files that have been modified since then are in the home directory (the self-checked "old file" also uses it as a frame of reference).*/
   since?: number;
-  /** 自检用：必须是可写的目录，探针文件放进去、用完删掉。 */
+  /** Self-check: It must be a written directory, the probe file is put in, deleted.*/
   canaryDir: string;
-  /** 报告里把这个前缀写成 $HOME。 */
+  /** This prefix is written in the report HOME. */
   home: string;
 }
 

@@ -1,4 +1,4 @@
-// 介入（04b 第 10 节）与重启（第 13 节、01 第 9.1 节）：停止、暂停与继续、重试、补写中断。
+// Intervention 04b Section 10) and restart (Section 13, 01 Section 9.1): Stop, suspend and continue, retry, finish interrupted.
 import type { AssignmentState, TaskState } from '@product/projection';
 import type { ActorRef, AgentCreatedData, AgentId, AssignmentCreatedData, AssignmentId, EventDraft, MessageId, StopTarget, TaskId } from '@product/protocol';
 import { avatarFor, modelFor, providerConfigs } from './default-agent.js';
@@ -10,7 +10,7 @@ import { assignmentsOf, isOpen, rootEnded, rootOf, type Check, type World } from
 const noRoot = (id: TaskId): OrchestratorFailure => new OrchestratorFailure('not_found', `没有根任务 ${id}`);
 const TASK_DONE = new Set(['completed', 'failed', 'stopped', 'cancelled']);
 
-/** 停一个任务或一个 Agent 时还没结束的任务，包括还没开工的（04b 第 10.3 节）。停整个任务不走这里。 */
+/** Stop a task or a task Agent The task is not finished, including the one that hasn't started.04b Section 10.3. Stop the whole mission and stay here.*/
 function unfinishedTasks(w: World, rootTaskId: TaskId, target: StopTarget): TaskState[] {
   if (target.kind === 'root') return [];
   return Object.keys(w.tasks).sort().flatMap((id) => {
@@ -40,7 +40,7 @@ export async function stop(ctx: Ctx, target: StopTarget, actor: ActorRef): Promi
   const stopped: EventDraft[] = [];
   if (target.kind === 'root') {
     for (const asg of victims) stopped.push(...cancellation(asg, 'stopped', (await ctx.evidenceOf(asg)).evidence, actor));
-    // 04b 第 10 节表：未结束子任务先取消，根任务最后一条。reason 用契约里的 stopped_root（task.cancelled 显示「已取消」）。
+    // 04b Section 10: Unfinished sub-missions cancelled, last article of the root mandate.reason Use the contract.stopped_root (task.cancelled Show "Closed".
     const children = Object.keys(world.tasks).sort().flatMap((id) => {
       const task = world.tasks[id];
       if (task === undefined || task.taskId === rootTaskId || task.rootTaskId !== rootTaskId || TASK_DONE.has(task.status.value)) return [];
@@ -61,7 +61,7 @@ export async function stop(ctx: Ctx, target: StopTarget, actor: ActorRef): Promi
     }
   }
   await ctx.write([stopRequested(target, actor, rootTaskId), ...stopped], check);
-  // 先作废挂着的审批再等循环停：run.stop 要等进行中的工具调用写完结束事件，而等批准的那个调用要审批有了结果才会结束。
+  // The following is a list of the most recent cases of corruption in the country: run.stop The call will not end until the approved call has been approved.
   const abort = ctx.deps.abortApprovals;
   if (abort !== undefined) {
     if (target.kind === 'root') await abort({ rootTaskId }, 'stopped');
@@ -81,7 +81,7 @@ export async function pause(ctx: Ctx, rootTaskId: TaskId, actor: ActorRef): Prom
     if (root?.root === undefined) return noRoot(rootTaskId);
     return root.status.value === 'running' && root.root.paused.value === null ? undefined : invalidState(`根任务 ${rootTaskId} 不在进行中`);
   });
-  // 同停止：先作废审批，等批准的调用才结束得了，循环才停得在两步之间。
+  // And stop: cancel approval, and then call it over, and the cycle stops between two steps.
   await ctx.deps.abortApprovals?.({ rootTaskId }, 'paused');
   const live = assignmentsOf(ctx.world(), rootTaskId).flatMap((a) => ctx.runs.get(a.assignmentId) ?? []);
   await Promise.all(live.map((l) => l.run.pause('user')));
@@ -89,13 +89,13 @@ export async function pause(ctx: Ctx, rootTaskId: TaskId, actor: ActorRef): Prom
 
 const LIVE = new Set(['running', 'waiting']);
 
-/** 系统通知里的任务名：只认普通字符串标题；模型写的标题不读，改用方案项标识（CR-12）。 */
+/** Task name in the system notification: Only normal string titles; modeled titles not read, changed to program entry ()CR-12). */
 function plainTitle(task: TaskState): string {
   if (typeof task.title === 'string' && task.title !== '') return task.title;
   return task.planItemId !== undefined && task.planItemId !== '' ? task.planItemId : '子任务';
 }
 
-/** 收件方正在跑或在等的委派（04b 第 7 节）：先席位，再按标识。 */
+/** The recipient is running or waiting for assignment (04b Section 7: First seat, then mark.*/
 function liveAssignment(world: World, rootTaskId: TaskId, agentId: AgentId): AssignmentState | undefined {
   const seat = world.agents[agentId]?.seat.value ?? undefined;
   if (seat !== undefined) {
@@ -105,7 +105,7 @@ function liveAssignment(world: World, rootTaskId: TaskId, agentId: AgentId): Ass
   return assignmentsOf(world, rootTaskId).find((asg) => asg.assigneeAgentId === agentId && LIVE.has(asg.status.value));
 }
 
-/** 取消子任务（04b 第 10 节）：失败或停下的写成 task.cancelled（reason user）。下游“被上游卡住”由推算的 blockedBy 给出。主管收到一条系统通知。 */
+/** Cancel Subtask (%1)04b Section 10: Writing of failure or stoppage task.cancelled (reason user Downstream "sucked up" is extrapolated.blockedBy Give. The supervisor has received a system notification.*/
 export async function cancelTask(ctx: Ctx, taskId: TaskId, actor: ActorRef): Promise<void> {
   const check = (w: World): ReturnType<Check> => {
     const task = w.tasks[taskId];
@@ -144,7 +144,7 @@ export async function cancelTask(ctx: Ctx, taskId: TaskId, actor: ActorRef): Pro
   }
 }
 
-/** 继续只写这两条；各委派拿到席位时由调度写 assignment.resumed。 */
+/** Continue with these two; the assignment is made by dispatch assignment.resumed. */
 export async function resume(ctx: Ctx, rootTaskId: TaskId, actor: ActorRef): Promise<void> {
   await ctx.write([
     draft('intervention.resume_requested', { rootTaskId }, actor, { rootTaskId }),
@@ -156,7 +156,7 @@ export async function resume(ctx: Ctx, rootTaskId: TaskId, actor: ActorRef): Pro
   });
 }
 
-/** 重试（04b 第 10 节）：retry_requested、换模型时的 agent.updated、新分派同一批写，新分派的 trigger 指向同批第一条。 */
+/** Try again (04b Section 10: retry_requested It's a model change.agent.updated New assignment to the same file, new assignment.trigger Pointing to the first of the same batch.*/
 export async function retry(ctx: Ctx, input: { taskId: TaskId; modelRef?: AssignmentCreatedData['modelRef'] }, actor: ActorRef): Promise<AssignmentId> {
   const { taskId, modelRef } = input;
   const world = ctx.world();
@@ -181,7 +181,7 @@ export async function retry(ctx: Ctx, input: { taskId: TaskId; modelRef?: Assign
 const retryable = (taskId: TaskId): Check => (w) => {
   const task = w.tasks[taskId];
   if (task === undefined) return new OrchestratorFailure('not_found', `没有任务 ${taskId}`);
-  // 子任务也能重试：派给谁看 TaskState.assigneeAgentId（改派后是新人）。
+  // The submission can retry: who can you send to?TaskState.assigneeAgentId (reassignment and new recruits)
   const status = task.status.value;
   return (status === 'failed' || status === 'stopped') && task.openWork.value === null ? undefined : invalidState(`任务 ${taskId} 是 ${status}，只有失败或停下的能重试`);
 };
@@ -195,12 +195,12 @@ function retryBasis(world: World, taskId: TaskId): { last: AssignmentState; spec
   return { last, spec };
 }
 
-/** 01 第 9.1 节第 4 步本领域的补写。 */
+/** 01 Section 9.1 4 Supplementary in the field of stepbooks*/
 export function recoverDrafts(ctx: Ctx): Promise<EventDraft[]> {
   return Promise.resolve(interruptionDrafts(ctx.world()));
 }
 
-/** 进行中、等待中的委派中断，进行中的根任务暂停（interrupted）；排队的保持排队。 */
+/** Ongoing, pending assignments interrupted and ongoing root assignments suspended (in the case of the United States of America)interrupted); stay in line.*/
 export function interruptionDrafts(world: World): EventDraft[] {
   const roots = Object.keys(world.tasks).sort().flatMap((id) => {
     const task = rootOf(world, id);

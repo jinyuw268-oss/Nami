@@ -1,5 +1,5 @@
-// 新任务输入框接 store（07 第 5.4 节）：输入框的一种状态，由对话视图放在底部（没有正在看的根任务，或你点了“新任务”时），不占整屏。输入的话和选择存在界面本地的 drafts 里（刷新还在）；
-// 发 task.create，不做乐观更新；成功后清掉那句话，并切到新任务。“选择…”经 store.pickFolder，失败（含单独运行时的 409）就只剩手填。
+// New Task Input Box store (07 Section 5.4): a state of input box, with a dialogue view at the bottom (no root task being looked at, or when you have ordered a "new task"), without full screen. If entered and selects the local interface, there is a local interface.drafts (Renewing still in place)
+// Let's go.task.create No optimistic updates; clear that sentence when it's successful and cut to a new assignment. "Selection..."store.pickFolder And the only thing that fails is hand-filled.
 import { useState } from 'react';
 import type { AgentId, TaskId } from '@product/protocol';
 import { canUse } from '../store/permissions.js';
@@ -16,7 +16,7 @@ import { readyAttachments, uploadPicked, withoutRow, type AttachmentRow } from '
 import { buildCreateParams, EMPTY_NEW_TASK, NewTaskForm, type NewTaskDraft } from './NewTask.js';
 
 export const NEW_TASK_CONTROL = 'newtask.submit';
-/** 你在对话视图点了“新任务”：本地的一个开关，成功建出任务或点“返回对话”就关。 */
+/** You have a "new mission" on the dialogue view: a local switch, a successful mission or a "return to dialogue" off.*/
 export const NEW_TASK_OPEN = 'newtask:open';
 const K = { request: 'newtask:request', workspace: 'newtask:workspace', agent: 'newtask:agent' } as const;
 
@@ -38,12 +38,12 @@ export function writeNewTaskDraft(store: UiStore<unknown>, draft: NewTaskDraft):
   store.local((local) => draftWritten(local, draft));
 }
 
-/** 表单一次只报改了的项，和当前草稿合并后再写。连续填两项时，后一次不会拿渲染时的旧草稿把前一次盖掉。 */
+/** The form only changes at once and then merges with the current draft and then writes again. When you fill in two consecutive entries, the last one that doesn't render the original one will be covered.*/
 export function patchNewTaskDraft(store: UiStore<unknown>, patch: Partial<NewTaskDraft>): void {
   store.local((local) => draftWritten(local, { ...readNewTaskDraft(local), ...patch }));
 }
 
-/** 发 task.create；成功：清掉那句话、切到新任务；失败：留在 pending 里，表单写错误。草稿不够发就什么也不做。 */
+/** Let's go.task.create;success: clear that sentence and cut it to a new mission; failure: stay pending Lee, the form is wrong. The draft is not enough.*/
 export async function submitNewTask(
   store: UiStore<unknown>, draft: NewTaskDraft, attachments?: ReturnType<typeof readyAttachments>,
 ): Promise<CommandOutcome | undefined> {
@@ -57,7 +57,7 @@ export async function submitNewTask(
   return outcome;
 }
 
-/** 新任务被 409 拒成“还没设默认模型”或“默认模型用不了”时，错误旁边给“去设置模型”（07 第 3.3 节）。别的错误没有这个去处。 */
+/** When the new task was rejected as "not having a default model" or "not using a default model", the error was next to "to set the model". Other errors were not made.*/
 export function newTaskGoesToModels(error: Parameters<typeof describeError>[0]): boolean {
   const next = describeError(error).next;
   return next === 'set_default_model' || next === 'model_settings';
@@ -74,10 +74,10 @@ export function NewTaskPane() {
   const [attachments, setAttachments] = useState<readonly AttachmentRow[]>([]);
   const frozen = useCommandsFrozen();
   if (world === undefined) return null;
-  // 工作文件夹没填过就默认最近用的那个（N-14）；填了的以填的为准。
+  // Default the last used job folder without filling in it (%1)N-14); filled in as indicated.
   const recent = recentWorkspaces(world);
   const stored = readNewTaskDraft(local);
-  // 接活的 Agent 没选过（或选的那个已经不在职）就用默认 Agent。
+  // He's a live worker.Agent Use default if you have not chosen (or if you have chosen someone who is no longer in service)Agent.
   const agents = selectNewTaskAgents(world, models);
   const chosen = stored.agentId !== undefined && agents.some((agent) => agent.agentId === stored.agentId) ? stored.agentId : defaultAgentId(agents);
   const draft: NewTaskDraft = {
@@ -102,7 +102,7 @@ export function NewTaskPane() {
       {...(goModels ? { onGoModels: () => { openModelSettings(store); } } : {})}
       attachments={attachments}
       onPickFiles={(files) => {
-        // void：上传的成败写在附件条上，不挡住输入。
+        // void: Uploaded success or failure on the attachment, without blocking input.
         void uploadPicked(store, files, setAttachments);
       }}
       onRemoveFile={(id) => { setAttachments((rows) => withoutRow(rows, id)); }}
@@ -110,15 +110,15 @@ export function NewTaskPane() {
       onPick={() => {
         setPicking(true);
         setPickText(undefined);
-        // void：pickFolder 自己处理预期失败（翻成文字），抛出来的只会是缺陷，让它成为未处理的拒绝。
+        // void: pickFolder Dealing with the expected failure, throwing it out is only a flaw, making it an unprocessed rejection.
         void store.pickFolder('workspace').then((outcome) => {
           if (outcome.kind === 'picked' && outcome.paths[0] !== undefined) writeNewTaskDraft(store, { ...draft, workspace: outcome.paths[0] });
           if (outcome.kind === 'failed') setPickText(outcome.text);
         }).finally(() => { setPicking(false); });
       }}
-      // void：命令的预期失败在 pending 里显示，抛出来的只会是缺陷。
+      // void: The expected failure of the command is pending It shows that the throw is just a flaw.
       onSubmit={() => {
-        // void：命令的预期失败在 pending 里显示，抛出来的只会是缺陷。
+        // void: The expected failure of the command is pending It shows that the throw is just a flaw.
         void submitNewTask(store, draft, readyAttachments(attachments)).then((outcome) => {
           if (outcome?.ok === true) setAttachments([]);
         });

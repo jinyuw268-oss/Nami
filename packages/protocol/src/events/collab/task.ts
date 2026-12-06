@@ -1,4 +1,4 @@
-// task 领域（01 第 3.4 节；数据照 04b 第 2.2、4.3、10、16 节）。“已完成”只来自系统观察（I-05）：来源性质只许 observed。
+// task Area (01 Section 3.4; data exposure)04b Section 2.2, 4.3, 10, 16. "Faced" only from systematic observation (Sections 2.2, 4.3, 10, 16).I-05: Source nature only observed.
 import { defineEvents } from '../../catalog.js';
 import { modelText, type ModelText } from '../../envelope.js';
 import { id, type AgentId, type ArtifactId, type AssignmentId, type PlanId, type TaskId, type TeamTemplateId } from '../../ids.js';
@@ -10,24 +10,24 @@ import {
 import { assignmentError, type AssignmentError } from './assignment.js';
 import { nonEmpty, positive } from './common.js';
 
-/** 团队从哪来（04b 第 2.2 节）；none：单独交代。 */
+/** Where's the team from?04b Section 2.2; none: Separated.*/
 export interface TeamRef { source: 'preset' | 'adhoc' | 'custom' | 'none'; templateId?: TeamTemplateId; templateVersion?: number }
 export const teamRef: Schema<TeamRef> = named('TeamRef', object({
   source: oneOf(['preset', 'adhoc', 'custom', 'none']), templateId: optional(id('tmp')), templateVersion: optional(positive),
 }));
 
-/** 根任务（parentId 为 null）或方案项产生的子任务（04b 第 2.2 节）。 */
+/** Root Task (Performance)parentId Yes null (iii) Sub-tasks arising from programme items (04b Section 2.2.*/
 export type TaskCreatedData =
-  | { taskId: TaskId; parentId: null; title: string;                // title 取你原话的前 40 个字
-      request: string;                                              // 你的原话
+  | { taskId: TaskId; parentId: null; title: string;                // title Take 40 words from your original words.
+      request: string;                                              // Your words.
       workspace: string; team: TeamRef;
       start: 'plan_first' | 'workflow' | 'solo'; leadAgentId: AgentId; maxParallel: number;
-      userAttachments?: UserAttachment[] }                          // 你发起时附的（04b 第 2.6 节）；阶段 2
+      userAttachments?: UserAttachment[] }                          // You started it with this.04b Section 2.6; Phase 2
   | { taskId: TaskId; parentId: TaskId; title: TextField; brief: TextField;
-      planId: PlanId; planItemId: string; revision: number;         // 由哪个修订号产生
+      planId: PlanId; planItemId: string; revision: number;         // Which amendment number is generated
       assigneeAgentId: AgentId; dependsOn: TaskId[]; expectedOutputs: ExpectedOutput[];
-      layers: Layer[]; provider: string;                            // provider 是 SubAgentProviderId
-      userAttachments?: UserAttachment[] };                         // 方案项 userAttachments 解析后的全文（04b 第 2.6 节）；阶段 2
+      layers: Layer[]; provider: string;                            // provider Yes.SubAgentProviderId
+      userAttachments?: UserAttachment[] };                         // Programme userAttachments The full text after the resolution (in %1)04b Section 2.6; Phase 2
 export const taskCreatedData: Schema<TaskCreatedData> = named('TaskCreatedData', union(
   object({
     taskId: id('tsk'), parentId: literal(null), title: string(), request: string(), workspace: nonEmpty, team: teamRef,
@@ -64,12 +64,12 @@ export const taskReopenedData: Schema<TaskReopenedData> = named('TaskReopenedDat
 export interface TaskPausedData { taskId: TaskId; reason: 'budget' | 'interrupted' | 'user' }
 export const taskPausedData: Schema<TaskPausedData> = named('TaskPausedData', object({ taskId: id('tsk'), reason: oneOf(['budget', 'interrupted', 'user']) }));
 
-/** 04b 第 2.2 节：resumed 不带 reason。 */
+/** 04b Section 2.2: resumed No, I don't.reason. */
 export interface TaskResumedData { taskId: TaskId }
 export const taskResumedData: Schema<TaskResumedData> = named('TaskResumedData', object({ taskId: id('tsk') }));
 
-/** 暂定：set 的形状 01 第 3.4 节、04b 第 16 节只写了字段名；按 04b 第 4.3 节的表（标题、说明、预期产出、依赖、层、负责人）
- *  取 task.created 子任务的同名字段，都可选。 */
+/** Provisional: set Shape 01 Section 3.4, 04b Section 16 only has field names; press 04b Table for section 4.3 (title, description of expected output, dependency, layer, responsible)
+ * Remove task.created The same name section for the submission, all options.*/
 export interface TaskUpdatedData {
   taskId: TaskId; planId: PlanId; revision: number;
   set: { title?: TextField; brief?: TextField; expectedOutputs?: ExpectedOutput[]; dependsOn?: TaskId[]; layers?: Layer[]; assigneeAgentId?: AgentId };
@@ -100,8 +100,8 @@ export interface TaskEventData {
   'task.stopped': TaskStoppedData;
 }
 
-// 必填关联：updated、stopped 为 rootTaskId 和 taskId（01 第 3.4 节末段、04b 第 16 节）；其余文档没写，暂定不要求。
-// corr：01 第 2.3 节没给任务定关联号，暂定 optional。带 TextField、ModelText 的可能经 fullRef 引用大块内容，blobs 为 optional。
+// To fill in association: updated, stopped Yes rootTaskId and taskId (01 Section 3.4, end, 04b Section 16; the remaining documents are not written and are not requested for the time being.
+// corr:01 Section 2.3 does not assign a link number to the mission, tentative optional I'm not sure.TextField, ModelText Possible history fullRef The blogger says: blobs Yes optional.
 const TASK = { owner: '04', producers: ['orchestrator'], corr: 'optional' } as const;
 
 export const TASK_EVENTS = defineEvents<TaskEventData>({

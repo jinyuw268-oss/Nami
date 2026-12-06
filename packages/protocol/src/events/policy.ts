@@ -1,6 +1,6 @@
-// policy、approval、grant 三个领域的事件（01 第 3.7 节；完整数据归 05 第 13.2 节，类型出处 05 第 3.1、4.1、5.2、6.1、7.3、8.1、12.2、13.1 节）。
-// 全部由 policy 产生、observed、等落盘（05 第 13.2、15 节）。与工具调用有关的 corr 填 toolCallId，其余填 approvalId（05 第 13.2 节）。
-// 本文件不引用 tool.ts（tool.ts 单向引用这里的 PermissionChange）。
+// policy, approval, grant Events in three areas (01 Section 3.7; complete data in 05 Section 13.2, Type source 05 Section 3.1, 4.1, 5.2, 6.1, 7.3, 8.1, 12.2, 13.1).
+// All by policy The result is that: observed, waiting disk (Section 13.2, 15).corr Fill toolCallId, fill the rest approvalId (05 Section 13.2)
+// This document does not refer to tool.ts (tool.ts One-way quote here PermissionChange).
 import { defineEvents } from '../catalog.js';
 import { modelText, type EpochMs, type ModelText, type Seq } from '../envelope.js';
 import {
@@ -16,16 +16,16 @@ import {
 const nonEmpty = string({ minLength: 1 });
 const port = integer({ min: 0, max: 65535 });
 
-/** 一个类别是怎么认出来的（05 第 3.1 节）。 */
+/** How does a category come to be identified (Section 3.1 05).*/
 export const RECOGNITIONS = ['boundary', 'fact', 'pattern', 'signal', 'declared', 'none'] as const;
 export type Recognition = (typeof RECOGNITIONS)[number];
 export const recognition: Schema<Recognition> = named('Recognition', oneOf(RECOGNITIONS));
 
-/** 判定结果（05 第 4.1 节）。 */
+/** Decision (Section 4.1.05).*/
 export type PolicyDecision = 'allow' | 'ask' | 'deny' | 'handover';
 export const policyDecision: Schema<PolicyDecision> = named('PolicyDecision', oneOf(['allow', 'ask', 'deny', 'handover']));
 
-/** 规则代码（05 第 4.1 节）。 */
+/** Rule Code (Section 4.1 05.)*/
 export const RULE_CODES = [
   'C-40.1', 'C-40.2', 'C-40.3', 'C-40.4', 'C-40.5', 'C-40.6', 'C-41.payment', 'C-41.catastrophic', 'C-44',
   'mode.read_only', 'ceiling', 'protected', 'scheme', 'never_app', 'outward_app',
@@ -33,12 +33,12 @@ export const RULE_CODES = [
   'design.credential_entry', 'design.app_automation', 'design.opaque',
   'design.auto_exec_config', 'design.sandbox_escape', 'design.local_address',
   'hardening.outward',
-  'budget',                            // 预算到上限的请求，类别 internal；只用在 kind: 'budget' 的请求上，判定不会得出它（05 第 8.5 节）
+  'budget',                            // Budget to ceiling requests, category internal;only for kind: 'budget" On the request, the decision will not lead to it (05 Section 8.5)
 ] as const;
 export type RuleCode = (typeof RULE_CODES)[number];
 export const ruleCode: Schema<RuleCode> = named('RuleCode', oneOf(RULE_CODES));
 
-/** 归类结果的对象（05 第 4.1 节）。 */
+/** Targets for classification of results (Section 4.1.05).*/
 export type ActionTarget =
   | { kind: 'path'; path: string; op: 'read' | 'write' | 'delete' | 'move' }
   | { kind: 'command'; key: string[]; text: string }
@@ -57,22 +57,22 @@ export const actionTarget: Schema<ActionTarget> = named('ActionTarget', union(
   object({ kind: literal('none') }),
 ));
 
-/** 一个动作的归类结果（05 第 4.1 节）；evidence 是系统写的短句。 */
+/** (a) The classification of an action (Section 4.1 05); evidence It's a short sentence from the system.*/
 export interface ClassifiedAction { category: ActionCategory; target: ActionTarget; recognizedBy: Recognition; evidence: string[] }
 export const classifiedAction: Schema<ClassifiedAction> = named('ClassifiedAction', object({
   category: actionCategory, target: actionTarget, recognizedBy: recognition, evidence: array(string()),
 }));
 
-/** 网站规则（05 第 5.2 节）。 */
+/** Website rules (Section 5.2 05.*/
 export interface SiteRule { host: string; subdomains: boolean; ports?: number[] }
 export const siteRule: Schema<SiteRule> = named('SiteRule', object({ host: nonEmpty, subdomains: boolean(), ports: optional(array(port)) }));
 
-/** 授权范围（05 第 6.1 节）；审批的回答与 approval.resolved.scope 取同一张表，界面按这张表配文字。 */
+/** Scope of authorization (Section 6.1 05); responses to clearances and approval.resolved.scope Take the same table, and the interface press this table to text.*/
 export const GRANT_SCOPES = Object.freeze(['once', 'task', 'always'] as const);
 export type GrantScope = (typeof GRANT_SCOPES)[number];
 export const grantScope: Schema<GrantScope> = named('GrantScope', oneOf(GRANT_SCOPES));
 
-/** 授权对象（05 第 6.1 节）。 */
+/** Subject of authorization (Section 6.1 05.)*/
 export type GrantMatcher =
   | { kind: 'path'; category: 'fs_outside' | 'fs_delete' | 'secrets' | 'system_config' | 'auto_exec_config' | 'sandbox_escape';
       root: string; subtree: boolean; ops: ('read' | 'write' | 'delete')[] }
@@ -97,7 +97,7 @@ export const grantMatcher: Schema<GrantMatcher> = named('GrantMatcher', union(
   object({ kind: literal('outward'), category: oneOf(['send', 'publish', 'submit']), channel: oneOf(['browser', 'desktop']), to: nonEmpty }),
 ));
 
-/** grant.created 的数据（05 第 6.1 节）。 */
+/** grant.created 05. Section 6.1.*/
 export interface Grant {
   grantId: GrantId; kind: 'action' | 'site' | 'desktop_app';
   scope: GrantScope; rootTaskId?: TaskId;
@@ -106,7 +106,7 @@ export interface Grant {
   origin: { kind: 'approval'; approvalId: ApprovalId } | { kind: 'plan'; planId: PlanId; revision: number } | { kind: 'settings' };
   leaseId?: LeaseId; strictness?: AppStrictness;
 }
-// 05 第 6.1、6.3 节：task、once 必填 rootTaskId；once 只用于桌面软件，绑定 leaseId，只对那次租约的 Agent；task、always 对整个团队。
+// Section 6.1, 6.3: task, once Required rootTaskId; once For desktop software only, binding leaseId Only for the lease.Agent; task, always The whole team.
 export const grant: Schema<Grant> = named('Grant', refine(
   object({
     grantId: id('grt'), kind: oneOf(['action', 'site', 'desktop_app']), scope: grantScope, rootTaskId: optional(id('tsk')),
@@ -129,7 +129,7 @@ export const grantCreatedData: Schema<GrantCreatedData> = grant;
 export interface GrantRevokedData { grantId: GrantId; reason: 'user' | 'task_ended' | 'lease_ended' | 'superseded' }
 export const grantRevokedData: Schema<GrantRevokedData> = object({ grantId: id('grt'), reason: oneOf(['user', 'task_ended', 'lease_ended', 'superseded']) });
 
-/** request_permission 的 change（05 第 7.3 节）；04 的 ToolCallFacts.permission 原样放它。 */
+/** request_permission It's...change (05 Section 7.3); 04 ToolCallFacts.permission Put it right there.*/
 export type PermissionChange =
   | { kind: 'site'; host: string; subdomains?: boolean; port?: number }
   | { kind: 'path'; path: string; access: 'read' | 'write' | 'delete' }
@@ -144,7 +144,7 @@ export const permissionChange: Schema<PermissionChange> = named('PermissionChang
   object({ kind: literal('mcp_tool'), serverId: id('mcp'), tool: nonEmpty }),
 ));
 
-// ---- 审批请求（05 第 8.1 节） ----
+// - Request for approval (Section 8.1 05) -
 
 export type ApprovalKind = 'action' | 'handover' | 'budget' | 'sandbox_denied' | 'permission';
 export const approvalKind: Schema<ApprovalKind> = named('ApprovalKind', oneOf(['action', 'handover', 'budget', 'sandbox_denied', 'permission']));
@@ -160,7 +160,7 @@ export const askOptions: Schema<AskOptions> = named('AskOptions', object({
   objects: array(object({ default: grantMatcher, wider: optional(grantMatcher) })),
 }));
 
-/** approval.requested 的数据（05 第 8.1 节）；reason 是 Agent 说的（模型文字），其余全由系统写。 */
+/** approval.requested (v) Data (Section 8.1); reason Yes.Agent The rest is written by the system.*/
 export interface ApprovalRequest {
   approvalId: ApprovalId;
   kind: ApprovalKind;
@@ -175,11 +175,11 @@ export interface ApprovalRequest {
   consequence: { text: string; reversible: 'yes' | 'partly' | 'no' | 'unknown' };
   reason?: ModelText;
   rule: RuleCode;
-  options: AskOptions;   // 没有 deadline：等你回答的请求都不设期限（05 第 8.3 节）
+  options: AskOptions;   // No, I'm not.deadline: no deadline for requests to be answered (05 § 8.3)
   route: 'user' | 'reviewer';
   group: string;
 }
-// toolCallId 有值时 call 必填，没有时不填。：预算请求的 rule 是 budget、类别是 internal，别的请求不用 budget。
+// toolCallId- Yes, I do.call Yes, no, no, no.rule Yes.budget, the category is internal No, no, no, no.budget.
 export const approvalRequest: Schema<ApprovalRequest> = named('ApprovalRequest', refine(refine(
   object({
     approvalId: id('apr'), kind: approvalKind, agentId: optional(id('agt')), rootTaskId: optional(id('tsk')), toolCallId: optional(id('tcl')),
@@ -211,7 +211,7 @@ export const approvalRequest: Schema<ApprovalRequest> = named('ApprovalRequest',
 export type ApprovalRequestedData = ApprovalRequest;
 export const approvalRequestedData: Schema<ApprovalRequestedData> = approvalRequest;
 
-/** 你的回答（05 第 12.2 节）；note 是你写的，不是模型文字。对谁生效按 05 第 6.3 节，“本次任务内”一律整个团队。 */
+/** Your answer (05 § 12.2); note You wrote it, not the model text.*/
 export type ApprovalAnswer =
   | { kind: 'approve'; scope: GrantScope; objects?: GrantMatcher[]; anySite?: boolean; note?: string }
   | { kind: 'deny'; note?: string }
@@ -228,7 +228,7 @@ export const approvalAnswer: Schema<ApprovalAnswer> = named('ApprovalAnswer', un
   object({ kind: literal('keep_paused') }),
 ));
 
-/** 作废的原因（05 第 12.2 节）；service_restart：重启时还在等的请求按作废补写，不记成拒绝（05 第 8.3 节）。 */
+/** Reasons for cancellation (Section 12.2 05); service_restart: Re-opening pending requests are scrapped and not recorded as rejected (Section 8.3 05).*/
 export type AbortReason = 'stopped' | 'reassigned' | 'paused' | 'takeover' | 'plan_changed' | 'abandoned' | 'superseded' | 'service_restart';
 export const abortReason: Schema<AbortReason> = named('AbortReason', oneOf([
   'stopped', 'reassigned', 'paused', 'takeover', 'plan_changed', 'abandoned', 'superseded', 'service_restart',
@@ -236,12 +236,12 @@ export const abortReason: Schema<AbortReason> = named('AbortReason', oneOf([
 
 export interface ApprovalResolvedData {
   approvalId: ApprovalId; decision: 'approved' | 'denied' | 'done' | 'aborted'; scope?: GrantScope;
-  by: 'user' | 'service_restart' | 'reviewer' | 'grant' | 'mode_change' | 'system';   // 没有 timeout；代审超时记 by: reviewer 加 reviewer.failed
+  by: 'user' | 'service_restart' | 'reviewer' | 'grant' | 'mode_change' | 'system';   // No, I'm not.timeout;back-to-back time by: reviewer Add reviewer.failed
   answer?: ApprovalAnswer; grantIds?: GrantId[];
   abortReason?: AbortReason; handover?: 'user_done' | 'user_declined';
-  reviewer?: { id: string; rationale?: ModelText; failed?: 'timeout' | 'error' };   // failed：代审超时、出错按不执行，这时没有 rationale（05 第 11 节）
+  reviewer?: { id: string; rationale?: ModelText; failed?: 'timeout' | 'error' };   // failed: Timeout for trial, error or failure to execute, not at this time rationale (05 Section 11)
 }
-// 05 第 8.2 节：作废写 approval.resolved（aborted，带原因）。
+// Section 8.2: Forfeiture approval.resolved (aborted I'm not sure.
 export const approvalResolvedData: Schema<ApprovalResolvedData> = named('ApprovalResolvedData', refine(
   object({
     approvalId: id('apr'), decision: oneOf(['approved', 'denied', 'done', 'aborted']), scope: optional(grantScope),
@@ -254,8 +254,8 @@ export const approvalResolvedData: Schema<ApprovalResolvedData> = named('Approva
   (resolved) => resolved.decision !== 'aborted' || resolved.abortReason !== undefined,
 ));
 
-// approval.already_resolved 的 details（05 第 8.2 节，08 第 7.3 节原样放进 409）：全是定下结果的那条 approval.resolved 的，不是后到者的
-// decision、scope、by 取它的数据，deviceId、at 取它信封的 actor.deviceId（手机定的才有）和 ts，seq 是它的序号。
+// approval.already_resolved It's...details (05 Section 8.2,08 Section 7.3 in original: all the ones that have been determined approval.resolved No, not the late ones.
+// decision, scope, by Take it to the data.deviceId, at Take it out of the envelope.actor.deviceId (cell phone order) and ts, seq It's its serial number.
 export interface ApprovalResolutionSummary {
   decision: ApprovalResolvedData['decision']; scope?: GrantScope; by: ApprovalResolvedData['by'];
   deviceId?: DeviceId; at: EpochMs; seq: Seq;
@@ -268,13 +268,13 @@ export const approvalResolutionSummary: Schema<ApprovalResolutionSummary> = name
 }));
 export const alreadyResolvedDetails: Schema<AlreadyResolvedDetails> = named('AlreadyResolvedDetails', object({ resolution: approvalResolutionSummary }));
 
-/** 代审交回你，或同一根任务里连续被代审拦 3 次、累计 20 次（05 第 11、15 节）；交回以后一直等你回答，没有 deadline。 */
+/** The trial is returned to you or is stopped three times in the same mission, 20 times in total (Section 05, 11, 15); and has been waiting for your answer since the return, no.deadline. */
 export interface ApprovalEscalatedData { approvalId: ApprovalId; reason: 'escalate' | 'repeated_blocks' }
 export const approvalEscalatedData: Schema<ApprovalEscalatedData> = object({
   approvalId: id('apr'), reason: oneOf(['escalate', 'repeated_blocks']),
 });
 
-// ---- 判定、档位、上限、设置（05 第 13.1、13.2 节） ----
+// - Determination, slotting, ceiling, setting (Section 13.1, 13.2) -
 
 export interface PolicyDecidedData {
   toolCallId?: ToolCallId; category: ActionCategory; decision: PolicyDecision; rule: RuleCode; mode: ApprovalMode; grantId?: GrantId;
@@ -297,7 +297,7 @@ export const policyDecidedData: Schema<PolicyDecidedData> = refine(
   (decided) => decided.rule !== 'budget',
 );
 
-/** H1 到期回落的发起者为系统（05 第 2.4、13.2 节）。 */
+/** H1 The sponsors of the maturity retreat are the systems (Section 2.4, 13.2).*/
 export interface PolicyModeChangedData { from: ApprovalMode; to: ApprovalMode }
 export const policyModeChangedData: Schema<PolicyModeChangedData> = object({ from: approvalMode, to: approvalMode });
 
@@ -309,7 +309,7 @@ export const policyCeilingAppliedData: Schema<PolicyCeilingAppliedData> = object
   clipped: array(oneOf(['maxMode', 'layers', 'apps', 'mcpServers'])),
 });
 
-/** 审批与权限的设置（05 第 13.1 节）；计时只剩代审的期限，actionMs、handoverMs 删去。 */
+/** 05 Section 13.1; only the time limit for the trial is set, actionMs, handoverMs Delete...*/
 export interface PolicySettings {
   timeouts: { reviewerMs: number };
   pauseOnUserInput: boolean; reviewer: { enabled: boolean; reviewerId?: string };
@@ -335,7 +335,7 @@ export const policySettingsChangedData: Schema<PolicySettingsChangedData> = obje
   }),
 });
 
-// ---- 目录 ----
+// Contents
 
 export interface PolicyEventData {
   'policy.decided': PolicyDecidedData;
@@ -349,8 +349,8 @@ export interface PolicyEventData {
   'grant.revoked': GrantRevokedData;
 }
 
-// 必填关联：05 第 13.2 节“scope 填 Agent 及其根任务、任务、委派”，按接口里一定有的取（判定的 PolicyInput 必有 agentId、rootTaskId，05 第 4.1 节）；
-// 档位、设置、授权和预算请求不一定有 Agent，不设。05 第 13.2 节没写哪几种必带关联号的，取 optional（01 第 2.3 节）。
+// Subject: 05 Section 13.2"scope Fill Agent"and its root mission, mission, assignment, by whichever one is in the interface.PolicyInput Yes, I do.agentId, rootTaskId 05 Section 4.1;
+// Slotting, setting, delegation of authority and budget requests not necessarily Agent No. 05. Section 13.2 does not contain any of the required numbers.optional (01 Section 2.3 )
 export const POLICY_EVENTS = defineEvents<PolicyEventData>({
   'policy.decided': { owner: '05', producers: ['policy'], scope: ['agentId', 'rootTaskId'], corr: 'optional', payload: policyDecidedData, blobs: 'none' },
   'policy.mode_changed': { owner: '05', producers: ['policy'], scope: [], corr: 'optional', payload: policyModeChangedData, blobs: 'none' },

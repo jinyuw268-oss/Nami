@@ -1,4 +1,4 @@
-// 横幅层（07 第 4 节）：有才出现；同时出现时叠放、不互相遮盖，超过 3 条折叠成“还有 N 条”。
+// Banded layer (07 Section 4): only when there is a presence; when there is a simultaneous occurrence, it is stacked without covering each other, more than three folds into "and N"Long."
 import type { Banner } from '../store/select/banners.js';
 import { collapseBanners } from '../store/select/banners.js';
 import { useStore } from '../store/react.js';

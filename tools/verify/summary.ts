@@ -1,4 +1,4 @@
-// verify 的参数、最后一行，以及第 5、6、7 步是否接入（11 第 1.3 节；分工计划 3.3 第 2 条：入口文件在就自动接入）。
+// verify Parameters, last line, and whether step 5, 6, 7 is connected (11 section 1.3; division of labour plan 3.3 Article 2: Entry documents are automatically accessed in place).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -8,7 +8,7 @@ export interface VerifyTotals {
   tests: number; testsPassed: number; testsFailed: number; notRun: number; durationMs: number; digest: string; report: string;
 }
 
-// 第 5、6、7 步的入口：源文件在，就跑它编译出来的 tools/dist/…js。
+// Step 5, 6, 7: The source is here, and it's compiled.tools/dist/...js.
 export const STEP_ENTRIES = {
   determinism: 'tools/test-determinism.ts',
   trace: 'tools/check/trace.ts',

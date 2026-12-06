@@ -1,5 +1,5 @@
-// 你给的附件怎么进一次模型调用（04 第 4.9 节）：正文后面一行一个附件；看得懂图的模型最多再放 6 张图片部件。
-// 没有附件时调用方拿到空行，原有正文一个字都不改。
+// How do you get the attachments to a model call (04 Section 4.9): a line after the text, an attachment; a visualized model has a maximum of six more photo parts.
+// If you get an empty line without an attachment, you'll leave the original text unchanged.
 import { join } from 'node:path';
 import type { ModelMessage } from '@product/contracts';
 import type { BlobRef, UserAttachment } from '@product/protocol';
@@ -13,9 +13,9 @@ export interface AttachmentView {
   size: number;
   kind: 'image' | 'file';
   path: string;
-  /** 大块内容已被清理，只留一句说明，不放路径、不放图片。 */
+  /** Big pieces have been cleaned, leaving only one note, no path, no pictures.*/
   purged?: true;
-  /** 放进图片部件的大块内容。文件没有。 */
+  /** Put it in the big piece of the picture. The file's not there.*/
   image?: BlobRef;
 }
 
@@ -29,8 +29,8 @@ export interface AttachmentRender {
 const EMPTY: AttachmentRender = { lines: '', messages: [], external: [], refs: [] };
 
 /**
- * allowed：这次调用还能放图片部件的 ref。不传就按本表顺序取前 6 张。
- * 原话优先、其后新到旧，由调用方排好 items。
+ * allowed: This call will also leave a part of the picture ref...and then, in the order of this table, six.
+ * Word first, then new to old, and set by the caller.items.
  */
 export function renderAttachments(
   items: readonly AttachmentView[], seesImages: boolean, allowed?: ReadonlySet<string>,
@@ -74,7 +74,7 @@ function selectImages(items: readonly AttachmentView[], seesImages: boolean): Se
   return chosen;
 }
 
-/** 草稿区里的相对位置（06 第 3.5 节）：attachments/<根任务>/<ref 去掉 att:>/<名字>。 */
+/** Relative location in the draft section (06 Section 3.5): attachments/< Root mandate>/<ref Get rid of it.att:>/ 'name'.*/
 export function attachmentPath(tempRoot: string, agentId: string, rootTaskId: string, ref: string, name: string): string {
   const id = ref.startsWith('att:') ? ref.slice(4) : ref;
   return join(tempRoot, 'product-scratch', agentId, 'attachments', rootTaskId, id, name);
@@ -92,7 +92,7 @@ export function toAttachmentView(attachment: UserAttachment, path: string, purge
   };
 }
 
-/** 这条任务的原话附件。根任务用全表；子任务只用方案交下来的那几份。没有就是空。 */
+/** The original attachment to this mission. The root mission is on a full schedule; the submissions are only the ones that were delivered by the program.*/
 export function taskAttachmentsOf(view: object, taskId: string): UserAttachment[] {
   const tasks = 'tasks' in view ? (view as { tasks?: Record<string, { userAttachments?: UserAttachment[]; root?: { userAttachments?: Record<string, UserAttachment> } }> }).tasks : undefined;
   const task = tasks?.[taskId];
@@ -109,7 +109,7 @@ export interface AttachmentPack {
   refs: string[];
 }
 
-/** 没有附件时 taskText 就是原来的 task，图片和出处都是空的。 */
+/** When no attachments taskText It's the original.task It's empty, and it's empty.*/
 export function attachmentPack(
   task: string, taskItems: readonly UserAttachment[], more: readonly UserAttachment[], pathOf: (attachment: UserAttachment) => string, canSee: boolean,
   purgedOf?: (attachment: UserAttachment) => boolean,

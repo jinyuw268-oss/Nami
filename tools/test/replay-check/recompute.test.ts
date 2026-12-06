@@ -1,4 +1,4 @@
-// replay-check recompute（11 第 6.1 节；12 的 1-8）：从记录从头推算，--at-seq 推到某条为止，输出规范化 JSON；只读。
+// replay-check recompute (11) Section 6.1; 1-8 for 12): from the record, from the beginning, -at-seq Push to a certain point, and output is standardized.JSON; read only.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -16,7 +16,7 @@ import { writeDataDir, writeExport } from './support.js';
 
 const MAIN = fileURLToPath(new URL('../../replay-check/main.js', import.meta.url));
 
-/** 对照：derived.db 存快照用 JSON.stringify，推算成 undefined 的可选字段（collabRecord 里 model.call_failed 没给 stage）当作没有。 */
+/** Contrast: derived.db Save a quickshot.JSON.stringify I'm guessing.undefined optional field (collabRecord Lee.model.call_failed I didn't.stage I'll take it as a no.*/
 function folded(events: readonly EventEnvelope[]): string {
   const projection = createWorldProjection();
   const state = events.reduce((s, e) => projection.apply(s, e), projection.initial());
@@ -33,7 +33,7 @@ function writeEventsFile(events: readonly EventEnvelope[]): string {
   return file;
 }
 
-/** 只读打开 WAL 模式的库，SQLite 自己会建 -wal、-shm（verify 用的同一个读取器也是），不算写；库文件的字节不许变。 */
+/** Read-only Open WAL The library of the mode, SQLite You'll build it yourself.wal,-shm (verify Same reader used) does not count; bytes of library files are not changed.*/
 function listing(dir: string): string[] {
   const names = fs.readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((name) => !/-(wal|shm)$/.test(name)).sort();
   return names.map((name) => {

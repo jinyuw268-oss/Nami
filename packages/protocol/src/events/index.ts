@@ -1,4 +1,4 @@
-// 核心事件目录（01 第 3 节）：各领域文件各管一块，这里只合起来。领域文件按 01 第 3.1 节的十行分，各线只改自己那一个（分工计划第 13.2 节“分区先建”）。
+// Core Event Catalogue (01 Section 3: Each field is one unit, and this is the only one that combines....The field document is the 10 lines of 01 Section 3.1, and each line is the one that changes to its own (section 13.2 of the division of labour plan "Pre-built Zone").
 import { createEventCatalog, type EventCatalog, type EventTypeSpec } from '../catalog.js';
 import type { EventDraft, EventEnvelope } from '../envelope.js';
 import type { EventType } from '../ids.js';
@@ -25,15 +25,15 @@ export * from './exec.js';
 export * from './gateway.js';
 export * from './avatar.js';
 
-/** 各核心类型的数据格式（01 第 2.5 节 PayloadOf 据此推出）；没登记的类型（ext.*）数据是 unknown。 */
+/** Data formats for core types (01 Section 2.5 PayloadOf Launched accordingly; type not registered (ext.*) Data is unknown. */
 export interface EventPayloads extends
   ServiceEventData, PluginEventData, ModelEventData, CollabEventData, AgentEventData,
   ToolEventData, PolicyEventData, ExecEventData, GatewayEventData, AvatarEventData {}
 
 export type CoreEventType = keyof EventPayloads & EventType;
-/** 已写入的核心事件：按 type 收窄 data，推算规则 switch (event.type) 用。 */
+/** Core events written: press type Zoom In data And the rule of deduction.switch (event.type) )*/
 export type CoreEvent = { [K in CoreEventType]: EventEnvelope<K> }[CoreEventType];
-/** 核心事件的草稿：生产者按 type 写出对应的数据，编译时就核对。 */
+/** Draft Core Events: Producers by type Write the corresponding data, check it when it's compiled.*/
 export type CoreEventDraft = { [K in CoreEventType]: EventDraft<K> }[CoreEventType];
 
 export const CORE_EVENT_SPECS: readonly EventTypeSpec[] = Object.freeze([
@@ -41,7 +41,7 @@ export const CORE_EVENT_SPECS: readonly EventTypeSpec[] = Object.freeze([
   ...TOOL_EVENTS, ...POLICY_EVENTS, ...EXEC_EVENTS, ...GATEWAY_EVENTS, ...AVATAR_EVENTS,
 ]);
 
-/** 目录版本（01 第 3.2 节 service.started.catalogVersion、第 9.3 节导出的 manifest.json）：增删类型、改任何类型的 v 就加一。写法暂定。 */
+/** Version of directory (01 Section 3.2 service.started.catalogVersion Section 9.3 manifest.json): Add, delete, change any type v Just add one. Write it in provisional form.*/
 export const CATALOG_VERSION = '1';
 
 export const coreEventCatalog: EventCatalog = createEventCatalog(CATALOG_VERSION, CORE_EVENT_SPECS);

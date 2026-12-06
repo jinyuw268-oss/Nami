@@ -1,7 +1,7 @@
-// E4 跨站测试页（08 第 12 节 E4；10 SR-06；12 的 ST-1.10）：在另一个来源（回环上的另一个端口）放一页，页面自己对本机服务发
-// 跨来源 fetch（不带、带 Authorization）、JSON 写请求、no-cors、表单提交，结果写在页面上（window.__e4 和 body 的 data-e4）。
-// 页面不靠 Playwright，用别的浏览器手工打开也能看结果。界面用例对 Chrome、Firefox、WebKit 各跑一遍。
-// 伪造 Host 和域名重绑定不在页面里做：前者由测试进程直接发，后者用浏览器的解析规则把别的域名指到 127.0.0.1（不改 hosts 文件）。
+// E4 Cross-site Test Page (08 § 12)E4;10 SR-06 12 of ST-1.10: Put a page in another source (another port on the loop) and send the page to the machine itself
+// Cross-source fetch (No, I don't.,- Yeah Authorization), JSON Write the request.no-cors, form submitted, result written on page (window.__e4 and body It's...data-e4).
+// Pages Not Fit Playwright, and you can see the results with another browser.Chrome, Firefox, WebKit Run it all over.
+// Forger Host Re-linking with domain names is not done on the page: the former is sent directly by the testing process, while the latter refers other domain names to 127.0.0.1 using the browser's parsing rules (no change)hosts Documentation
 import http from 'node:http';
 
 export type E4Outcome = 'blocked' | 'opaque' | `read:${number}`;
@@ -11,7 +11,7 @@ export const E4_ATTEMPTS = ['fetch-plain', 'fetch-auth', 'fetch-json-post', 'no-
 const FAKE_SESSION = `ses_${'x'.repeat(43)}`;
 const TASK_BODY = JSON.stringify({ taskId: 'tsk_01ARYZ6S41TSV4RRFFQ69G5FAV', request: '跨站建任务', workspace: 'ws', mode: { kind: 'adhoc' } });
 
-/** 页面脚本：target 是本机服务的来源（http://127.0.0.1:端口）。只用浏览器自带的接口。 */
+/** Page script: target It's the source of the service.http://127.0.0.1: Port). Only with the browser's own interface.*/
 function script(target: string): string {
   return `
 const target = ${JSON.stringify(target)};
@@ -58,7 +58,7 @@ export function e4Html(target: string): string {
 
 export interface CrossSitePage { readonly origin: string; close(): Promise<void> }
 
-/** 在 127.0.0.1 的随机端口上放这一页（和本机服务不同端口 = 不同来源）。 */
+/** Place this page on a random port of 127.0.0.1 (and different ports of the machine service = different sources).*/
 export async function serveCrossSitePage(target: string): Promise<CrossSitePage> {
   const html = e4Html(target);
   const server = http.createServer((_req, res) => {

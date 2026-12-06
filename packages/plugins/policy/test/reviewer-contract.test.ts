@@ -1,4 +1,4 @@
-// Reviewer 契约（11 第 4.4 节；验收 2-19）：同一组用例跑在 FakeReviewer 上；经 policy 引擎验证批准/拒绝像你的回答一样进记录。
+// Reviewer Contract (11 Section 4.4; acceptance 2-19): Runs in the same group as an example FakeReviewer above; passing policy Engine validation approval/denial is as recorded as your answer.
 import assert from 'node:assert/strict';
 import type { Reviewer } from '@product/contracts';
 import type { ApprovalResolvedData, EventEnvelope } from '@product/protocol';
@@ -16,7 +16,7 @@ async function enabled(reviewer: Reviewer): Promise<Rig> {
 }
 
 function makeFake(_env: ContractEnv): Promise<{ impl: Reviewer; close(): Promise<void> }> {
-  // delayMs 不在契约里测（FakeReviewer 单测已覆盖）；这里立刻给结论，好跟 policy 引擎的 FakeClock 对齐。
+  // delayMs Not measured in contract (in FakeReviewer Single measurements covered; here's the conclusion, right now.policy Engine.FakeClock Alignment.
   const impl = new FakeReviewer({
     format: 1,
     answers: [

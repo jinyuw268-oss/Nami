@@ -1,5 +1,5 @@
-// client 统一抛 ApiError（08 第 10 节，字段同 2.3）。network_error、bad_response 只在 client 里出现：
-// 2.3 没有“连不上”和“回应的格式不对”，暂定这两个码。
+// client Unanimously throw.ApiError (08 Section 10 bytes, field same as 2.3).network_error, bad_response Only client Incoming:
+// 2.3 There's no "not connected" and "not in the right format."
 import { apiErrorBody, parseJson, UNAUTHENTICATED_REASONS, type UnauthenticatedReason } from '@product/protocol';
 
 export type ClientErrorCode = 'network_error' | 'bad_response';
@@ -11,12 +11,12 @@ export interface ApiErrorInit {
 
 export class ApiError extends Error {
   readonly code: string;
-  readonly status: number;      // network_error 是 0
+  readonly status: number;      // network_error Yes, zero.
   readonly retryable: boolean;
   readonly details: Record<string, unknown> | undefined;
-  /** 500 带的错误号，与本机服务的日志对应（08 第 2.3 节）。 */
+  /** 500 with error numbers corresponding to logbooks of the service (08 Section 2.3).*/
   readonly errorId: string | undefined;
-  /** 回应的 Retry-After（秒）；没带或不是秒数时没有。 */
+  /** Response Retry-After (secs); not with or not with seconds.*/
   readonly retryAfterSeconds: number | undefined;
 
   constructor(init: ApiErrorInit) {
@@ -40,13 +40,13 @@ export function networkError(reason: 'timeout' | 'fetch_failed'): ApiError {
   return new ApiError({ code: 'network_error', status: 0, message, retryable: true, details: { reason } });
 }
 
-/** 401 的 details.reason（08 第 2.3 节）；没有或不认识的按 invalid。 */
+/** 401 details.reason (08 Section 2.3); no or unknown press invalid. */
 export function unauthenticatedReason(error: ApiError): UnauthenticatedReason {
   const reason = error.details?.['reason'];
   return UNAUTHENTICATED_REASONS.find((known) => known === reason) ?? 'invalid';
 }
 
-/** 非 2xx 的回应：体是 2.3 的格式就照搬，不是（例如中间层的页面）就是 bad_response。 */
+/** Not 2xx Response: Form 2.3 is reproduced, either (e.g., middle level pages) or bad_response. */
 export function errorFromResponse(status: number, text: string, headers?: Headers): ApiError {
   const parsed = parseJson(text, apiErrorBody);
   if (!parsed.ok) return badResponse(status, `状态码 ${status} 的回应不是 08 第 2.3 节的错误格式`);

@@ -1,5 +1,5 @@
-// 截图和 fs_read 的图片一起只留最近 3 张（04 第 4.5 节）。附件图片不在 tool_result 里，不占这 3 张。
-// 不超过 3 张时返回原数组。
+// Screenshots and fs_read The only three recent images left together are those of the 04 section 4.5. The attached pictures are not available.tool_result Three of them.
+// Return to original arrays when no more than 3 sheets are in place.
 import type { ModelMessage } from '@product/contracts';
 import type { JsonValue } from '@product/protocol';
 

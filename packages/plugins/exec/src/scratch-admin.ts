@@ -1,5 +1,5 @@
-// 草稿区的查看与清空（06 第 4.2 节）：tmp/、cache/ 和附件目录 attachments/ 都算进去。
-// 有进行中的委派时由本机接口回 409，这里只做删除和写 sandbox.scratch_cleared。
+// View and clear the draft area (Section 4.2): tmp/, cache/, and the attachment directory attachments/Count it in.
+// If you have an ongoing assignment, get back to the interface at 409, and here only delete and write.sandbox.scratch_cleared.
 import { readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Journal, ScratchAdmin } from '@product/contracts';
@@ -15,7 +15,7 @@ async function usage(dir: string): Promise<{ bytes: number; files: number }> {
   try {
     names = await readdir(dir);
   } catch (error) {
-    // 预期失败：这一层目录还没有，大小记 0
+    // Expected failure: this layer of directory is not yet available, size 0
     if (isEnoent(error)) return { bytes: 0, files: 0 };
     throw error;
   }

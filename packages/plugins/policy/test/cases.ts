@@ -1,6 +1,6 @@
-// decide.cases.json 的读法（05 第 14 节）：每个用例是 PolicyView 的任意子集加 input、expect，没写的取 decide.defaults.json。
-// 读的时候逐个字段对着 protocol 的校验走一遍，免得用例数据的取值又跟 protocol 漂开（A6 报的 sandboxed、descriptionHash）。
-// PageSignals 在 contracts，没有校验，这里照它的字段写一份。
+// decide.cases.json 05 Section 14: Each case is PolicyView Any sub-column added input, expect It's not written.decide.defaults.json.
+// Read it with a field-by-field.protocol And check it out before using the data to get the same.protocol Float A6 Report.sandboxed, descriptionHash).
+// PageSignals Yes.contracts No verification. Here's a copy of it by field.
 import { readFileSync } from 'node:fs';
 import type { PolicyInput, PolicyView } from '@product/contracts';
 import {
@@ -19,7 +19,7 @@ const grantStateFields = object({
   createdSeq: seqRef, createdBy: actorRef, status: tracked(oneOf(['active', 'revoked'])), uses: integer({ min: 0 }), lastUsedSeq: optional(seqRef),
 });
 
-// GrantState = Grant 加推算出的几项（05 第 13.1 节）：两半各按自己的校验走
+// GrantState = Grant Extrapolated (05 § 13.1): two and a half each as self-checked
 const grantState: Schema<Grant> = {
   name: 'GrantState',
   shape: { kind: 'json' },
@@ -89,7 +89,7 @@ function fail(where: string, issues: readonly SchemaIssue[]): never {
   throw new Error(`${where} 不合 protocol：${issues.slice(0, 5).map((i) => `${i.path || '(根)'} ${i.message}`).join('；')}`);
 }
 
-/** 全部用例，键是“05 第 14 节第 N 条”；任何一处不合 protocol 都抛错。 */
+/** All use examples, key "05, Section 14"N"Legs"; any inconsistency protocol It's all wrong.*/
 export function loadCases(): Map<string, DecideCase> {
   const defaults = parseJson(read('decide.defaults.json'), defaultsSchema);
   if (!defaults.ok) fail('decide.defaults.json', defaults.issues);

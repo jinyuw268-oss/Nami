@@ -1,5 +1,5 @@
-// 手动推进的 ClientClock：时间只随 advance 前进，到期的定时器按到期先后执行（CR-08，11 第 4.2 节：测试里不用真实等待）。
-// 网络是真的（回环上的假本机接口），测试按事件等：timer(ms) 等 client 设下一个 ms 毫秒的定时器。
+// Manually advanced.ClientClock: Time only advance Forward, timer due is executed in due order (in due order)CR-08 11 Section 4.2: No real waiting in the test)
+// The network is real. Tests are based on events, etc.: timer (ms) Wait client Set Next ms M-sec timer.
 import type { ClientClock } from '../../src/index.js';
 
 interface Timer { readonly handle: number; readonly at: number; readonly delay: number; readonly fn: () => void }
@@ -31,7 +31,7 @@ export class FakeClock implements ClientClock {
     this.#timers = this.#timers.filter((timer) => timer.handle !== handle);
   }
 
-  /** 往前推 ms；到期的定时器按到期先后（同时到期按设定先后）逐个执行，执行时 now() 是它的到期时间。 */
+  /** Push forward.ms;timers due are executed individually in the order of expiry (and in the order of default) and at the time of execution now ( ) Is the time it's due.*/
   advance(ms: number): void {
     const target = this.#now + ms;
     for (;;) {
@@ -44,12 +44,12 @@ export class FakeClock implements ClientClock {
     this.#now = target;
   }
 
-  /** 往前推 ms 但不执行定时器：页面在后台时浏览器会压住定时器，回到前台那一刻就是这样。 */
+  /** Push forward.ms But do not execute the timer: the page while in the backstage will hold the timer down, as it was at the moment of return to the front desk.*/
   suspend(ms: number): void {
     this.#now += ms;
   }
 
-  /** 等到有一个 ms 毫秒的定时器在等着（已经有了就立刻返回）。 */
+  /** Wait till there's one.ms The millisecond timer is waiting.*/
   timer(ms: number): Promise<void> {
     if (this.#timers.some((timer) => timer.delay === ms)) return Promise.resolve();
     return new Promise((resolve) => {
@@ -57,7 +57,7 @@ export class FakeClock implements ClientClock {
     });
   }
 
-  /** 还在等的定时器的时长，按设定先后。 */
+  /** The timer is still waiting, in order of course.*/
   pending(): number[] {
     return this.#timers.map((timer) => timer.delay);
   }

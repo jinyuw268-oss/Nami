@@ -1,4 +1,4 @@
-// 审批与档位的命令（08 第 6.2 节表、05 第 8.2、12.3 节）：交给 policy 位置的担任者（builtin.policy），领域拒绝按 PolicyError 的码回。
+// Orders for approval and slotting (08 Table 6.2, 05 Section 8.2, 12.3): to be handed over policy Positioner (Performer)builtin.policy), the field refused to press PolicyError The code back.
 import type { ApprovalQueue, PolicyAdmin, PolicyEngine, PolicyError } from '@product/contracts';
 import {
   alreadyResolvedDetails, appStrictness, approvalMode, approvalResolveParams, array, boolean, grantMatcher, grantScope, id, integer, literal, object, oneOf, optional,
@@ -16,7 +16,7 @@ export interface HostPolicy {
 const setModeParams = object({ mode: approvalMode });
 const nonEmpty = string({ minLength: 1 });
 const duration = integer({ min: 0 });
-/** 请求体是 Partial<PolicySettings>（08 第 6.4 节），与 policy.settings_changed.changes 同一份字段。 */
+/** Requesting body: Partial<PolicySettings> (Section 6.4 of 08), and policy.settings_changed.changes Same field.*/
 const policyUpdateParams = object({
   timeouts: optional(object({ reviewerMs: duration })),
   pauseOnUserInput: optional(boolean()),
@@ -24,7 +24,7 @@ const policyUpdateParams = object({
   hardening: optional(object({ fullAccessExpiry: boolean(), phoneLowRiskOnly: boolean() })),
   readOnlyPluginTools: optional(array(object({ providerId: nonEmpty, tool: nonEmpty }))),
 });
-/** 服务端填 grantId 和 origin: settings（05 第 12.3 节 addGrant）。约束与 grant 事件相同（05 第 6.1、6.3 节）。 */
+/** Service-Purpose Filling grantId and origin: settings (05 Section 12.3 addGrant...and the restrictions and the grant The same event (Section 6.1, 6.3).*/
 const grantCreateParams = refine(
   object({
     kind: oneOf(['action', 'site', 'desktop_app']), scope: grantScope, rootTaskId: optional(id('tsk')), matcher: grantMatcher,
@@ -42,14 +42,14 @@ function isPolicyError(error: unknown): error is PolicyError {
 }
 
 /**
- * 两个 403（answer_not_allowed_for_device、insufficient_scope）gateway 按 08 第 6.5 节先拦了；H2 打开时 policy 自己判的 hardening 那一种
- * 宿主的返回值带不出 403，原样抛，gateway 回 500（待架构师定）。policy.unknown_call 对这几条命令不该出现，同样抛。
+ * Two 403 answer_not_allowed_for_device, insufficient_scope)gateway Blocked first under section 6.5; H2 When Open policy I decided to do it myself.hardening Which one?
+ * The host's return value is not enough to carry 403, as it is, gateway 500 to be determined by the architect.policy.unknown_call These orders should not have happened, just like they did.
  */
 function policyRejection(error: unknown): HostOutcome<CommandOutcome> {
   if (!isPolicyError(error)) throw error;
   if (error.code === 'approval.invalid_answer') return rejected(error.code, 'invalid', error.message, error.details);
   if (error.code === 'approval.already_resolved') {
-    // 界面按 alreadyResolvedDetails 读（08 第 7.2 节）；policy 给的不合格是它的缺陷，照抛。
+    // Interface Press alreadyResolvedDetails Read (08 Section 7.2); policy The failure is its fault.
     const checked = alreadyResolvedDetails.check(error.details);
     if (!checked.ok) throw error;
     return rejected(error.code, 'guard', error.message, { resolution: asJson(checked.value.resolution) });
@@ -66,7 +66,7 @@ async function applying(run: () => Promise<void>): Promise<HostOutcome<CommandOu
   return done('applied');
 }
 
-/** previewPlan 抛的 policy.unknown_call 不原样回：缺版本 409，没有方案 404（08 第 2.3、6.3 节）。别的照抛。 */
+/** previewPlan Throw it.policy.unknown_call No: No version 409, no option 404 (08 Section 2.3, 6.3). Other.*/
 function previewRejection(error: unknown): HostOutcome<never> | undefined {
   if (!isPolicyError(error) || error.code !== 'policy.unknown_call') return undefined;
   const missing = error.details?.missing;

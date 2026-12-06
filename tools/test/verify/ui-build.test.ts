@@ -6,7 +6,7 @@ import { buildUi } from '../../build-ui.js';
 import { UI_BUILD_STAMP, uiBuildState, writeUiBuildStamp } from '../../verify/ui-build.js';
 import { makeTempDir, writeFiles } from '../support.js';
 
-// verify、accept 用界面构建之前按内容摘要判断要不要重建。临时目录里摆一份“构建过”的样子，不真打包。
+// verify, accept Before you build the interface, you'll be able to recreate it by a summary of content.
 function built(): string {
   const root = makeTempDir('ui-build');
   writeFiles(root, {

@@ -1,4 +1,4 @@
-// FakeSubAgentProvider（11 第 5.4 节；04b 第 8 节）：按 ProviderScript 跑步骤；visibility 恒为 opaque；只对 contracts 写。
+// FakeSubAgentProvider (11 Section 5.4; 04b Section 8: Press ProviderScript (a) Running steps; visibility Constant opaque;only contracts Write.
 import fs from 'node:fs';
 import path from 'node:path';
 import type {
@@ -22,7 +22,7 @@ export interface ProviderJob {
 export interface ProviderScript {
   format: 1;
   name: string;
-  /** 键：方案项标题或 itemId；匹配顺序见 pickJob。 */
+  /** Key: Title of the programme item or itemId;for matching order see pickJob. */
   jobs: Record<string, ProviderJob>;
 }
 
@@ -32,7 +32,7 @@ export interface FakeSubAgentOptions {
   displayName?: string;
 }
 
-/** 只认普通字符串的 Agent 名/岗位名；模型文字字段不拆开读（CR-12）。 */
+/** Only regular strings Agent name/post;model text fields are not unread (CR-12). */
 function textOf(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
@@ -65,7 +65,7 @@ function isStep(raw: unknown): raw is ProviderStep {
   return false;
 }
 
-/** 从 JSON 认脚本。 */
+/** From JSON Check the script.*/
 export function loadProviderScript(raw: unknown): ProviderScript {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('提供者脚本要是对象');
   const obj = raw as Record<string, unknown>;
@@ -89,7 +89,7 @@ export function loadProviderScript(raw: unknown): ProviderScript {
   return { format: 1, name: obj['name'], jobs };
 }
 
-/**planItemId → agent.name → role.title → 唯一 job。 */
+/**planItemId → agent.name → role.title♪ The only one ♪job. */
 function pickJob(script: ProviderScript, job: AssignmentJob): ProviderJob {
   const name = textOf(job.agent.name);
   const title = textOf(job.agent.role.title);
@@ -118,9 +118,9 @@ class FakeRun implements AgentRun {
     this.done = new Promise((resolve) => { this.#finish = resolve; });
   }
 
-  notify(_input: RunInput): void { /* 替身不读输入 */ }
+  notify(_input: RunInput): void { /* No double reading input*/ }
   pause(_reason: PauseReason): Promise<void> { return Promise.resolve(); }
-  resume(): void { /* 替身不暂停 */ }
+  resume(): void { /* The double doesn't pause.*/ }
   async stop(_reason: StopReason): Promise<StopOutcome> {
     this.cancel();
     return { tools: [] };
@@ -172,7 +172,7 @@ export class FakeSubAgentProvider implements SubAgentProvider {
       return run;
     }
     signal.addEventListener('abort', onHostAbort, { once: true });
-    // 不等：步骤在后台跑，调用方经 run.done / stop 等结束
+    // Different: step running backstage, call the equation run.done / stop When it's over.
     void this.#play(providerJob, job, host, run, localStop.signal).finally(() => {
       signal.removeEventListener('abort', onHostAbort);
     });

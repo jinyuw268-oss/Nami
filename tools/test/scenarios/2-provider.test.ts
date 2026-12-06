@@ -1,4 +1,4 @@
-// 2-provider T3a：FakeSubAgentProvider 接入后可分派并回传（12 第 5.5 节 2-16；04b 第 8 节）。
+// 2-provider T3a: FakeSubAgentProvider (a) can be assigned and returned upon access (12 Section 5.5 2-16; 04b I'm sorry 8 Section).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

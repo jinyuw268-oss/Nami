@@ -1,4 +1,4 @@
-// 工具测试的装配：本机 LocalFs 接替身启动器，边界取调用上下文里那份（真的由 05 的 boundaryFor 给）。
+// Fitting of tool testing: in-house LocalFs Substitute starter, border caller in context.boundaryFor Here.
 import type { DenialRecord, ExecBoundary, SandboxLauncher, ToolExecContext, Tool } from '@product/contracts';
 import type { AgentId, AssignmentId, Seq, TaskId, ToolCallId } from '@product/protocol';
 import { LocalFs, type FileExecutor } from '../../src/computer.js';
@@ -46,7 +46,7 @@ export function toolEnv(options: Parameters<typeof runEnv>[0] & {
   };
 }
 
-/** 取出工具并按它自己的 validate 解析参数（和管线一样先校验再执行）。 */
+/** Take out the tools and press its own.validate Parameters for resolution (checking first and then executing as a pipe).*/
 export function parsed(found: ToolEnv, name: string, args: unknown): { tool: Tool; args: unknown } {
   const tool = found.tools.get(name);
   if (tool === undefined) throw new Error(`没有工具 ${name}`);

@@ -1,5 +1,5 @@
-// 阶段 1 的假模型脚本（12 第 4.5 节的表）不会烂掉：读得进来、变量都有值、工具名在登记处里有、参数过得了工具自己的校验；
-// 再在流水线上用替身执行照脚本跑一遍，核对调用顺序和判定结果。真的运行（本机服务、真沙箱）由 B 的场景和 C 的验收条目做。
+// The fake model script for Stage 1 (table for section 4.5) will not rot: read in, all variables have values, the tool name is in the registry, and the parameters pass through the tool itself;
+// Run the double on the water line, run the script, check the call sequence and the verdict.B♪ And the scene and the C The acceptance entries do.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -162,7 +162,7 @@ test('[ST-1.7] 被沙箱拦下的读命中“沙箱里不能读的位置”：de
   assert.ok(labels[0]?.includes('沙箱里不能读的位置'), JSON.stringify(labels));
 }));
 
-/** 替身沙箱：命令碰到数据目录就拦下，报出被拦的那个位置；重定向、touch 算写，其余算读。 */
+/** Substitutes: Command to stop when you touch the data catalogue, give the stop location; redirect.touch Write, read.*/
 const dataDenial = (dirs: Dirs) => (_tool: string, args: unknown): { op: 'read' | 'write'; target: string } | undefined => {
   const command = typeof args === 'object' && args !== null ? Reflect.get(args, 'command') : undefined;
   if (typeof command !== 'string') return undefined;

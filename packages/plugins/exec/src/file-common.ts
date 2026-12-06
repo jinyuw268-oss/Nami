@@ -1,4 +1,4 @@
-// 文件工具共用的小件：摘要、错误映射、二进制判断（06 第 3.3 节；FsOpResult 的错误码同 06b 第 13.1 节）。
+// Small pieces shared by document tools: summary, error map, binary judgement (Section 3.3 of 06); FsOpResult The wrong code is the same 06b I'm sorry 13.1 Section).
 import { createHash } from 'node:crypto';
 import type { FsOpResult } from '@product/contracts';
 
@@ -15,7 +15,7 @@ export function failure(error: Failure['error'], message: string, path?: string)
   return path === undefined ? { ok: false, error, message } : { ok: false, error, path, message };
 }
 
-/** 文本里出现 NUL 就当二进制（只看开头一段）。 */
+/** It appears in the text.NUL Be binary.*/
 export function looksBinary(bytes: Uint8Array): boolean {
   return bytes.subarray(0, BINARY_SNIFF_BYTES).includes(0);
 }
@@ -35,7 +35,7 @@ function errorCode(error: unknown): string | undefined {
   return typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string' ? error.code : undefined;
 }
 
-/** 系统报的错换成工具错误码；越界写由系统拒绝时带确切路径，06 据此写沙箱拦截记录（06 第 3.2、4.4 节第 1 档）。 */
+/** The error reported by the system is changed to a tool error code; cross-border writing is carried by the exact path when the system refuses,06 and the Sandbox Interception Record is accordingly written (06 Section 3.2, 4.4, 1st ).*/
 export function fromSystemError(error: unknown, path: string): Failure {
   const code = errorCode(error);
   const reason = error instanceof Error ? error.message : String(error);

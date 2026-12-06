@@ -1,4 +1,4 @@
-// 管线测试共用的装置：假判定引擎、带目录校验和真推算的内存执行记录、登记处、收集 onSettled 的管线。
+// Common devices for pipe testing: false determination engine, memory execution record with cataloguing and true extrapolation, registry, collection onSettled The pipe.
 import assert from 'node:assert/strict';
 import type { ApprovalOutcome, Interception, Judgement, PolicyInput, Tool, ToolResultPart } from '@product/contracts';
 import { createWorldProjection, type Projected, type WorldState } from '@product/projection';
@@ -10,11 +10,11 @@ import { AGENT, FakeRedactor, RecordingLog, TOOLSET_CTX } from './tools-support.
 export const tcl = (n: number): ToolCallId => `tcl_01JD000000000000000000000${n}`;
 export const ROOT = 'tsk_01JD0000000000000000000001';
 
-/** 假的判定引擎：按工具名给结论；ask、handover 的回答由测试经 answer() 给。 */
+/** (a) False determination engine: conclusions by tool name; ask, handover♪ The answer is tested ♪answer ( ) Here.*/
 export class FakePolicy {
   readonly inputs: PolicyInput[] = [];
   readonly intercepted: Interception[] = [];
-  /** intercept 的结论：ask 时由 answer() 给回答。 */
+  /** intercept Conclusions: ask Time answer () Answer.*/
   interceptDecision: PolicyDecision = 'ask';
   readonly decisions = new Map<string, PolicyDecision>();
   readonly #journal: MemoryJournal;

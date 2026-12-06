@@ -1,5 +1,5 @@
-// @product/exec：“电脑”的本机实现：第一层工具、沙箱策略、辅助程序客户端、沙箱启动、专用浏览器、桌面与排队（00 第 4.1 节；06）。
-// 分区与归属见分工计划第 13.1 节：sandbox/、file-worker/（P1-20）、proxy/（F3）先建空，别的线只往自己的分区里加文件。
+// @product/exec: Computer homemade: First tier tools, sandbox policy, helper client, sandbox start, dedicated browser, desktop and queue (00 Section 4.1; 06).
+// Division of work, section 13.1 sandbox/, file-worker/(P1-20), proxy/(F3 We'll just empty the line and go to our own section and file.
 export * from './sandbox/index.js';
 export * from './file-worker/index.js';
 export * from './proxy/index.js';

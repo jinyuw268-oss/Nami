@@ -1,4 +1,4 @@
-// 一次模型调用的上下文：压缩、摘要、清单。从做事循环拆出来，避免单文件超过行数上限。
+// The context of a single model: compression, summary, list... to be removed from the loop to avoid single files exceeding the line ceiling.
 import type { AssignmentJob, BlobStore, ModelMessage, Tool } from '@product/contracts';
 import type { AssignmentError, BlobRef, CallSource, ContextIncludes, ModelCallId, Scope } from '@product/protocol';
 import { canonicalJson, summarizeCallSources } from '@product/protocol';
@@ -22,7 +22,7 @@ export interface ModelCallHost {
 
 const OVERFLOW_TEXT = '上下文超过模型容量，压缩后仍放不下；请换一个容量更大的模型重试';
 
-/** 附件 ref → 文件名。空名跳过，同一个 ref 留第一次。 */
+/** Annex ref♪ File name. Empty name skips, same ref Stay for the first time.*/
 export function attachmentSourceNames(items: readonly { ref: string; name: string }[]): ReadonlyMap<string, string> {
   const names = new Map<string, string>();
   for (const item of items) {
@@ -58,10 +58,10 @@ export async function compactHistory(
   return undefined;
 }
 
-/** 历史段里一条工具结果的出处（04 第 5.4 节、10 SR-60）。文件工具用事实里的路径，别的工具用调用标识。 */
+/** Source of a tool result in the historical section (04 Section 5.4, 10)SR-60...the file tool uses the path in fact, other tools call the logo.*/
 export interface ToolResultSource { kind: 'tool_result'; ref: string }
 
-/** 登记事件里这次调用的出处：文件类取事实里的第一条路径，其余用“工具名:调用标识”。认不出就没有。 */
+/** The call point in the registration event: the first path in the file type to take the fact, the rest with the "Toolname: Call ID". I can't tell it's not.*/
 export function toolSourceRef(event: { data: unknown }): { toolCallId: string; ref: string } | undefined {
   const data = event.data;
   if (data === null || typeof data !== 'object') return undefined;
@@ -78,7 +78,7 @@ export function toolSourceRef(event: { data: unknown }): { toolCallId: string; r
   return { toolCallId, ref: file ?? `${tool}:${toolCallId}` };
 }
 
-/** 从历史段的工具结果里按顺序收出处。登记里没有的（被拒、没执行）不算读过。 */
+/** The sequenced entry and exit of the historical section. Not in the register.*/
 export async function toolResultSources(history: readonly ModelMessage[], requested: AsyncIterable<{ type: string; data: unknown }>): Promise<ToolResultSource[]> {
   const refs = new Map<string, string>();
   for await (const event of requested) {

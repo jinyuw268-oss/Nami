@@ -1,9 +1,9 @@
-// check:allowed（11 第 3.2 节；规则 E-09、CR-25）：依赖只许用 tools/check/allowed-deps.json 里的，版本精确一致。
-// 查全仓库每个 package.json 的四类依赖（含开发依赖）和根的 package-lock.json：
-// E-09 不在白名单；有条件才用的（better-sqlite3、ws、@electron/fuses）没有用户确认的标记。
-// CR-25 版本不是精确值（^、~、范围、latest、git 或链接地址）、与白名单不一致、工作区包的依赖没写成它自己的版本；
-//   锁文件里外部依赖项缺 integrity（打在别的包里的 inBundle 除外）、带安装脚本的不在白名单、许可证没有或不在白名单。
-// 报告的 summary 附许可证类别汇总。白名单自己不全或写坏时只报它自己，不把每个依赖都当表外报一遍。
+// check:allowed (11) Section 3.2; Rules E-09, CR-25: Dependency only for the intended tools/check/allowed-deps.json The version is exactly the same.
+// Check every one of the warehouses.package.json and root causes of dependence on development package-lock.json:
+// E-09 Not on the white list; conditional (better-sqlite3, ws,@electron/fuses No user-identified tags.
+// CR-25 The version is not an exact value (^, ~, range, ~)latest, git (b) The location of the work area package is not written in its own version, in contrast to the white list;
+//   The missing external dependencies in the lock file integrity In another bag.inBundle Except for the one with the non-white list of scripts, the permit is not or is not on the white list.
+// Report summary The list of white names is not complete or bad, but rather not every dependency is reported as a watch.
 import { LEDGER_ID } from './lib/allow.js';
 import { isRecord, parseJsonObject, type JsonDoc, type JsonRecord } from './lib/json.js';
 import { readCargoDependencies, readSwiftDependencies } from './lib/foreign-manifests.js';
@@ -15,7 +15,7 @@ import { listWorkspaces } from './lib/workspace.js';
 export const ALLOWED_DEPS = 'tools/check/allowed-deps.json';
 const LOCK = 'package-lock.json';
 const FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
-// 有条件才用的依赖（00 第 8.2 节、11 第 13 节）：在表里也要带确认的标记：approvedBy 是 user（用户逐条点名）或 architect（架构师按用户的原则同意，ref 写台账编号），加 approvedAt。
+// Conditional dependence (Section 8.2, 11 Section 13): also mark confirmed in the table: approvedBy Yes.user (User by article) or architect (Advisers agree on user principles, but not on the basis of the user's principles.)ref (Charlie number) plus approvedAt.
 const CONDITIONAL: ReadonlySet<string> = new Set(['better-sqlite3', 'ws', '@electron/fuses']);
 const EXACT = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const TOP = { line: 1, col: 1 };

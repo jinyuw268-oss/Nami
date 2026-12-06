@@ -1,4 +1,4 @@
-// 测试用的事件信封：只填推算会看的字段，其余取固定的合格值（01 第 2.1 节）。
+// Event envelope for testing: only the field to be read is entered, the remainder of which is taken to a fixed eligible value (01 Section 2.1).
 import type { AgentId, EventEnvelope, EventType, JsonValue } from '@product/protocol';
 
 const HASH = '0123456789abcdef'.repeat(4);

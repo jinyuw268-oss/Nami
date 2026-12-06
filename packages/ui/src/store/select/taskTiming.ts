@@ -1,5 +1,5 @@
-// 任务用时（07 第 6.2 节）：事件缓存里第一次 assignment.started 到任务结束；进行中算到现在。
-// 展开：等批准、等别人、执行工具。已结束的工具用 tool.call_finished.durationMs。
+// Task time (07 Section 6.2): First time in event cache assignment.started Until the end of the mission; counting to the present.
+// Launch: Wait for approval, wait for others, implement tools. End-of-life tools tool.call_finished.durationMs.
 import type { EventEnvelope } from '@product/protocol';
 
 export interface TaskTiming {
@@ -31,7 +31,7 @@ function overlap(from: number, to: number, start: number, end: number): number {
   return Math.max(0, Math.min(to, end) - Math.max(from, start));
 }
 
-/** open 为真：任务还在进行，右端用 now。 */
+/** open For real: the mission is still going on. Right.now. */
 export function taskTiming(taskId: string, events: readonly EventEnvelope[], now: number, open: boolean): TaskTiming {
   const assignments = new Set(events.flatMap((event) => isType(event, 'assignment.created') && event.data.taskId === taskId ? [event.data.assignmentId] : []));
   const starts = events.flatMap((event) => isType(event, 'assignment.started') && assignments.has(event.data.assignmentId) ? [event.ts] : []);

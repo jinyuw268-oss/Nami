@@ -1,4 +1,4 @@
-// 2-11 的界面部分：设置里能看到有效授权，点撤销后这条从列表消失，记录里有 grant.revoked。
+// Interface component for 2-11: valid authorization is visible in settings, and after point-back this disappears from the list and is recorded in the records grant.revoked.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { makeId } from '@product/protocol';

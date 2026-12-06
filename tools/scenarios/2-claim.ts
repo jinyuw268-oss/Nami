@@ -1,4 +1,4 @@
-// 场景 2-claim（12 第 5.5 节 2-5；04b 第 6.3、6.4 节；01 第 4.2 节）：子任务失败后主管声称完成；taskClaims 标注。
+// Scene 2-claim (12 Section 5.5 2-5; 04b Section 6.3, 6.4;01 Section 4.2: the supervisor claims to have completed the sub-mission after the failure; taskClaims Mark.
 import type { EventEnvelope, MessageId, PlanId, TaskId } from '@product/protocol';
 import { createWorldProjection, deriveDisplay } from '@product/projection';
 import { SeededIds } from '@product/testkit';
@@ -15,7 +15,7 @@ export async function confirmFirst(s: Scenario, planId: PlanId): Promise<void> {
   await s.orchestrator().confirmPlan(planId, 1, USER);
 }
 
-/** 子任务 itemId=a → taskId。 */
+/** Submission itemId=a → taskId. */
 export function childTask(events: readonly EventEnvelope[], rootTaskId: TaskId): TaskId {
   for (const e of events) {
     if (!isEvent(e, 'task.created') || e.data.parentId !== rootTaskId) continue;
@@ -33,7 +33,7 @@ export function statusClaimed(events: readonly EventEnvelope[], childId: TaskId)
     && e.data.claims.some((c) => c.taskId === childId && c.status === 'completed'));
 }
 
-/** 主管在等你回答时的提问 id。 */
+/** The supervisor is waiting for your answer.id. */
 export function waitingQuestion(events: readonly EventEnvelope[]): MessageId | undefined {
   for (const e of events) {
     if (isEvent(e, 'agent.waiting_started') && e.data.on.kind === 'reply' && e.data.on.fromAgentId === 'user') {
@@ -43,7 +43,7 @@ export function waitingQuestion(events: readonly EventEnvelope[]): MessageId | u
   return undefined;
 }
 
-/** 子任务失败后追加一轮 report_status（动态 taskId；脚本静态参数写不了）。 */
+/** Add a round after the sub job fails report_status (Veration)taskId; Script static parameters cannot be written)*/
 export function appendClaimTurn(s: Scenario, childId: TaskId): void {
   const lead = s.script.models['lead'];
   if (lead === undefined) throw new Error('脚本缺 lead');
@@ -69,7 +69,7 @@ export async function answerLeadAsk(s: Scenario, questionId: MessageId): Promise
   await s.orchestrator().answer({ messageId: answerId, inReplyTo: questionId, body: CLAIM_ANSWER }, USER);
 }
 
-/** 2-5 journal + taskClaims：失败与自述同时存在；推算给出不一致标注；任务仍是 failed。 */
+/** 2-5 journal + taskClaims: failure is accompanied by self-statement; extrapolation gives inconsistent indications; the task remains failed. */
 export function judgeClaim(events: readonly EventEnvelope[], rootTaskId: TaskId): { notes: string[]; problems: string[] } {
   const notes: string[] = [];
   const problems: string[] = [];

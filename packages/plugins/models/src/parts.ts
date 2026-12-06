@@ -1,19 +1,19 @@
-// 一次尝试里收到的部件（03 第 5.3 节第 3、5、7 条）：每个部件的文字先过自己的 RedactStream，放出的部分进 250 毫秒的时间窗；
-// 结束时拼成完整回复。交给 04 的工具参数用原文解析，写进事件和完整回复的是脱敏后的文字。
+// Parts received in one attempt (03 Section 5.3 Section 3.5.7): The text of each component precedes its own RedactStream, the release part goes into 250 milliseconds of time window;
+// End of the story in complete reply. The tool parameter given to 04 is deciphered in the original text, and the event and complete response is dissensitized text.
 import type { ContentPart, ReasoningReplay, RedactStream, SecretRedactor } from '@product/contracts';
 import { json, parseJson, type EpochMs, type JsonValue, type ModelOutputDeltaData, type ParsedToolCall, type StopReason } from '@product/protocol';
 
 export const DELTA_WINDOW_MS = 250;
-const MAX_TOOL_ARGS = 8 * 1024 * 1024;   // 03 第 4.6 节：单个工具参数 8 MB
+const MAX_TOOL_ARGS = 8 * 1024 * 1024;   // Section 4.6: Individual tool parameters 8 MB
 
 type Channel = ModelOutputDeltaData['channel'];
 
 interface Part {
   channel: Channel;
   stream: RedactStream;
-  raw: string;          // 原文：只用来解析工具参数
-  safe: string;         // 已放出的脱敏文字
-  windowFrom: number;   // safe 里还没写进片段的起点
+  raw: string;          // Original language: used only for the resolution of tool parameters
+  safe: string;         // Released dissensitization text
+  windowFrom: number;   // safe It's not even the beginning of the clip.
   firstAt?: EpochMs;
   lastAt?: EpochMs;
   form?: 'full' | 'summary';
@@ -73,12 +73,12 @@ export class Parts {
     this.windowOpenedAt ??= now;
   }
 
-  /** 结束或失败时先冲掉每个部件的 RedactStream。 */
+  /** First flush every component when it's over or failed RedactStream. */
   flushStreams(now: EpochMs): void {
     for (const part of this.#parts.values()) this.#release(part, part.stream.flush(), now);
   }
 
-  /** 时间窗里每个部件各一条片段的数据，按部件序号排。 */
+  /** Data on each segment of the time window, by the number of the component.*/
   takeWindow(callId: ModelOutputDeltaData['callId']): ModelOutputDeltaData[] {
     const out: ModelOutputDeltaData[] = [];
     for (const [index, part] of [...this.#parts].sort(([a], [b]) => a - b)) {
@@ -102,7 +102,7 @@ export class Parts {
     return [...this.#parts.values()].filter((p) => p.tool !== undefined).length;
   }
 
-  /** 完整回复的部件（脱敏后的文字）与交给 04 的工具调用（原文解析）。 */
+  /** The full reply (de-sensitized text) and the tool to deliver to 04 call (resolved in original).*/
   build(opts: {
     stopReason: StopReason; knownTools: ReadonlySet<string>; nextToolCallId: () => ParsedToolCall['toolCallId'];
     replayOf: Omit<ReasoningReplay, 'data'>;
@@ -122,7 +122,7 @@ export class Parts {
       } else if (part.tool !== undefined) {
         const toolCallId = opts.nextToolCallId();
         const raw = part.tool.fullArgs ?? part.raw;
-        // 03 第 4.6 节第 3 条：截断时没收到块结束的工具调用一律 incomplete，空参数也不当 {} 交去执行。
+        // 03 Section 4.6 3 - All calls for instruments confiscated at the time of the break-up to the end of the block incomplete And the empty parameters are not right.
         const cut = opts.stopReason === 'max_tokens' && part.tool.done !== true;
         const parsed = cut ? { args: null, status: 'incomplete' as const } : parseArgs(raw, opts.stopReason);
         const status = parsed.status === 'ok' && !opts.knownTools.has(part.tool.name) ? 'unknown_tool' : parsed.status;
@@ -137,7 +137,7 @@ export class Parts {
   }
 }
 
-/** 空参数或只有空白按空对象；被截断（max_tokens）时解析不了算 incomplete。 */
+/** empty parameters or blank objects only; cut off (max_tokens It's not time to solve.incomplete. */
 function parseArgs(text: string, stopReason: StopReason): { args: JsonValue | null; status: ParsedToolCall['status'] } {
   if (text.length > MAX_TOOL_ARGS) return { args: null, status: 'too_large' };
   if (text.trim() === '') return { args: {}, status: 'ok' };

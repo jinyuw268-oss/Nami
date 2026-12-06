@@ -1,5 +1,5 @@
-// npm run check 与 check:fast（11 第 1.2 节）：跑 tools/check/ 下全部已编译的检查，不含 trace、commit、release、rename、diffscope。
-// check:fast 给每个检查加 --changed；带 --staged 时换成 --staged。末行 CHECK all PASS|FAIL …；退出码 0、1、2。
+// npm run check and check:fast (11 Section 1.2): Run tools/check/All compiled checks, excluding trace, commit, release, rename, diffscope.
+// check:fast For every check plus--changed;band--staged Change time to--staged End of line CHECK all PASS|FAIL...;exit codes 0,1,2.
 import { repoRoot } from '../check/lib/files.js';
 import { runCheckScripts } from './checks.js';
 import { discoverChecks, NOT_IN_CHECK } from './discover.js';

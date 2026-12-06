@@ -1,4 +1,4 @@
-// 某个控件上命令的状态（07 第 3.3 节）：有命令在途就是 busy；上次失败的错误写成文字（描述见 text/errors）。几个表单共用。
+// Status of a command on a control (07 Section 3.3): Order is in transit busy;the last failed error is written to text (see description)text/errors)...and several forms shared.
 import type { LocalUiState } from '../store/local.js';
 import { describeError } from '../text/errors.js';
 

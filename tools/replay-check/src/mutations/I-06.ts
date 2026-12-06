@@ -1,6 +1,6 @@
-// I-06 的坏记录（11 第 6.2 节“确认前开工”）：好记录要有一次在确认前改过的方案（第一次确认的那版比第 1 版多出一项），
-// 和开工后又加了一项的修订。一种把第一次确认改成确认第 1 版，多出的那项就在包含它的确认之前开工了；
-// 另一种把最后一次确认改到别的方案上，最后加的那项开工时没有包含它的确认。at 是那项的任务第一次开工。
+// I-06 The bad record (11 section 6.2 "Pre-Recognition work"): a good record has a programme that was modified before confirmation (one more version than version 1 was first confirmed), and the first version of the book is a good one.
+// (b) A revision was added after the start of work. One of the changes was to confirm first confirmation to version 1, and the additional item was started before it was included;
+// The other one, which was to change the last confirmation to another, was not included in the last one.at It was the first time that the mission started.
 import type { EventEnvelope, JsonValue, Seq } from '@product/protocol';
 import { isPlainObject } from '@product/protocol';
 import type { Mutation } from '../../mutate.js';
@@ -14,7 +14,7 @@ function itemsOf(events: readonly EventEnvelope[], planId: JsonValue | undefined
   return Array.isArray(items) ? items.flatMap((item) => (isPlainObject(item) && typeof item['itemId'] === 'string' ? [item['itemId']] : [])) : [];
 }
 
-/** 这一项的任务第一次开工的序号。 */
+/** The first time this mission started.*/
 function firstStart(events: readonly EventEnvelope[], itemId: string | undefined): Seq {
   const task = events.find((e) => e.type === 'task.created' && itemId !== undefined && dataOf(e).planItemId === itemId);
   const ids = events.filter((e) => e.type === 'assignment.created' && task !== undefined && dataOf(e).taskId === dataOf(task).taskId).map((e) => dataOf(e).assignmentId);
@@ -23,7 +23,7 @@ function firstStart(events: readonly EventEnvelope[], itemId: string | undefined
   return start.seq;
 }
 
-/** 第 nth 次确认的那一版比 base 那一版多出的第一项。 */
+/** I'm sorry.nth The edition that was confirmed base The first one that's over.*/
 function added(events: readonly EventEnvelope[], nth: number, base: (confirms: readonly EventEnvelope[]) => JsonValue | undefined): string | undefined {
   const confirms = events.filter(where('plan.confirmed'));
   const confirm = confirms[nth];

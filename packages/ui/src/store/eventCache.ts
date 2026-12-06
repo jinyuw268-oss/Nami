@@ -1,9 +1,9 @@
-// 依据面板取事件（07 第 9.1 节）：events.list?seqs=，每次至多 200 条，取回的永久缓存（事件不可变）。
-// 同一条同时有人要只取一次；记录里没有的序号（被清理）不当成取到了，下次还会再问。失败原样抛给调用方，不留半截缓存。
+// Based on the panel event (Section 9.1): events.list?seqs= up to 200 per item, permanent cache recovered (incident inalterable).
+// The same article is taken only once; the serial numbers that are not in the record are not considered to be obtained, and will be asked again next time. Failure is thrown to the caller without half-cut cache.
 import { EVENTS_LIST_LIMITS, type EventEnvelope, type EventsPage, type Seq } from '@product/protocol';
 
 export interface EventCache {
-  /** 按序号从小到大交回取到的事件；没有的跳过。 */
+  /** Events retrieved from childhood to mass; no skipping.*/
   get(seqs: readonly Seq[]): Promise<EventEnvelope[]>;
 }
 

@@ -1,7 +1,7 @@
-// check:release（11 第 3.3 节；SR-78、SR-82；CR-14）：对打好的 .app 查密钥、测试替身与测试入口、熔断位、布局、签名。不在 verify 里（它要有成品）。
-// 用法：npm run check:release -- --report out/app/build-info.json，或分别用 --app、--metafiles、--mode 指定；其余参数交给共用的命令行解析。
-// 平台清单（REL-PLATFORM）：包里的 platform.json 过 protocol 的校验、指向应用包里面的三个字段没有绝对路径；打包第 5 步已拦过一次，这里再核成品。
-// 本轮不查：随包许可证里的依赖清单与价格数据、服务商目录与形象包、release 档的外壳设置、公证状态。
+// check:release (11) Section 3.3; SR-78, SR-82; CR-14: Yes, yes, yes, yes.app Check key, test double and test entrance, melt position, layout, signature.verify Lee.
+// Usage: npm run check:release -- --report out/app/build-info.json or with separate--app,--metafiles,--mode specify;the rest of the parameters are assigned to the common command line parsing.
+// List of platforms (in thousands of US dollars)REL-PLATFORM: In the bag platform.json Pass.protocol The verification indicates that there is no absolute path for the three fields in the application package; the fifth step of the package has been stopped once, and here is the nuclear product.
+// This round is not checked: relying list and price data in the package licence, catalogue of service providers and image packages, release Shell setup, notarized.
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './lib/files.js';
@@ -49,7 +49,7 @@ async function checkLayout(options: ReleaseOptions, app: string, tree: Tree): Pr
 function checkPlatform(options: ReleaseOptions, app: string): RawFinding[] {
   const relative = options.config.layout.platform;
   const file = path.join(app, relative);
-  // 文件不在是布局那条的事。
+  // It's not about the layout.
   if (!fs.existsSync(file)) return [];
   const checked = checkPlatformText(fs.readFileSync(file, 'utf8'), options.config.layout, relative);
   return checked.ok ? [] : [finding(PLATFORM, relative, checked.reason, '打包用的平台清单只许相对应用包目录写三个位置（Z-381）；改 packaging/<系统>/platform.json 后重新出包')];
@@ -65,7 +65,7 @@ async function checkFuses(options: ReleaseOptions, app: string): Promise<RawFind
 }
 
 async function checkSignature(options: ReleaseOptions): Promise<RawFinding[]> {
-  // release 档的签名与公证在用户的终端做，这里不核对（11 第 9.4 节）。
+  // release The signatures of the files are made at the user's terminal and not checked here.
   if (options.mode === 'release') return [];
   const result = await options.run(options.config.tools.codesign, ['--verify', '--deep', '--strict', '--verbose=2', options.app]);
   return result.code === 0 ? [] : [finding(SIGN, 'Contents', `codesign --verify --deep --strict 退出码 ${result.code}：${(result.stderr || result.stdout).trim()}`, '重新出包；签名在熔断位之后做，改了包里的文件要重签')];
@@ -119,7 +119,7 @@ export function parseReleaseArgs(argv: readonly string[]): ReleaseArgs {
     try {
       info = readJsonFile(dir, path.basename(report)).value;
     } catch (error) {
-      // 预期失败：build-info.json 不在或不是合法的 JSON。
+      // Expected failure: build-info.json I'm not here or legally.JSON.
       return { ok: false, reason: `读不了 ${report}：${error instanceof Error ? error.message : String(error)}` };
     }
     if (app === undefined && typeof info['app'] === 'string') app = path.resolve(dir, info['app']);
@@ -131,12 +131,12 @@ export function parseReleaseArgs(argv: readonly string[]): ReleaseArgs {
   return { ok: true, app, metafiles, mode, rest };
 }
 
-// 共用参数里的 --root；参数写错时先用默认根，让 main 按“脚本自己出错”打印。
+// Common Parameters -root;use default root when arguments are miswritten, allowing main Press "Script Errors Yourself".
 function rootOf(rest: readonly string[]): string {
   try {
     return parseCheckArgs(rest, repoRoot).root;
   } catch {
-    // 预期失败：共用参数写错，由 main 报。
+    // Expected failure: miswritten shared parameters, by main Report.
     return repoRoot;
   }
 }

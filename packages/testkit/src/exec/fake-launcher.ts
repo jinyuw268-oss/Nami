@@ -1,33 +1,33 @@
-// FakeSandboxLauncher（06 第 4.5 节的 SandboxLauncher 的替身）：不起真进程、不起真沙箱（真的 Swift 包装程序是 F2 线做的，接上是 P1-20）。
-// 每次 launch 按脚本给输出、退出码、拦截记录，记下收到的 LaunchRequest；脚本里的 action 可以在退出前做点事（例如往工作文件夹里写文件，
-// 让“命令改了文件”这类测试看得到变化）。holdOpen 的进程像后台进程那样一直跑，直到 finish() 或 stop()。
-// 和真包装程序一样：sandbox 为 enforce 时必须带 policy，为 none 时不许带，否则拒绝启动（启动失败，不退回不加规则运行）。
+// FakeSandboxLauncher (06 Section 4.5 SandboxLauncher The double: not having a real process, not a real sandbox.Swift The packaging program is...F2 It's wired. It's connected.P1-20).
+// Every time launch- Get it out by script. Exit code. Intercept the records.LaunchRequest;in scripts action You can do something before you leave (e.g. write a file in a work folder, or you can do something about it).
+// I'm gonna make it look like "order changes the file."holdOpen The process runs like the backstage process until finish () or stop ().
+// Like the real packaging program: sandbox Yes enforce It's gotta be.policy..and none Do not take it, or refuse to start (start failed, do not return to unruled operation).
 import type { DenialRecord, LaunchRequest, RunExit, RunResult, SandboxedProcess, SandboxLauncher, SandboxSetupError, SandboxSupport } from '@product/contracts';
 import type { RunId } from '@product/protocol';
 
 export interface FakeProcessScript {
-  /** 退出前按序送出的输出。 */
+  /** Output sent in order before exit.*/
   output?: { stream: 'stdout' | 'stderr'; text: string }[];
-  /** 默认 0。 */
+  /** Default.*/
   exitCode?: number | null;
   signal?: string | null;
-  /** 不自己退出，等 finish() 或 stop()。 */
+  /** You don't quit. Wait.finish () or stop (). */
   holdOpen?: boolean;
   denials?: DenialRecord[];
   leftovers?: { pid: number; command: string }[];
   reaped?: number;
-  /** 送完输出、退出之前做的事。 */
+  /** Send out the output and quit what you did before.*/
   action?: (request: LaunchRequest) => void | Promise<void>;
-  /** 有就拒绝启动（包装进程的 setupError）。 */
+  /** Refusal to start if available (packaging process)setupError). */
   setupError?: string;
-  /** 有就让 exited 给出 setup_failed 并带这条消息：真启动器只有进程退出后才知道启动失败（结果文件里的 setupError），launch 早已返回。exited 永不拒绝。 */
+  /** Let's go.exited Give setup_failed And take the message that the real starter only knows the failure to start when the process is out.setupError), launch Already back.exited Never say no.*/
   exitedError?: string;
 }
 
 export interface FakeLauncherOptions {
   script?: (request: LaunchRequest) => FakeProcessScript;
   support?: SandboxSupport;
-  /** 算 durationMs 用，测试里传 FakeClock 的 now；不传就恒为 0（不碰真实时钟，CR-08）。 */
+  /** Fine.durationMs Yes, it's in the test.FakeClock It's...now; without passing it up to zero (without touching the real clock)CR-08). */
   now?: () => number;
 }
 
@@ -36,7 +36,7 @@ export const FAKE_SANDBOX_SUPPORT: SandboxSupport = {
   writeDeny: true, readAllowList: false, execRestriction: true, detection: ['os_error', 'os_log', 'inferred'], limits: ['wall'],
 };
 
-/** 一条能写入、能结束的字节流。 */
+/** A bytestream that can be written, that can end.*/
 class Pipe implements AsyncIterable<Uint8Array> {
   readonly #queue: Uint8Array[] = [];
   #ended = false;
@@ -69,7 +69,7 @@ export class FakeProcess implements SandboxedProcess {
   readonly stdout: Pipe = new Pipe();
   readonly stderr: Pipe = new Pipe();
   readonly exited: Promise<RunExit>;
-  /** stop 被调用的次数（宽限不能按次给，在启动请求的 graceMs 里）。 */
+  /** stop Number of calls (not granted in per cent, in start-up request)graceMs- It's in.*/
   stopCount = 0;
   readonly #script: FakeProcessScript;
   readonly #request: LaunchRequest;
@@ -89,16 +89,16 @@ export class FakeProcess implements SandboxedProcess {
   }
 
   get request(): LaunchRequest { return this.#request; }
-  /** exited 是否给出了 setup_failed（脚本里有 exitedError）。 */
+  /** exited Did you give it to me?setup_failed (Scripts are in it)exitedError). */
   get failed(): boolean { return this.#failed; }
   get finished(): boolean { return this.#done; }
 
-  /** 往标准输出或标准错误送一段文字（后台进程的测试用）。 */
+  /** Sending a text (testing for back-office processes) to a standard output or standard error.*/
   emit(stream: 'stdout' | 'stderr', text: string): void {
     (stream === 'stdout' ? this.stdout : this.stderr).push(new TextEncoder().encode(text));
   }
 
-  /** 让进程自己退出；已经结束的忽略。 */
+  /** Get the process out of itself; end of neglect.*/
   finish(result: { exitCode?: number | null; signal?: string | null; killed?: RunResult['killed'] } = {}): void {
     if (this.#done) return;
     this.#done = true;
@@ -129,7 +129,7 @@ export class FakeProcess implements SandboxedProcess {
     await this.exited;
   }
 
-  /** 按脚本跑完：送输出、做 action、不 holdOpen 就退出。 */
+  /** Run by script: Send out, do it.action No, no.holdOpen Just quit.*/
   async play(): Promise<void> {
     for (const part of this.#script.output ?? []) this.emit(part.stream, part.text);
     await this.#script.action?.(this.#request);
@@ -158,7 +158,7 @@ export class FakeSandboxLauncher implements SandboxLauncher {
     if (script.setupError !== undefined) return Promise.reject(new Error(script.setupError));
     const process = new FakeProcess(request, script, this.#options.now ?? (() => 0));
     this.processes.push(process);
-    // 启动之后再让它跑：调用方先拿到 SandboxedProcess、挂上读取，输出才到
+    // Let it run after it starts: Caller gets it first.SandboxedProcess, and read it, and the output is only here.
     setImmediate(() => { void process.play(); });
     return Promise.resolve(process);
   }

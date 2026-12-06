@@ -19,7 +19,7 @@ function realConfig(): BundleConfig {
   return loaded.config;
 }
 
-// 假仓库：根 package.json、已装的 electron 包与它的 checksums.json。
+// Fake warehouse: root package.json It's loaded.electron Pack it with it.checksums.json.
 function fakeRepo(label: string, over: { declared?: string; installed?: string; checksums?: Record<string, string> | null } = {}): { root: string; config: BundleConfig } {
   const root = makeTempDir(label);
   writeFiles(root, {

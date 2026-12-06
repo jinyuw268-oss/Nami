@@ -1,4 +1,4 @@
-// ApiClient（08 第 10 节）：本机接口的唯一客户端，只依赖 protocol，Node 和浏览器里都能跑。
+// ApiClient (08 Section 10): sole client of the interface, relying only on protocol, Node And you can run in the browser.
 import {
   API_PREFIX, blobRef, COMMAND_SHAPES, DEFAULT_STREAM_TRANSPORTS, makeId, object, pairingRedeemResponse, QUERY_SHAPES, routeByName, sessionExchangeResponse, string,
   type CommandId, type CommandMap, type CommandName, type CommandResult, type QueryMap, type QueryName, type RouteSpec, type Schema,
@@ -31,7 +31,7 @@ class Client implements ApiClient {
     const fetchImpl = options.fetch;
     this.#http = {
       baseUrl: options.baseUrl ?? '',
-      // 浏览器里 fetch 脱离 window 调用会报错，所以包一层。
+      // In the browser fetch Exit window Call is wrong, so you're gonna have to cover one floor.
       fetch: fetchImpl === undefined ? (url, init) => fetch(url, init) : (url, init) => fetchImpl(url, init),
       clock,
       credentials: options.credentials,
@@ -49,7 +49,7 @@ class Client implements ApiClient {
     };
   }
 
-  /** 取快照，从它的序号开流（auto 传输）；要重新引导时由 BootstrapConnection 重取快照、换一条流。 */
+  /** Get a snapshot, flow from its serial number (auto Transfer;to redirect by BootstrapConnection Retake the snapshot and change the stream.*/
   async bootstrap(): Promise<{ snapshot: Snapshot; stream: BootstrapStream }> {
     const snapshot = await this.query('snapshot.get', {});
     const stream = new BootstrapConnection({
@@ -61,8 +61,8 @@ class Client implements ApiClient {
     return { snapshot, stream };
   }
 
-  /** transport 缺省是 auto（08 第 8.5 节）；ws 要等 H-13 的结论和 ws 依赖，要了是调用方的缺陷。 */
-  // TODO(P1-23-6) 每个页面各开一条流：同一个浏览器开到第 6 个页面会占满它对同一主机的 6 个连接（V-07-12）；同源页面经 BroadcastChannel 共用一条（07b 第 11.3 节）。
+  /** transport The default is auto (08 Section 8.5); ws Wait.H-13 Conclusions and recommendations ws Dependence, if it's the fault of the caller.*/
+  // TODO (P1-23-6) Each page has a stream: the same browser opens to the sixth page and fills the six connections to the same host (V-07-12;same page by BroadcastChannel Common article (Presentation)07b Section 11.3.
   openStream(opts: OpenStreamOptions): StreamHandle {
     const transport = opts.transport ?? 'auto';
     if (transport === 'ws') throw new Error('ws 传输要等 H-13 的结论和 ws 依赖（08 第 8.6 节），client 里还没有它');
@@ -73,7 +73,7 @@ class Client implements ApiClient {
     try {
       return (await this.query('service.info', {})).transports;
     } catch (error) {
-      // 预期失败：service.info 取不到（ApiError）就按默认顺序试；连接本身的问题由推送流报出。
+      // Expected failure: service.info Not available (ApiError) Try in the default order; the problem of connection itself is reported by the dispatch.
       if (!(error instanceof ApiError)) throw error;
       return DEFAULT_STREAM_TRANSPORTS;
     }
@@ -94,22 +94,22 @@ class Client implements ApiClient {
     return this.query('whoami', {});
   }
 
-  /** 查询不重试：GET 由界面按需要再取。 */
+  /** Query not retry: GET Retaken by interface as required.*/
   query<N extends QueryName>(name: N, params: QueryMap[N]['params']): Promise<QueryMap[N]['result']> {
-    // QUERY_SHAPES[name] 的类型 TypeScript 推不到与 N 对应的那一项，QueryMap 本来就是由它推出的，这里只是把两者对上。
+    // QUERY_SHAPES[name Type TypeScript♪ Can't push with ♪N The one that corresponds to it, QueryMap It was originally introduced. It's just a pair of two.
     const schema = QUERY_SHAPES[name].result as Schema<QueryMap[N]['result']>;
     return this.#once(routeOf(name), params, schema);
   }
 
-  /** 第一次发送前定下命令编号，重试都用它（08 第 7.2 节第 1 条）。 */
+  /** Order numbering is given before first dispatch, and it is used for re-trying (Section 7.2, Article 1).*/
   command<N extends CommandName>(name: N, params: CommandMap[N]['params'], opts: { commandId?: CommandId } = {}): Promise<CommandResult<CommandMap[N]['result']>> {
     const data: Schema<unknown> | undefined = COMMAND_SHAPES[name].result;
     const sent = sendCommand(this.#http, routeOf(name), params, opts.commandId ?? this.#newCommandId(), data);
-    // data 已按 COMMAND_SHAPES[name] 查过，CommandMap 由它推出；TypeScript 推不到两者对应，这里只是把类型对上。
+    // data Pressed COMMAND_SHAPES[name I've checked.CommandMap It's coming out; TypeScript It's not a match. It's just a type.
     return sent as Promise<CommandResult<CommandMap[N]['result']>>;
   }
 
-  /** 08 第 6.8 节：自己的幂等键、X-File-Name、原始字节，120 秒。交回的引用交给 task.create 等三条命令。 */
+  /** Section 6.8: your own key, etc.X-File-Name, original bytes, 120 seconds. Give them back the quote.task.create Wait for three orders.*/
   async uploadAttachment(bytes: Uint8Array, name: string): Promise<UserAttachmentInput> {
     const token = this.#http.credentials.get();
     const headers: Record<string, string> = {

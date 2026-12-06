@@ -1,8 +1,8 @@
-// npm run dev:ui（11 第 9.1 节）：先 build:ui 一次；页面由 dev:service 提供，不做热更新，改完再运行一次。
-// --preview [--port N]：本机服务还没有时，只在回环地址 127.0.0.1 上把 dist-web 提供出来，/api/ 下一律回 401，
-// 用来看登录页等不需要服务的页面的外观；不是服务的替身：没有登录、没有数据。头里带和页面相同的 CSP（style-src 不带 'unsafe-inline'；08 第 2.2 节原文还没改），页面违规会在控制台里露出来。
-// --preview --sample：用内置的样例世界把界面撑起来（一个任务、一个 Agent、几条对话、一张待批的审批卡片，内容明显是假的）；
-// 另打一个预览包到 out/ui-preview/（入口 packages/ui/src/preview/entry.ts，客户端是不连服务的静态客户端），样例数据只进这个包，不进 dist-web。命令都不能操作。
+// npm run dev:ui (11) Section 9.1: First build:ui once;pages by dev:service Offer, no hot updates, rerun again.
+// --preview [--port N[: This machine service is available only at the return ring address 127.0.0.1 dist-web Provide it out, /api/The next round is 401, which is the first time that the government has ever seen a single person.
+// See the look of pages that do not require services, such as login pages; not the double: no login, no data. Headbands are identical to pages CSP (style-src Not with 'unsafe-inline'08; Section 2.2 is unchanged, page violations will be revealed in the console.
+// --preview --sample: reinforce interfaces with an internally embedded model world (one mission, one mission)Agent- Several conversations, a pending card for approval, which is clearly false;
+// Plug in another preview package to out/ui-preview/(Enterpment)packages/ui/src/preview/entry.ts, the client is not a static client) and the sample data is only in this package, not in this package.dist-web The order is not operational.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -12,7 +12,7 @@ import { repoRoot } from './check/lib/files.js';
 
 export const PREVIEW_HOST = '127.0.0.1';
 export const PREVIEW_DEFAULT_PORT = 5174;
-/** 和 gateway 的 PAGE_CSP 同一句。08 第 2.2 节原文还带 'unsafe-inline'，改文档归架构师。 */
+/** and gateway It's...PAGE_CSP Same sentence.08 Section 2.2 is still in the original language 'unsafe-inline'Replace the file to the architect.*/
 export const PREVIEW_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'";
 
 export interface PreviewResponse { status: number; headers: Record<string, string>; body: Uint8Array }
@@ -24,19 +24,19 @@ const text = (status: number, type: string, body: string, extra: Record<string, 
 const apiError = (code: string, message: string, details?: Record<string, string>): PreviewResponse =>
   text(401, 'application/json', JSON.stringify({ error: { code, message, retryable: false, ...(details === undefined ? {} : { details }) } }));
 
-/** 路径规整后的文件；出了目录、是符号链接、不是文件都当没有。 */
+/** File after path is set; catalogues are marked, not files are missing.*/
 function resolveFile(dir: string, urlPath: string): string | undefined {
   let decoded: string;
   try {
     decoded = decodeURIComponent(urlPath);
   } catch (error) {
-    // 预期失败：路径里有坏的百分号编码，当作没有这个文件。
+    // Expected failure: Bad percentage code in the path as if it was not available.
     if (error instanceof URIError) return undefined;
     throw error;
   }
   const target = path.resolve(dir, `.${decoded}`);
   if (target !== dir && !target.startsWith(`${dir}${path.sep}`)) return undefined;
-  // 沿途每一级都不许是符号链接。
+  // No sign link at any level along the way.
   const rel = path.relative(dir, target);
   let current = dir;
   for (const part of rel === '' ? [] : rel.split(path.sep)) {
@@ -56,7 +56,7 @@ export function previewResponse(dir: string, method: string, rawUrl: string): Pr
   }
   if (method !== 'GET' && method !== 'HEAD') return text(405, 'text/plain; charset=utf-8', '只读', { allow: 'GET, HEAD' });
   const asIs = resolveFile(root, pathname === '/' ? '/index.html' : pathname);
-  // 没有扩展名的未知路径是页面内路由，回 index.html；有扩展名的缺文件就是缺。
+  // Unknown path without extension is the inside route of the page, go back index.html; missing files with extension is missing.
   const file = asIs ?? (path.extname(pathname) === '' ? resolveFile(root, '/index.html') : undefined);
   if (file === undefined) return text(404, 'text/plain; charset=utf-8', '没有这个文件');
   const isIndex = path.basename(file) === 'index.html';
@@ -79,7 +79,7 @@ export function startPreview(dir: string, port: number): Promise<PreviewServer> 
       response.end(result.body);
     });
     server.once('error', reject);
-    // 只绑回环地址：不对局域网开放。
+    // The only address that you attach back is the ring: not open to local networks.
     server.listen(port, PREVIEW_HOST, () => {
       const address = server.address();
       if (address === null || typeof address === 'string') {
@@ -95,7 +95,7 @@ const USAGE = '用法：npm run dev:ui [-- --preview [--sample] [--port N]]';
 
 export const SAMPLE_OUT_DIR = 'out/ui-preview';
 
-/** 生成样例数据并打预览包：入口换成预览入口，打包时把样例数据代换进全局常量 __SAMPLE_DATA__。 */
+/** Generate sample data and preview packages: the entry is changed to the preview entry and the sample data is converted to global constant when packed__SAMPLE_DATA__. */
 export async function buildSamplePreview(root: string, where: { out: string } = { out: SAMPLE_OUT_DIR }): Promise<ReturnType<typeof buildUi>> {
   const data = await buildSample();
   const base = defaultOptions(root);

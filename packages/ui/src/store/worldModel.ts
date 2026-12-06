@@ -1,5 +1,5 @@
-// 真实的推算模型（07 第 2.3 节）：projection 的世界推算加它导出的快照校验（readWorldSnapshot，P1-09）。
-// 界面不另写世界状态的形状；领域到了一个，projection 里加一个，这里不用改。
+// Real extrapolation model (07 Section 2.3): projection The world calculates and the quick check it produces.readWorldSnapshot, P1-09).
+// The interface does not write the shape of the state of the world; the field is in one place, projection Riga, no change here.
 import { createWorldProjection, readWorldSnapshot, type WorldState } from '@product/projection';
 import type { WorldModel } from './world.js';
 

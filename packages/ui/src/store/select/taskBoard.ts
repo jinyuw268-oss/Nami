@@ -1,6 +1,6 @@
-// 任务视图的拆分图（07 第 6.1、6.2 节）：子任务按依赖深度分列，同一列按创建顺序（方案项顺序）排。
-// 派出取干活委派的 requester，回给取 assignment.reported 记下的 to，改派自取最近一次改派的上一任。
-// 记录不一致的句子由 deriveDisplay 的 taskClaims 给，这里只挂到卡片上。
+// Splitting of the task view (07 Section 6.1, 6.2): Subtasks by depth of dependence, row by the same column in the order of creation (order of programme).
+// I sent a job assignment.requester Return to assignment.reported Noted.to Reassignment from the last one last.
+// Record inconsistent sentences by deriveDisplay It's...taskClaims Here, just hang on to the card.
 import type { AgentId, ArtifactId, HandoffId, TaskId, TextField } from '@product/protocol';
 import type { AssignmentState, TaskState, WorldState } from '@product/projection';
 
@@ -21,12 +21,12 @@ export interface HandoffEdgeModel {
   readonly handoffId: HandoffId;
   readonly from: PartyRef;
   readonly to: PartyRef;
-  /** 交出任务上预期产出的名字；点开再列产出标识。 */
+  /** Give names of expected outputs on the mandate; click on and re-mark outputs.*/
   readonly outputNames: readonly TextField[];
   readonly artifactIds: readonly ArtifactId[];
 }
 
-/** 确认前的方案项，或交付前固定的「主管汇总」节点。列号和真任务同一套：依赖深度。 */
+/** Pre-programming or pre-delivery fixed "supervisor summary" nodes. Columns and real tasks are the same: dependency depth.*/
 export type PlannedCardModel =
   | { readonly kind: 'item'; readonly itemId: string; readonly title: TextField; readonly column: number }
   | { readonly kind: 'summary'; readonly column: number };
@@ -90,7 +90,7 @@ function itemDepth(itemId: string, depends: ReadonlyMap<string, readonly string[
   return depth;
 }
 
-/** 确认前画出方案项；只要方案还开着、根任务还没交付，最后一列是汇总节点。 */
+/** The program item is drawn before confirmation; as long as the program is open, the root tasks have not been delivered, and the last column is a summary node.*/
 function plannedOf(world: WorldState, rootId: TaskId, realColumns: number): PlannedCardModel[] {
   const plan = Object.values(world.plans).find((item) => item.rootTaskId === rootId
     && (item.status.value === 'awaiting_confirmation' || item.status.value === 'active'));
@@ -113,7 +113,7 @@ function plannedOf(world: WorldState, rootId: TaskId, realColumns: number): Plan
   return cards;
 }
 
-/** 当前根任务的子任务拆分图。没有根任务时列是空的。 */
+/** Subtask split for current root tasks. The list is empty without root.*/
 export function taskBoard(world: WorldState, rootId: TaskId | null, claims: Readonly<Record<string, string>>): TaskBoard {
   if (rootId === null || world.tasks[rootId] === undefined) return { rootId, columns: [], edges: [], planned: [] };
   const children = Object.values(world.tasks)

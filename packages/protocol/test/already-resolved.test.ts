@@ -1,4 +1,4 @@
-// approval.already_resolved 的 details（05 第 8.2 节，08 第 7.3 节）：resolution 都是定下结果的那条 approval.resolved 的，不是后到者的。
+// approval.already_resolved It's...details (05 Section 8.2,08 Section 7.3: resolution It's all the ones that set the results.approval.resolved No, not later.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { alreadyResolvedDetails, approvalResolutionSummary, type AlreadyResolvedDetails, type ApprovalResolutionSummary } from '../src/index.js';

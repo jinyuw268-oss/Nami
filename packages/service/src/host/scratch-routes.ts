@@ -1,4 +1,4 @@
-// scratch.status、scratch.clear（08 第 6.3、6.4 节；06 第 4.2 节）。进行中的委派还在用草稿区时不能清空。
+// scratch.status, scratch.clear The ongoing assignment is not emptied while the draft area is being used.
 import type { Journal, ScratchAdmin } from '@product/contracts';
 import { id, object, type JsonValue } from '@product/protocol';
 import { asJson, done, ok, rejected, withParams, type CommandRoutes, type QueryRoutes } from './outcome.js';

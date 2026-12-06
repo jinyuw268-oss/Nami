@@ -1,11 +1,11 @@
-// 工具登记处（04 第 5.1 节）：合并各提供者的工具，内置工具查名字，第三方工具（插件、MCP）过同一道处理（10 SR-34）。
-// Tool 自身不带提供者，管线写 tool.call_requested 时要的 providerId、providerTrust 和原名经 providerOf 查。
+// Tool registries (04 Section 5.1): Tools to consolidate providers, built-in tools to check names, third-party tools (plug-ins, etc.)MCP) Overtaken by the same (10)SR-34).
+// Tool No provider, line writing.tool.call_requested It's just for the time being.providerId, providerTrust And the original.providerOf Cha.
 import type { Logger, Tool, ToolProvider, ToolRegistry, ToolsetContext, ThirdPartyToolInfo } from '@product/contracts';
 import type { PluginId, TrustLevel } from '@product/protocol';
 import { utf8Bytes } from '../digest.js';
 import { boundaryAtOrBefore, decode } from '../results/utf8.js';
 
-/** 03 第 2.1 节第 4 条的工具名写法。 */
+/** 03 Article 2.1 Section 4 Toolname.*/
 export const TOOL_NAME = /^[a-z][a-z0-9_]{0,63}$/;
 const RESERVED = ['mcp__', 'ext__'];
 const MAX_NAME = 64;
@@ -16,7 +16,7 @@ function sanitize(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9_]/g, '_');
 }
 
-/** mcp__<服务器名>__<工具名>、ext__<插件段>__<工具段> 的映射（04 第 5.1、8.3 节）；重名的序号由登记处加。 */
+/** mcp__< Servername >__@Toolname >, ext__< Plugin Sections>__Map of <Tool Sector > (04 Section 5.1, 8.3); renamed serial number added by registry.*/
 export function exposedToolName(prefix: 'mcp' | 'ext', owner: string, tool: string): string {
   const ownerSeg = prefix === 'ext' ? sanitize(owner).slice(0, MAX_PLUGIN_SEGMENT) : sanitize(owner);
   const name = `${prefix}__${ownerSeg}__${sanitize(tool)}`;
@@ -44,7 +44,7 @@ export class RuntimeToolRegistry implements ToolRegistry {
     this.#log = deps.log;
   }
 
-  /** trust 不给时：内置提供者为 builtin，插件提供者为 third_party；MCP 服务器的提供者由内置的 mcp 插件登记，暂按 builtin。 */
+  /** trust If not: the internal provider is builtin, the plugin provider is third_party; MCP Server provider is built-in mcp Plugin registration, provisionally builtin. */
   register(provider: ToolProvider, opts: { trust?: TrustLevel } = {}): void {
     if (this.#providers.some((p) => p.provider.id === provider.id)) throw new Error(`工具提供者重复登记：${provider.id}`);
     const kind = kindOf(provider.id);
@@ -93,7 +93,7 @@ export class RuntimeToolRegistry implements ToolRegistry {
     });
   }
 
-  // 第三方工具的对外名：重名时按（提供者标识，原名）的字典序，第一个不加序号，其余加 _2、_3。
+  // External name of third-party tool: dictionaries (provider identification, original name) at the time of renaming, first unnumbered, remaining_2,_3.
   #exposeExternal(items: { entry: Entry; tool: Tool; slot: number }[], out: { tool: Tool; origin: ToolOrigin }[], taken: Set<string>): void {
     const sorted = [...items].sort((a, b) => {
       const ka = `${a.entry.provider.id}\u0000${a.tool.name}`;
@@ -109,7 +109,7 @@ export class RuntimeToolRegistry implements ToolRegistry {
       for (let n = 2; taken.has(exposed); n += 1) exposed = `${base.slice(0, MAX_NAME - `_${n}`.length)}_${n}`;
       taken.add(exposed);
       const description = truncateDescription(tool.description);
-      // 原型委托而不是展开：提供者给的可能是类的实例，方法在原型上。
+      // Prototype commissioning rather than extension: The provider may give examples of a class, the method is on the prototype...
       const wrapped = Object.assign(Object.create(tool) as Tool, { name: exposed, description });
       const current = out[slot];
       if (current !== undefined) out[slot] = { tool: wrapped, origin: current.origin };

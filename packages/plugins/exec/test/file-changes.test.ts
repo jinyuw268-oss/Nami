@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { diffSnapshots, MAX_LISTED_CHANGES, type FileStamp } from '../src/file-changes.js';
 
-// 06 第 3.4 节“文件变化”：命令前后各取一份快照，按大小和修改时间核对，列出新建、修改、删除。
+// Section 3.4 "Documental Change": take a snapshot of the order before and after, check it by size and change time, list new, modify, delete.
 const snap = (entries: Record<string, [size: number, mtimeMs: number]>): Map<string, FileStamp> =>
   new Map(Object.entries(entries).map(([name, [size, mtimeMs]]) => [name, { size, mtimeMs }]));
 

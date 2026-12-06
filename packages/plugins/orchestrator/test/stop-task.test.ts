@@ -1,4 +1,4 @@
-// 停一个子任务、停一个 Agent（04b 第 10 节表、第 10.3 节）。12 没有单列条目：2-14 是停整个任务的三个时点，2-13 是纠偏。
+// Stop a submission. Stop one.Agent (04b Section 10, section 10.3).12 No separate entries: 2-14 is the three points of time for the entire mission, 2-13 is the correction.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AgentId, EventEnvelope, PlanItemInput, TaskId } from '@product/protocol';

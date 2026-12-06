@@ -1,5 +1,5 @@
-// 下载并核对摘要（11 第 1.2 节 setup 一行）：镜像不可信，只信事先知道的 SHA-256
-// 取回的文件摘要不符就删掉、不留，已有的文件摘要不符也不用。取的办法（curl）做成可替换的参数，测试用假的。
+// Download and check the summary (11 Section 1.2)setup Line one: mirrors are not credible, only in advance.SHA-256
+// The summary of the document retrieved is deleted if it is not in conformity with the procedure, and the summary of the document already in place is not in accordance with or...curl) to create fungible parameters and test them for fakes.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,8 +19,8 @@ export async function sha256File(file: string): Promise<string> {
   return hash.digest('hex');
 }
 
-// -q 放第一个：不读用户的 ~/.curlrc（里面可能有关掉校验之类的选项）。仅 https（含跳转）、TLS 1.2 起、
-// HTTP 错误当失败、断断续续的网络重试 3 次、一分钟低于 1 KB/s 就放弃。
+// -q Play the first one: unread user ~/..curlrc There may be some kind of off-checking options.https (Includes jumping), TLS 1.2 A.M.
+// HTTP Error failed, intermittent network retried 3 times less than 1 minute KB/s Just give up.
 export function curlArguments(request: FetchRequest, protocols: 'https' | 'http'): string[] {
   return [
     '-q', '--fail', '--location', '--silent', '--show-error',
@@ -47,7 +47,7 @@ export async function ensureVerifiedFile(request: EnsureRequest): Promise<Ensure
     fs.rmSync(file, { force: true });
   }
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  // 半成品带进程号：几条线同时取同一个文件时互不踩；改名是原子的，谁后改名谁赢，内容都是核对过的。
+  // Semi-finished process numbers: several lines take the same file without stepping on each other; renames are atoms, and whoever changes name wins is checked.
   const part = `${file}.${process.pid}.part`;
   fs.rmSync(part, { force: true });
   log(`下载 ${url}`);

@@ -1,4 +1,4 @@
-// 档位（07 第 8.3 节）：完全放开时顶栏有醒目横幅；点完全放开先出确认框，点取消不发命令。
+// Scan (07 Section 8.3): A sharp banner is displayed on the top of the top when completely released; a full release of the first confirmation box and a no-order cancellation.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';

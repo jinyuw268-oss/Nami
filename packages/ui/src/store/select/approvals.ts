@@ -1,9 +1,9 @@
-// 等你处理的审批：从世界状态里挑出还开着的请求（07 第 8.2 节）。纯函数，不读时钟。
-// 先请求的在前（请求序号和请求时间同序）。
+// When you're ready to process the request that is still open from the state of the world (Section 8.2, 07). Pure function, not reading the clock.
+// First request in advance (sequence of request number and time of request).
 import type { TextField } from '@product/protocol';
 import type { ApprovalState, WorldState } from '@product/projection';
 
-/** 快照里的世界是 unknown（界面核心不认识具体世界）；真实世界有 approvals 这一块，玩具世界没有。 */
+/** The world in the snapshot is unknown (Interface core does not know the world); real world does.approvals This one, the Toy World doesn't have it.*/
 export function isWorldState(world: unknown): world is WorldState {
   return typeof world === 'object' && world !== null && 'approvals' in world && 'agents' in world;
 }
@@ -16,7 +16,7 @@ export function openApprovals(world: WorldState): ApprovalState[] {
   return Object.values(world.approvals).filter(isOpen).sort((a, b) => a.requestedSeq - b.requestedSeq);
 }
 
-/** 同一 group 的合成一张卡片（05 第 5.4 节第 3 条）；组按各自最早那条的先后排。 */
+/** Same.group and the first card in the row.*/
 export interface ApprovalGroup { readonly group: string; readonly items: readonly ApprovalState[] }
 
 export function groupApprovals(list: readonly ApprovalState[]): ApprovalGroup[] {

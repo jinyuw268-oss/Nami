@@ -1,25 +1,25 @@
-// 执行记录（01 第 6.5 节）：各插件经 ctx.slot('journal') 拿到的写入、读取、订阅、实时推算、快照与大块内容的入口。
-// 插件拿到的 append 已绑定自己的 source（02 第 5.4 节）；盖章、校验、前提检查、密钥检查、成组提交都在执行记录里做。
+// Implementation record (Section 6.5): Plugins ctx.slot ('journal') the access to writing, reading, subscription, real time calculations, snapshots and large pieces of content.
+// The plugs got it.append♪ already bound to your own ♪source (02 Section 5.4); stamp, check, prefix, key check, group submission done in the execution record.
 import type { AgentId, BlobRef, CommandId, EventDraft, EventEnvelope, EventType, Seq, Snapshot, TaskId } from '@product/protocol';
 
 /**
- * 前提检查：在写入队列里、按最新状态同步判断；不满足则整批放弃。
- * S 是服务端实时推算的状态（01 第 7.2 节的 WorldState）。它在 projection 包里，contracts 只依赖 protocol（00 第 7.2 节），
- * 所以写成类型参数（暂定，缺口报架构师）：插件按 Journal<WorldState> 使用。
+ * Presupposition check: In the queue, the judgement is synchronized with the state of the art; if not satisfied, the whole batch is given up.
+ * S It's the service-end real-time extrapolation status (01 Section 7.2)WorldState It's...projection In the bag.contracts Only rely on protocol (00 Section 7.2),
+ * So it's written into type parameters (tentative, gap reporter): Plugin by Journal<WorldState> Use.
  */
 export interface AppendOptions<S = unknown> {
   guard?: (state: Readonly<S>) => true | { reject: string };
 }
 
 /**
- * 一批草稿：数组，或给出数组的函数。同一批里后面的事件要在 cause 或数据里的序号字段（如 assignment.created.trigger）
- * 指向前面的事件时用函数：轮到这一批、它前面的各批都已定下来时，执行记录在写入队列里同步调用它一次；
- * firstSeq 是这一批第一条将得到的序号，第 i 条（从 0 起）得到 firstSeq + i。
- * 顺序：guard → 调函数 → 按目录校验 → 密钥检查 → 写入；guard 不成立就不调。这一批没写成，那些数作废，调用方不得留着用。
- * 函数必须是同步的，不做任何写入和等待；抛错、返回的不是数组、返回 Promise，都整批按 invalid 拒绝。
- * 只在进程内可用：第三方插件跨进程的写入口只收数组。
+ * A batch of drafts: array, or a function given to arrays. Events in the same batch and behind are to be cause or the serial number field in the data (e.g., assignment.created.trigger)
+ * (a) The function when pointing to the events in front: the turn of the batch, when the previous batch has been set, the execution record is synchronized with the call in the writing queue;
+ * firstSeq It's the number that's coming to this first batch, i Article (from 0)firstSeq + i.
+ * Order: guard→ Decomposition → Verifying key check writing by directory; guard No, no, no. This batch is not written. Those numbers are useless, and the caller must not keep them.
+ * function must be synchronized without writing or waiting; error is not the group that returns, returns Promise, press the whole lot invalid Reject.
+ * Only available within process: third-party plugins cross process writing portals only take arrays.
 */
-// TODO(P1-08-2)：第三方插件跨进程的写入口要拒收函数、只收数组；那一层现在还没有。
+// TODO (P1-08-2: The third-party plugin cross-processed writing entry is denied a function, only a array; that level is not available.
 export type DraftBatch = EventDraft[] | ((firstSeq: Seq) => EventDraft[]);
 
 export interface ReadQuery {
@@ -33,28 +33,28 @@ export interface ReadQuery {
   limit?: number;
 }
 
-/** 大块内容（01 第 6.4 节）：先写 staging、边写边算 sha256，落盘后改名；同样的内容自动去重。文本类内容过 SecretRedactor 的 blob 出口。 */
+/** Large (01 Section 6.4): first staging Write and calculate.sha256, change name after setting; the same content automatically deletes the weight. Text type over SecretRedactor It's...blob Export*/
 export interface BlobStore {
   /**
- * copy：按原样存（文件备份、文件副本、你给的附件），一个字节不改；命中已保存的密钥只在返回的 BlobRef 上标 containsSecret（01 第 6.4 节）。
- * name：显示文件名，原样记进 BlobRef.name；库不清洗，清洗在 08 上传和 06 落盘两处做（SR-89）。
+ * copy: As is (document backup, copy of file, attachment to you), one byte unchanged; key saved in the hit is returned only BlobRef Superscript containsSecret (01 Section 6.4.)
+ * name: Show filename, write in as it is BlobRef.name; store does not wash, wash does it at both upload and pallet (006)SR-89).
 */
   put(data: Uint8Array | AsyncIterable<Uint8Array>, mime: string, opts?: { copy?: true; name?: string }): Promise<BlobRef>;
   /**
- * 给辅助程序、浏览器直接写：先拿到暂存文件的路径，写完再 commit；不要了就 discard，删掉暂存文件、不提交（01 第 6.4 节）。
- * opts.name 同 put。discard 重复调用不出错。
+ * To the auxiliary program, the browser writes directly: First get the path to the pending file, then finish writing.commit- No, no, no, no.discard delete the pending file and not submit it (Section 6.4 of 01).
+ * opts.name Same put.discard Repeating calls is not wrong.
 */
   stage(): Promise<{ path: string; commit(mime: string, opts?: { name?: string }): Promise<BlobRef>; discard(): Promise<void> }>;
-  /** 按保存策略清理过的返回 { purged: true }（01 第 6.6 节）。 */
+  /** Return cleared with saving policy {purged: true}(01 § 6.6 )*/
   open(ref: BlobRef): Promise<AsyncIterable<Uint8Array> | { purged: true }>;
 }
 
-/** append 整批被放弃或拒绝的原因：guard 前提不成立、按目录校验不合格、命中已保存的密钥、写不进去（01 第 2.5、6.5 节）。 */
+/** append Reasons for abandonment or rejection of the whole batch: guard Preconditions are not valid, the directory is not valid, the key is saved in the hit, and cannot be written in (01 Section 2.5, 6.5).*/
 export type JournalRejectReason = 'guard' | 'invalid' | 'secret' | 'write_failed';
 
 /**
- * append 整批不写时，返回的 Promise 以这样的错误拒绝；message 是 guard 给的原因或校验问题。
- * 01 只写了“整批拒绝、错误返回给生产者”，签名又是 Promise<EventEnvelope[]>，所以形状暂定（缺口报架构师）。
+ * append Back when the whole batch was not written Promise The blogger says that he is not a member of the opposition.message Yes.guard Reason or verification question.
+ * One, "The whole lot of rejections, wrong return to the producer." Sign it again.Promise<EventEnvelope[ Chuckles ] So the shape is provisional.
  */
 export interface JournalAppendError extends Error {
   readonly name: 'JournalAppendError';
@@ -62,18 +62,18 @@ export interface JournalAppendError extends Error {
 }
 
 export interface Journal<S = unknown> {
-  /** 一批全成或全不成；目录里 durable 的类型，生产者等它返回后才去做对应的事（01 第 6.5 节）。drafts 可以是函数，见 DraftBatch。 */
+  /** Full or no; in the directory durable The type of producer that waits for it to return to do the right thing.drafts Could be a function, see DraftBatch. */
   append(drafts: DraftBatch, opts?: AppendOptions<S>): Promise<EventEnvelope[]>;
-  /** 按序号升序。 */
+  /** By serial number.*/
   read(q: ReadQuery): AsyncIterable<EventEnvelope>;
-  /** 取依据的事件。 */
+  /** The events that led to it.*/
   get(seqs: Seq[]): Promise<EventEnvelope[]>;
   head(): Seq;
-  /** 服务端实时推算（01 第 7.2 节）。 */
+  /** Service-end real-time extrapolation (01 Section 7.2).*/
   view(): Readonly<S>;
-  /** 给界面引导用（01 第 8.1 节；Snapshot 的外层由 protocol 给出）。 */
+  /** (i) Guided the interface (01 § 8.1; Snapshot. The outer layer by protocol Give it to me.*/
   snapshot(at?: Seq): Promise<Snapshot>;
-  /** 推送永远在落盘之后；返回的函数取消订阅。 */
+  /** Push always after the drop; returned function cancels subscription.*/
   subscribe(afterSeq: Seq, sink: (e: EventEnvelope) => void): () => void;
   blobs: BlobStore;
 }

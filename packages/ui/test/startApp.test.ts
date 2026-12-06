@@ -9,7 +9,7 @@ import { createFakeEnv } from './support/fakeEnv.js';
 import { fakeFragment, flush, cmdId, taskId, messageId } from './support/storeHarness.js';
 import { toyModel, toyProjection, toyStateAt } from './support/toyWorld.js';
 
-// 07 第 3.1 节：登录 → 引导 → 订阅。把真实环境全换成假的，端到端走一遍“起点”。
+// 07 Section 3.1: Login → Guide → Subscriptions. Change the real environment to a fake, end-to-end "start".
 
 function boot(hash: string, exposed?: DisplayStateProbe[]) {
   const env = createFakeEnv(1_000_000);
@@ -67,7 +67,7 @@ test('[E-01] stop：连接关掉，画面时钟不再排帧', async () => {
   assert.equal(h.env.pendingFrames, 0);
 });
 
-// 07 第 15.3 节：探针只在地址片段带 probe=1 时才造、才挂出；不带时一个都不造。
+// 07 Section 15.3: probes only in address segment probe= 1 time before hanging out; no time without making a single one.
 
 test('[E-01] 地址片段带 probe=1：造出探针交给 expose（版本 1）；stop 以后探针不再记帧', () => {
   const exposed: DisplayStateProbe[] = [];

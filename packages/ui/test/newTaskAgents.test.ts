@@ -6,9 +6,9 @@ import { defaultAgentId, modelText, readDefaultModel, selectNewTaskAgents } from
 import { tracked, world } from './support/chatFixtures.js';
 import type { ModelSummary } from '@product/protocol';
 
-// 07 第 5.4、5.6 节：交给某个 Agent 的候选——默认选 origin 为 'default' 的在职 Agent，没有就选第一个
-// 模型一栏：具体模型照写；modelRef 为 null 的写“跟随默认模型 · 现在的默认模型”，还没设写“还没设”。
-// B4 已合并：modelRef 可为 null、origin 有 'default'、世界里有 defaultModel（带追踪的 ModelRef | null）。
+// 07 Section 5.4, 5.6: Hand over to a certain person Agent Can not open message origin- Yes.default" On duty Agent If you don't, you can choose the first one.
+// Model column: Specific model descriptions; modelRef Yes null The "following default models" is not written yet.
+// B4 Merged: modelRef Can null, origin Yes.default'There's a world.defaultModel (with tracers)ModelRef | null).
 
 const id = (n: number): AgentId => `agt_${String(n).padStart(26, '0')}` as AgentId;
 

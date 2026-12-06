@@ -1,4 +1,4 @@
-// check:logging 的“不应报”样例：取请求里的一项、不是日志方法、自己的变量叫 console、名字里含 header 的别的字段。
+// check:logging"No" sample: one of the requested, not the log method, is called the variable.console Name's the one.header. Other fields
 interface Logger { info(msg: string, fields?: unknown): void; warn(msg: string, fields?: unknown): void; flush(target: unknown): void }
 interface Req { headers: Record<string, string>; url: string; method: string; body: unknown }
 declare const log: Logger;

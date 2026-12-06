@@ -1,4 +1,4 @@
-// propose_plan（04b 第 4.1 节；P2-03 切片 B）：拟方案委派提交方案，系统检查通过才写 plan.proposed，并 yield 等确认。
+// propose_plan (04b Section 4.1; P2-03 Slice B: To prepare a programme for submission, the system check is passed plan.proposed and yield Wait till you know.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AgentId, PlanItemInput } from '@product/protocol';

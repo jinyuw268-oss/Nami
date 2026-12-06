@@ -114,7 +114,7 @@ test('写入失败（退出码 74）：不自动重启，状态 write_failed；�
   assert.match(r.log.text, /不自动重启/);
 });
 
-// 退出码 0 正常、2 启动参数不对、1 其他启动失败、74 写入失败。1 和 2 按启动失败计数、照退避重启，连续 5 次后停下；74 一次就停。
+// Quit code 0 normal, 2 start parameters are wrong, 1 other start failed, 74 failed to write to failed 1 and 2 failed to start, avoid restarting, 5 consecutive times; 74 stopped once.
 test('退出码 2（启动参数不对）和 1（其他启动失败）一样计数、照退避重启，交替出现也是连续 5 次后停下，原因里写明各自是什么', () => {
   const r = rig();
   r.sup.start();

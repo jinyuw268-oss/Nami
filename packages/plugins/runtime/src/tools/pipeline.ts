@@ -1,6 +1,6 @@
-// 八步工具管线（04 第 5.3 节）：登记 → 判定 → 审批 → 资源 → 开始 → 执行 → 结束 → 回填。同一批按顺序一个接一个执行（第 3.3 节），
-// 任何一个被拒绝或失败，后面的都写 tool.call_rejected（by: skipped）。等审批没有期限，Agent 一直占着位子。
-// 等审批时也看停止信号：本机服务要停时不再等，这条和同一批后面的都不写，审批原样留着，下次启动由恢复照 01 第 9.1 节补（同被强杀）。
+// Eight-step tool lines (04 Section 5.3): Registration of the award of approval of resources and start of execution of completion of completion of filling back. Same batch of execution sequences one after another (Section 3.3),
+// Any rejected or failed, and the rest of it.tool.call_rejected (by: skipped... there is no deadline for approval, Agent Always holding the table.
+// And when you're approved, check the stop sign: no longer wait for the service, this one and the rest of the same, leave the approval as it is, and the next start will be filled with restoration of the flash shot 01 Section 9.1 (same killed).
 import type {
   AppendOptions, ApprovalOutcome, BlobStore, Clock, ExecToolErrorCode, IdGenerator, Journal, Logger, PolicyEngine, SecretRedactor, Tool,
   ToolCallBatchContext, ToolCallPipeline, ToolExecContext, ToolOutcome, ToolResultPart,
@@ -17,10 +17,10 @@ import type { ToolOrigin } from './registry.js';
 import type { LoopCall } from '../loop-guard/index.js';
 
 /**
- * 一个调用走完时交给循环的信息：打转检测（04 第 4.7 节）和 yield（第 3.5 节）用。status、resultText 的含义同 LoopCall：
- * resultText 是裁剪之前的完整结果文字，失败的是错误信息。outcome 只在开始后被打断或抛出时有（同 tool.call_failed.outcome），
- * by 只在没执行就被拒时有（同 tool.call_rejected.by）；循环照这两个报 StopOutcome。本机服务要停时没写就放下的
- * 是 not_run，两个都不带，循环报 not_started。
+ * A message to be sent to circulation when it is called to finish: a spin test (04 Section 4.7) and yield (Section 3.5) Use...status, resultText It means the same thing.LoopCall:
+ * resultText It's the full text of the result before the cropping. The failure is the wrong message.outcome Only when interrupted or thrown after start (same)tool.call_failed.outcome),
+ * by Only when rejected without implementation (same)tool.call_rejected.by); cycling these two newspapers StopOutcome I'm gonna drop this service without writing it.
+ * Yes.not_run Neither of them.not_started.
 */
 export interface SettledCall {
   toolCallId: ToolCallId; tool: string; argsHash: string; status: LoopCall['status'];
@@ -30,7 +30,7 @@ export interface SettledCall {
 
 const denied = (o: ToolOutcome): { sandboxDenied?: Seq[] } => (o.sandboxDenied === undefined || o.sandboxDenied.length === 0 ? {} : { sandboxDenied: o.sandboxDenied });
 
-/** 04 第 5.7 节：reaped 为 0、leftovers 为空时不写。 */
+/** 04 Section 5.7: reaped The #0 is #0, leftovers It's empty.*/
 const reapedOf = (o: ReapedLeftovers): ReapedLeftovers => ({
   ...(o.reaped === undefined || o.reaped === 0 ? {} : { reaped: o.reaped }),
   ...(o.leftovers === undefined || o.leftovers.length === 0 ? {} : { leftovers: o.leftovers }),
@@ -39,8 +39,8 @@ const reapedOf = (o: ReapedLeftovers): ReapedLeftovers => ({
 const NOT_RUN_CAUSES: ReadonlySet<string> = new Set(['stop', 'takeover', 'urgent_instruction']);
 
 /**
- * 工具报的错误里做没做不知道的，和给模型的第一行（04 第 5.5、5.7 节）：命令起来以后包装进程中途没了，可能已经运行
- * （06 第 4.5 节第 5 步）。tool.call_failed 加写 outcome: 'unknown'，改动照工具报的写。
+ * The error in the tool report is not unknown, and the first line of the model (04 Section 5.5.5.7): the packaging process is lost after the command has been lifted and may have been run
+ * (06 Section 4.5 5 Steps)tool.call_failed Add outcome: 'unknown'I'm gonna change the script.
 */
 const UNKNOWN_OUTCOME: ReadonlyMap<string, string> = new Map<ExecToolErrorCode, string>([['sandbox_wrapper_lost', '命令可能已经运行，结果未知']]);
 
@@ -52,8 +52,8 @@ function settledStatus(end: CallEnd): LoopCall['status'] {
 }
 
 /**
- * 暂停先作废审批、再让循环停在两步之间（04b 第 10 节）。作废结果先到时停止信号还没发出，
- * stopReasonOf 会落成默认的 stop；记录里的 abortReason 才是 paused，没开始的调用要按它写 by。
+ * Suspend the approval before the cycle stops between two steps (in the case of the case of the United States of America)04b The end of the period is not yet in place, but the end of the period is now in effect.
+ * stopReasonOf It's gonna be a default.stop;in the record abortReason Yes.paused, the call that didn't start is written by it by.
  */
 async function rejectBy(
   journal: PipelineDeps['journal'], outcome: ApprovalOutcome, stopBy: () => ToolCallRejectedData['by'],
@@ -65,8 +65,8 @@ async function rejectBy(
 }
 
 /**
- * 审批结果和停止信号一起等，信号先到交回 'stopped'。用户停止、暂停时审批已先被作废，结果先到，照旧按结果写；
- * 本机服务要停时审批原样留着，不再等；别的停止原因走到这里只是兜底，不让循环卡在等审批上。
+ * The approval results and the stop signal wait. The signal is returned. 'stopped'... users stop and approval is cancelled when suspended, with the result being first arrived and the result written as usual;
+ * The service is to be stopped and approved as it is, and no longer wait; the other reason for stopping is to go down here and keep the loop card from waiting for approval.
 */
 async function outcomeOrStop(outcome: Promise<ApprovalOutcome>, signal: AbortSignal): Promise<ApprovalOutcome | 'stopped'> {
   let onAbort = (): void => undefined;
@@ -85,11 +85,11 @@ export interface PipelineDeps {
   policy: Pick<PolicyEngine, 'judge' | 'intercept'>;
   redactor: SecretRedactor;
   clock: Clock;
-  /** 04 第 5.6 节沙箱外重跑时取新的 toolCallId。 */
+  /** 04 During rerun of Sandbox 5.6 toolCallId. */
   ids: IdGenerator;
   log: Logger;
   providerOf(tool: Tool): ToolOrigin | undefined;
-  /** 写 tool.call_started 时的前提（04 第 5.3 节第 5 步）：给出的 reject 若是 stop、paused、takeover，按它写 by，别的算 stop。 */
+  /** Write tool.call_started Time scenario (04 Section 5.3 5 moves): given reject If it is, stop, paused, takeover- Put it down.by I'll take care of it.stop. */
   startGuard?: AppendOptions['guard'];
   onSettled?(call: SettledCall): void;
   graceMs?: number;
@@ -113,7 +113,7 @@ export class RuntimeToolPipeline implements ToolCallPipeline {
     await d.journal.append(drafts);
     const ends: BackfillItem[] = [];
     let broken = false;
-    /** 本机服务要停时放下了一个在等批准的：同一批后面的也不写，和被强杀时一样都留给恢复。 */
+    /** One of the services was to be stopped while awaiting approval: the same ones were not written, as they were when they were killed.*/
     let abandoned = false;
     for (const item of items) {
       const providerId = item.kind === 'ok' ? item.origin.providerId : undefined;
@@ -145,9 +145,9 @@ export class RuntimeToolPipeline implements ToolCallPipeline {
   }
 
   /**
- * 04 第 5.6 节：拦截记录交给 05；用户批准（或已有授权放行）后用同样的参数新开一个带 retryOf 的调用，照常走第 2 至 7 步。
- * 有几条拦截记录只交第一条（暂定：同一次运行越界几处，问一次就够）。重跑的那次不会再被沙箱拦，所以不再重跑。
- * 等批准时本机服务要停：不重跑、不再写，交回 abandoned（原调用的结束事件已经写了）。
+ * Section 5.6: Interception records handed over to 05; user approval (or release authorized) with a new belt with the same parameters retryOf Call, take steps 2 to 7.
+ * There are a few intercepts that only turn to the first one (tentative: several times across the border at the same time, one question only). The rerun is not stopped by sandboxes, so no rerun.
+ * When the approval is granted, the service will stop: no rerun, no writing, return abandoned The original call's closed.
 */
   async #afterSandbox(
     item: Ok, first: CallEnd, seqs: Seq[], ctx: ToolCallBatchContext, scope: CallScope & { workspace: string },
@@ -209,7 +209,7 @@ export class RuntimeToolPipeline implements ToolCallPipeline {
       return reason === 'urgent_instruction' ? 'stop' : reason;
     };
     if (ctx.signal.aborted) return this.#reject(scope, id, { by: stopBy() });
-    // 第 2、3 步
+    // Step 2, 3
     const judgement = await d.policy.judge({
       agentId: scope.agentId, rootTaskId: scope.rootTaskId, assignmentId: scope.assignmentId,
       subject: {
@@ -236,7 +236,7 @@ export class RuntimeToolPipeline implements ToolCallPipeline {
       if (outcome.decision === 'denied') return this.#reject(scope, id, { by: 'user', ...withApproval }, cause, outcome.agentText);
       if (outcome.decision !== 'approved') return this.#reject(scope, id, { by: await rejectBy(d.journal, outcome, stopBy), ...withApproval }, cause);
     }
-    // 第 4 步
+    // Step 4
     if (ctx.signal.aborted) return this.#reject(scope, id, { by: stopBy(), ...withApproval }, cause);
     const exec: Omit<ToolExecContext, 'signal'> = {
       agentId: scope.agentId, assignmentId: scope.assignmentId, toolCallId: id, rootTaskId: scope.rootTaskId, layers: ctx.layers,
@@ -258,7 +258,7 @@ export class RuntimeToolPipeline implements ToolCallPipeline {
       leaseId = got.leaseId;
     }
     const sandbox = item.tool.boundary === undefined ? undefined : await item.tool.boundary({ ...exec, signal: ctx.signal });
-    // 第 5 步
+    // Step 5
     try {
       await d.journal.append([started(scope, {
         toolCallId: id, summary: item.summary,
@@ -270,7 +270,7 @@ export class RuntimeToolPipeline implements ToolCallPipeline {
       const by = BY_REASON.has(error.message) ? (error.message as ToolCallRejectedData['by']) : 'stop';
       return this.#reject(scope, id, { by, ...withApproval }, cause);
     }
-    // 第 6、7 步
+    // Step 6, 7
     const output = new OutputWriter(d, scope, id);
     const end = await executeTool(item.tool, item.args, { ...exec, emitOutput: (stream, text) => output.push(stream, text) }, ctx.signal, d.clock, d.graceMs ?? INTERRUPT_GRACE_MS);
     await output.close();

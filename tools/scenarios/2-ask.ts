@@ -1,4 +1,4 @@
-// 场景 2-ask（12 P2-06；04b 第 7 节）：成员问主管并得到回答；通知闲着的队友 held，根结束后推算 undelivered。
+// Scene 2-ask (12 P2-06; 04b Section 7: Members ask the supervisor and receive answers; notify idle teammates held After the root, calculate undelivered.
 import type { AgentId, EventEnvelope, MessageId, PlanId, TaskId } from '@product/protocol';
 import { createWorldProjection } from '@product/projection';
 import { SeededIds } from '@product/testkit';
@@ -16,7 +16,7 @@ export async function confirmFirst(s: Scenario, planId: PlanId): Promise<void> {
   await s.orchestrator().confirmPlan(planId, 1, USER);
 }
 
-/** 子任务 itemId → taskId。 */
+/** Submission itemId → taskId. */
 export function childTasks(events: readonly EventEnvelope[], rootTaskId: TaskId): Record<'a' | 'b', TaskId> {
   const found: Partial<Record<'a' | 'b', TaskId>> = {};
   for (const e of events) {
@@ -30,7 +30,7 @@ export function childTasks(events: readonly EventEnvelope[], rootTaskId: TaskId)
   return { a: found.a, b: found.b };
 }
 
-/** held 通知已写出（乙须仍闲着，故甲不 complete）。 */
+/** held Notices have been written (the B is still idle, so A is not complete). */
 export function heldNoticeSent(events: readonly EventEnvelope[]): MessageId | undefined {
   for (const e of events) {
     if (isEvent(e, 'message.sent') && e.data.kind === 'notice' && e.data.route === 'held') return e.data.messageId;
@@ -38,7 +38,7 @@ export function heldNoticeSent(events: readonly EventEnvelope[]): MessageId | un
   return undefined;
 }
 
-/** 第一条 Agent→Agent 提问的 messageId。 */
+/** Article I Agent→Agent Question.messageId. */
 export function questionSent(events: readonly EventEnvelope[]): MessageId | undefined {
   for (const e of events) {
     if (!isEvent(e, 'message.sent')) continue;
@@ -49,7 +49,7 @@ export function questionSent(events: readonly EventEnvelope[]): MessageId | unde
   return undefined;
 }
 
-/** 主管问用户、仍开着的提问（用来唤醒主管，让 next_call 的成员提问进入下一轮）。 */
+/** The supervisor asks the user, the question is still open (to wake the supervisor, to make him feel better, to make him feel better, to make sure he doesn't get hurt.next_call The members of the group ask questions into the next round.*/
 export function leadUserQuestion(events: readonly EventEnvelope[]): MessageId | undefined {
   for (const e of events) {
     if (isEvent(e, 'agent.waiting_started') && e.data.on.kind === 'reply' && e.data.on.fromAgentId === 'user') {
@@ -64,7 +64,7 @@ export async function answerLeadPark(s: Scenario, questionId: MessageId): Promis
   await s.orchestrator().answer({ messageId: answerId, inReplyTo: questionId, body: '不改，继续等' }, USER);
 }
 
-/** 主管被问到后追加 reply（参数里的 messageId 脚本静态写不了）。 */
+/** Add when supervisor is asked reply (in arguments)messageId Scripts are still not written.*/
 export function appendLeadReply(s: Scenario, messageId: MessageId): void {
   const lead = s.script.models['lead'];
   if (lead === undefined) throw new Error('脚本缺 lead');
@@ -85,7 +85,7 @@ export function appendLeadReply(s: Scenario, messageId: MessageId): void {
   });
 }
 
-/** adhoc 成员名字是模型文字，send_message 只能用 agentId（resolveAgent 不读 modelText）。 */
+/** adhoc The name of the member is the text of the model.send_message I can only use it.agentId (resolveAgent No reading modelText). */
 export function agentIdByModelName(events: readonly EventEnvelope[], name: string): AgentId | undefined {
   for (const e of events) {
     if (!isEvent(e, 'agent.created')) continue;
@@ -96,7 +96,7 @@ export function agentIdByModelName(events: readonly EventEnvelope[], name: strin
   return undefined;
 }
 
-/** 把 notice-b 的 to 换成乙的 agentId。 */
+/** - Put it on.notice-b It's...to Switch to B.agentId. */
 export function wireHeldRecipient(s: Scenario, agentId: AgentId): void {
   const worker = s.script.models['worker-a'];
   const turn = worker?.turns.find((one) => one.id === 'notice-b');
@@ -114,7 +114,7 @@ function leadAgentId(events: readonly EventEnvelope[]): AgentId | null {
   return null;
 }
 
-/** P2-06：提问回答进记录且推算 answered；held 通知根结束后 undelivered。 */
+/** P2-06: Question answered in the record and extrapolated answered; held After the notification is finished undelivered. */
 export function judgeAsk(events: readonly EventEnvelope[], rootTaskId: TaskId): { notes: string[]; problems: string[] } {
   const notes: string[] = [];
   const problems: string[] = [];

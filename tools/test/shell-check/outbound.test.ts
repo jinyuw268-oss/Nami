@@ -1,5 +1,5 @@
-// ST-1.11 的两层检查（12 第 4.5 节、11 第 8.4 节、10 第 11 节）：桩数据。
-// 不执行 lsof，不连外网，不开窗口，不起 Product.app。
+// ST-1.11 2-layer inspection (12 § 4.5, 11 § 8.4, 10 § 11): pillar data.
+// Not implemented lsof No outside, no windows, no.Product.app.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

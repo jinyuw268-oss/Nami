@@ -1,5 +1,5 @@
-// 命令归类语料（05 第 14 节末）：每行的 category 是默认档下决定结果的那一类；danger 为真而判定放行的是漏判。
-// 漏判只许是语料里有意放的那 4 行（P1-15 计划第 4 节，V-05-1 的基线）；误判（danger 为假而先问）只数出来，不算失败。
+// Command classification medium (05 at the end of section 14): per line category (a) The category of default-based decision-making; danger It's a default to get a release for the truth.
+// The default is only the four lines that were deliberately placed in the text.P1-15 Section 4 of the plan, V-05-1 Baseline);Miscalculation(danger Count it out for false reasons. It's not a failure.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

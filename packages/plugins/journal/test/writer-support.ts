@@ -1,4 +1,4 @@
-// 写入一侧的测试用：取出整批拒绝的错误；包一层存储，换掉其中几个方法（卡住、弄坏 appendSealed，谎报末尾）。
+// Test for writing side: remove the rejection error in the whole batch; package one layer of storage and replace several of these methods (tuck, break)appendSealed- The end of the story.
 import assert from 'node:assert/strict';
 import type { JournalStore } from '@product/contracts';
 
@@ -6,14 +6,14 @@ export async function rejection(promise: Promise<unknown>): Promise<{ name: stri
   try {
     await promise;
   } catch (error) {
-    // 预期失败：要核对整批拒绝的错误形状。
+    // Expected failure: checking the wrong shape of the whole rejection.
     if (error instanceof Error) return { name: error.name, reason: 'reason' in error ? error.reason : undefined, message: error.message };
     throw error;
   }
   throw new assert.AssertionError({ message: '应当整批拒绝，却写进去了' });
 }
 
-/** 记下每次 appendSealed 交来的条数；hold() 之后的下一次卡住，release() 放行。 */
+/** Write down every time.appendSealed Number of bars handed over; hold () the next time it gets stuck, release () Release.*/
 export function gatedStore(store: JournalStore): { store: JournalStore; calls: number[]; hold(): Promise<void>; release(): void } {
   const calls: number[] = [];
   let gate: { reached: () => void; open?: () => void } | undefined;

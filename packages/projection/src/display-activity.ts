@@ -1,18 +1,18 @@
-// 显示活动（01 第 7.3 节）：状态 + now → 每个 Agent 在画面上的状态和依据的事件序号。纯函数；界面和服务端用同一份（01 第 7.1 节）。
-// 阶段 1：agents、banners.fullAccess、connection。阶段 2 起加 taskClaims（01 第 7.3 节；对照 04b 第 6.4 节与 WorldState.statusClaims）。
-// 计划中的工位、交接连线、对话线、待播动作仍后补。
-// 标签不在这里拼（01 第 7.3 节开头）：error 的 summary 是 03 第 6.1 节“摘要”一栏的固定短语（按 kind 查表，不读 ModelText），07 可润色。
+// Show activity (01 § 7.3): Status +now♪ Every one ♪Agent The state and underlying event serial number on the image. Pure function; interface and service end with the same (01 Section 7.1).
+// Phase 1: agents, banners.fullAccess, connection Phase 2 taskClaims (01 Section 7.3; comparison 04b Section 6.4 and WorldState.statusClaims).
+// The planned workspaces, the connection, the lines of dialogue, the action to be broadcast, will be filled.
+// The label is not spelled here (01 at the beginning of Section 7.3): error It's...summary Yes 03 Fixed phrase in column "Summary" of Section 6.1 (by kind Check. No reading.ModelText) 07, eucurate.
 //
-// 暂定的几处（01、03 没写清，报告里列给架构师）：
-// ① 失败的模型调用是出错的依据，只在这个 Agent 当前（序号最大）的委派还在进行时算；kind 为 cancelled、interrupted 的不进入出错（01 第 4.1 节）。
-//    当前委派 failed 时同样出错：摘要优先取失败的模型调用的短语（error.kind=model 且带 modelCallId），否则用 error.message（它是普通字符串）。
-// ② 出错的 retryAt 只在比 now 晚时给；到点还没有新调用时不再写“N 秒后重试”，由 07 显示“正在重试”。这是 now 唯一影响的地方。
-// ③ 断开（connection.state=disconnected，界面本地，01 第 4.1 节）时，“在工作”的几种（等模型回复、输出中、执行工具、外部提供者在做、两步之间）
-//    一律改成 unreachable（无法确认），不再显示在工作（验收 1-4）；其余（等批准、等待、出错、完成、空闲）照旧。依据和起点不变。
-// ④ 外部提供者：委派的 provider 不是 'builtin'、'fake' 就算（04 第 2 节：第三方写成“插件/名字”）。
-// ⑤ 完成的产出取委派所属任务的 artifacts（assignment.completed 的产出清单不在 AssignmentState 里）；根任务已结束则回到空闲。
-// ⑥ 等你决定：委派 interrupted 时 reason=interrupted；根任务暂停时进行中的委派（paused 标记）按 root.paused 的原因（budget、interrupted、user→paused）。
-// ⑦ 一个 Agent 有多个委派时只看序号最大的那个。
+// Provisionally (01,03 unwritten, report to architect):
+// 1 Failed model call is the basis for the error, only here Agent The current (maximum number) assignment is still counted; kind Yes cancelled, interrupted. (01 Section 4.1.
+//    Current Assignment failed Same error: Summary gives priority to the phrases called by the failed model (error.kind=model And...modelCallId) or else error.message (It's a regular string)
+// 2 Error retryAt Only in comparison now Later; not until the call is not yet available."N Try again in seconds, by 07, showing "in the process of retrying."now The only place that affects.
+// 3 Disconnect (connection.state=disconnected, local interface 01 Section 4.1, several types of "work" (still model responses, output, implementation tools, external providers doing between two steps)
+//    Change it to "All"unreachable (not confirmed) no more work in progress (receivable 1-4); the rest (waiting approval, waiting, error, completion, free) remain as is... on the basis and starting point.
+// 4 External providers: delegated provider No, it's not.builtin','fake'Even if (04 Section 2: Third party written "plugin/name".
+// 5 Outputs completed are derived from the mandate assigned artifacts (assignment.completed Not listed in the list of outputs AssignmentState Ree: when the mission is over, back to free time.
+// Until you decide: Assignment interrupted Time reason=interrupted; ongoing assignment when root assignment is suspended (paused Mark) Press root.paused Reasons for the budget, interrupted, user→paused).
+// Seven. One.Agent There are more than one assignment than the one with the largest serial number.
 import type {
   AgentId, ApprovalId, ArtifactId, AssignmentId, ComputerSessionId, EpochMs, ModelCallId, ModelFailureKind, PlanId, Seq, StatusClaim, TaskId, ToolCallId, WaitTarget,
 } from '@product/protocol';
@@ -40,13 +40,13 @@ export type DisplayActivity =
   | { kind: 'error'; summary: string; failureKind?: ModelFailureKind; retryAt?: EpochMs }
   | { kind: 'outsourced'; assignmentId: AssignmentId; providerId: string }
   | { kind: 'done'; artifacts: ArtifactId[] }
-  /** 暂定：界面与本机服务断开，Agent 的真实状态不知道（不是空闲，也不是在工作）。 */
+  /** The Internet is a non-existent service, and the Internet is a non-profit.Agent The real state of affairs is unknown.*/
   | { kind: 'unreachable' };
 
 export interface AgentDisplay {
   agentId: AgentId;
   activity: Tracked<DisplayActivity>;
-  /** 计时起点：等模型回复、执行工具、等待批准；别的没有。 */
+  /** Time start: wait for model responses, implementation tools, awaiting approval; nothing else.*/
   timerSince?: EpochMs;
 }
 
@@ -56,14 +56,14 @@ export interface DisplayState {
   agents: Record<AgentId, AgentDisplay>;
   banners: { fullAccess: Tracked<boolean> };
   connection: ConnectionView;
-  /** 主管自述与记录不一致时的标注（01 第 7.3 节；04b 第 6.4 节）。 */
+  /** (i) The description of the supervisor in case of inconsistency with the record (01 Section 7.3; 04b Section 6.4.*/
   taskClaims: Record<TaskId, string>;
 }
 
-/** 显示 = 状态 + 现在。now 只影响计时类显示；connection 是界面本地的连接状态（01 第 4.1 节“与本机服务断开”）。 */
+/** Show = Status + Now.now (a) only affects the time-class display; connection It's the interface local connection status.*/
 export type DeriveDisplay = (state: Readonly<WorldState>, now: EpochMs, connection?: ConnectionView) => DisplayState;
 
-/** 03 第 6.1 节“摘要”一栏。 */
+/** 03 Section 6.1, column headed "Summary".*/
 const FAILURE_SUMMARY: Readonly<Record<ModelFailureKind, string>> = {
   network: '模型连接中断', timeout: '模型连接中断', rate_limit: '被服务商限流', overloaded: '服务商繁忙',
   quota: '余额不足或已到花费上限', auth: '密钥无效或没有权限', not_found: '找不到这个模型或地址',
@@ -82,7 +82,7 @@ const NOT_OUTSOURCED: ReadonlySet<string> = new Set(['builtin', 'fake']);
 interface Source { readonly since: EpochMs; readonly basis: readonly Seq[] }
 interface Picked { activity: DisplayActivity; since: EpochMs; basis: Seq[]; timerSince?: EpochMs }
 
-/** 起点取各部分里最晚的；依据是各部分依据的并集，按序号排好。 */
+/** The starting point is the last of the parts; based on the combination of the components, set by serial number.*/
 function pick(activity: DisplayActivity, sources: readonly Source[], timerSince?: EpochMs): Picked {
   const basis = new Set<Seq>();
   let since = 0;
@@ -132,7 +132,7 @@ function derive(world: Readonly<WorldState>, agent: AgentState, now: EpochMs): P
     return pick({ kind: 'awaiting_approval', approvalId: approval.approvalId }, [{ since: approval.requestedAt, basis: [approval.requestedSeq] }, approval.status], approval.requestedAt);
   }
 
-  // TODO(P1-09-B4-2): 一个 Agent 同时有几条委派时只看 seq 最大的那条；阶段 2 做并行委派时要重新定怎么选。
+  // TODO (P1-09-B4-2 One Agent There are a few assignments that you're looking at.seq The biggest one; Stage 2 is re-choice when you're on a parallel assignment.
   const current = latest(sortedValues(world.assignments).filter((asg) => asg.assigneeAgentId === agentId), (asg) => asg.seq);
   if (current === undefined) return idle(undefined);
   const status = current.status.value;
@@ -165,7 +165,7 @@ function derive(world: Readonly<WorldState>, agent: AgentState, now: EpochMs): P
   }
   if (status !== 'running') return idle(current);
 
-  // 进行中：出错 > 执行工具 > 模型输出中 > 等模型回复 > 外部提供者在做 > 两步之间（01 第 7.3 节的优先级）
+  // In progress: Error > execution tool > model response > external provider between > two steps (01 priority in Section 7.3)
   const error = lastCall === undefined ? undefined : modelError(lastCall, now);
   if (error !== undefined) return pick(error.activity, [{ since: error.since, basis: error.basis }]);
   const running = earliest(
@@ -188,7 +188,7 @@ function derive(world: Readonly<WorldState>, agent: AgentState, now: EpochMs): P
   return pick({ kind: 'working' }, lastEnded === undefined ? [current.status, agent.seat] : [current.status, agent.seat, lastEnded]);
 }
 
-/** 04b 第 6.4 节：声称与任务真状态是否一致；不一致才给出标注。 */
+/** 04b Section 6.4: Whether the claim is consistent with the true state of the mission; inconsistency is the pointer.*/
 function claimMatches(claimed: StatusClaim['status'], task: TaskState): boolean {
   const status = task.status.value;
   if (claimed === 'completed') return status === 'completed';

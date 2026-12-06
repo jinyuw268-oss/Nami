@@ -1,4 +1,4 @@
-// 06 第 4.2 节：清空删掉 tmp、cache 和附件目录，并写 sandbox.scratch_cleared。
+// Section 4.2: emptied tmp, cache and attachments, and write sandbox.scratch_cleared.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';

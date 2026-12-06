@@ -1,5 +1,5 @@
-// 读取一侧的测试用推算规则：真正的阶段 1 规则归 B（等 A6），这里用核心目录里已有的 service、blob 两个领域写两条小规则，
-// 经 projection 包的 createProjection 合成，开着依据检查（I-04）。
+// Read the test rule for the side: the real stage 1 B (Waiting)A6 Here, use what's in the core directory.service, blob Two small rules are written in two fields.
+// The long run.projection The bag.createProjection Synthesis, with a base check on it.I-04).
 import { createProjection, track, type Projector, type Tracked } from '@product/projection';
 import {
   array, coreEventCatalog, integer, literal, object, oneOf, record, string, union,

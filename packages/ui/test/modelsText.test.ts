@@ -6,8 +6,8 @@ import { describeError } from '../src/text/errors.js';
 import { UNKNOWN_PROBLEM, problemText, testResultText } from '../src/text/models.js';
 import { started } from './support/storeHarness.js';
 
-// 设置里“模型”一页的文字（07 第 11.1 节）：问题码按对照表写中文，不认识的写“这个模型暂时不能用”、原码另放
-// 连接测试三项照实写（D 给的显示规则，公告栏 2026-11-13 00:20）。store 取预置服务商和连接测试报告（报告不进推算状态，按类型查）。
+// Text on the page of Models (07 sect. 11.1): The problem code is written in Chinese by cross-check, the unknown "simulation is not working" and the original is placed in another number.
+// Connection test three-story (in %2)D The rules for displaying the bulletin board 2026-11-13:20.store Access to pre-positioned service providers and connection test reports (reports are not extrapolated, checked by type).
 
 const pass: ConnectionTestReport['results']['stream'] = { outcome: 'pass', callIds: [] };
 

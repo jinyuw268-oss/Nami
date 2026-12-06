@@ -1,7 +1,7 @@
-// check:commit（11 第 3.2 节；规则 CR-14、CR-17、CR-20、CR-21、check:commit）：提交前查暂存区，带 --message 时再查说明。
-// 用法：npm run check:commit [-- --message <说明文件|->]。检查对象是暂存区（git commit -- <路径> 时钩子里就是那个临时索引）。
-// 带 --message 才查说明与大小：大小上限要对着说明里的“大改动”一行才能判定；不带时只查暂存的路径和 verify 对账。
-// git 自己在生成提交（合并、回退、拣选）时，只查路径（CR-14）。
+// check:commit (11) Section 3.2; Rules CR-14, CR-17, CR-20, CR-21, check:commit: Check the temporary storage area before submitting, tape--message We'll check it out.
+// Usage: npm run check:commit [-- --message< Annotations >. Checking for temporary storage ( < Notes > ).git commit The temporary index in the hook.
+// - Take--message Only to check the description and size: the size limit is determined by "a big change" in the description; only the path and the path that is stored on the hold is checked from time to time verify Reconciliation.
+// git Only the path is checked when generating the submission (merger, retreat, selection)CR-14).
 import fs from 'node:fs';
 import path from 'node:path';
 import { DIGEST_EXCLUDED } from '../verify/digest.js';
@@ -21,14 +21,14 @@ interface VerifyReport { file: string; digest: string; files: ReadonlyMap<string
 
 const REPORT_NAME = /^verify-(fast-)?(\d{8}-\d{6}-\d{3})\.json$/;
 
-// 在 p1/<代号> 分支上（不含 p1/main）认 verify:fast 的报告：进 p1/main 只经 p1-merge，它在合并后的树上跑整套。
-// 取不到分支名（分离头指针等）按别的分支算，只认整套的。
+// Yes.p1/Sub-brand < Code > (excluding p1/main- Yes.verify:fast Report of the Secretary-General on the implementation of the Declaration on the Granting of Independence to Colonial Countries and Peoples p1/main Only through p1-merge It runs the whole set of the merged tree.
+// No branch names, no other branch, only full.
 function acceptsFast(root: string): boolean {
   let branch: string;
   try {
     branch = git(root, ['symbolic-ref', '--short', '-q', 'HEAD']).trim();
   } catch {
-    // 预期失败：分离头指针时 symbolic-ref 以非零退出。
+    // Expected failure: when separating the head pointer symbolic-ref Quit with non-zero.
     return false;
   }
   return branch.startsWith('p1/') && branch !== 'p1/main';
@@ -38,8 +38,8 @@ function complain(found: RawFinding[], rule: string, file: string, line: number,
   found.push({ rule, file, line, col: 1, message, hint });
 }
 
-// out/reports/ 里按运行号最新的一份 verify 报告：fast 为真时整套的（verify-<运行号>.json）和 verify:fast 的（verify-fast-<运行号>.json）都算，
-// 否则只认整套的；最新的那份不能用来对账就记下原因、返回 undefined，不往回找更早的。
+// out/reports/The latest run-in.verify Reporting: fast For the real time package (verify-Run-in.json and verify:fast..of the verify-fast-Run-in.json The blogger says:
+// Otherwise, you'll have to accept the whole set; the latest one is not for reconciliation, so you can write down the reason.undefined I don't want to go back earlier.
 function latestVerify(root: string, fast: boolean, command: string, found: RawFinding[]): VerifyReport | undefined {
   const dir = path.join(root, 'out', 'reports');
   const candidates = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).flatMap((name) => {
@@ -78,7 +78,7 @@ function latestVerify(root: string, fast: boolean, command: string, found: RawFi
   return { file, digest: digest['value'], files };
 }
 
-// 摘要范围内的暂存文件（排除 out/、tools/experiments/，符号链接与子模块不在摘要里）要与最近一次 verify 的逐文件摘要一致。
+// Pending documents within summary (exclusion)out/, tools/experiments/, the symbol link and submodule are not in the summary)verify The document-by-document summary is consistent.
 function reconcile(root: string, staged: readonly StagedChange[], found: RawFinding[]): { required: boolean; report: VerifyReport | undefined; command: string } {
   const fast = acceptsFast(root);
   const command = fast ? 'npm run verify:fast' : 'npm run verify';
@@ -110,7 +110,7 @@ function checkMessage(
   const { required, report, command } = verified;
   const { name } = message;
   for (const problem of formatProblems(parsed)) complain(found, 'CR-21', name, problem.line, problem.message, problem.hint);
-  // CR-17：改既有的测试、夹具、黄金文件、验收条目要写“测试改动”；改既有的检查脚本、豁免清单要有同意（用户，或架构师带台账、裁决编号）。
+  // CR-17 Change existing tests, kits, gold files, acceptance entries to "test changes"; change existing check scripts, and allow exemption lists (user, or architect, billboard, decision number).
   const touched = staged.filter((change) => change.status !== 'A' && isTestArtifact(change.path));
   const testSection = parsed.sections.get('测试改动');
   if (touched.length > 0 && (testSection === undefined || isNone(testSection.text))) {
@@ -120,7 +120,7 @@ function checkMessage(
   if (guarded.length > 0 && !hasApproval(message.text)) {
     complain(found, 'CR-17', name, 1, `改了既有的检查脚本或豁免清单（${names(guarded)}），说明里没有“已获用户同意：<日期、一句话>”或“已获架构师同意：<日期>，<台账或裁决编号>”`, '先报架构师（11 第 2.3 节第 10 项，裁决 Z-216），同意后在说明里写上日期和依据编号，如“已获架构师同意：2026-11-12，裁决 Z-216”');
   }
-  // CR-20：只算 packages/ 与 tools/（见 lib/commit-rules.ts 的 measure）。
+  // CR-20: Count only packages/and tools/(See lib/commit-rules.ts It's...measure).
   const size = measure(staged);
   if (size.files > LIMITS.files || size.lines > LIMITS.lines || size.packages.length > LIMITS.packages) {
     const big = parsed.sections.get('大改动');
@@ -165,7 +165,7 @@ export function createCheck(options: CommitOptions): CheckDefinition {
 
 export const check: CheckDefinition = createCheck({});
 
-// 命令行里的 --message <文件|->：- 表示从标准输入读。其余参数交给检查框架。
+// In the line of command--message< File|: - indicates reading from standard input. The rest of the parameters are sent to the inspection frame.
 export function extractMessageArg(argv: readonly string[]): { rest: string[]; message?: string } {
   const rest: string[] = [];
   let message: string | undefined;
@@ -188,7 +188,7 @@ export async function runCli(argv: readonly string[], print: (line: string) => v
   try {
     extracted = extractMessageArg(argv);
   } catch (error) {
-    // 预期失败：命令行参数写错，按“脚本自己出错”报。
+    // Expected failure: error in command line parameters, reporting by Script Error by Yourself.
     print(`ERROR ${error instanceof Error ? error.message : String(error)}`);
     print('CHECK commit FAIL findings=0 allow_used=0');
     return 2;

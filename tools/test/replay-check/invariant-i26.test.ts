@@ -1,5 +1,5 @@
-// I-26 交接字段一致（01 第 10 节；04b 第 6.7 节；11 第 6.2 节）：handoff.delivered.fromStillBusy 等于按写入前状态（推到前一条事件）重算的值。
-// 好记录：检索员交出 p1 时 p3 还在排队（true），交出 p3 时手上没有别的委派（false）。变异各只让 I-26 报出，序号准确。
+// I-26 (i) Consistency of the transposition fields (01 § 10; 04b Section 6.7;11 Section 6.2: handoff.delivered.fromStillBusy Equals the value to be revalued by pre-writing status (to the previous event).
+// Good record: Retrievals hand over p1 Time p3 Queue in line.true Give it up.p3 There was no other assignment.false..variation only allows I-26 Report, the serial number is correct.
 import { test } from 'node:test';
 import { assertPlanMutationsCaught, assertPlanPasses, assertPlanTailClean } from './plan-record.js';
 

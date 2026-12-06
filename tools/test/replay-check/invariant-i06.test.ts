@@ -1,5 +1,5 @@
-// I-06 先确认后开工（01 第 10 节；04b 第 4、4.3 节；11 第 6.2 节）：由方案项产生的任务，第一条 assignment.started 晚于第一次包含该项的 plan.confirmed（按修订号）。
-// 好记录：p1、p2、p3 在第 2 版确认后开工（p3 是第 2 版加的），p4 是开工后主管第 3 版加的、随写随生效。变异各只让 I-06 报出，序号是那次开工。
+// I-06 Confirm and start work (Section 10 of 01; 04b Sections 4, 4.3; 11 Section 6.2: tasks arising from the programme, Article I assignment.started It's later than the first one that contains the item.plan.confirmed (by amendment)
+// Good record: p1, p2, p3 After confirmation of Release 2 p3 The first of these is the second edition of the new version of the new version.p4 It's the third edition plus the first edition, and it's always valid.I-06 Report, the serial number was the beginning.
 import { test } from 'node:test';
 import { assertPlanMutationsCaught, assertPlanPasses, assertPlanTailClean } from './plan-record.js';
 

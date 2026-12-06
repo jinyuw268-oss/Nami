@@ -1,8 +1,8 @@
-// check:secrets（11 第 3.2 节；CR-13、CR-14；E-10）：像密钥的字符串和不该进仓库的密钥文件。问题只报位置和类别，不复述内容。
-// 查三处：① 仓库里的文本文件（与别的检查同样排除 tools/experiments/ 和各检查的样例）；② 构建产物：要进安装包的包的 dist/，
-// 不含测试，testkit 与 tools 不进安装包所以不查（打包流水线做好后再加安装包目录）；③ --artifacts 指定的目录（测试产生的日志、
-// 记录，给 I-17 与验收用），不给就不读 out/。模式读 protocol 的 SECRET_PATTERNS；fakeSecret() 的假密钥在 ① 里不算，在 ②③ 里算。
-// 关键字后的长串赋值沿用阶段 0 最小版提交钩子的规则，不另创。
+// check:secrets (11 Section 3.2; CR-13, CR-14; E-10: Strings like keys and key files that should not enter the repository. Problems are reported only in location and category, and not in recapitulation.
+// Three searches: 1 text file in the warehouse (almost excluded from other checks)tools/experiments/(b) Build product: to be included in the package to be installed dist/,
+// The blog also shows how the government is doing this: testkit and tools (a) Not check without the installation (and then add the catalogue of the installation when the water line is ready); artifacts The specified directory (test-generated log,
+// Record. Here.I-17 It's for acceptance, not read.out/...model reading protocol It's...SECRET_PATTERNS; fakeSecret () The false key does not count in 1 and 23.
+// The long string of value after keyword follows phase 0 of the minimum submission rule, no new.
 import fs from 'node:fs';
 import path from 'node:path';
 import { SECRET_PATTERNS, type SecretPattern } from '@product/protocol';
@@ -24,7 +24,7 @@ const KIND_LABEL: Readonly<Record<SecretPattern['kind'], string>> = {
   product_token: '本产品令牌', private_key_header: 'PEM 私钥头', fake_secret: '测试用的假密钥',
 };
 
-// 与 check:commit 的路径规则同口径（CR-14）：.env（.env.example 除外）、私钥文件、钥匙串导出。
+// and check:commit The path code is the same caliber (in the case of the United States of America).CR-14):.env (.env.example Except for) private key file, key string export.
 function secretFileKind(file: string): string | undefined {
   const base = path.posix.basename(file).toLowerCase();
   if (base === '.env.example') return undefined;
@@ -36,7 +36,7 @@ function secretFileKind(file: string): string | undefined {
 
 const COMPILED = SECRET_PATTERNS.map((pattern) => ({ pattern, regex: new RegExp(pattern.regex, 'g') }));
 
-/** 一份文本里的命中：[位置, 类别]。countFakes 为 false 时 fake_secret 一类和带 FAKE- 的串不算。 */
+/** Hit in a text: [location, category].countFakes Yes false Time fake_secret Type I and belt FAKE-The string doesn't count.*/
 export function scanText(text: string, countFakes: boolean): { index: number; kind: string }[] {
   const hits: { index: number; kind: string }[] = [];
   for (const { pattern, regex } of COMPILED) {
@@ -112,7 +112,7 @@ export function makeCheck(artifactDirs: readonly string[]): CheckDefinition {
 
 export const check: CheckDefinition = makeCheck([]);
 
-/** 通用的参数解析不认 --artifacts，先把它们拿出来。 */
+/** Common Parameter Parsing Unrecognized --artifacts Let's get them out first.*/
 export function splitArtifactArgs(argv: readonly string[]): { artifacts: string[]; rest: string[] } {
   const artifacts: string[] = [];
   const rest: string[] = [];

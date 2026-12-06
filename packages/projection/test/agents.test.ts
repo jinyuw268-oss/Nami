@@ -1,4 +1,4 @@
-// Agent 的推算规则（04 第 2.3 节席位的表、第 2.5 节）：开着 I-04 依据检查推。
+// Agent and the rules of procedure (04 Table of seats in section 2.3, section 2.5): on I-04 Based on the tests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AgentId, AssignmentId, EventEnvelope, EventType, JsonValue } from '@product/protocol';

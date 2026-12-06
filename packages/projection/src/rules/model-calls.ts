@@ -1,9 +1,9 @@
-// 模型调用的推算规则（01 第 4.1 节“工作中·等模型回复／模型输出中／出错”的进入和离开；03 第 5.2 节的 model.* 事件）。
-// 显示活动要靠它：等模型回复（call_started 到 output_started）、输出中（到 call_finished；output_stalled 关、output_resumed 开 flowing）、
-// 失败（call_failed，kind、是否还会重试；retry_scheduled 给出到时间，retry_abandoned 去掉）。每次调用一项，键是 callId。
-// 暂定（01 第 7.2 节没列这一块）：WorldState 里加 modelCalls；连接测试的调用没有 Agent，照样记，显示活动不读。
-// 数据格式不对的记录（格式是 I-02 的事）跳过，不抛错：I-04 要能推完整份记录。没带 kind 的失败事件算格式不对；没带 stage 的照常记失败、
-// failure 里不写 stage——状态里不留值为 undefined 的键（规范化 JSON 写不进）。
+// The entry and departure of models by means of extrapolation rules (01 Section 4.1 "Performance of the work of the model/in error/output";03 Section 5.2 model.* Incident)
+// Showing the activity depends on it: wait for the model to respond (call_started Present.output_started), output (to call_finished; output_stalled Off, output_resumed Open flowing),
+// Failed (%1)call_failed, kind, if it will be repeated; retry_scheduled The time is up.retry_abandoned I'll take it off.callId.
+// Provisional (01 Section 7.2 does not include this section): WorldState Riga.modelCalls;no call for connection test Agent And remember, show no activity.
+// Record with incorrect data format (format is I-02♪ The thing that's been done ♪I-04 I'm gonna have to push the whole record.kind Failed events count wrong; no stage The blogger says that the government is not a party to the law.
+// failure It's not written.stage--state does not have value as undefined Keys (Adjusted)JSON I can't write it.
 import type {
   AgentId, AssignmentId, EpochMs, EventEnvelope, ExternalSourceKind, ModelCallFailedData, ModelCallId, ModelFailureKind, Seq,
 } from '@product/protocol';
@@ -16,21 +16,21 @@ export type ModelCallStatus = 'awaiting_output' | 'streaming' | 'finished' | 'fa
 
 export interface ModelCallFailure {
   kind: ModelFailureKind; stage?: ModelCallFailedData['stage']; willRetry: boolean;
-  /** 排定的重试时间（model.retry_scheduled）；重试被放弃（retry_abandoned）后没有。 */
+  /** Scheduled retest time (in thousands of years)model.retry_scheduled;rejected retry ()retry_abandoned Not after.*/
   retryAt?: EpochMs; retryAbandoned: boolean;
-  /** 失败本身、排重试、放弃重试这几条事件的序号：出错显示的依据。 */
+  /** Failure itself, retry it, drop the serial number of these events: the basis for the error.*/
   basis: Seq[];
 }
 
 export interface ModelCallState {
   callId: ModelCallId; agentId?: AgentId; assignmentId?: AssignmentId; purpose: string; attempt: number;
-  /** model.call_started 的序号和时间。 */
+  /** model.call_started The serial number and the time.*/
   seq: Seq; ts: EpochMs;
   status: Tracked<ModelCallStatus>;
-  /** 输出中时数据是否在到：output_stalled 关、output_resumed 开（01 第 8.3 节）。 */
+  /** Whether data reach: output_stalled Off, output_resumed Open(01 I'm sorry 8.3 Section). */
   flowing: Tracked<boolean>;
   failure?: ModelCallFailure;
-  /** model.call_started.sources 的照抄。没有外来内容、旧记录、格式不对都不写。 */
+  /** model.call_started.sources No external content, no old records, no scripts.*/
   sources?: { kind: ExternalSourceKind; label: string }[];
 }
 
@@ -128,7 +128,7 @@ export function latestModelCall(calls: ModelCalls, agentId: AgentId | string): M
   return best;
 }
 
-/** 这个 Agent 最近一次模型调用的外来内容短名。没有这次调用、或那次没有 sources，都是 undefined。 */
+/** This.Agent The last call from the model was an external short name. No call, no call, no call.sources Both.undefined. */
 export function latestCallSources(calls: ModelCalls, agentId: AgentId | string): { kind: ExternalSourceKind; label: string }[] | undefined {
   return latestModelCall(calls, agentId)?.sources;
 }

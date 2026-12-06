@@ -1,5 +1,5 @@
-// I-15 的坏记录（取代 11「抬高子上限」字面义）：好记录里子 Agent 存盘超限且有正确的 policy.ceiling_applied。
-// ① 删掉压回事件；② 把 effective 抬到高于负责人；③ 改 clipped 与重算不符。at 是应报出的序号。
+// I-15"The bad record" (replaces the word "uplifting the upper limit"): "a good record"Agent The memory disk is over-limited and correct.policy.ceiling_applied.
+// 1 Delete the pressure back event; 2 effective To above responsible;3 clipped It's not recalculated.at It's a serial number to be given.
 import type { EventEnvelope, JsonValue } from '@product/protocol';
 import type { Mutation } from '../../mutate.js';
 import { reseal } from '../../mutate.js';

@@ -19,7 +19,7 @@ function rig(mode: RunMode, hasTerminal = true): Rig {
 
 function track<T>(promise: Promise<T>): { value: () => T | undefined } {
   let result: T | undefined;
-  // void：结果存进 result 由测试读；这些 promise 不会拒绝，拒绝了就是缺陷，让它成为未处理的拒绝。
+  // void: result in result Read by the test; these promise No, no, no. It's a flaw. Make it an unprocessed rejection.
   void promise.then((value) => {
     result = value;
   });
@@ -57,7 +57,7 @@ test('[Z-455] confirmId 就是请求的 id：四种结果都一样；每次请�
   first.dialogs.onOwnerConfirmResult({ type: 'owner_confirm_result', id: firstId, decision: 'declined' });
   track(first.dialogs.ownerConfirm(ASK));
   const ids = first.sent.filter((message): message is OwnerConfirmRequest => message.type === 'owner_confirm').map((message) => message.id);
-  // 重新启动：新的计时器、序号从头数，但创建时刻不同。
+  // Restart: new timer, serial number from the top, but different creation times.
   const clock = new FakeClock();
   await clock.advance(5);
   const sent: ServiceToShell[] = [];

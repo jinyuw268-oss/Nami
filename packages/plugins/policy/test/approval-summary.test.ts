@@ -1,5 +1,5 @@
-// 审批请求的 action.summary（05 第 8.1 节“做什么怎么写”）：判定取决定结果的那个动作，自己拼成“动作 对象”
-// 不带冒号、不写类别名；action 全部由系统写，不取证据字符串，页面、软件上的文字一个字也不许进来。
+// Requests for approval action.summary Section 8.1 "Do what?": The action that determined the result was written into "act."
+// No colons, no class names; action All written by the system, without taking evidence strings, pages, text on software, not a word in.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PolicyInput } from '@product/contracts';
@@ -32,7 +32,7 @@ test('[Z-479] 页面文字的信号排在第一条时，action.summary 里不出
   assert.equal(summary, '提交到 example.org');
 });
 
-/** 第 2 条（工作文件夹外的写）换成短的假路径。 */
+/** Replace Article 2 (Writes outside the working folder) with a short false path.*/
 function outsideWrite(path: string): PolicyInput {
   const base = structuredClone(input('05 第 14 节第 2 条'));
   if (base.subject.kind !== 'tool_call') assert.fail('第 2 条应是文件工具调用');

@@ -1,26 +1,26 @@
-// 命令原文的 posix 词法（05 第 3.5 节第 1 步）：把一条命令切成管道、命令、字和重定向，交给归类。
-// 只切不判：不展开变量、通配和 ~，只标出哪些字不确定；真的切不开才返回失败原因，归类记 cmd_opaque。
-// if、for、while、until、case、{ …; }、函数定义的各段照样切开，归类像子壳一样递归
-// here-document 的正文放在重定向的 target 里，不是文件目标，交给接它的命令的归类处理。
+// Original command posix Thesaurus (05 Section 3.5 1 Step): Cut a command into a conduit, command, word and redirection, and refer it to the classification.
+// Cuts undecided: no variable spread, matching ~, only the words marked are uncertain; really cannot be opened to return the reason for failure, grouping cmd_opaque.
+// if, for, while, until, case, {...;}, the sections defined by the function are cut apart and are grouped like subhulls.
+// here-document The text is reoriented.target Lee, not the target. Give the order to the group.
 
 export interface Word {
-  readonly text: string;                       // 去掉引号和转义后的字；变量、替换、通配原样留着
-  readonly exact: boolean;                     // 没有变量、命令替换、没加引号的通配和花括号：text 就是程序拿到的参数
-  readonly tilde: boolean;                     // 以没加引号的 ~ 开头，由归类按 machine.home 展开
-  readonly assignment: boolean;                // NAME=… 的变量赋值写法（名字和等号没加引号）
-  readonly substitutions: readonly Script[];   // $( )、反引号、<( )、>( ) 里的命令
+  readonly text: string;                       // Delete the quote and transliteration; variable, replacement, and keep the same text as it is.
+  readonly exact: boolean;                     // No variables, command replacement, matching and brackets without quotation marks: text The parameters that the program has.
+  readonly tilde: boolean;                     // Start with ~ without quotation marks, by grouping machine.home Expand
+  readonly assignment: boolean;                // NAME=... variable value-based writing (name and equivalent not quoted)
+  readonly substitutions: readonly Script[];   // $[], inverted, <(), > () command
 }
-// heredoc 的 target：text 是正文；分界符加了引号时 exact 为真、正文不展开，否则正文里的 $( )、反引号放进 substitutions
+// heredoc It's...target: text is the text; when the descriptor is quoted exact For real, the text is not expanded, or $() in the text, inverted substitutions
 export type RedirectMode = 'write' | 'append' | 'read' | 'read_write' | 'duplicate' | 'string' | 'heredoc';
 export interface Redirect { readonly mode: RedirectMode; readonly fd?: number; readonly target: Word }
-// words：for 的取值、case 的对象和模式、[[ ]] 里的字；bodies：各段命令，先后照原文；函数定义的 words 是函数名
+// words: for. the value taken from, case The object and mode of the communication, the words in the [[ ]]; bodies: paragraphs, in the original language; defined in function words Function name
 export type CompoundKeyword = 'if' | 'for' | 'while' | 'until' | 'case' | 'brace' | 'cond' | 'arith' | 'function';
 export type Command =
   | { readonly kind: 'simple'; readonly words: readonly Word[]; readonly redirects: readonly Redirect[] }
   | { readonly kind: 'subshell'; readonly body: Script; readonly redirects: readonly Redirect[] }
   | { readonly kind: 'compound'; readonly keyword: CompoundKeyword; readonly words: readonly Word[]; readonly bodies: readonly Script[]; readonly redirects: readonly Redirect[] };
-export interface Pipeline { readonly commands: readonly Command[] }   // 用 | 或 |& 连起来的命令
-export interface Script { readonly pipelines: readonly Pipeline[] }  // 按 ; && || & 换行分开，先后照原文
+export interface Pipeline { readonly commands: readonly Command[] }   // Commands linked with a twilight or a twilight
+export interface Script { readonly pipelines: readonly Pipeline[] }  // Press; & || line break-up, in the original language
 export type LexFailure =
   | 'unterminated_quote' | 'unterminated_substitution' | 'unbalanced_paren' | 'dangling_operator'
   | 'missing_redirect_target' | 'unterminated_compound' | 'unexpected_keyword';
@@ -78,7 +78,7 @@ class Lexer {
     this.readHeredocs();
   }
 
-  // 换行之后依次读挂着的 here-document 正文，直到单独一行的分界符；没有分界符就读到末尾（bash 也收）
+  // Read the last one after the change.here-document Text until the break in a single row; no break in the line read to the end (bash I'll take it.
   readHeredocs(): void {
     for (const heredoc of this.pending.splice(0)) {
       const lines: string[] = [];
@@ -98,7 +98,7 @@ class Lexer {
 
   private closes(): boolean { return this.atEnd() || (this.closer !== '' && this.peek() === this.closer); }
 
-  // 当前位置是不是 stops 里的保留字（没加引号、在命令开头），不前进
+  // Is this your current location?stops The word in the file (without quotation marks, at the beginning of the order), does not move forward
   private atKeyword(stops: ReadonlySet<string>): boolean {
     if (stops.size === 0 || this.closes() || ENDS_WORD.has(this.peek())) return false;
     const start = this.at;
@@ -253,7 +253,7 @@ class Lexer {
     }
   }
 
-  // for 名字 [in 字…] 或 for ((…))，到 do 之前的分隔符
+  // for Name [s]in Words... or for ((... ) Here.do Previous Separator
   private forHeader(words: Word[]): void {
     this.skipBlanks(false);
     if (this.startsWith('((')) {
@@ -291,7 +291,7 @@ class Lexer {
     }
   }
 
-  // [[ … ]] 里的字：&& || < > ( ) ! 在这里是条件运算符，不是分隔符或重定向
+  // Word in [(...]]: & || < ( ) > )! Here is the condition operator, not separator or redirection
   private condWords(words: Word[]): void {
     for (;;) {
       this.skipBlanks(false);
@@ -334,7 +334,7 @@ class Lexer {
     return redirect;
   }
 
-  // 从当前位置切到配对的 )，跳过它；子壳和命令替换共用，没配上时报的原因不同
+  // Cut from current position to pair) Skip it; subshells and command replacements share different reasons for not being worthy of the Times
   private inner(unclosed: LexFailure): Script {
     const inner = new Lexer(this.text, ')');
     inner.at = this.at;
@@ -345,7 +345,7 @@ class Lexer {
     return body;
   }
 
-  // 没加引号的 here-document 正文里的 $( )、反引号
+  // No quotes.here-document$() in text, inverted
   scanExpansions(subs: Script[]): void {
     while (!this.atEnd()) {
       if (this.peek() === '\\') this.at += 2;
@@ -380,7 +380,7 @@ class Lexer {
     }
   }
 
-  // $ 开头的展开；返回原样的文字，命令替换放进 subs
+  // $ beginning extension; returning original text, command replacement in subs
   private dollar(subs: Script[]): string {
     const start = this.at;
     this.at += 1;
@@ -393,7 +393,7 @@ class Lexer {
     return this.text.slice(start, this.at);
   }
 
-  // $ 展开或反引号：返回原样的文字和是否确定，命令替换放进 subs；不是展开时返回 undefined
+  // $ Expand or cross-quote: return text as it is and whether it is certain, and the command replaces by inserting subs;not back on roll-out undefined
   private expansion(subs: Script[]): { text: string; exact: boolean } | undefined {
     if (this.peek() === '`') { this.at += 1; subs.push(this.backtick()); return { text: '`…`', exact: false }; }
     if (this.peek() !== '$') return undefined;
@@ -491,7 +491,7 @@ export function lexPosix(text: string): LexResult {
     lexer.readHeredocs();
     return { ok: true, script };
   } catch (error) {
-    // 预期失败：切不开，原因交给归类。只收 Stop，别的错误照常抛出。
+    // Expected failure: not open, due to classification.Stop And all the other mistakes are thrown out.
     if (!(error instanceof Stop)) throw error;
     return { ok: false, reason: error.reason };
   }

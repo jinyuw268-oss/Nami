@@ -1,4 +1,4 @@
-// 电脑会话与后台进程的推算规则（06 第 2.3 节）：开着 I-04 依据检查推。
+// Rule of reasoning for computer sessions and backstage processes (06 Section 2.3): On I-04 Based on the tests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope, EventType, JsonValue } from '@product/protocol';

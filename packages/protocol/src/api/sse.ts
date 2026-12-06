@@ -1,8 +1,8 @@
-// SSE 编码（08 第 8.2、8.6 节）：一个 SSE 事件对应一个 StreamFrame，data 是整帧的 JSON、只占一行；只有 event 帧带 id（值是事件序号），
-// 所以别的帧不会改写“最后一个事件编号”。解析在 client（08 第 8.2 节末条）。
+// SSE Encoding (Section 8.2, 8.6): One SSE The event corresponds to one.StreamFrame, data It's a whole frame.JSON, only one line; only event Frame id (value is the event serial number),
+// So the other frame doesn't rephrase the "last event number."client (08 Section 8.2, end of section)
 import type { StreamFrame } from './frames.js';
 
-/** 只给标准 EventSource 的第三方工具看，client 不用。 */
+/** Only standard EventSource The third party tool looks, client No, I'm fine.*/
 export const SSE_RETRY_MS = 2000;
 
 export function encodeSseRetry(): string {
@@ -16,7 +16,7 @@ export function encodeSseFrame(frame: StreamFrame): string {
 
 const PRIME_LINE_BYTES = 64;
 
-/** 预热：连接建立后先写的注释行，连同换行正好 bytes 个字节；每行 64 字节，与 X0-06 实验里试过的写法相同。 */
+/** Preheat: Comment line written after connection is established, and the line change is perfect bytes bytes;64 bytes per line, with X0-06 The same thing was written in the experiment.*/
 export function encodeSsePrime(bytes: number): string {
   if (!Number.isSafeInteger(bytes) || bytes < 0) throw new RangeError(`预热的字节数要是非负整数，实际是 ${bytes}`);
   const full = `:${'x'.repeat(PRIME_LINE_BYTES - 2)}\n`.repeat(Math.floor(bytes / PRIME_LINE_BYTES));

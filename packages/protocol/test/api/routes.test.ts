@@ -5,7 +5,7 @@ import {
   type RouteSpec,
 } from '../../src/index.js';
 
-// 08 第 6.2、6.3、6.4 节表里的名字，按表的顺序。
+// 08 Name in section 6.2, 6.3, 6.4, in order of the table.
 const SECTION_6_2 = [
   'static.get', 'plugin.panelFile', 'session.exchange', 'session.end', 'session.mintLoginCode', 'pairing.redeem', 'pairing.open',
   'pairing.get', 'pairing.decide', 'pairing.cancel', 'whoami', 'devices.list', 'devices.rename', 'devices.revoke', 'devices.unpairSelf',
@@ -27,7 +27,7 @@ const SECTION_6_4 = [
   'assembly.accept', 'plugin.preview', 'plugin.panelAction', 'system.openSettings', 'dialog.pickFolder', 'skill.install', 'skill.remove',
   'avatar.import', 'avatar.remove', 'settings.set', 'scratch.clear', 'journal.clearAll', 'journal.setRetention', 'blob.purge', 'export.create',
 ];
-// 08 第 6.5 节“设备令牌能调的（用）”（02:50）；静态页面与 pairing.redeem 是公开的，另列。
+// 08 Section 6.5 "Equipable (used)" (02:50); static page with pairing.redeem It's public, and it's separate.
 const DEVICE = [
   'whoami', 'service.info', 'snapshot.get', 'events.list', 'replay.get', 'blob.get', 'avatar.list', 'avatar.manifest', 'avatar.file',
   'stream.open', 'stream.poll', 'stream.ws', 'stream.live', 'devices.unpairSelf', 'task.create', 'workspace.listUsed', 'team.list', 'skill.list', 'models.list', 'plan.preview',

@@ -1,5 +1,5 @@
-// 2-14 T3a：场景 2-stop（12 第 5.5 节；04b 第 10.3 节；11 第 7.2 节）。
-// 三个时点：审批等待中、工具运行中、complete 核对中（MemoryJournal.hold 卡住 assignment.completed 再停止）。
+// 2-14 T3a: scene 2-stop (12 Section 5.5; 04b Section 10.3; 11 Section 7.2.
+// Three points: approval is pending, tools are running, complete Checking (in progress)MemoryJournal.hold- Hold it!assignment.completed Stop it again.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

@@ -1,5 +1,5 @@
-// 限流（08 第 5.3 节，默认值未实测）：请求率用令牌桶，按凭据（会话或设备）算，没有凭据的按地址算；
-// 写命令另有一只更小的桶。认证失败按地址计，一分钟 30 次后这个地址 60 秒内一律 429。时间由调用方给（Clock.now）。
+// (a) Limit flow (Section 5.3 of 08, default value not known): request rate is based on a card (talk or device) and no proof of address;
+// The order is also issued for a smaller barrel. The authentication failed at the address count, which is given within 30 minutes and within 60 seconds.Clock.now).
 import type { EpochMs } from '@product/protocol';
 
 interface BucketSpec { readonly perSecond: number; readonly burst: number }
@@ -18,7 +18,7 @@ const MINUTE_MS = 60_000;
 
 export type RateDecision = { ok: true } | { ok: false; retryAfterMs: number };
 
-/** principal 是会话或设备的标识；desktop 为真时按桌面的额度。 */
+/** principal (a) is the identification of the session or the device; desktop For real, the desktop.*/
 export interface RateSubject { readonly addr: string; readonly principal?: string; readonly desktop?: boolean }
 
 interface Bucket { tokens: number; at: EpochMs }

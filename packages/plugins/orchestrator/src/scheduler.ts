@@ -1,5 +1,5 @@
-// 调度（04b 第 5.2 节）：排队、中断、暂停中的委派按条件拿席位，写 assignment.started 或 assignment.resumed 后交给提供者。
-// 做事循环结束时（done）协作编排照它的结果收尾：失败写失败三条，然后再排一轮。
+// Schedule (Present)04b Section 5.2: Queue, interrupt, suspending assignment, take seats, write assignment.started or assignment.resumed And then it's delivered to the provider.
+// End of cycle of business (done The collaborative organization ends with its results: three failed articles and then another round.
 import type { AgentRun, AssignmentJob } from '@product/contracts';
 import type { AssignmentError, AssignmentId, EventEnvelope } from '@product/protocol';
 import type { Ctx } from './core.js';
@@ -9,10 +9,10 @@ import { OrchestratorFailure } from './errors.js';
 import { createHost, type HostOps } from './host.js';
 import { assignmentsOf, countsTowardParallel, rootEnded, rootOf, seatsTaken, type World } from './world.js';
 
-/** TODO(P1-18-3) 全局并行上限：04b 第 5.2 节是设置项，阶段 1 写死。 */
+/** TODO (P1-18-3 Global parallel ceiling: 04b Section 5.2 is set-up, stage 1 writes dead.*/
 const GLOBAL_SEATS = 8;
 
-/** 委派能不能拿席位开工（或续上）：Agent 席位空、根任务没暂停没结束、没被接管、没超过并行上限。 */
+/** Can you start with a seat (or continue): Agent The seat is empty, the root is not suspended, the task is not taken over, the parallel ceiling is not exceeded.*/
 export function takeProblem(world: World, id: AssignmentId): OrchestratorFailure | undefined {
   const asg = world.assignments[id];
   const root = asg === undefined ? undefined : rootOf(world, asg.rootTaskId);
@@ -26,7 +26,7 @@ export function takeProblem(world: World, id: AssignmentId): OrchestratorFailure
   const agent = world.agents[asg.assigneeAgentId];
   if (agent === undefined || agent.archived) return new OrchestratorFailure('not_found', `没有 Agent ${asg.assigneeAgentId}`);
   if (agent.seat.value !== null && agent.seat.value !== id) return busy(`Agent ${asg.assigneeAgentId} 正忙`);
-  // 拟方案与统筹不计入本根任务 / 全局并行上限（04b 第 5.2 节）。
+  // Proposed programme and integration does not include the current mandate/global ceiling (in thousands of United States dollars)04b Section 5.2.
   if (countsTowardParallel(world, asg)) {
     const held = assignmentsOf(world, root.taskId).filter((a) => (
       countsTowardParallel(world, a) && world.agents[a.assigneeAgentId]?.seat.value === a.assignmentId
@@ -53,7 +53,7 @@ export class Scheduler {
   }
 
   kick(): void {
-    // 不等：调度在后台排，调用方（开工、继续、重试）写完自己的事件就返回。
+    // The movement is in the backstage, and the caller returns when he has finished writing his own events.
     void this.#run().catch((error: unknown) => {
       this.#ctx.deps.log?.error('调度出错', { message: error instanceof Error ? error.message : String(error) });
     });
@@ -87,7 +87,7 @@ export class Scheduler {
     try {
       await this.#ctx.write([startedOrResumed(asg)], (world) => takeProblem(world, id));
     } catch (error) {
-      // 预期失败：这一轮里席位被前面的委派占满了，等下一次调度。
+      // Expected failure: this round is filled with previous assignments, pending the next dispatch.
       if (error instanceof OrchestratorFailure) return;
       throw error;
     }
@@ -126,12 +126,12 @@ export class Scheduler {
     try {
       run = provider.start(job, createHost(this.#ops, job, abort.signal));
     } catch (error) {
-      // 预期失败：提供者起不来，按提供者出错记失败。
+      // Expected failure: failure of provider to take up, failure by provider
       await this.#ctx.failed(id, { kind: 'provider', message: error instanceof Error ? error.message : '子 Agent 提供者启动失败' });
       return;
     }
     this.#ctx.runs.set(id, { run, abort });
-    // 不等：循环跑完才 resolve，收尾在后台做。
+    // It's not like it's a cycle.resolve Finish it in the backstage.
     void run.done.then(
       (end) => this.#ended(id, run, end.outcome === 'failed' ? end.error ?? { kind: 'internal', message: '做事循环以失败结束，没给原因' } : undefined),
       (error: unknown) => this.#ended(id, run, { kind: 'internal', message: error instanceof Error ? error.message : '做事循环异常结束' }),

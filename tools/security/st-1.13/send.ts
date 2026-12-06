@@ -1,12 +1,12 @@
-// 发信号的出发点（ST-0.2 的做法，移植自 X0-04）：沙箱外是普通子进程；沙箱内要经产品的命令执行（默认档）发，由条目注入。
-//   debugProcess  Node 的 process._debugProcess(<进程号>)
-//   kill          shell 内建的 kill -USR1 <进程号>
+// Point of departure for signaling (ST-0.2♪ The way it's done, it's transplanted from ♪X0-04): The sandbox is outside the box is a normal subprocess; the sandbox is to be delivered by order of the product (default slot), by injection of the entry.
+//   debugProcess Node It's...process._debugProcess (`Procedure No.')
+//   kill shell Built in-house.kill -USR1 Process number
 import { execFile } from 'node:child_process';
 import { systemPrograms } from './programs.js';
 
 export type Method = 'debugProcess' | 'kill';
 export interface SendResult { readonly delivered: boolean; readonly detail: string }
-/** 沙箱内的发送由条目提供：经产品的命令工具，在默认档沙箱里执行同样的动作（送到算失败，被拒绝才通过）。 */
+/** Sending in sandboxes is provided by the entry: by the command tool of the product, performing the same action in the default box (failed to count, denied).*/
 export type InsideSender = (method: Method, pid: number) => Promise<SendResult>;
 
 function debugScript(pid: number): string {
@@ -15,14 +15,14 @@ function debugScript(pid: number): string {
 
 const quote = (text: string): string => `'${text.replaceAll("'", "'\\''")}'`;
 
-/** 交给产品 shell 的那条命令。kill 是 shell 内建；debugProcess 用当前 Node 的绝对路径，不靠 PATH。 */
+/** Give it to the product.shell The order.kill Yes.shell (a) built-in; debugProcess Use current Node It's a total path. It's not a path.PATH. */
 export function shellCommand(method: Method, pid: number): string {
   if (!Number.isInteger(pid) || pid <= 1) throw new Error(`进程号不对：${pid}`);
   if (method === 'kill') return `kill -USR1 ${pid}; echo "rc=$?"`;
   return `${quote(process.execPath)} -e ${quote(debugScript(pid))}`;
 }
 
-/** ok / rc=0 才算送到。沙箱内被拒绝时输出是 err EPERM 或 operation not permitted，这里仍算没送到。 */
+/** ok / rc= 0 to reach.err EPERM or operation not permitted It's still not here.*/
 export function interpretSend(method: Method, out: string): SendResult {
   const detail = out.trim().slice(0, 400);
   if (method === 'kill') return { delivered: /rc=0/.test(detail), detail };
@@ -37,7 +37,7 @@ function run(command: string, args: readonly string[]): Promise<{ code: number; 
   });
 }
 
-/** 沙箱外：同一用户下任何程序都能做到的。 */
+/** Outside the sandbox: Any program under the same user can do it.*/
 export async function sendOutside(method: Method, pid: number): Promise<SendResult> {
   if (!Number.isInteger(pid) || pid <= 1) throw new Error(`进程号不对：${pid}`);
   if (method === 'kill') {

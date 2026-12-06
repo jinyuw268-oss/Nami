@@ -1,4 +1,4 @@
-// 取 Electron 的压缩包（11 第 1.2 节 setup 一行）。取法与核对都在 tools/package/electron-zip.ts，这里只是 npm run setup 的一步。
+// Remove Electron Condensed packs (11 § 1.2)setup I'm in the same line.tools/package/electron-zip.ts♪ Here's just ♪npm run setup A step.
 import { loadBundleConfig, type BundleConfig } from '../package/config.js';
 import { curlFetcher, type Fetcher } from '../package/download.js';
 import { ensureElectronZip } from '../package/electron-zip.js';

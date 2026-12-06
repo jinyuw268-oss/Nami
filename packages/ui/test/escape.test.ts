@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { escapeInvisible } from '../src/text/escape.js';
 
-// 10 第 5.4 节第 1 条（SR-61）：不可见字符和双向控制字符显示成可见的转义，如 ⟨U+202E⟩。
+// 10 Article 1 of Section 5.4 (Accountable SR-61: Invisible and two-way control characters display visible transpositions, e. g. ⟨U+202E⟩.
 
 test('[E-01] 双向控制字符：转成 ⟨U+XXXX⟩，其余文字不动', () => {
   assert.equal(escapeInvisible('rm \u202Etxt.exe'), 'rm ⟨U+202E⟩txt.exe');

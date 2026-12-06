@@ -1,4 +1,4 @@
-// 请求里系统写的几项（05 第 8.1 节）：分组键、能否撤销按类别、后果文案按类别固定。
+// Several of the requested system (05 Section 8.1): Group key, if you can remove by category, consequences by category.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ActionTarget } from '@product/protocol';

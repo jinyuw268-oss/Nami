@@ -1,5 +1,5 @@
-// agent.update 产品路径（08 PATCH /agents/{agentId} → Orchestrator.updateAgent → agent.updated）。
-// 05 压回认推算后的存盘上限；本测只钉写入路径。ceiling_applied 由 policy 订阅 agent.updated 写出（见 service 联测）。
+// agent.update Product path (08)PATCH /agents/{agentId} → Orchestrator.updateAgent → agent.updated).
+// 05 Thrust-received maximum saver; this calculator only writes down path.ceiling_applied By policy Subscriptions agent.updated Write (see)service Condensed.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AgentId, PermissionCeiling } from '@product/protocol';

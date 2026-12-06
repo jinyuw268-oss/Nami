@@ -1,18 +1,18 @@
-// 本机几处位置的拼法（06 第 3.1、4.2 节）：建任务时检查工作文件夹要的 MachineLocations（K 在装配里用）
-// 沙箱策略和拦截记录比对都要的 exec.denyRead。设置里存的是用户写的原样：以 / 开头，或是 ~、以 ~ 开头；~ 在这里按主目录展开。
+// Spelling of locations on this machine (Section 3.1, 4.2): Checking work folders when creating a task MachineLocations (K In assembly)
+// Sandbox strategy and intercept record match.exec.denyRead... that the settings contain the original user writing: start with / or start with ~; ~ expand here by using the master directory.
 import { tmpdir } from 'node:os';
 import { isAbsolute, parse } from 'node:path';
 import type { PlatformManifest } from '@product/protocol';
 import { expandPathVariables } from './env.js';
 import { isInside, resolveReal, type MachineLocations } from './paths.js';
 
-/** 设置里的一项展开 ~：只认 ~ 和 ~/…，别的原样返回（相对路径 settings.set 已经拒收）。 */
+/** Expand one of the settings ~: Only recognize ~ and ~/... and return the other as it is (relative path)settings.set- I've refused.*/
 export function expandHome(entry: string, home: string): string {
   if (entry === '~') return home;
   return entry.startsWith('~/') ? `${home}/${entry.slice(2)}` : entry;
 }
 
-/** exec.denyRead 的一条：设置里写的原样、展开 ~ 以后的位置、它的真实路径（系统沙箱按真实路径拦）。 */
+/** exec.denyRead One: the original text in the settings, spread out the position after, the real path.*/
 export interface DenyReadEntry { entry: string; expanded: string; real: string }
 
 export function denyReadEntries(entries: readonly string[], home: string): DenyReadEntry[] {
@@ -23,8 +23,8 @@ export function denyReadEntries(entries: readonly string[], home: string): DenyR
 }
 
 /**
- * 被拦的读落在 exec.denyRead 的哪一条里：给设置里写的原样，哪条都不落给 undefined。
- * 记录里的路径可能是真实路径（系统日志），也可能是命令自己写的样子，两种都比；同时落在几条里取最里面的那条。
+ * The people who were stopped were read.exec.denyRead In which: nothing in the same text as in the settings.undefined.
+ * The path in the record may be the real path, or it may be the way the order is written, both of which are compared; it falls in the middle of several pieces.
 */
 export function denyReadEntryFor(target: string, entries: readonly DenyReadEntry[]): string | undefined {
   if (!isAbsolute(target)) return undefined;
@@ -39,20 +39,20 @@ export function denyReadEntryFor(target: string, entries: readonly DenyReadEntry
 
 export interface MachineLocationsInput {
   manifest: PlatformManifest;
-  /** 用户主目录、本产品的数据目录（整个，不是某个插件的子目录）、应用根：和交给 createExecPlugin 的同一份。 */
+  /** User Home Directory, Data Catalogue for this Product (whole, not a subdirectorial for a plugin), Apply root: and hand over createExecPlugin The same one.*/
   home: string;
   dataDir: string;
   appRoot: string;
-  /** 设置 exec.denyRead 这一刻的值，用户写的原样。 */
+  /** Settings exec.denyRead The value of this moment, as it is written by the user.*/
   denyRead: readonly string[];
-  /** 平台清单里 ${tmp} 的值；默认取系统临时目录。 */
+  /** Platform List $ {tmp} Value; Default Access System Temporary Directory.*/
   tempRoot?: string;
 }
 
 /**
- * 建任务时检查工作文件夹（06 第 3.1 节 validateWorkspace）要的本机位置。sensitive = 平台清单的 sandbox.sensitiveReadDeny
- * （展开路径变量）加设置 exec.denyRead（展开 ~）。不含 policy.credentialPaths：06 第 3.1 节没列它，凭据位置不再特殊对待。
- * 设置随时会改：每次检查现拼，别存着。清单里带 ${scratch} 的项跳过：它只在给某个 Agent 起命令时才有值（06b 第 9 节），而且落在系统临时目录下面。
+ * Check working folders while creating a task (06 Section 3.1)validateWorkspace The location of the plane.sensitive= List of Platforms sandbox.sensitiveReadDeny
+ * (Extension path variable) plus settings exec.denyRead (expand ~ ). Not policy.credentialPaths:06 Section 3.1 does not list it and no special treatment is required by the location of the document.
+ * Setup will change at any time: don't store the current spell for every check.scratch♪ Skipped item: It was only given to one Agent Only when command is given (06b Section 9) and falls under the interim catalogue of systems.
 */
 export function machineLocations(input: MachineLocationsInput): MachineLocations {
   const variables = { home: input.home, tmp: input.tempRoot ?? tmpdir(), dataDir: input.dataDir, appRoot: input.appRoot };

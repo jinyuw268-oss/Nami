@@ -1,6 +1,6 @@
-// 场景的架子：起一个进程内的本机服务（真的插件，脚本化假模型），数据目录、工作文件夹都在 out/tmp/ 下（CR-15）
-// 时间只来自 FakeClock，标识来自 SeededIds，随机数来自 SeededRandom，三者的种子取脚本的 ids.seed（11 第 5.6 节）。
-// C 的验收条目用这里的入口：open → 配好模型 → 交代任务 → until(条件) → 看记录和文件 → verify → close。
+// The frame of the scene: the local service (real plugin, script-based sham model) in a process, the data catalogue, the work folders are all available out/tmp/Down (%1)CR-15)
+// Time only comes from FakeClock, the ID is from SeededIds, random number from SeededRandom The three of them took the script.ids.seed (11 Section 5.6)
+// C The receiving and inspection entry is used here at the entry: open♪ Get the model ♪ ♪ Get the task ♪until♪ See the records and the files ♪verify → close.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { BuiltinPlugin, Journal, LaunchRequest, Orchestrator, ToolProvider } from '@product/contracts';
@@ -32,36 +32,36 @@ export function scenarioDirs(base: string): ScenarioDirs {
   return dirs;
 }
 
-/** 确定性的“安全随机数”：只给场景用，主密钥每次一样，记录才能逐字节相同。 */
+/** Certain "safe random numbers": only for scenes, with the same primary key, can the records be identical by by bytes.*/
 function seededBytes(seed: number): { bytes(n: number): Uint8Array } {
   const random = new SeededRandom(seed);
   return { bytes: (n) => Uint8Array.from({ length: n }, () => Math.floor(random.next() * 256)) };
 }
 
 export interface OpenOptions {
-  /** 仓库根。 */
+  /** Base of the warehouse.*/
   root: string;
-  /** fixtures/scripts/ 下的脚本名，如 '1-notes'。 */
+  /** fixtures/scripts/Script name below, e.g. '1-notes'. */
   script: string;
-  /** 不给就在 out/tmp/ 下新建；给了就用它（确定性自测两次用同一个位置，记录里的路径才逐字节相同）。 */
+  /** It's right there.out/tmp/Newer; gave it (same position twice for certainty, the path in the record is the same bytes).*/
   base?: string;
-  /** 场景另装的工具（如 testkit 的闸门工具）。 */
+  /** Tools for the scenes to be installed (e.g., testkit The tools for the gates.*/
   providers?: readonly ToolProvider[];
-  /** 场景另装的插件（如 FakeSubAgentProvider；2-provider / 2-16）。 */
+  /** Plugin to be installed on the scene (e.g.FakeSubAgentProvider;2-provider / 2-16). */
   extraPlugins?: readonly BuiltinPlugin[];
   /**
-   * 文件写入走执行侧已有的一次性文件工作进程（FileWorkerExecutor），不在本机服务进程里直接写。
-   * 1-outside-write-once 用：批准的那一次带 onceWritable，由工作进程在 enforce 沙箱里写出去。
+   * Document is written to the one-time document work process already in place on the side of the implementation (FileWorkerExecutor Not in this machine service process.
+   * 1-outside-write-once Use: The one time I approved onceWritable, by the process enforce Write it in the sandbox.
    */
   fileWorker?: boolean;
   /**
-   * 接着别的进程留下的数据目录跑（1-restart：子进程被杀后在这里重启）：时钟从 clockStartAt 起，免得比记录里最后一条还早；
-   * 种子按已起过 starts 次算，新标识不和那边的撞；脚本先经 adjust（如去掉那边已用掉的轮次）。
+   * Then another process left the directory running (1-restart: Restart here after the subprocess is killed: clock from clockStartAt- Raise before the last one in the record;
+   * Thrust has been lifted starts Second count, no new markings against the other side; script first.adjust"If you remove the wheel that's been used over there."
    */
   resume?: { clockStartAt: number; starts: number; adjust?: (script: ModelScript) => ModelScript };
-  /** 模型接入换成 fixtures/assemblies/fake-model.json 的 test.fake-model，执行记录按装配认成 models。 */
+  /** Model access for fixtures/assemblies/fake-model.json It's...test.fake-model, the execution record is recognized as a suit models. */
   fakeModel?: boolean;
-  /** 图片转换走本机 product-helper（2-22）。不设就按发不了处理。 */
+  /** Image Converter product-helper (2-22). No, no, no, no.*/
   helperConvert?: boolean;
 }
 
@@ -70,7 +70,7 @@ export class Scenario {
   readonly dirs: ScenarioDirs;
   readonly script: ModelScript;
   readonly logs: string[] = [];
-  /** 这次场景的假密钥：脚本里的 ${FAKE_SECRET} 换成它，verify 时交给 I-17 查明文。 */
+  /** Fake key for this scene: ${ in script FAKE_SECRET♪ In exchange for it, verify I'll give it to you.I-17 Find out what's going on.*/
   readonly secret: string;
   readonly #root: string;
   #service: RunningService | undefined;
@@ -111,7 +111,7 @@ export class Scenario {
     return this.#service;
   }
 
-  /** 场景只读记录、读大块内容，不写事件。 */
+  /** The scenes are only for the record, for the big pieces, not for the events.*/
   journal(): Journal {
     return this.service.kernel.journalFor({ plugin: 'test.scenario', version: SERVICE_VERSION });
   }
@@ -122,12 +122,12 @@ export class Scenario {
     return o;
   }
 
-  /** 这次场景里文件工作进程实际收到的启动请求。没开 fileWorker 时是空的。 */
+  /** The file process actually received a request for a start-up on this scene.fileWorker Time is empty.*/
   fileWorkerLaunches(): readonly LaunchRequest[] {
     return this.#worker?.launches ?? [];
   }
 
-  /** 起服务（首次或重启）。重启换一个种子，免得新标识和重启前的撞上。 */
+  /** Start service (first or re-start). Restart to replace a seed before a new mark and a collision before the re-launch.*/
   async start(): Promise<void> {
     if (this.#service !== undefined) throw new Error('服务已经在跑');
     const seed = this.script.ids.seed + this.#starts * 7919;
@@ -159,7 +159,7 @@ export class Scenario {
     }
   }
 
-  /** 关服务（写 service.stopping）。重启 = stop() 再 start()。 */
+  /** Off-service (writing)service.stopping). Relaunch =stop () Again start (). */
   async stop(): Promise<void> {
     const running = this.#service;
     this.#service = undefined;
@@ -174,7 +174,7 @@ export class Scenario {
     }
   }
 
-  /** 存脚本化假模型的配置并设成默认模型；modelId 不给取脚本里第一个。 */
+  /** (a) The configuration of the script-based false model and its setting into a default model; modelId No first in the script.*/
   async useScriptedModel(modelId?: string): Promise<ModelRef> {
     const models = this.service.kernel.slot('models');
     if (models === undefined) throw new Error('models 位置没有实现');
@@ -185,7 +185,7 @@ export class Scenario {
     return ref;
   }
 
-  /** 脚本里 expect 没对上的地方（ScriptedModel 记下的）。 */
+  /** In the script.expect No match for the top.ScriptedModel I'll take it from here.*/
   scriptedViolations(): readonly string[] {
     return this.#assembly?.scripted.model().violations ?? [];
   }
@@ -196,7 +196,7 @@ export class Scenario {
     return out;
   }
 
-  /** 推虚拟时间直到条件成立（每步先等真实 I/O 做完，见 drive.ts）。 */
+  /** Pushing virtual time until conditions are established (first step for real)I/O I'll see you later.drive.ts). */
   async until(done: (events: readonly EventEnvelope[]) => boolean, limits: DriveLimits = DEFAULT_LIMITS): Promise<EventEnvelope[]> {
     const journal = this.journal();
     let seen: EventEnvelope[] = [];
@@ -204,7 +204,7 @@ export class Scenario {
     return seen;
   }
 
-  /** 快进 ms 毫秒的虚拟时间（“等了一小时还在等”这类）：一步拨到下一个到期的等待，见 drive.ts。 */
+  /** Come on.ms millisecond virtual time ( "waiting an hour" etc.): one step to the next waiting period. See drive.ts. */
   async fastForward(ms: number, limits: DriveLimits = DEFAULT_LIMITS): Promise<EventEnvelope[]> {
     const journal = this.journal();
     await fastForward(this.clock, ms, () => journal.head(), limits);
@@ -212,8 +212,8 @@ export class Scenario {
   }
 
   /**
-   * 关服务后对数据目录跑 replay-check verify（全部不变量，final 模式；起检阶段晚于 stage 的记 not_due）。
-   * I-17 查 this.secret 加 secrets 里另给的假密钥（都是 fakeSecret() 生成的），文件放在数据目录外。
+   * Run to the data directory after closing service replay-check verify (All of them, no variables, final mode;delaying after stage The note.not_due).
+   * I-17 Cha.this.secret Add secrets A fake key is given in the box.fakeSecret () Generated), file is placed outside the data directory.
    */
   async verify(opts: { stage?: number; secrets?: readonly string[] } = {}): Promise<VerifyReport> {
     if (this.#service !== undefined) throw new Error('先 stop() 再 verify：final 模式要读完整的数据目录');
@@ -225,7 +225,7 @@ export class Scenario {
     }, checks);
   }
 
-  /** 规范化后的记录（11 第 5.6 节），黄金文件存的就是它。 */
+  /** The standardized record (11, section 5.6) is the gold file.*/
   async normalized(): Promise<string[]> {
     const journal = this.journal();
     const blobText = async (ref: Parameters<typeof journal.blobs.open>[0]): Promise<string | undefined> => {
@@ -239,7 +239,7 @@ export class Scenario {
     return normalize({ events: await this.events(), dirs: { WS: this.dirs.workspace, TMP: this.dirs.tmp, DATA: this.dirs.data }, blobText });
   }
 
-  /** 关服务、删临时目录。 */
+  /** Off the service, off the temporary directory.*/
   async close(): Promise<void> {
     await this.stop();
     fs.rmSync(this.dirs.base, { recursive: true, force: true });

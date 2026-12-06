@@ -1,4 +1,4 @@
-// 推送流测试共用：内存里的写端（能模拟写缓冲满和对方断开）、把写出的 SSE 文本解回帧。
+// Push stream test sharing: the writing end in memory (which simulates a buffer and separates the other side) and leaves the writing SSE Text to frame.
 import { parseJson, streamFrame, type StreamFrame } from '@product/protocol';
 import type { FrameWriter } from '../src/index.js';
 
@@ -43,7 +43,7 @@ export class MemoryWriter implements FrameWriter {
     });
   }
 
-  /** 帧种类的简写：事件和 caught_up 带序号。 */
+  /** Synopsis of frame types: events and caught_up With a serial number.*/
   kinds(): string[] {
     return this.frames().map((frame) => (frame.kind === 'event' ? `event:${frame.event.seq}` : frame.kind === 'caught_up' ? `caught_up:${frame.seq}` : frame.kind));
   }

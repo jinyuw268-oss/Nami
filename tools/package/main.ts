@@ -1,6 +1,6 @@
-// npm run package -- --mode local ...（11 第 9.3 节）：
-// 缺项检查 → verify → 暂存（预构建、esbuild、拷资源、取 Node 与许可证） → 拼包并签名（熔断位在签名之前） → 自检 → 产物 → check:release。
-// 取压缩包不在这里做（npm run setup 的事）；这里只核对摘要，缺了就指路。release 档没做（Developer ID 签名与公证要用户在自己的终端做）。
+// npm run package -- --mode local...(Section 9.3):
+// Missing check verify• Retention (pre-construction, esbuild I'll take the resources.Node→ Collapse and sign (the melting slot is before the signature) → Self-inspection, →check:release.
+// The extraction of the compression package is not done here (npm run setup Something. Just checking the summaries. If you're missing, just point out.release No, it's not.Developer ID The signature and notarization should be done at the end of the ship.
 import fs from 'node:fs';
 import path from 'node:path';
 import { readJsonFile } from '../check/lib/json.js';
@@ -24,7 +24,7 @@ export interface PackageDeps {
   verify: (root: string) => Promise<Outcome>;
   prebuild: (step: PrebuildStep) => Promise<Outcome>;
   packager: PackagerFn;
-  /** 编译（或取缓存）辅助程序，返回 product-helper 的路径。 */
+  /** Compile (or pick up cache) support program, return product-helper The path.*/
   buildHelper: (root: string) => Promise<string>;
   log: (line: string) => void;
 }
@@ -40,7 +40,7 @@ function macosMinimum(root: string): { ok: true; value: string } | { ok: false; 
     const value = readJsonFile(root, 'packaging/macos/toolchain.json').value['macosMinimum'];
     return typeof value === 'string' ? { ok: true, value } : { ok: false, reason: 'packaging/macos/toolchain.json 里没有 macosMinimum' };
   } catch (error) {
-    // 预期失败：文件不在或不是合法的 JSON。
+    // Expected failure: absence or non-lawful documentation JSON.
     return { ok: false, reason: `读不了 packaging/macos/toolchain.json：${error instanceof Error ? error.message : String(error)}` };
   }
 }
@@ -58,7 +58,7 @@ export async function runPackage(args: PackageArgs, root: string, env: NodeJS.Pr
   const { config } = loaded;
   const names = appNames(config, args.variant);
   if (!names.ok) return fail(names.reason);
-  // 平台清单里的绝对路径：几分钟的 verify 之前就拦下（拷资源时还会再查一次，stage.ts）。
+  // Absolute path in platform list: minutes verify The government has been trying to stop the government and has been monitoring the situation.stage.ts).
   const platform = checkPlatformManifest(root, config);
   if (!platform.ok) return fail(platform.reason);
   const minimum = macosMinimum(root);
@@ -75,7 +75,7 @@ export async function runPackage(args: PackageArgs, root: string, env: NodeJS.Pr
   const node = resolveNodeRuntime(root);
   if (!node.ok) return fail(node.reason);
   const nodeArchive = path.join(dir, node.runtime.file);
-  // 已有的压缩包再核对一次摘要（取回后被换过、被截断都能发现）；没有的在缺项检查里指路。
+  // Existing compressed packages are rechecked (retributed and replaced, and detected by cut); none is shown in missing items.
   for (const [label, file, sha256] of [['Electron', electron.zip.file, electron.zip.sha256], ['Node', nodeArchive, node.runtime.sha256]] as const) {
     if (!fs.existsSync(file)) continue;
     const actual = await sha256File(file);

@@ -1,4 +1,4 @@
-// 停一个子任务（04b 第 10.3 节）。没有单列验收条目，不改 2-14。
+// Stop a sub-task (for example, stop)04b Section 10.3. No separate entries for acceptance or inspection, without change
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runStopOneTask } from '../../scenarios/2-stop-task.js';

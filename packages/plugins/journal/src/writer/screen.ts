@@ -1,6 +1,6 @@
-// 写入前的密钥检查（01 第 6.5 节第 6 步；10 第 4.4 节 journal 出口）：查事件数据里的每个字符串，键名也查。
-// 已保存的密钥：整批拒绝，按密钥位各给一条 secret.leak_blocked 的数据；本产品令牌：替换后写入。
-// 哪里命中只记路径，路径上的键名先替换过，任何输出都不带密钥值（10 第 4.4 节规则 6）。
+// Key check before writing (01 Section 6.5 6 moves; 10 Section 4.4 journal Export: Check every string in the event data, check the keyname.
+// Saved Key: Whole batch rejected, one key to each secret.leak_blocked;This product token: replace and write.
+// Where only the path is marked, the key name on the path has been replaced, and no output is given a key (10 Section 4.4 rule 6).
 import type { SecretHit, SecretRedactor } from '@product/contracts';
 import type { EpochMs, EventDraft, JsonValue, Scope, SecretLeakBlockedData } from '@product/protocol';
 

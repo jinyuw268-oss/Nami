@@ -16,7 +16,7 @@ function config(binary = 'unused'): DriverConfig {
   return { binary, actionLog: path.join(makeTempDir('log'), 'actions.jsonl'), ...OWN };
 }
 
-/** 假驱动：按调用次数依次给回复，记下每次的参数。 */
+/** Hypothetical drive: Reply in order of number of calls, recording the parameters for each call.*/
 function scripted(replies: readonly Record<string, unknown>[]): { call: DriverCall; calls: string[][] } {
   const calls: string[][] = [];
   let index = 0;

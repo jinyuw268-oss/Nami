@@ -1,24 +1,24 @@
-// 登录码与桌面会话（08 第 3.1、3.2 节），加凭据的核对（3.5 的 authenticate）。配对与设备登记另成一块：
-// 设备令牌的核对交给注入的 DeviceTokens（它查 SecretStore.findByDigest，03 第 9.3 节）。
+// Login code and desktop session (Section 3.1, 3.2), supported by a check (3.5)authenticate. A separate unit is added to the registration of the equipment:
+// The device token checks are put in place.DeviceTokens It's checking.SecretStore.findByDigest Section 9.3)
 import type { AuthFailure, AuthService, Clock, ConnContext, IdGenerator, Principal } from '@product/contracts';
 import type { ActorRef, EpochMs, EventDraft, SessionHolder, SessionId } from '@product/protocol';
 import { newToken, tokenDigest, type SecureRandom } from './tokens.js';
 
 export const AUTH_LIMITS = Object.freeze({
-  bootSecretTtlMs: 120_000,       // 3.1：从握手 ready 起 120 秒
-  maxSessions: 16,                // 3.1：超过时挤掉最久没用且没开着流的
-  loginFailuresPerMinute: 5,      // 3.2 第 3 条：同一地址每分钟最多 5 次失败
-  endedRemembered: 256,           // 结束过的会话记住多少个，让它的令牌回 revoked 而不是 invalid
+  bootSecretTtlMs: 120_000,       // 3.1: Shake hands ready Start 120 seconds
+  maxSessions: 16,                // 3.1: The longest useless and unopening crowds are over.
+  loginFailuresPerMinute: 5,      // 3.2 Article 3: Failure of the same address up to five times per minute
+  endedRemembered: 256,           // Remember how many of the sessions are over and let it return.revoked Not invalid
 });
 
 const LOGIN_CODE = /^lgc_[A-Za-z0-9_-]{43}$/;
 const MINUTE_MS = 60_000;
 const GATEWAY: ActorRef = Object.freeze({ kind: 'system', module: 'gateway' });
 
-/** gateway 自己产生的事件（api.*、device.*）交给它；装配时接到执行记录的 append，失败由它记日志。 */
+/** gateway The event that you created yourself (the event that you're creating)api.*, device.*) Hand it over; assembly is followed by execution record append It's a log.*/
 export interface GatewayRecorder { record(draft: EventDraft): void }
 
-/** 设备令牌的核对（3.1 的“设备令牌怎么核对”）：按摘要找设备；找不到是 invalid。 */
+/** Check of equipment tokens ( "how" for 3.1): Check the device by summary; no one found invalid. */
 export interface DeviceTokens { verify(digest: string, ctx: ConnContext): Principal | AuthFailure }
 
 export interface DesktopAuthDeps {
@@ -38,9 +38,9 @@ type SessionEnded = 'logout' | 'evicted' | 'service_stopping';
 export class DesktopAuth implements Omit<AuthService, 'pairing'> {
   readonly #deps: DesktopAuthDeps;
   readonly #codes = new Map<string, LoginCode>();
-  readonly #sessions = new Map<string, Session>();          // 键是令牌摘要
-  readonly #ended = new Set<string>();                       // 结束过的会话的令牌摘要
-  readonly #failures = new Map<string, EpochMs[]>();         // 地址 → 最近一分钟登录码失败的时间
+  readonly #sessions = new Map<string, Session>();          // Key is the token summary
+  readonly #ended = new Set<string>();                       // A token summary of the closed session
+  readonly #failures = new Map<string, EpochMs[]>();         // Address. ♪ The last minute of login failed
   readonly #endListeners = new Set<(id: SessionId, reason: SessionEnded) => void>();
 
   constructor(deps: DesktopAuthDeps) {
@@ -54,7 +54,7 @@ export class DesktopAuth implements Omit<AuthService, 'pairing'> {
     const digest = tokenDigest(bearer);
     const session = this.#sessions.get(digest);
     if (session === undefined) return { fail: this.#ended.has(digest) ? 'revoked' : 'invalid' };
-    if (ctx.listener !== 'loopback') return { fail: 'wrong_listener' };   // D-01：桌面凭据只在回环监听器上有效
+    if (ctx.listener !== 'loopback') return { fail: 'wrong_listener' };   // D-01 Desktop certificate only works on loop-based listening devices
     session.lastUsed = this.#deps.clock.now();
     return { kind: 'desktop', sessionId: session.id, holder: session.holder };
   }
@@ -104,7 +104,7 @@ export class DesktopAuth implements Omit<AuthService, 'pairing'> {
     for (const listener of [...this.#endListeners]) listener(id, reason);
   }
 
-  /** 推送流要知道会话何时结束（08 第 8.3 节第 6 条）。 */
+  /** The transfer is to know when the session ends (Section 8.3, Article 6).*/
   onSessionEnded(fn: (id: SessionId, reason: SessionEnded) => void): () => void {
     this.#endListeners.add(fn);
     return () => {
@@ -112,7 +112,7 @@ export class DesktopAuth implements Omit<AuthService, 'pairing'> {
     };
   }
 
-  /** 开着流的会话不被挤掉（3.1）。 */
+  /** Open session not to be squeezed out.*/
   streamOpened(id: SessionId): void {
     const session = this.#byId(id);
     if (session !== undefined) session.streams += 1;
@@ -123,7 +123,7 @@ export class DesktopAuth implements Omit<AuthService, 'pairing'> {
     if (session !== undefined) session.streams = Math.max(0, session.streams - 1);
   }
 
-  /** 服务停止时所有会话作废（3.2 第 6 条）。 */
+  /** All sessions are cancelled when service is ceased (3.2 Article 6).*/
   endAll(): void {
     for (const session of [...this.#sessions.values()]) this.endSession(session.id, 'service_stopping');
   }

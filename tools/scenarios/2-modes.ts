@@ -1,5 +1,5 @@
-// 场景 2-10 三档（12 第 5.5 节；05 第 2 节）：solo 证只看不动拒写 + 完全放开下。
-// 付款类没有浏览器工具时，用场景专用工具（category=payment）走同一条判定与交还路径；确认框与醒目标识等 P2-14。
+// Scenario 2-10, third tranche (12 sections 5.5; 05 Section 2): solo The card is just not a negative.
+// Use scene-specific tools when payment class does not have browser tools (in the case of the projector)category=payment) by the same route of determination and return; confirmation box and re-entry, etc.P2-14.
 import type { ApprovalId, ApprovalMode, EventEnvelope, TaskId, ToolCallId } from '@product/protocol';
 import type { Tool, ToolProvider } from '@product/contracts';
 import { taskEnded } from './1-notes.js';

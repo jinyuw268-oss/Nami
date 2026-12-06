@@ -1,4 +1,4 @@
-// 场景 2-approvals（12 第 5.5 节 2-8；05 第 8.2 节）：两个子 Agent 同时触发审批，进同一队列，分别处理；不回答的一直等。
+// Scene 2-approvals (12 Section 5.5 2-8; 05 Section 8.2): two sub-paragraphs Agent It's a double-delay, one line, one line, one line; no answer is always waiting.
 import type { AgentId, ApprovalId, EventEnvelope, PlanId, TaskId, ToolCallId } from '@product/protocol';
 import { startAdhoc, stopRoot, waitProposed } from './2-plan.js';
 import { isEvent, USER, type Scenario } from './harness.js';
@@ -43,7 +43,7 @@ export interface PendingAsk {
   readonly seq: number;
 }
 
-/** 两条分别属于甲乙的等待中审批（按 seq）。 */
+/** Two articles are pending approval (in accordance with Article 5 bis)seq). */
 export function dualPendingAsks(
   events: readonly EventEnvelope[],
   agents: { readonly a: AgentId; readonly b: AgentId },
@@ -80,8 +80,8 @@ export async function approveOnce(s: Scenario, approvalId: ApprovalId): Promise<
 }
 
 /**
- * 2-8 journal：两条请求同在队列、各自写明 Agent/操作/规则；批一条后另一条仍等；
- * 被批的那条能继续，未批的那条没有 tool.call_started。
+ * 2-8 journal: 2 requests in line, each with a description Agent/(a) Operating/rules; the latter is still waiting;
+ * The one that was approved can continue, the one that was not.tool.call_started.
  */
 export function judgeApprovals(
   events: readonly EventEnvelope[],

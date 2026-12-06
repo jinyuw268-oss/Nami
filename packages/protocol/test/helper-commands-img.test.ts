@@ -1,4 +1,4 @@
-// P2-19 /HelperCommand 要含 06b 第 4.9 节的 img.convert。
+// P2-19 /HelperCommand Yes.06b Section 4.9 img.convert.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { HELPER_COMMANDS, helperCommand } from '../src/index.js';

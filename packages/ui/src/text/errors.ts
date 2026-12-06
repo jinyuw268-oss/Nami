@@ -1,5 +1,5 @@
-// 错误码到文字（07 第 3.3 节的表）。只用系统写的字；服务器给的 message 只在“状态刚变了”和领域校验失败这两处带上，
-// 且那是本机服务自己的守卫说明，不是模型写的文字。带 next 的，界面在文字旁给一个去处。
+// Error code to text (07 Table for Section 3.3). Words written only in system; from server message Only in "state just changed" and in the field, the verification failed.
+// And that's the guard's description for the machine, not the text of the model.next The interface is a place to go next to the text.
 import { ApiError, unauthenticatedReason } from '@product/client';
 import { alreadyResolvedDetails, type ApprovalResolutionSummary, type EpochMs, type UnauthenticatedReason } from '@product/protocol';
 import { SCOPE_TEXT } from './approval.js';
@@ -7,7 +7,7 @@ import { problemText } from './models.js';
 
 export interface ErrorView {
   readonly text: string;
-  /** 文字旁的去处：登录页、设为默认模型、默认模型所属服务商的设置。 */
+  /** Goes next to text: Login page, set as default model, default for the service provider ' s settings.*/
   readonly next?: 'login' | 'set_default_model' | 'model_settings';
 }
 
@@ -33,7 +33,7 @@ const UNAUTHENTICATED_TEXT: Readonly<Record<UnauthenticatedReason, string>> = {
   revoked: '这个登录已被吊销',
 };
 
-/** 401 的原因写成一句话（登录页、断线后的“登录已失效”页都用）。 */
+/** The reason for 401 is in one sentence (on login page, "entry failed" page after the line has been cut).*/
 export function unauthenticatedText(reason: UnauthenticatedReason): string {
   return UNAUTHENTICATED_TEXT[reason];
 }
@@ -54,13 +54,13 @@ const FIXED: Readonly<Record<string, string>> = Object.freeze({
 });
 
 export interface DescribeOptions {
-  /** 绝对时间的写法；没给就不写“在{时间}”。 */
+  /** Absolute time; not "in time" without it.*/
   readonly formatTime?: (at: EpochMs) => string;
 }
 
 const RESOLUTION_RESULT: Readonly<Record<ApprovalResolutionSummary['decision'], string>> = { approved: '批准', denied: '拒绝', done: '完成', aborted: '作废' };
 
-/** 07 第 3.3 节：已由{谁}在{时间}{结果}（{范围}）。{谁}：有 deviceId 是设备（名字界面里还没有，写“另一台设备”），否则 user 写电脑、reviewer 写代审、其余写系统；没有 scope 不写括号。 */
+/** Section 3.3: Has been placed by {who} at {time}{result} ({scope}.} Who: yes deviceId It's the device.user The blog is a blog for the blog.reviewer Write on behalf of the review, the rest of the writing system; no scope No brackets.*/
 export function resolutionText(resolution: ApprovalResolutionSummary, options: DescribeOptions = {}): string {
   const who = resolution.deviceId !== undefined ? '另一台设备' : resolution.by === 'user' ? '电脑' : resolution.by === 'reviewer' ? '代审' : '系统';
   const when = options.formatTime === undefined ? '' : `在${options.formatTime(resolution.at)}`;
@@ -83,11 +83,11 @@ export function describeError(error: ApiError, options: DescribeOptions = {}): E
     case 'default_model_not_set':
       return { text: '还没有设默认模型', next: 'set_default_model' };
     case 'default_model_unavailable': {
-      // 问题码按模型页的对照表写中文；不认识的照原样列出。
+      // The problem code is written in Chinese by the model page's cross-check table; those who do not know are listed as they are.
       const problems = detailStrings(error, 'problems').map((code) => { const shown = problemText(code); return shown.known ? shown.text : code; });
       return { text: problems.length === 0 ? '默认模型现在用不了' : `默认模型现在用不了：${problems.join('；')}`, next: 'model_settings' };
     }
-    // （暂定）：这一版还没做的操作；协作编排判定这个发起者不许做（原因是本机服务的守卫说明，不是模型写的字）。
+    // (tentative): This version of the operation is still pending; the collaborative arrangement determines that the sponsor will not do it (because the guard description of the service is not a model).
     case 'unsupported':
       return { text: '这个版本还不支持这个操作。' };
     case 'forbidden':

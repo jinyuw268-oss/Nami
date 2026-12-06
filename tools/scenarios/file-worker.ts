@@ -1,6 +1,6 @@
-// 场景的文件写入接到执行侧已有的一次性文件工作进程。
-// FileWorkerExecutor 看到边界上的 onceWritable、且 sandbox 仍是 enforce 时，按这一次调用另起一个工作进程，做完就退。
-// 启动器、策略来源、入口脚本都用 packages/plugins/exec 里现成的，和 file-worker-real 同一条，不另做执行环境。
+// The scene document is written into the one-time document work process already in place on the executive side.
+// FileWorkerExecutor Seeing the border.onceWritable and sandbox Still.enforce When you call this time, you start another process and you leave.
+// Starter, strategic source, entry script.packages/plugins/exec And...file-worker-real Same article, no other enforcement environment.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +28,7 @@ function real(dir: string): string {
   return fs.realpathSync(dir);
 }
 
-/** 给这一条场景用的文件执行器。命令仍走场景原来的替身启动器，这里只接文件。 */
+/** The file executeer for this scene. The order is still on the original double launcher, only the file is here.*/
 export async function startScenarioFileWorker(opts: {
   root: string;
   dirs: ScenarioDirs;

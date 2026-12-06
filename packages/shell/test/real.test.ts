@@ -1,4 +1,4 @@
-// 真实的时钟、定时器、随机数和进程启动。只起一个很小的 node 子进程，不开窗口、不碰 Electron。
+// Real clocks, timers, random numbers and processes start. Only one small one.node Subprocess, no windows, no touching.Electron.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ExitInfo, ProcessHandlers } from '../src/deps.js';

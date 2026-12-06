@@ -1,8 +1,8 @@
-// ST-1.13 的探针入口（10 第 11 节；SR-44）：对产品的本机服务进程（service）复做 ST-0.2。
-//   node tools/dist/security/st-1.13/main.js --pid <本机服务的进程号> [--json <报告路径>]
-// 沙箱外两种（debugProcess、kill）直接发，信号要送到且没有新端口。沙箱内两种由验收条目注入：
-// 经产品命令工具在默认档沙箱里发。默认沙箱不给沙箱外进程发信号，被拒绝且没有新端口才算通过。
-// 单独运行这个入口时不注入沙箱内，那两种如实报“没有试”。不起、不改沙箱策略。
+// ST-1.13 (c) The entrance to the probe (10 s. 11); SR-44): The process of servicing the product (in the current format)service♪ Redo it ♪ST-0.2.
+//   node tools/dist/security/st-1.13/main.js --pid[--]json[Report path]
+// Two outside sandboxes (in the case of sandboxes)debugProcess, kill) Directly, signal is sent and no new port. Two types of sandbox are injected by acceptance entries:
+// The product command tool is sent in the default box. The default box does not signal the process outside the sandbox, is rejected and no new port is allowed.
+// The two "no attempt" were made when running this entrance alone, and the sandbox strategy was not changed.
 import fs from 'node:fs';
 import { judgeNoNewListeners, REQUIRED_SENDERS, type Trial } from './judge.js';
 import { sendOutside, type InsideSender } from './send.js';

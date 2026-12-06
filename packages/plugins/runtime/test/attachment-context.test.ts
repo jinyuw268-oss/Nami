@@ -1,4 +1,4 @@
-// 04 第 4.9 节：附件行、最多 6 张图、看不懂图的提示、externalSources 用的出处。
+// Section 4.9: Annex rows, up to 6 diagrams, not knowing the clues to the diagram, externalSources The source.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { BlobRef } from '@product/protocol';

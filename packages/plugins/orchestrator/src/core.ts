@@ -1,5 +1,5 @@
-// 协作编排各部分共用的：依赖、推算、带前提检查的写入、委派的证据、失败三条。
-// 每次写入都是一次带前提检查的 Journal.append：先按当前推算判一次给出清楚的错误，同样的判断再作为 guard 交给执行记录（01 第 6.5 节）。
+// Collaborative organization of the various components shared: dependency, extrapolation, inclusion with a pre-screening, evidence of assignment, three failed.
+// Every writing is checked with a premise.Journal.append: to give a clear error in the current calculation, the same judgement before the action guard Transfer to the enforcement record (Section 6.5 of 01).
 import type { AgentRun, AgentRuntime, BlobStore, Clock, DraftBatch, IdGenerator, Journal, Logger, ModelSummary } from '@product/contracts';
 import { buildEvidence, type AssignmentState } from '@product/projection';
 import type {
@@ -15,16 +15,16 @@ export interface OrchestratorDeps {
   journal: Pick<Journal, 'append' | 'view' | 'read' | 'subscribe' | 'head'> & { blobs: Pick<BlobStore, 'put' | 'open'> };
   clock: Clock;
   ids: IdGenerator;
-  /** 按 SubAgentProviderId 取提供者；内置的是 'builtin'（做事循环）。 */
+  /** Press SubAgentProviderId Take providers; inline is 'builtin'(Closed)*/
   providers(): Readonly<Record<string, Provider>>;
-  /** 05 的 PolicyEngine.queue.abort（04b 第 10 节的表）。 */
+  /** 05 PolicyEngine.queue.abort (04b Section 10, table*/
   abortApprovals?(sel: { assignmentId?: AssignmentId; agentId?: AgentId; rootTaskId?: TaskId }, reason: AbortReason): Promise<unknown>;
   log?: Pick<Logger, 'error' | 'warn'>;
-  /** 03 的 ModelGateway.models()：用到默认模型时查它可不可用（03 第 8.7 节）；不给就不查可用性。 */
+  /** 03 ModelGateway.models (: Checking the default model is not available (03 Section 87); no availability is checked.*/
   models?(): readonly ModelSummary[];
-  /** 05 的 PolicyEngine.validateSites：propose_plan 检查方案项网站写法（04b 第 4.1 节）；不给则有 sites 时记一条问题。 */
+  /** 05 PolicyEngine.validateSites: propose_plan Check program site writing (%)04b Section 4.1; if not sites There's a problem with the timebook.*/
   validateSites?(entries: readonly string[]): { rules: { host: string; subdomains: boolean }[]; problems: string[] };
-  /** 05 的 PolicyEngine.ceilingForNewAgent：确认方案建新 Agent 时取权限上限（04b 第 4.2 节）；不给则按项的层给 workspace_auto。 */
+  /** 05 PolicyEngine.ceilingForNewAgent: Confirmation of the programme for newer construction Agent Time-extended permissions (%2)04b Section 4.2; in case of non-delivery, by layer workspace_auto. */
   ceilingForNewAgent?(leadAgentId: AgentId, rootTaskId: TaskId, layers: Layer[]): PermissionCeiling;
 }
 
@@ -38,7 +38,7 @@ export const running = (id: AssignmentId): Check => (world) =>
 export class Ctx {
   readonly deps: OrchestratorDeps;
   readonly runs = new Map<AssignmentId, Live>();
-  /** deliver 核对连续不过的次数（04b 第 6.1 节、04 第 3.7 节）。不进执行记录；通过一次就删掉。 */
+  /** deliver Checks of unconscionable numbers (in thousands of cases)04b Section 6.1, 04 Section 3.7.*/
   readonly verificationMisses = new Map<AssignmentId, number>();
 
   constructor(deps: OrchestratorDeps) {
@@ -58,7 +58,7 @@ export class Ctx {
       return await this.deps.journal.append(drafts, { guard: guardOf(check) });
     } catch (error) {
       const reason = guardReason(error);
-      // 预期失败：写入那一刻前提已不成立（别的写入抢先了），按当时的状态给出原因。
+      // Expected failure: the premise that the moment was written is no longer valid (others preempted) and the reason is given in the state of the day.
       if (reason === undefined) throw error;
       throw check(this.world()) ?? new OrchestratorFailure('precondition_failed', reason);
     }
@@ -70,7 +70,7 @@ export class Ctx {
     return out;
   }
 
-  /** 证据（04b 第 6.3 节）：这次委派的全部事件。 */
+  /** Evidence (in thousands of euros)04b Section 6.3: All incidents of this assignment. 6*/
   async evidenceOf(asg: AssignmentState): Promise<{ events: EventEnvelope[]; evidence: Evidence }> {
     const events = (await this.eventsOf(asg.rootTaskId)).filter((e) => e.scope.assignmentId === asg.assignmentId);
     return { events, evidence: buildEvidence(events) };
@@ -82,7 +82,7 @@ export class Ctx {
     return asg;
   }
 
-  /** 6.5：干活委派失败，同一批写失败三条。 */
+  /** 6.5: Work assignment failed, three failed in the same series.*/
   async failed(id: AssignmentId, error: AssignmentError, actor: ActorRef = SYSTEM, summary?: string): Promise<void> {
     const asg = this.need(id);
     const { evidence } = await this.evidenceOf(asg);

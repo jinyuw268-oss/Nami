@@ -1,4 +1,4 @@
-// node:test 的顶层调用（test、describe、it 及它们的 skip/only 一类属性）返回 Promise，但不用 await
+// node:test Top level call(s)test, describe, it And theirs.skip/only Return Promise But no.await
 import { describe, it, test } from 'node:test';
 import assert from 'node:assert/strict';
 

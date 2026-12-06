@@ -1,5 +1,5 @@
-// builtin.exec 的组装（02 第 5.1 节；F 的计划文档“怎么列进生产清单（给 K）”）：settings() 每条命令现读执行记录里的设置，
-// 所以等插件启动、拿到 journal 位置以后才读得到。
+// builtin.exec (b) assembly (Section 5.1 of 02; F How does the plan document "to be added to the production list"K)"): settings () Each order now reads the settings in the execution record,
+// So when the plug goes on, get it.journal We'll read it after the position.
 import type { BuiltinPlugin, Journal } from '@product/contracts';
 import { createExecPlugin, type ExecPluginOptions } from '@product/exec';
 import { scratchPort } from './scratch-port.js';

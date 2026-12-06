@@ -1,14 +1,14 @@
-// 检查脚本共用：列出要查的文件（11 第 3.1 节）。
+// Checking script sharing: list the documents to be checked (11 Section 3.1).
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Selection } from './options.js';
 
-// 编译后本文件在 tools/dist/check/lib/，往上四层是仓库根。
+// This document is available at www.un.org/sc/un.htm.tools/dist/check/lib/Four floors up is the warehouse.
 export const repoRoot: string = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 
-// 所有检查都不查的两处：阶段 0 的实验（12 D-05）和检查自己的样例（故意写错的）。
+// Two sites not checked: Phase 0 experiments (12)D-05 And check your own sample.
 export const NOT_CHECKED: readonly string[] = ['tools/experiments/', 'tools/check/fixtures/'];
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'dist-web', 'out', '.build', 'DerivedData']);
@@ -40,7 +40,7 @@ function isGitTop(root: string): boolean {
   try {
     top = git(root, ['rev-parse', '--show-toplevel']).trim();
   } catch (error) {
-    // 预期失败：root 不在 git 仓库里，改为直接遍历。
+    // Expected failure: root No, I'm not.git In the warehouse, it's going straight through.
     if (isExecFailure(error)) return false;
     throw error;
   }
@@ -73,12 +73,12 @@ function finish(root: string, files: Iterable<string>, excluded: readonly string
   return [...kept].sort();
 }
 
-// git 跟踪的和没被忽略的新文件，不做任何排除（verify 的摘要用，11 第 1.3 节）。
+// git Following and unregarded new files without any exclusions (verify Section 1.3)
 export function listGitFiles(root: string): string[] {
   return finish(root, splitNul(git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])), []);
 }
 
-// 仓库根：git 跟踪的和没被忽略的新文件；别的目录（样例、临时目录）：直接遍历。
+// Warehouse root: git New files tracked and not ignored; other directories (sample, temporary directories): straight through.
 export function listFiles(root: string): string[] {
   if (isGitTop(root)) return listGitFiles(root).filter((file) => !underAny(file, NOT_CHECKED));
   return finish(root, walk(root));
@@ -89,7 +89,7 @@ function toRelative(root: string, file: string): string {
   return path.posix.normalize(rel.split(path.sep).join('/'));
 }
 
-// --files、--staged、--changed 选出的文件；all 时为 undefined。删除了的文件不算。
+// --files,--staged,--changed (b) Documents elected; all Time undefined The deleted documents don't count.
 export function selectFiles(root: string, selection: Selection): string[] | undefined {
   switch (selection.kind) {
     case 'all':

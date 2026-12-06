@@ -1,4 +1,4 @@
-// 设置里的授权（05 第 6.5 节、07 第 11.1 节）：列出有效授权，桌面上可以撤销。撤销发 grant.revoke，不做乐观更新。
+// Authority in the set (05 Section 6.5, 07 Section 11.1): List valid authorization and can be revoked on the desktop.grant.revoke No optimism updates.
 import type { EpochMs, GrantId } from '@product/protocol';
 import type { GrantState, WorldState } from '@product/projection';
 import { agentNameOf, isWorldState } from '../store/select/approvals.js';
@@ -38,7 +38,7 @@ function GrantRow({ grant, world, desktop, formatTime }: {
       {desktop ? (
         <div className="c-settings__actions">
           <button type="button" data-test={TEST_IDS.grantsRevoke} disabled={status.busy || frozen} onClick={() => {
-            // void：预期失败留在 pending 里，抛出来的是缺陷。
+            // void: expected failure to remain pending Lee, the defect is the throw.
             void revokeGrant(store, grant.grantId);
           }}>{status.busy ? T.revoking : T.revoke}</button>
           {status.errorText === undefined ? null : <span className="c-settings__error" role="alert">{status.errorText}</span>}

@@ -1,7 +1,7 @@
-// 假模型脚本的测试装置：真的工具定义（exec 的第一层工具、runtime 的协作工具）配替身执行，真的流水线，真的判定规则（policy 的 decide），
-// 用 ScriptedModel 本身选轮、出工具调用，把每批调用交给流水线，再把成败作为工具结果喂回下一次请求。
-// 判定要问时一律当“用户拒绝了”回答，让脚本走得下去；沙箱拦截一律当已放行，好看重跑那一次的判定（05 第 9.1 节；ST-1.6）。
-// 要看审批请求本身（事实怎么写）时换成真的审批引擎（engine），问到的照样当场以用户拒绝回答。
+// Test Device for Fake Model Script: Real Tool Definition (exec The first tool, runtime The actual flow line, the rules.policy It's...decide),
+// Use ScriptedModel Choose the wheel itself, call out the tools, hand over each call to the waterline and feed the success or failure back to the next request.
+// The answer is always "the user refuses" when the question is decided, so that the script can go on; the sandbox intercept is always released and the decision to run again is good (Section 9.1; 05); ST-1.6).
+// It depends on the approval request itself (how it is written) and the real approval engine (the "A" engine).engine The question is, "The user refuses to answer."
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,7 @@ import { FakeClock, FakeSandboxLauncher, FakeToolProvider, MemoryBlobs, MemoryJo
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 
-/** 一次运行的几个位置，都在 out/tmp/ 下（CR-15）。 */
+/** Several positions running at once, both.out/tmp/Down (%1)CR-15). */
 export interface Dirs { base: string; workspace: string; data: string; app: string; home: string; scratch: string }
 
 export function makeDirs(label: string): Dirs {
@@ -54,7 +54,7 @@ function toolsetContext(dirs: Dirs): ToolsetContext {
   };
 }
 
-/** exec 的工具只用到定义（参数校验、事实、摘要）；LocalFs 不会被调到，替身启动器兜底。 */
+/** exec The tools are used only for definition (parameter verification, fact, summary); LocalFs No transfer. Double-starter under.*/
 function fsProvider(dirs: Dirs): FsToolProvider {
   const clock = new FakeClock();
   const deps: ToolDeps = {
@@ -80,7 +80,7 @@ function fsProvider(dirs: Dirs): FsToolProvider {
   return new FsToolProvider(deps, local);
 }
 
-/** 阶段 1 一个单干 Agent 拿到的全部工具，执行换成 run 给的替身。 */
+/** Phase 1 One on a single. Agent All tools you get, you get them.run For the double.*/
 function stubbedProviders(dirs: Dirs, run: (tool: Tool, args: unknown, ctx: ToolExecContext) => Promise<ToolOutcome>): ToolProvider[] {
   const stub = (inner: ToolProvider): ToolProvider => ({
     id: inner.id,
@@ -92,14 +92,14 @@ function stubbedProviders(dirs: Dirs, run: (tool: Tool, args: unknown, ctx: Tool
   return [stub(fsProvider(dirs)), stub(collabToolProvider()), stub(new FakeToolProvider())];
 }
 
-/** 工具登记处：脚本里每个工具名都要在这里有（含 1-8 场景另装的 test_gate）。 */
+/** Tool registry: every tool name in the script must be here (with 1-8 scenes)test_gate). */
 export async function stage1Toolset(dirs: Dirs): Promise<Tool[]> {
   const registry = new RuntimeToolRegistry({ log: SILENT });
   for (const p of stubbedProviders(dirs, () => Promise.reject(new Error('只看定义，不执行')))) registry.register(p);
   return registry.toolsetFor(toolsetContext(dirs));
 }
 
-/** 05 第 14 节用例的默认值，位置换成这次运行的目录。 */
+/** 05 The default value for Section 14 for the example, the location is replaced by the directory where this operation is being conducted.*/
 export function policyView(dirs: Dirs, mode: ApprovalMode): PolicyView {
   return {
     mode, ceiling: AGENT.permissionCeiling, grants: [], onceApprovals: [], workspace: dirs.workspace, scratch: dirs.scratch,
@@ -116,22 +116,22 @@ export function policyView(dirs: Dirs, mode: ApprovalMode): PolicyView {
 export interface Judged { tool: string; decision: PolicyVerdict['decision']; category: PolicyVerdict['category']; rule: PolicyVerdict['rule']; retry: boolean }
 
 export interface DriveResult {
-  /** 模型发出的每次工具调用（含沙箱外重跑的那次），按先后。 */
+  /** Every tool that the model sends out (the time of rerun outside the sandbox), in order.*/
   calls: string[];
   judged: Judged[];
   settled: SettledCall[];
   events: EventEnvelope[];
-  /** 交给替身执行的调用。 */
+  /** Give it to the double for call.*/
   executed: string[];
 }
 
 export interface DriveOptions {
   modelId: string; userText: string; mode: ApprovalMode; dirs: Dirs;
   redactor: SecretRedactor;
-  /** 这次执行要不要当作被系统沙箱拦下（只拦第一次），拦的是读还是写、拦在哪个位置；读命中了“沙箱里不能读的位置”时带那一条。 */
+  /** This execution is to be stopped by the system sandbox (for the first time only), whether to read or write, or where; and the one that was taken when reading "where the sandbox is not readable".*/
   sandboxDenies?: (tool: string, args: unknown) => { op: 'read' | 'write'; target: string; denyReadEntry?: string } | undefined;
   maxSteps?: number;
-  /** 用真的审批引擎（policy 的 createPolicyEngine）判定、出审批请求；档位取引擎自己的，mode 不用。 */
+  /** Use a real approval engine (%2)policy It's...createPolicyEngine- I'm not sure.mode No, I'm fine.*/
   engine?: true;
 }
 
@@ -141,7 +141,7 @@ const POLICY_SOURCE = { plugin: 'builtin.policy', version: '0.0.0' } as const;
 
 type WorldJournal = MemoryJournal<Projected<WorldState>>;
 
-/** 引擎写的事件盖 builtin.policy 的来源，过目录的产生者校验（内核给每个插件的写入口也各盖各的）。 */
+/** The event cap of the engine.builtin.policy The source, the creator of the catalogue, checks (the kernels are also covered by each plugin).*/
 function asPolicy(journal: WorldJournal): Journal<Projected<WorldState>> {
   return {
     append: (drafts, opts) => journal.appendAs(POLICY_SOURCE, drafts, opts), read: (q) => journal.read(q), get: (seqs) => journal.get(seqs),
@@ -150,7 +150,7 @@ function asPolicy(journal: WorldJournal): Journal<Projected<WorldState>> {
   };
 }
 
-/** 真的审批引擎；要问的当场以用户拒绝回答，让脚本走得下去（同替身判定的约定）。 */
+/** Really approving engines; on the spot, the user refuses to answer, so the script can go on (agreement with the double).*/
 function realPolicy(journal: WorldJournal, dirs: Dirs, ids: IdGenerator, clock: Clock, judged: Judged[]): Pick<PolicyEngine, 'judge' | 'intercept'> {
   const { mode: _mode, ceiling, grants: _grants, onceApprovals: _once, settings: _settings, ...base } = policyView(dirs, 'workspace_auto');
   const engine = createPolicyEngine({ journal: asPolicy(journal), ids, clock, base: () => base, agents: { ceiling: () => ceiling, lead: () => undefined } });
@@ -168,7 +168,7 @@ function realPolicy(journal: WorldJournal, dirs: Dirs, ids: IdGenerator, clock: 
   };
 }
 
-/** 照脚本跑一个单干 Agent，直到模型只回文字、调了交差或放弃的工具，或用完 maxSteps。 */
+/** Run one single job on the script.Agent, until the model returns only text, transfers or abandons tools, or runs out maxSteps. */
 export async function drive(script: ModelScript, opts: DriveOptions): Promise<DriveResult> {
   const clock = new FakeClock(script.clock.startAt);
   const ids = new SeededIds({ seed: script.ids.seed, clock });
@@ -261,7 +261,7 @@ export async function drive(script: ModelScript, opts: DriveOptions): Promise<Dr
     });
     const settled = result.settled.slice(before);
     const own = new Set(batch.map((c) => c.toolCallId));
-    // 沙箱外重跑的那次（新的 toolCallId）替原调用回填，成败以它为准
+    // The one that ran out of the sandbox.toolCallId Call back and fill it in.
     const okOf = (c: { toolCallId: ToolCallId; name: string }): boolean =>
       (settled.find((s) => !own.has(s.toolCallId) && s.tool === c.name) ?? settled.find((s) => s.toolCallId === c.toolCallId))?.status === 'ok';
     messages.push({ role: 'assistant', content: batch.map((c) => ({ type: 'tool_call', toolCallId: c.toolCallId, providerCallId: c.providerCallId, name: c.name, args: c.args })) });

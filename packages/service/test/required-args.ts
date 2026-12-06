@@ -1,4 +1,4 @@
-// 进程入口测试共用：08 第 9.3 节两个必填参数的值。平台清单用 F 的开发清单，页面目录造一个只有 index.html 的替身。
+// Process entry test shared: 08 Value of Section 9.3 2 required parameters. Platform list F..the development list, the page catalogues make only index.html The double.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,7 @@ export function uiDir(name: string): string {
   return dir;
 }
 
-/** --platform-manifest、--ui-dir 两项。 */
+/** --platform-manifest,--ui-dir Two.*/
 export function requiredArgs(name: string): string[] {
   return ['--platform-manifest', DEV_MANIFEST, '--ui-dir', uiDir(name)];
 }

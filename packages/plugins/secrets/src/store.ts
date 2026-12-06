@@ -1,5 +1,5 @@
-// secrets 位置的担任者：一个对象同时实现 SecretStore（03 第 9.3 节）和 SecretRedactor（10 第 4.4 节），架构师 2026-11-12 定。
-// 写事件 secret.set、secret.removed（永远不含值）；谁能调哪个方法由 check:access 管，这里不查调用方。
+// secrets Positioned: One object achieved simultaneously SecretStore (03 Section 9.3) and SecretRedactor (10 Section 4.4), Architect 2026-1112
+// Write Event secret.set, secret.removed (never value); who can change which way to check:access No, no, no, no, no, no.
 import path from 'node:path';
 import type { Clock, Journal, MasterKeySourceKind, RedactStream, Redacted, SecretHit, SecretRedactor, SecretStore } from '@product/contracts';
 import {
@@ -10,12 +10,12 @@ import { localFileSource, type KeySource } from './master-key.js';
 import { DEVICE_PREFIX, Vault } from './vault.js';
 
 export interface SecretsOptions {
-  dataDir: string;                                   // 数据目录根；密钥文件在 <dataDir>/secrets
+  dataDir: string;                                   // data directory root;key files in <dataDir>/secrets
   journal: Pick<Journal, 'append'>;
   clock: Clock;
-  /** 与 PluginContext.secureRandom同形状；那个字段进 contracts 后由插件入口直接传它。 */
+  /** and PluginContext.secureRandom same shape;that field enters contracts Then it's passed directly through the plug-in entrance.*/
   secureRandom: { bytes(n: number): Uint8Array };
-  /** 不给就是首版的 local_file（03 第 9.2 节第 1 条）。 */
+  /** It's the first edition.local_file (03 Section 9.2, Article 1). 12*/
   source?: KeySource;
 }
 
@@ -44,7 +44,7 @@ class Secrets implements SecretStore, SecretRedactor {
 
   // ---- SecretStore ----
 
-  /** 先写进密钥库，再写事件：事件记的是已经发生的更换（暂定）。 */
+  /** Write in the key library, write in the event: The event is recorded as a change that has occurred (tentative).*/
   async set(slot: SecretSlot, value: string, actor: ActorRef): Promise<{ fingerprint: string }> {
     toSlot(slot);
     const result = await this.#vault.set(slot, value);
@@ -55,7 +55,7 @@ class Secrets implements SecretStore, SecretRedactor {
     return result;
   }
 
-  /** 没有这个密钥位就什么也不做、不写事件；secret.removed 的 fingerprint、setAt 是被删的那一个的（暂定）。 */
+  /** Nothing without this key, nothing about the event; secret.removed It's...fingerprint, setAt It's the one that was deleted.*/
   async remove(slot: SecretSlot, actor: ActorRef): Promise<void> {
     toSlot(slot);
     const before = this.#vault.entry(slot);
@@ -96,7 +96,7 @@ class Secrets implements SecretStore, SecretRedactor {
 
   // ---- SecretRedactor ----
 
-  /** 只是计数（10 第 4.4 节规则 6）。 */
+  /** Counting only (10 Section 4.4 rule 6).*/
   get version(): string {
     return String(this.#revision);
   }
@@ -145,7 +145,7 @@ class Secrets implements SecretStore, SecretRedactor {
   }
 }
 
-/** 打开 <dataDir>/secrets 下的密钥库。各出口的处理（拒写、替换）由调用方按 outlet 决定，这里一律只报告或替换。 */
+/** Open <dataDir>/secrets The key library below. The processing of each export (rejection, replacement) by the caller by outlet It was decided that there would always be only reporting or replacement here.*/
 export async function createSecrets(opts: SecretsOptions): Promise<SecretStore & SecretRedactor> {
   const dir = path.join(opts.dataDir, 'secrets');
   const randomBytes = (n: number): Uint8Array => opts.secureRandom.bytes(n);

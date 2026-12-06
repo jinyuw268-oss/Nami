@@ -1,5 +1,5 @@
-// 防字符欺骗（10 第 5.4 节第 1 条，SR-61）：不可见字符和双向控制字符显示成可见的转义（如 ⟨U+202E⟩），
-// 它们能让命令或文件名看上去和实际不同。审批卡片的事实栏和外来文字、Agent 的理由栏都经过它。换行和制表保留。
+// Protection against character fraud (10 Section 5.4, Article 1, SR-61: Invisible characters and two-way control characters display visible transliteration (e. g. ⟨)U+202E⟩),
+// They make the order or file name look different...the fact fields and external text for the card, and they make it look different.Agent The reason column goes through it. Lines and tabs are kept.
 const INVISIBLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
 export function escapeInvisible(text: string): string {

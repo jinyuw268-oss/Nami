@@ -1,6 +1,6 @@
-// 顶栏（07 第 4 节）：产品名、视图切换、连接状态、“等你处理”的数量。对话和任务都能看；设置只给桌面会话（按 settings.set 的权限显示，13.2）。
-// 根任务选择、档位、费用随各自的功能再加。断开时按钮禁用（12.1）。场景视图是阶段 3，这里不加。
-// 有待处理时，页面里的产品名前加数量（07 第 8.1 节）。窗口标题仍由外壳管（第 4 节）。
+// Topbar (07 Section 4): Product name, view switching, connectivity, number of "when you handle"... dialogue and tasks can be seen; setting only for desktop sessions (by pressing)settings.set Permissions shown, 13.2.
+// Root task selection, slot, fees added to each function. Disable (12.1). scene view is stage 3, not here.
+// While awaiting processing, the product name on the page is added to the number (07 Section 8.1). Window titles remain in the shell tube (Section 4).
 import { inboxItems } from '@product/projection';
 import { useStore, useStoreSelector } from '../store/react.js';
 import type { ViewKind } from '../store/local.js';

@@ -4,8 +4,8 @@ import { createFrameClock } from '../src/clock/frameClock.js';
 import { createServerClock } from '../src/clock/serverTime.js';
 import { createFakeEnv } from './support/fakeEnv.js';
 
-// 07 第 3.4 节：画面只在“有事”时才画。invalidate 合并成一帧；有动画就接着请求下一帧；数值边界只设一个定时器；
-// 空闲时不排帧也不留定时器；页面不可见不排帧，回到前台立即画一帧。时间全来自手动推进的假环境（CR-08）。
+// 07 Section 3.4: The picture is only painted when there is something.invalidate (b) Merge into one frame; if an animation is available, then request the next frame; and the numerical boundary is only set with a timer;
+// No frame or timer while free; page cannot be unscrambled, and immediately draw a frame back to the front desk. Time comes from the artificially advanced false environment (Pretty time).CR-08).
 
 function setup() {
   const env = createFakeEnv(1_000_000);
@@ -148,7 +148,7 @@ test('[E-02] 服务器时间停住（断开）时不为数值边界设定时器�
   assert.equal(env.pendingTimers, 1);
 });
 
-// 探针的 settled()（07 第 15.1 节）：画面时钟空闲 = 没有排着的帧、也没有在动画；数值边界的定时器不算排着的帧。
+// The probe.settled (07) Section 15.1: The image clock is idle = no frame in row or animation; the timer in numerical boundary is not a frame in row.
 
 test('[E-02] 空闲判断：有排着的帧不算空闲；帧跑完没有再排就空闲；动画中不空闲', () => {
   const { env, clock } = setup();

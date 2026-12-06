@@ -1,5 +1,5 @@
-// 内置插件与测试替身清单的校验（02 第 2.4 节里内置插件用得到的第 2、5 条和 requires）。第三方插件的其余几条（engines、entry、
-// 能力、事件声明、包的限制）随安装器在阶段 8 做。返回全部问题，不抛错（CR-06）。
+// Validation of the internal plugin and test double list (02 Article 2, 5 and requires...the remaining articles of the third party plugin ()engines, entry,
+// Capability, event statement, package limitation) with installation at stage 8. Return to all problems without error (CR-06).
 import type { PluginManifest } from '@product/contracts';
 import { isPointId, isSlotId, SUPPORTED_CONTRIBUTION_VERSION } from './registry.js';
 

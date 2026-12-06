@@ -1,5 +1,5 @@
-// 启动前扫描（06 第 4.5 节第 0 步；10 SR-56）：只查本产品自己签发的令牌；已保存的密钥、继承来的别的东西照原样传。
-// 令牌、假密钥都由 testkit 在运行时生成，不写死在文件里。
+// Pre-start scan (06 Section 4.5 0 step; 10 SR-56: Only the tokens issued by the product; the key that has been saved, the other things that have been inherited, are transmitted as they are.
+// All the tokens, all the fake keys.testkit Generates on run, not in files.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeProductToken, fakeSecret } from '@product/testkit';

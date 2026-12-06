@@ -1,5 +1,5 @@
-// 辅助程序的传输、指令协议与动作日志（06b 第 2 至 4、7 节）：位置 sandbox 的 HelperClient（02 第 5.1 节）。
-// HelperArgs<C>、HelperResult<C> 按 06b 第 4 节的表逐条对应；指令名全集 HelperCommand、握手里的 HelperCapabilities 在 protocol。
+// Transfer of supporting programs, command protocols and action logs (06b Sections 2 to 4: Location sandbox It's...HelperClient (02 Section 5.1)
+// HelperArgs<C>, HelperResult<C> Press 06b Section 4 table by article; full set of command names HelperCommand It's in the hand.HelperCapabilities Yes.protocol.
 import type {
   AgentId, AppIdentity, EpochMs, HelperCapabilities, HelperCommand, LeaseId, PermissionKind, ToolCallId,
 } from '@product/protocol';
@@ -7,14 +7,14 @@ import type { ElementProbe } from '../policy/probe.js';
 import type { Modifier, Rect } from './desktop.js';
 
 export interface HelperTransport {
-  /** remote 预留给隔离桌面、云端设备。 */
+  /** remote For quarantine desktops, cloud equipment.*/
   readonly kind: 'stdio' | 'loopback' | 'remote';
-  /** 按路线拉起辅助程序（如需要）并建立连接。 */
+  /** Quick-track the auxiliary program.(If necessary)& Create Connections. */
   connect(): Promise<HelperConnection>;
 }
 
 export interface HelperConnection {
-  /** 一行一条消息（06b 第 3 节）。 */
+  /** One line of messages (singing)06b Section 3*/
   send(line: string): void;
   lines(): AsyncIterable<string>;
   close(): Promise<void>;
@@ -23,11 +23,11 @@ export interface HelperConnection {
 
 export interface HelperClient {
   readonly state: 'down' | 'starting' | 'ready' | 'backoff' | 'failed';
-  /** 握手结果（06b 第 3.2 节）。 */
+  /** Handshake Results (Presentation)06b Section 3.2.*/
   readonly info?: HelloResult;
   call<C extends HelperCommand>(cmd: C, args: HelperArgs<C>, opts?: { deadlineMs?: number; signal?: AbortSignal }): Promise<HelperResult<C>>;
   on(event: 'user_input' | 'permissions_changed', handler: (data: unknown) => void): () => void;
-  /** 你在界面上点“重试”时。 */
+  /** You try again on the interface.*/
   restart(): Promise<void>;
 }
 
@@ -40,13 +40,13 @@ export type HelperMessage =
 
 export interface HelperError {
   code: HelperErrorCode;
-  /** 给人看的英文短句，界面不直接显示。 */
+  /** A short English sentence, not directly shown.*/
   message: string;
   retryable: boolean;
   details?: object;
 }
 
-/** 06b 第 13.1 节：3.3 表第一列加钥匙串的五个码；11 的 FakeHelper 按这个全集注入。 */
+/** 06b Section 13.1: 3.3 The first row of the table is accompanied by five codes of the key string; FakeHelper I'm gonna inject it with this whole set.*/
 export type HelperErrorCode =
   | 'bad_request' | 'unknown_command' | 'incompatible_protocol' | 'unsupported'
   | 'deadline_exceeded' | 'cancelled' | 'permission_missing'
@@ -55,30 +55,30 @@ export type HelperErrorCode =
   | 'window_not_found' | 'window_changed' | 'window_minimized' | 'stale_capture'
   | 'elevated_target' | 'capture_blocked' | 'element_changed'
   | 'io_error' | 'internal' | 'helper_disconnected'
-  /** 钥匙串指令的错误码（03 第 9.6 节），只在 03 D-09 的方案乙时用。 */
+  /** Error code for keyline command (03 Section 9.6), only 03 D-09 The plan is for the second time.*/
   | 'not_found' | 'denied' | 'interaction_required' | 'unavailable' | 'invalid_params';
 
 export interface HelloArgs {
-  /** 本机服务支持的协议版本范围，首版都是 1。 */
+  /** The agreement is supported by this service, with the first version of the agreement:*/
   protocol: { min: number; max: number };
   service: { version: string; instanceId: string };
-  /** logDir = <数据目录>/helper。 */
+  /** logDir= < Data Directory > /helper. */
   paths: { dataDir: string; stagingDir: string; logDir: string };
-  /** 本产品自己的软件标识（平台清单 helper.selfAppIds）和进程号；这些窗口永不可操作。 */
+  /** Software logo for the product (platform list)helper.selfAppIds) and process numbers; these windows will never be operational.*/
   self: { appIds: string[]; pids: number[] };
 }
 
 export interface HelloResult {
-  /** 双方都支持的最高版本。 */
+  /** The highest version of the story, supported by both sides.*/
   protocol: number;
   helper: { version: string; build: string };
-  /** 只用于显示和记录。 */
+  /** Only for display and recording.*/
   os: { name: string; version: string; arch: string };
   route: 'A' | 'A2' | 'B';
-  /** 实现了的指令。 */
+  /** The orders were fulfilled.*/
   commands: HelperCommand[];
   capabilities: HelperCapabilities;
-  /** 同 perm.check 的结果。 */
+  /** Same perm.check Results*/
   permissions: PermissionReport;
 }
 
@@ -86,11 +86,11 @@ export type PermissionState = 'granted' | 'denied' | 'not_determined' | 'not_app
 export type PermissionReport = Record<PermissionKind, PermissionState>;
 
 export interface WindowInfo {
-  /** 辅助程序给的标识，窗口存在期间稳定。 */
+  /** Subordinate program for identification, window stable for life.*/
   windowId: string;
   app: AppIdentity;
   pid: number;
-  /** 未授权软件的标题由本机服务过滤，不给模型。 */
+  /** The unauthorised software titles are filtered by the machine service and no models are given.*/
   title: string;
   frame: Rect;
   displayId: string;
@@ -102,29 +102,29 @@ export interface WindowInfo {
 export interface DisplayInfo { displayId: string; frame: Rect; pxPerPoint: number }
 
 export interface CaptureResult {
-  /** 之后的输入指令用它换算坐标。 */
+  /** And then the input instructions used it to convert the coordinates.*/
   captureId: string;
   path: string; size: number; sha256: string;
   imageWidth: number; imageHeight: number;
-  /** 截图那一刻窗口的位置和大小。 */
+  /** Check the location and size of the window at that moment.*/
   windowFrame: Rect;
-  /** 图像像素 / 点。 */
+  /** Image pixels/ dots.*/
   pxPerPoint: number;
   at: EpochMs;
 }
 
-/** 每条输入指令都带的部分；toolCallId 只用于写日志，expectApp 是 AppIdentity.id。 */
+/** (a) The portion of each input instruction; toolCallId The blog is used only for post writing.expectApp Yes.AppIdentity.id. */
 export interface InputBase { leaseId: LeaseId; epoch: number; agentId: AgentId; toolCallId: ToolCallId; windowId: string; expectApp: string }
-/** 某次截图里的像素坐标。 */
+/** The pixel coordinates from a single cut.*/
 export interface ImagePoint { captureId: string; x: number; y: number }
-/** logSeq：对应的日志行号（06b 第 7 节）。 */
+/** logSeq: corresponding log line number (in %2)06b Section 7*/
 export interface InputResult { sent: number; logSeq: number }
-/** 05 复核时读到的控件摘要；发事件那一刻重读，不一致回 element_changed。 */
+/** 05 Summary of controls read during review; reread at the moment of occurrence, inconsistent return element_changed. */
 export interface Guard { digest: string }
 
 type Button = 'left' | 'right' | 'middle';
 
-/** 06b 第 4.2 至 4.8 节的表：每条指令的参数与结果。 */
+/** 06b Table for sections 4.2 to 4.8: Parameters and results for each instruction*/
 export interface HelperCommandMap {
   'sys.hello': { args: HelloArgs; result: HelloResult };
   'sys.ping': { args: Record<string, never>; result: { at: EpochMs } };
@@ -133,23 +133,23 @@ export interface HelperCommandMap {
   'perm.request': { args: { kind: PermissionKind }; result: { prompted: boolean } };
   'perm.open_settings': { args: { kind: PermissionKind }; result: { opened: boolean } };
   'win.list_apps': { args: Record<string, never>; result: { apps: { app: AppIdentity; pid: number; frontmost: boolean; hidden: boolean }[] } };
-  /** windows 按从前到后的层次排序。 */
+  /** windows Sort it up from the past to the next level.*/
   'win.list_windows': {
     args: { appIds?: string[]; onScreenOnly?: boolean };
     result: { windows: WindowInfo[]; displays: DisplayInfo[]; frontmostAppId: string };
   };
   'win.focus': { args: { leaseId: LeaseId; epoch: number; windowId: string; expectApp: string }; result: { focused: boolean } };
-  /** maxEdge 默认 1280，quality 默认 70；outPath 是本机服务给的暂存路径。 */
+  /** maxEdge Default 1280, quality Default 70; outPath It's the temporary path that this service has given.*/
   'cap.window': {
     args: { windowId: string; expectApp: string; scope: 'window' | 'app'; maxEdge?: number; format?: 'jpeg' | 'png'; quality?: number; outPath: string };
     result: CaptureResult;
   };
-  /** null 撤销。 */
+  /** null Undo it.*/
   'in.lease': { args: { lease: { leaseId: LeaseId; agentId: AgentId; epoch: number; allowApps: AppIdentity[] } | null }; result: Record<string, never> };
   'in.fence': { args: { leaseId: LeaseId; epoch: number }; result: { discarded: number } };
   'in.click': { args: InputBase & { at: ImagePoint; button?: Button; count?: 1 | 2 | 3; modifiers?: Modifier[]; guard?: Guard }; result: InputResult };
   'in.drag': { args: InputBase & { from: ImagePoint; to: ImagePoint; button?: Button; durationMs?: number }; result: InputResult };
-  /** 单位是行。 */
+  /** The unit is fine.*/
   'in.scroll': { args: InputBase & { at: ImagePoint; dx: number; dy: number }; result: InputResult };
   'in.key': { args: InputBase & { keys: string; guard?: Guard }; result: InputResult };
   'in.type': {
@@ -159,7 +159,7 @@ export interface HelperCommandMap {
   'watch.user_input': { args: { enable: boolean; method?: 'tap' | 'idle' }; result: { method: 'tap' | 'idle' | 'none' } };
   'ui.element_at': { args: { windowId: string; expectApp: string; at: ImagePoint }; result: ElementProbe };
   'ui.focused': { args: { windowId: string; expectApp: string }; result: ElementProbe };
-  /** 06b 第 4.9 节；quality 只对 jpeg，默认 70。阶段 2 经一次性子命令实现。 */
+  /** 06b Section 4.9; quality Only jpeg, by default, stage 70.2 by one-time suborder.*/
   'img.convert': {
     args: { inPath: string; outPath: string; format: 'png' | 'jpeg'; maxEdge?: number; quality?: number };
     result: { path: string; size: number; sha256: string; width: number; height: number };
@@ -169,12 +169,12 @@ export interface HelperCommandMap {
 export type HelperArgs<C extends HelperCommand> = HelperCommandMap[C]['args'];
 export type HelperResult<C extends HelperCommand> = HelperCommandMap[C]['result'];
 
-/** 动作日志的一行（06b 第 7 节）；哈希链的算法见 06b 第 7 节。 */
+/** Line of the Action Log (in the action log)06b Section 7: See algorithic algorithms for the Hashi chain 06b Section 7*/
 export interface HelperLogLine {
-  /** 文件内从 1 起。 */
+  /** File from 1.*/
   seq: number;
   ts: EpochMs;
-  /** 上一行的 hash；文件第一行接上一个文件最后一行的 hash；整份日志的第一行为 ''。 */
+  /** In the previous line hash;to the first line of the file and to the last line of the file hash;the whole log's first act'.*/
   prev: string;
   hash: string;
   kind: 'session' | 'lease' | 'fence' | 'input' | 'capture' | 'permission' | 'user_input';
@@ -188,7 +188,7 @@ export interface HelperLogLine {
     screenPoint?: { x: number; y: number };
     keys?: string;
     textLength?: number; textMac?: string;
-    /** 带 guard 时；拒绝时 reason 为 element_changed。 */
+    /** - Yeah.guard when;when rejecting reason Yes element_changed. */
     guardDigest?: string;
     events: number;
   };

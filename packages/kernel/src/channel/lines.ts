@@ -1,8 +1,8 @@
-// 把标准输入的文本块切成一行一条（08 第 9.2 节：每行一条 JSON）。块可以在任意位置断开，所以要攒着；
-// 一行长到离谱（没有换行就超过上限）时丢掉这一行直到下一个换行，并报告一次，不让缓冲无限涨。
-// 这里只做文本，不碰 process 的标准输入输出：谁把它们接进来由内核的入口决定。
+// Cut the text blocks entered by standard into one row (08 Section 9.2: one in each row)JSON... the blocks can be broken at any location, so they must be preserved;
+// One line is dropped when the long line is out of line (over the ceiling without a line change) and the next line is out of line and reports once to keep the buffer from going indefinitely.
+// It's just text, not touch.process Standard input output: who will take them in is determined by the kernel entrance.
 
-/** 单行字符数上限。08 没写数；组件报告是最大的一条，几 KB，所以 1 MiB 绰绰有余。暂定。 */
+/** Maximum number of single-line characters.08 unnumbered; component report is the largest item, several KB, so 1 MiB More than enough.*/
 export const MAX_LINE_CHARS = 1_048_576;
 
 export type LineItem = { kind: 'line'; text: string } | { kind: 'too_long' };
@@ -17,7 +17,7 @@ export class LineSplitter {
     this.#max = maxChars;
   }
 
-  /** 收一块文本，返回这一块凑齐的整行；行尾的 \r 去掉，空行跳过。 */
+  /** Collect a piece of text, return this piece of whole; end of line \\r Get rid of it, you skip.*/
   push(chunk: string): LineItem[] {
     const items: LineItem[] = [];
     let rest = chunk;
@@ -45,7 +45,7 @@ export class LineSplitter {
     return items;
   }
 
-  /** 输入结束：没有换行收尾的最后一段算一行。 */
+  /** Enter end: No last line of line ending with line change.*/
   end(): LineItem[] {
     const items: LineItem[] = [];
     if (!this.#discarding) this.#emit(this.#buffer, items);

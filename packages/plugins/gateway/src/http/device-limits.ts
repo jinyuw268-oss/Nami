@@ -1,5 +1,5 @@
-// 08 第 6.5 节的“取值限制”：设备也能调的路由里，个别取值只给桌面。哪些路由设备能调只看 routePermissions，这里只管取值。
-// 由本机接口按发起者是不是设备令牌判，不靠手机界面；解码之后、交给宿主之前查。H2 打开时那几类批准要看策略状态，归 05 在宿主那边判。
+// 08 Section 6.5 "Restriction of value": the device can also be moved by the path, the individual value given to the desktop. Which routers can be turned to the desktop only routePermissions Here's the value.
+// The interface is determined by whether the sponsor is an appliance, not by the phone interface; decoded, and sent to the host for investigation.H2 The approvals are based on the policy status, and the vote is at the host's side.
 import { array, usedWorkspace, type JsonValue } from '@product/protocol';
 import type { GatewayHost, UserActor } from '../host.js';
 import { rejectionResponse } from './rejection.js';
@@ -35,8 +35,8 @@ export function deviceValueLimit(routeName: string, params: Readonly<Record<stri
 const usedWorkspaces = array(usedWorkspace);
 
 /**
- * 设备发 task.create 时 workspace 要与 workspace.listUsed 里某一项的 path 原样相同（08 第 6.4 节）。清单向宿主要，
- * 与界面拿到的是同一份；宿主拒绝就照它的拒绝回，不交给 04b。
+ * Device Release task.create Time workspace To be with workspace.listUsed In a certain part of the path Same as before (Section 6.4 of 08). The list is mainly for accommodation,
+ * The same one was received with the interface; the host refused to return it, not hand it over.04b.
 */
 export async function deviceWorkspaceLimit(
   host: GatewayHost, actor: UserActor, routeName: string, params: Readonly<Record<string, JsonValue>>, errorId: () => string,

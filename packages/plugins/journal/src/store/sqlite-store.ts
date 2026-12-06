@@ -1,8 +1,8 @@
-// 内置记录存储（01 第 6.1 至 6.4、6.7 节）：JournalStore 落在数据目录的 journal/journal-000001.db 与 blobs/ 上。
-// 只存、读已经编号盖章的事件：appendSealed 先按信封格式校验，再核序号紧接末尾、哈希链接上（verifyChain），整批一个事务；
-// 编号、盖章、目录校验、写入队列在写入一侧（B2）。
-// TODO(P1-10-1)：分段轮换（01 第 6.6 节）留到阶段 9，现在只写第一个分段文件。
-// 大块内容文件不在就当已清理（{ purged: true }）；“是否按保存策略清理过”由上一层按 blob.purged 判断。
+// Internal record storage (Sections 6.1 to 6.4, 6.7): JournalStore It's in the data directory.journal/journal-000001.db and blobs/Go, go, go, go!
+// Only, read the numbered events: appendSealed Check first in envelope format, then check the serial number immediately after the end, on the Hash link (verifyChain (i) a single transaction;
+// Numbering, stamping, catalog verification, writing teams on one side of writing (B2).
+// TODO (P1-10-1): Sub-section rotation (Section 6.6) is held to stage 9 and only the first sub-paragraph is now available.
+// Large Thread Files are not cleared ({{f})purged: true}) "Whether to clean up with a preservation strategy" by pressing the previous layer blob.purged Judge.
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -34,7 +34,7 @@ export class SqliteJournalStore implements JournalStore {
     this.#blobs = blobs;
   }
 
-  /** 打开数据目录里的记录；第一次用时建出 journal/ 与 blobs/。 */
+  /** Open records in data directories; build on first time journal/and blobs/. */
   static open(dataDir: string): SqliteJournalStore {
     fs.mkdirSync(path.join(dataDir, 'journal'), { recursive: true });
     const facts = FactsFile.create(path.join(dataDir, 'journal', FIRST_SEGMENT), { firstSeq: 1 });
@@ -100,7 +100,7 @@ export class SqliteJournalStore implements JournalStore {
     return upload.staged.commit(upload.mime);
   }
 
-  /** 按摘要读整份字节。不在就 undefined。界面的 blob.get 用，不改 JournalStore 的分块接口。 */
+  /** Read the whole bytes by summary.undefined...of the interface blob.get Yes, no change.JournalStore The segment interface.*/
   async readBlobFile(hash: string): Promise<Uint8Array | undefined> {
     const stream = this.#blobs.open(hash);
     if (stream === undefined) return undefined;

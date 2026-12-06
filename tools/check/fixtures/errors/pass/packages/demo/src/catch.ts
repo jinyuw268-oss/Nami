@@ -1,4 +1,4 @@
-// 不应报的写法：预期失败只处理那一种、用到错误变量、.catch 里有实际处理或重新抛出
+// It's not supposed to be written: the only thing that's going to fail is to deal with the wrong variable.catch It's actually handled or re-spat.
 declare function run(): void;
 declare function use(): void;
 declare function report(error: unknown): void;
@@ -12,7 +12,7 @@ export function a(): boolean {
     run();
     return true;
   } catch (error) {
-    // 预期失败：run 失败时返回 false，其余错误继续抛
+    // Expected failure: run Return when Failed false The rest of the mistakes continue to be thrown.
     if (isExpected(error)) return false;
     throw error;
   }
@@ -22,7 +22,7 @@ export function b(): void {
   try {
     run();
   } catch {
-    // 预期失败：文件不存在时当作空配置
+    // Expected failure: empty configuration when files do not exist
     use();
   }
 }

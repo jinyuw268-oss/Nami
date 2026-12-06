@@ -1,5 +1,5 @@
-// @product/kernel：插件登记、装配、生命周期、扩展点、能力检查、受保护位置、进程外插件的消息桥（00 第 4.1 节；02）。
-// TODO(P1-13-6)：进程外插件那一侧的引导入口（plugin-sdk/src/bootstrap/，打包产物 plugin-bootstrap）归内核，第三方插件不在阶段 1，这一阶段不做。
+// @product/kernel Plugin registration, assembly, life cycle, extension points, capability checks, protected locations, news bridge for external process plugins (00 Section 4.1; 02).
+// TODO (P1-13-6: The lead entrance on the side of the external plugin (plugin-sdk/src/bootstrap/Pack the product.plugin-bootstrap The kernel is not in phase 1, not in this phase.
 export * from './channel/index.js';
 export { isPointId, isSlotId, POINT_SPECS, SLOT_ORDER, SLOT_SPECS, SUPPORTED_CONTRIBUTION_VERSION } from './registry.js';
 export { checkBuiltinManifest } from './manifest.js';

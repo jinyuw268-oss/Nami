@@ -8,8 +8,8 @@ import { DEV_SERVICE_OUTFILE } from '../../dev-shell.js';
 import { loadBundleConfig } from '../../package/config.js';
 import { platformPathProblems } from '../../package/platform-paths.js';
 
-// 开发用的平台清单：dev:service、dev:shell 的 --platform-manifest 用它。
-// 与打包用的 platform.json 只在“程序放在哪儿”三处不同，其余字段必须一样（改一份漏另一份会在这里报）。
+// List of platforms developed: dev:service, dev:shell It's...platform-manifest Use it.
+// And for packing.platform.json Only three different "where the program is" must be the same for the rest of the field.
 
 function load(name: string): PlatformManifest {
   const text = fs.readFileSync(path.join(repoRoot, 'packaging', 'macos', name), 'utf8');

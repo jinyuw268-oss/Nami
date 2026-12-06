@@ -1,4 +1,4 @@
-// 2-return T3a：场景 2-return（04b 第 6.6 节）。乙退回已完成的甲；同批 reopened 与新委派；结束时 replay-check verify。
+// 2-return T3a: scene 2-return (04b I'm sorry 6.6 Section).B returns completed A;Same amount reopened With new assignments; end of period replay-check verify.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

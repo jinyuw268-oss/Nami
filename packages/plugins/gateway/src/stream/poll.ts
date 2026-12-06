@@ -1,16 +1,16 @@
-// 长轮询（08 第 8.5 节 poll，退路一）：每个请求是普通请求，体是 { frames, cursor }，帧的语义与 SSE 相同。
-// 第一次请求没带 X-Stream-Id：回 hello 并在响应头给流标识；之后带上它，没有事件时最多等 wait 毫秒，回一个 heartbeat。
-// 不支持临时帧。“流”只是一条记下 caught_up 进度的记录，过了 idleMs 没人来就忘掉，再来按新的一条处理（重新给 hello）。
+// Long-term round of inquiries (Section 8.5)poll Backtrack I: Each request is a normal request in the state of {or]frames, cursor♪ The semantics of frame ♪SSE Same.
+// First request not brought.X-Stream-Id: Back hello And respond head flow identification; then bring it along, and wait as long as there are no incidents.wait milliseconds, back to one.heartbeat.
+// Not supporting the frame. The stream is just one note.caught_up We're on track. We're over.idleMs Forget it if no one comes. Then we'll start with a new one.hello).
 import type { Clock, ConnContext, IdGenerator, Principal } from '@product/contracts';
 import { parseStreamAfter, STREAM_PROTOCOL, type EpochMs, type EventEnvelope, type Seq, type StreamFrame } from '@product/protocol';
 import type { GatewayHost } from '../host.js';
 import { failure, jsonText, type ApiResponse } from '../http/respond.js';
 
 export const POLL_LIMITS = Object.freeze({
-  defaultWaitMs: 1000,   // 8.5：wait 默认 1000、最大 1500
+  defaultWaitMs: 1000,   // 8.5: wait Default 1000, max 1500
   maxWaitMs: 1500,
-  maxEvents: 1000,       // 暂定：一次最多带多少个事件帧，余下的下一次取
-  idleMs: 30_000,        // 暂定：多久没来就忘掉这条流
+  maxEvents: 1000,       // Provisional: maximum number of incident frames at one time, with the remaining next take
+  idleMs: 30_000,        // I'm not sure I'm gonna be here long enough to forget about this stream.
 });
 
 export interface PollHubDeps {
@@ -77,7 +77,7 @@ export class PollHub {
     return jsonText(200, text, streamId === undefined || known === stream ? {} : { 'X-Stream-Id': streamId });
   }
 
-  /** 服务停止：不再接新请求，等着的立刻回。 */
+  /** Service stopped: no new requests, no more waiting.*/
   stopAll(): void {
     this.#stopping = true;
     for (const waiting of this.#waiting) waiting.abort(new Error('本机服务正在停止'));
@@ -92,7 +92,7 @@ export class PollHub {
     };
   }
 
-  // 第一个事件到了就收尾（再让一轮微任务，同一批补发的一起带上）；没有事件时最多等 waitMs。
+  // The first incident ends when it is done (a further round of micromissions, with the same copies); the most important event is when there is no incident.waitMs.
   async #collect(after: Seq, waitMs: number): Promise<EventEnvelope[]> {
     const events: EventEnvelope[] = [];
     const timer = new AbortController();
@@ -106,7 +106,7 @@ export class PollHub {
       arrived();
     });
     const slept = this.#deps.clock.sleep(waitMs, timer.signal).then(undefined, (error: unknown) => {
-      // 预期失败：事件先到了或服务在停，等待被取消。其余重新抛出。
+      // Expected failure: event arrives or service stops, waiting for cancellation. The rest is re-discussed.
       if (!timer.signal.aborted) throw error;
     });
     try {

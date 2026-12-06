@@ -1,5 +1,5 @@
-// avatar 领域的事件（01 第 3.9 节；09 第 11.1 节补全）：每种类型一份完整的合格样例、至少一份不合格的样例，用核心目录的 checkDraft 查。
-// 本包不碰形象素材：assets/locked/ 下的 7 张立绘、DeepSeek 四姿势合图、豆包定稿只可抠图、缩放、翻转，不得重画；这里只有数据格式。
+// avatar Events in the field (01 Section 3.9; 09 Section 11.1 completed): one complete and qualified sample for each type, at least one unqualified sample, using the core catalogue checkDraft Cha.
+// This bag doesn't touch image material: assets/locked/The next seven Zhang Li, DeepSeek The four positions are all in the final form, but the bean bag can be swiped, scaled, flipped, and not redrawn; only the data format here.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {

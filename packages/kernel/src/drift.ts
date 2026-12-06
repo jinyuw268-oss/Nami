@@ -1,7 +1,7 @@
-// 装配漂移（02 第 7.4 节）：执行记录打开之后，比较装配清单与“记录里的装配”（推算状态的 assembly）的修订号和摘要。
-// 以记录为准：文件比记录多给的（新插件、更高的信任、更多的能力、执行记录以外位置的新担任者）这次不生效，列进 held。
-// 记录里的装配为 null 时（全新的记录、换了或删了执行记录）和“空装配”比：只有内置插件、每个位置都是默认担任者。
-// 正好是空装配的不算漂移；多给的照样扣留，等 accept_assembly。执行记录位置做不到先不生效，只提示。--assembly 启动的只提示、不扣留。
+// assembly drift (02 Section 7.4): after the execution record is opened, compare the assembly list with the "conformity in the record" (a extrapolation state)assembly Revisions and summaries. 5
+// Based on record: documents are not effective this time, more than records (new plugins, higher trust, more capacity, new incumbent outside the record)held.
+// The assembly in the record.null Time (new record, removed or replaced) and "empty assembly" ratio: only internal plugins, each location is the defaulter.
+// It's just empty, not drifting; extra extra, just hold on.accept_assembly...the location of the execution record cannot be valid without first taking effect, except a hint...assembly Starts with only hints, not hold.
 import type { Assembly } from '@product/contracts';
 import {
   isPlainObject, pluginId, recordedAssembly, type AssemblyDifference, type PluginAssemblyDriftData, type PluginId, type RecordedAssembly, type SlotId,
@@ -12,18 +12,18 @@ export interface AssemblyFileState { assembly: Assembly; hash: string; source: '
 
 export interface DriftResult {
   data: PluginAssemblyDriftData;
-  /** 扣留之后这次实际生效的位置担任者（只列清单或记录写了的，其余由默认担任者担任）。 */
+  /** The incumbent of the position that actually took effect after the detention (only if the list or record is entered, the rest is the defaulter).*/
   effectiveSlots: Partial<Record<SlotId, PluginId>>;
 }
 
-/** 从执行记录的推算状态里取 assembly；没有这一项、为 null 或格式不对都当 null。 */
+/** From the extrapolation status of the execution record assembly;there is no such item as null Or the format is not right.null. */
 export function recordedAssemblyOf(state: unknown): RecordedAssembly | null {
   if (!isPlainObject(state)) return null;
   const checked = recordedAssembly.check(state['assembly']);
   return checked.ok ? checked.value : null;
 }
 
-/** 认可当前清单时记进 plugin.assembly_accepted 的装配（7.4 节）：第三方插件照抄，位置只列不是默认担任者的。 */
+/** Remember to approve the current list plugin.assembly_accepted assembly (section 7.4): third-party plugins copied, only listed as not defaulting.*/
 export function recordedFromFile(file: AssemblyFileState): RecordedAssembly {
   const plugins: RecordedAssembly['plugins'] = {};
   for (const [id, p] of Object.entries(file.assembly.plugins)) {
@@ -38,7 +38,7 @@ export function recordedFromFile(file: AssemblyFileState): RecordedAssembly {
   return { stamp: { assemblyRevision: file.assembly.revision, assemblyHash: file.hash }, plugins, slots };
 }
 
-/** 空装配：没有第三方插件、哪个位置都没换过担任者。 */
+/** Empty assembly: No third-party plugin, no position changed.*/
 const EMPTY: Pick<RecordedAssembly, 'plugins' | 'slots'> = { plugins: {}, slots: {} };
 
 const providerOf = (slots: Partial<Record<SlotId, PluginId>>, slot: SlotId): PluginId => slots[slot] ?? SLOT_SPECS[slot].defaultProvider;

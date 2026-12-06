@@ -1,9 +1,9 @@
-// 本机服务进程的退出码的说法（08 第 9.5 节）。四个码和“属于哪一种”都在 protocol（SERVICE_EXIT、classifyServiceExit）
-// 这里只管写进日志和状态里的原因文字。外壳的处理：write_failed（74）停下弹“重新启动 / 退出”；start_failed（1、2）按启动失败计数、照退避重启，
-// 连续 5 次后弹同一个框；normal（0）在外壳没发 stop 时由外壳自己判为意外退出（protocol 只回答码属于哪一种，不管外壳发没发 stop）。
+// The exit code for this service process. Four yards and "any of them" are in the same room.protocol (SERVICE_EXIT, classifyServiceExit)
+// Here's the only text that's written in the log and the state. The treatment of the shell: write_failed (74) Stopped "reactivate/ quit"; start_failed (1,2) Counted by the failure of the start, and avoided re-launching,
+// Five consecutive times after the same box; normal It's not in the shell.stop The shell itself is then judged as an accidental exit.protocol Just the answer code, whatever the shell has not hair.stop).
 import { classifyServiceExit, SERVICE_EXIT } from '@product/protocol';
 
-/** 退出码的说法，写进日志和状态里的原因；不认识的码只报数字。 */
+/** The exit code, the reason for the log and the state; the unknown code is only the number.*/
 export function describeExitCode(code: number | null): string {
   switch (classifyServiceExit(code)) {
     case 'normal': return `本机服务自己退出了（退出码 ${SERVICE_EXIT.ok}）`;

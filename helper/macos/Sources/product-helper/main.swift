@@ -1,7 +1,7 @@
 import Darwin
 import SandboxWrap
 
-// 辅助程序的入口（06b 第 6.1 节）。包装用法三个子命令 + 阶段 2 的 img-convert 一次性指令（Z-529）；常驻协议仍待 P5-02。
+// Access to the secondary program (%2)06b Section 6.1. Packaging using three sub-commands + 2 img-convert One-time instruction (Z-529); the permanent agreement is still pending P5-02.
 let usage = "usage: product-helper sandbox-run | sandbox-probe | sandbox-watch | img-convert\n"
 
 switch CommandLine.arguments.dropFirst().first {

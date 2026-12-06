@@ -1,11 +1,11 @@
-// 辅助程序 product-helper 的构建与放置（06b 第 8 节；打包 11 第 9.2 节）。打包脚本归 H，开发用的放置由起本机服务的一方调用；这里只给函数和命令。
-// - buildHelper：swift build -c release，按 helper/macos 全部源文件的摘要缓存在 out/helper/<摘要>/product-helper（与一致性用例共用同一份）。
-// - installHelper：拷进 .app 的 layout.helper（Contents/Helpers/product-helper），不签名：拼包时 osx-sign 按 layout.helper 认出它，
-//   用临时签名、Hardened Runtime、entitlements.helper（空）和固定标识 <bundle id>.product-helper 签（tools/package/sign.ts）。
-//   所以要在签名之前调：放进 packager 的 afterCopyExtraResources 钩子里。
-// - installDevHelper：拷到 out/dev/product-helper（platform.dev.json 的 helper.executable），自己做临时签名，
-//   标识用开发变体的 <bundle id>.dev.product-helper，不与打出来的包同名（同一标识的两份程序，系统按标识找时可能找错）。
-// 只用临时签名（codesign -s -，不查钥匙串）；不用任何证书。
+// Supporting Program product-helper Build and Place (06b Section 8 Packing 11 Section 9.2. Packing of scripts H, the location for the development is called by the parent who serves the machine; here only functions and commands are given.
+// - buildHelper: swift build -c release Press helper/macos Summary of all source files slowly exists out/helper/< Summary > /product-helper (Same as the example of consistency).
+// - installHelper:Crossed.app It's...layout.helper (Contents/Helpers/product-helper), no signature: when wrapping osx-sign Press layout.helper I'm not sure if I'm going to be able to do this.
+//   I'm not sure if I can get a chance to get a chance to get a chance to get a chance to get a chance to get a better chance.Hardened Runtime, entitlements.helper (empty) and fixed markings <bundle id>.product-helper Sign tools/package/sign.ts).
+//   So we have to move before the signature: put it in.packager It's...afterCopyExtraResources In the hook.
+// - installDevHelper:Chattering out/dev/product-helper (platform.dev.json It's...helper.executable I'll make my own temporary signature.
+//   Mark the < for the development variant bundle id>.dev.product-helper Not the same name as the package that was put out (two programs for the same marking, the system may be wrong when searching for the tag).
+// Only temporary signatures (in US$)codesign -s- No key strings; no certificates.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ensureHelper, PRODUCT } from '../conformance/helper.js';
@@ -16,12 +16,12 @@ import { run } from '../package/exec.js';
 export const DEV_HELPER = path.join('out', 'dev', PRODUCT);
 const DEV_VARIANT = 'dev';
 
-/** 编译（或取缓存）并返回 product-helper 的路径。 */
+/** Compile (or pick up cache) and return product-helper The path.*/
 export async function buildHelper(root: string): Promise<string> {
   return await ensureHelper(root);
 }
 
-/** 把 binary 拷到 app 里的 relative（取 bundle.json 的 layout.helper），先写临时文件再改名；返回目标路径。 */
+/** - Put it on.binary Cuffed app- Yes.relative (takes)bundle.json It's...layout.helper) Write a temporary file before changing name; return to target path.*/
 export function installHelper(binary: string, app: string, relative: string): string {
   const target = path.join(app, relative);
   fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -32,7 +32,7 @@ export function installHelper(binary: string, app: string, relative: string): st
   return target;
 }
 
-/** 给 packager 的 afterCopyExtraResources：把辅助程序放进正在拼的 .app。签名在这之后（osx-sign 按 layout.helper 认出它）。 */
+/** Here.packager It's...afterCopyExtraResources: Put the auxiliary program in the spell.app...Signed after this.osx-sign Press layout.helper Recognize it.*/
 export function helperHook(binary: string, dotApp: string, relative: string): PackagerHook {
   return ({ buildPath }) => {
     installHelper(binary, path.join(buildPath, dotApp), relative);
@@ -42,7 +42,7 @@ export function helperHook(binary: string, dotApp: string, relative: string): Pa
 
 export type DevHelperResult = { ok: true; path: string; identifier: string } | { ok: false; reason: string };
 
-/** 编译并放到 target（默认 out/dev/product-helper），临时签名、Hardened Runtime、固定标识。 */
+/** Compile and place target (Default)out/dev/product-helper), provisional signature, Hardened Runtime- It's a fixed mark.*/
 export async function installDevHelper(root: string, target: string = path.join(root, DEV_HELPER)): Promise<DevHelperResult> {
   const config = loadBundleConfig(root);
   if (!config.ok) return { ok: false, reason: `读不了打包配置：${config.problems.join('；')}` };
@@ -55,8 +55,8 @@ export async function installDevHelper(root: string, target: string = path.join(
   return { ok: true, path: target, identifier };
 }
 
-// npm run helper:build            编译，打印产物路径
-// npm run helper:build -- --dev   另放到 out/dev/product-helper 并临时签名
+// npm run helper:build Compile, print product path
+// npm run helper:build -- --dev Save out/dev/product-helper And sign it temporarily.
 async function main(argv: readonly string[]): Promise<number> {
   const root = process.cwd();
   const unknown = argv.filter((arg) => arg !== '--dev');

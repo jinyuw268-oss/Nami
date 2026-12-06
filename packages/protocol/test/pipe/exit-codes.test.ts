@@ -4,7 +4,7 @@ import {
   classifyServiceExit, HANDSHAKE_FAILURES, JOURNAL_WRITE_FAILED, serviceExitCodeFor, SERVICE_EXIT, type ServiceExitKind,
 } from '../../src/index.js';
 
-// 08 第 9.5 节退出码表：数值逐个抄自文档，不从被测代码里取。
+// 08 Section 9.5 exit code table: values are copied from the document individually and not taken from the detected code.
 test('[08 第 9.5 节] 四个退出码：0 正常、1 其他启动失败、2 启动参数不对、74 执行记录写入失败', () => {
   assert.deepEqual({ ...SERVICE_EXIT }, { ok: 0, failed: 1, badArguments: 2, writeFailed: 74 });
   assert.equal(SERVICE_EXIT.writeFailed, JOURNAL_WRITE_FAILED.exitCode);

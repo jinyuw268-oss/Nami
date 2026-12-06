@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { defaultRoot, effectiveRoot, pendingQuestions, rootTasks, selectChat } from '../src/store/select/chat.js';
 import { approval, assignment, ids, instruction, question, task, toolCall, userMessage, world } from './support/chatFixtures.js';
 
-// 07 第 5.2 节：对话视图的条目从世界状态推出，按序号排；审批嵌在所属工具调用下面；提问按 区分状态。
+// Section 5.2: The entries for the dialogue view are launched from the world state and are numbered; approval is embedded below the tools to which they belong; questions are divided by status.
 
 const A1 = ids.asg(1);
 
@@ -67,7 +67,7 @@ test('[E-01] 当前根任务：指定的在就用指定的；没指定取最近�
 });
 
 test('[E-01] 排序按创建时的序号：状态后来变了，行不跳（Z-428）', () => {
-  // 委派 2 号创建在先、工具调用创建在后，但委派的状态很晚才变；根任务的原话用任务创建时的序号和时间。
+  // Assign 2 first, tool call is created later, but the status of assignment changes late; the original words of the root task are serial numbers and times when the task is created.
   const late = (n: number, created: number, changed: number) => ({ ...assignment(n, created, 'completed'), status: { value: 'completed' as const, since: changed * 1000, basis: [changed] } });
   const w = world({
     tasks: { [ids.root]: task(ids.root, 1) },

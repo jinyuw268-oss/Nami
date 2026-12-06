@@ -1,34 +1,34 @@
-// 本机服务自己的、执行记录的、密钥库的路由（08 第 6.2 至 6.4 节）：service.info、service.stop、snapshot.get、events.list、
-// secrets.status、secret.set、secret.remove。权限（桌面、设备）gateway 已按路由表核过，这里只做领域的事。
+// The route of the key library (Sections 6.2 to 6.4) which is the service of the machine itself, which executes the records: service.info, service.stop, snapshot.get, events.list,
+// secrets.status, secret.set, secret.remove. Permissions (desktop, equipment)gateway We've checked the route. This is just a field trip.
 import type { Journal, SecretStore } from '@product/contracts';
 import {
   eventsListParams, integer, literal, object, optional, secretSlot, string, type EventEnvelope, type SecretSlot, type ServiceInfo,
 } from '@product/protocol';
 import { asJson, done, ok, rejected, withParams, type CommandRoutes, type QueryRoutes } from './outcome.js';
 
-/** 路由用到的密钥库方法：只写、只看元数据，没有读值的（08 第 6.4 节）。 */
+/** Path to key library method: only write, read only metadata, without reading values (Section 6.4 of 08).*/
 export type HostSecrets = Pick<SecretStore, 'set' | 'remove' | 'status' | 'health'>;
 
 export interface CoreRouteDeps {
   journal: Journal;
-  /** 按请求取：gateway 启动时装配根还没拿到内核。 */
+  /** Take as requested: gateway The frame and the root are still missing.*/
   secrets(): HostSecrets;
-  /** service.info 里除 headSeq 以外的部分（08 第 6.2 节）。 */
+  /** service.info Remove headSeq Part other than this (Section 6.2.08).*/
   info(): Omit<ServiceInfo, 'headSeq'>;
-  /** service.stop：和管道里的 stop、信号走同一条停止路径（08 第 9.2 节）。 */
+  /** service.stop: and in the pipe stop, the signal follows the same stop path (08 Section 9.2).*/
   stop(): void;
 }
 
-/** 08 第 6.4 节：secret.set 的值不超过 16 KB。 */
+/** Section 6.4: secret.set..not exceeding 16 KB. */
 const SECRET_VALUE_MAX = 16 * 1024;
-/** 暂定：一页没给 limit 时取这么多（08 第 6.3 节只定了上限 1000）。 */
+/** Provisional: one page not given limit So many times (08 Section 6.3 has a ceiling of 1000).*/
 const EVENTS_DEFAULT_LIMIT = 200;
 
 const snapshotParams = object({ at: optional(integer({ min: 0 })) });
 const secretSetParams = object({ slot: secretSlot, value: string({ minLength: 1, maxLength: SECRET_VALUE_MAX }) });
 const secretRemoveParams = object({ slot: secretSlot });
 
-/** 暂定：手机设备令牌的哈希只由 gateway 的配对写（03 第 9.3 节），界面不能改。 */
+/** Provisional: Only Hashi of the mobile device gateway The interface cannot be changed.*/
 function reservedSlot(slot: SecretSlot): boolean {
   return slot.startsWith('gateway.device.');
 }

@@ -1,7 +1,7 @@
 import Foundation
 
-// 策略 → SBPL（06b 第 10.1 节）：打底规则（BaseProfile.sb）在前，下面按第 3、4、7 组和再启动程序拼在后面，后写的优先。
-// 每条显式的 deny 都带运行标记；路径都已是真实路径（Spec.swift 核过）。
+// Policy SBPL (06b Section 10.1: Bottom-up rule (Fixing rule)BaseProfile.sb) In the front, the following is the following line, which is the following group of 3, 4, 7 and the restart program, and the priority of the later.
+// Every single thing that's obvious.deny Both with running marks; all paths are real (Spec.swift Checked.
 
 public let baseProfileVersion = 1
 public var mechanism: String { "sandbox-exec/base-v\(baseProfileVersion)" }
@@ -33,8 +33,8 @@ func ancestors(of path: String) -> [String] {
     }
 }
 
-/// writeDenyPatterns 的一项译成 regex（06b 第 10.1 节第 4 组，照 sandbox-runtime 的 globToRegex）：root 按字面转义，
-/// `**/` 译成 (.*/)?，末尾的 `**` 译成 .*，`*` 译成 [^/]*。
+/// writeDenyPatterns A translation of regex (06b Section 10.1 Group 4, PHYSICAL sandbox-runtime It's...globToRegex): root The blogger says:
+/// `** /`♪ (.* /)?, at the end `**`* Reproduced as received.`*`♪ And then I'm gonna be like a ♪
 func patternRegex(_ item: PathPattern) -> String {
     var body = ""
     let segments = item.pattern.split(separator: "/")
@@ -64,7 +64,7 @@ func expandWriteDeny(_ rules: [PathRule], _ patterns: [PathPattern]) -> WriteDen
         out.moveFilters.append(regex)
         anchors.append(item.root)
     }
-    // 防改名：拒移动被保护路径的上级和模式的 root 及其上级（照 sandbox-runtime 的 moveBlockingFilters）。
+    // Non-transferability: refusal to move the superiors and mode of protected path root The police and their superiors (shows)sandbox-runtime It's...moveBlockingFilters).
     var seen = Set<String>()
     for anchor in anchors {
         for dir in [anchor] + (anchor == "/" ? [] : ancestors(of: anchor)) where seen.insert(dir).inserted {
@@ -100,7 +100,7 @@ public func buildProfile(_ spec: LaunchSpec, _ policy: SandboxPolicy) -> String 
     deny("file-write*", expansion.filters)
     if !expansion.filters.isEmpty { deny("file-write-unlink file-write-create", expansion.moveFilters) }
 
-    // 数据目录在任何策略里都不可读写（06 第 4.1 节），写在可读写规则之后。
+    // The data catalogue is not readable in any policy (06 Section 4.1), after the read-written rules.
     let data = PathRule(path: spec.dataDir, subtree: true)
     deny("file-read*", [pathFilter(data)])
     deny("file-write*", [pathFilter(data)])
@@ -111,13 +111,13 @@ public func buildProfile(_ spec: LaunchSpec, _ policy: SandboxPolicy) -> String 
     case .proxy(let port, .proxyOnly):
         lines.append("(allow network-outbound (remote tcp \(quoted("localhost:\(port)"))))")
     case .proxy(_, .denyPorts(let ports)):
-        // 放行和拒绝都要 tcp、udp 两样一起写：(deny default) 打底时只写 tcp，后写的端口拒绝不生效（F2 实测，macOS 26.2）。
+        // Release and refuse.tcp, udp Write it together: deny default) Only when you're at the bottom tcp, the port of the post-writing file is denied validity (F2 The news is that the police are not using the police.macOS 26.2).
         lines.append("(allow network-bind (local ip \"localhost:*\"))")
         lines.append("(allow network-inbound (local ip \"localhost:*\"))")
         lines.append("(allow network-outbound (remote tcp \"localhost:*\") (remote udp \"localhost:*\"))")
         deny("network-outbound", ports.map { "(remote tcp \(quoted("localhost:\($0)"))) (remote udp \(quoted("localhost:\($0)")))" })
     }
-    // 写法实测可用（F2，macOS 26.2，V-06-18）：path-literal 认一个套接字，subpath 认整个目录。
+    // Use the description (in %2)F2, macOS 26.2, V-06-18): path-literal I'm not sure I'm going to be able to do this.subpath Recognize the entire directory.
     if !policy.unixSockets.isEmpty {
         let filters = policy.unixSockets.map { "(remote unix-socket (\($0.subtree ? "subpath" : "path-literal") \(quoted($0.path))))" }
         lines.append("(allow network-outbound " + filters.joined(separator: " ") + ")")
@@ -125,7 +125,7 @@ public func buildProfile(_ spec: LaunchSpec, _ policy: SandboxPolicy) -> String 
     return lines.joined(separator: "\n") + "\n"
 }
 
-/// process-exec 按真实路径比对：目标是符号链接时放行它指向的文件。
+/// process-exec Compare it with the true path: the target is to release the file to which it points when the symbol link.
 func resolvedProgram(_ program: String) -> String {
     guard let resolved = realpath(program, nil) else { return program }
     defer { free(resolved) }

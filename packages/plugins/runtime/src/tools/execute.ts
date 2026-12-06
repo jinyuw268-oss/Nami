@@ -1,12 +1,12 @@
-// 管线第 6 步“执行”（04 第 5.3 节第 6 步、第 5.5 节）：按 Tool.timeoutMs 计时；停止、接管、超时按 Tool.interrupt 处理：
-// abort 立刻通知工具停，finish 先等它做完；都最多再等 5 秒，还没结束就不再等，结果算“不知道做没做”。
+// Pipe 6 "Enforce" (04 § 5.3 § 6 § 5.5): Press Tool.timeoutMs Timed; stopped, taken over, timed out.Tool.interrupt Processing:
+// abort The government has been working on the issue of the use of the Internet.finish Wait until it's done; wait five seconds, not until it's over, and it's "I don't know if I'm done."
 import type { Clock, Tool, ToolExecContext, ToolOutcome } from '@product/contracts';
 import type { FileEffect, ReapedLeftovers } from '@product/protocol';
 
-/** 打断后等工具收尾的上限（04 第 5.5 节）。 */
+/** Maximum end of tool after interruption (04 Section 5.5).*/
 export const INTERRUPT_GRACE_MS = 5000;
 
-/** 交给管线的 AbortSignal.reason 可以是这几个，或 SERVICE_STOPPING；别的值一律当 stop。 */
+/** Give it to the pipe.AbortSignal.reason Could be these, or...SERVICE_STOPPING; other values are equal stop. */
 export type StopReason = 'stop' | 'paused' | 'takeover' | 'urgent_instruction';
 
 export function stopReasonOf(signal: AbortSignal): StopReason {
@@ -14,7 +14,7 @@ export function stopReasonOf(signal: AbortSignal): StopReason {
   return reason === 'paused' || reason === 'takeover' || reason === 'urgent_instruction' ? reason : 'stop';
 }
 
-/** 本机服务要停时循环中止管线用的原因：只有等批准的调用据此不再等、不写；别处照旧当 stop。 */
+/** Reason for the circuital suspension of pipe lines when this service is to stop: only the call that is approved will not wait, not write; the same is the same elsewhere stop. */
 export const SERVICE_STOPPING = 'service_stopping';
 
 export function serviceStopping(signal: AbortSignal): boolean {
@@ -80,8 +80,8 @@ function settledEnd(settled: Settled, durationMs: number): ExecEnd {
 }
 
 /**
- * 工具的超时计时（04 第 5.5 节）：hold 停表并返回恢复函数，恢复后接着算剩余的时间。
- * 同时有几处挂起时，最后一处恢复才接着算；恢复函数只认第一次调用（暂定）。
+ * The tool's timeout (04 Section 5.5): hold Stop the watch and return to the function and then count the rest of the time.
+ * At the same time, when several places are hung up, the last place is restored before then; the resumption function is only recognized as first called (tentative).
 */
 class PausableTimer {
   readonly #clock: Clock;
@@ -122,7 +122,7 @@ class PausableTimer {
     const run = new AbortController();
     this.#run = run;
     this.#since = this.#clock.now();
-    // 不等：到点只触发 onDue；停表或结束时取消，失败分支吞掉取消。
+    // Different: point only triggers onDue;stop watch or close off, and the failure branch swallows off.
     void this.#clock.sleep(this.#remaining, run.signal).then(() => this.#onDue(), () => 'cleared');
   }
 }

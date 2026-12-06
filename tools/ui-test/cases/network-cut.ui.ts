@@ -1,8 +1,8 @@
-// 1-3 界面那一半（立项文档阶段 1 第 3 条；12 第 4.5 节；11 第 7.2 节；D 在公告栏 22:20 给的搭法）：模型连接中途断掉，
-// 界面上那个 Agent 显示出错（“模型连接中断”），之后不再显示在工作。测试进程里起 D 的按脚本回话的假模型 HTTP 服务（脚本 1-notes），
-// 前面接故障代理：第一次连接照常转发，第二次连上就吞掉不回；经本机接口把它配成服务商（secret.set → provider.save → models.setDefault，
-// 都在页面里用页面自己的会话凭据发），再在“交代新任务”里发任务。判定：第二次连接被吞起 35 秒内，显示状态导出里那个 Agent 的活动变成 error；
-// 之后 10 秒内没有一帧回到在工作。记录那一半的判定在 tools/accept/judge/network-cut.ts（C）。显示状态导出用的是 B4 的 deriveDisplay。
+// 1-3 Half of the interface (article 3 of the file development phase 1; section 4.5; section 7.2; D In the bulletin board at 22:20, the mix is broken, and the model connects are broken.
+// The one on the interface.Agent Show error ( "model connection broken") and no more in the working. test process D a fake script-based response model HTTP Services (scripts) 1-notes),
+// The first connection is forwarded as usual and the second one is not swallowed up; it is integrated into a service provider via the local interface (see para.secret.set → provider.save → models.setDefault,
+// All of them are sent on page by page-based session) and then they're sent on "New Job." Decision: Second connection swallowed up in 35 seconds, show the status exported.Agent And the activity becomes error;
+// And then, in 10 seconds, no frame returned to work.tools/accept/judge/network-cut.ts (C. The state of export is shown B4 It's...deriveDisplay.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fakeSecret, processRegistry, SCRIPTED_HTTP_SLOT, scriptedHttpConfig, startFaultProxy, startScriptedServer } from '@product/testkit';
@@ -18,7 +18,7 @@ const QUIET_MS = 10_000;
 const REQUEST = '在工作文件夹里新建 notes.txt，写入三行今天的待办';
 const WORKING: readonly string[] = ['working', 'running_tool', 'awaiting_approval', 'awaiting_model', 'streaming'];
 
-/** 在页面里一帧一帧等，直到有 Agent 的活动是 error，返回那一帧。 */
+/** It's a frame in the page, and it's a frame until there's a frame.Agent The event is...error Back to that frame.*/
 async function firstError(arg: { readonly timeoutMs: number }): Promise<ProbeFrameView> {
   const probe = (globalThis as ProbeGlobal).__displayStateProbe;
   if (probe === undefined) throw new Error('页面上没有显示状态导出（地址片段没带 probe=1？）');
@@ -27,7 +27,7 @@ async function firstError(arg: { readonly timeoutMs: number }): Promise<ProbeFra
   return frame;
 }
 
-/** 从 afterFrameId 起 quietMs 内画出的帧里，出过错的 Agent 有没有回到在工作；返回回到在工作的那一帧的活动，没有就是 null。 */
+/** From afterFrameId Rise quietMs It's a frame that's painted. It's a frame that's been wrong.Agent Did you go back to work; went back to the frame of work, nothing.null. */
 async function workingAgain(arg: { readonly afterFrameId: number; readonly agentIds: readonly string[]; readonly kinds: readonly string[]; readonly quietMs: number }): Promise<string | null> {
   const probe = (globalThis as ProbeGlobal).__displayStateProbe;
   if (probe === undefined) throw new Error('页面上没有显示状态导出');
@@ -38,7 +38,7 @@ async function workingAgain(arg: { readonly afterFrameId: number; readonly agent
     try {
       frame = await probe.next(after, Math.max(1, deadline - performance.now()));
     } catch {
-      // 预期失败：到点还没有新的一帧，说明画面一直没变。
+      // Expected failure: no new frame at point, which means the picture hasn't changed.
       return null;
     }
     const back = frame.agents.find((agent) => arg.agentIds.includes(agent.agentId) && arg.kinds.includes(agent.activity));
@@ -56,7 +56,7 @@ test('[1-3] 模型连接中途断掉：35 秒内那个 Agent 显示出错，之�
   const browser = await launchHeadless('network-cut');
   try {
     const page = await openLoggedIn(browser, service, { probe: true });
-    // providerId 在路径里，请求体里再带同名字段网关回 422（类型化客户端发之前会拿掉，这里是原样发的）。
+    // providerId In the path, the request is then sent back to the same name segment 422 (accurate client-end-out, as it is).
     const { providerId, ...config } = scriptedHttpConfig(script, proxy.url, { timeouts: { connectMs: 30_000, firstOutputMs: 30_000, noResponseMs: 30_000 } });
     assert.equal(await commandInPage(page, { method: 'PUT', path: `/secrets/${SCRIPTED_HTTP_SLOT}`, body: { value: fakeSecret('network-cut') }, key: 'cmd_01ARYZ6S41TSV4RRFFQ69G5FA1' }), 200, 'secret.set');
     assert.equal(await commandInPage(page, { method: 'PUT', path: `/providers/${providerId}`, body: config, key: 'cmd_01ARYZ6S41TSV4RRFFQ69G5FA2' }), 200, 'provider.save');

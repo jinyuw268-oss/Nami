@@ -1,12 +1,12 @@
-// I-20 模型输入可追溯（01 第 10 节；04 第 4.2、4.3 节；11 第 6.2 节）：每条 model.call_started 的 input.includes 列出这次调用纳入的指示、消息、结果回传，
-// 纳入的都要列。离线按 includes 核对，三层：
-// ① 列的都真有：includes.instructions 的序号在本条之前，指向 intervention.instruction_added，或带附言（answer.note 非空）的 approval.resolved
-//    includes.messages 里的每个标识有更早的 message.sent；includes.reports 里的每个委派标识有更早的 assignment.reported；
-// ② 纳入的指示都列了：你的指示进入目标委派的下一次调用（04 第 4.3 节）。指示到了之后，目标委派（目标是任务时按任务）的调用里至少有一次列了它，
-//    没有就报在它之后的第一次调用上。暂定：晚一次才列不报——写清单和写指示可能前后脚，指示恰好落在清单组好之后、call_started 写入之前（01、04 没写这个时序）；
-// ③ 上下文清单本身（input.manifest）带不带、列没列进 blobs，由事件目录（I-02）和 I-18 管，这里不重复。
-// 部分导出、按根任务筛选的导出里，范围之外的事件看不到：序号早于第一条的不报，范围里缺的消息和回传也不报（只在从第 1 条起、不筛选的记录里报缺）。
-// 只读 includes 和各类型要用的几个字段，不整段按目录校验：数据格式不对是 I-02 的事，A6 第二轮还在改的字段（审批的期限等）不碰。
+// I-20 Model input is retroactive (01 Section 10;04 Section 4.2, 4.3;11 Section 6.2): Each Article model.call_started It's...input.includes The call was sent back to the authorities, and the results were sent back.
+// All entries are in line. Offline.includes Check, three floors:
+// All of the 1 column really has: includes.instructions The serial number of the article is directed at intervention.instruction_added, or with an accompanying statement (answer.note It's not empty.approval.resolved
+//    includes.messages Every sign in it has a much earlier one.message.sent; includes.reports Every assignment sign in it has a much earlier one.assignment.reported;
+// 2 The instructions are all listed: your instructions to enter the next call for the target assignment (04 Section 4.3). When the instructions are received, the target assignment (target is mission by mission) is listed at least once in the call for the target assignment,
+//    Not reported on the first call after it. Quite a while later - writing lists and instructions may be back and forth, and the instructions happen to be after the list is assembled.call_started Before writing (01,04 without this time series);
+// 3 Context list itself (in thousands of United States dollars)input.manifest♪ Take it or leave it, it's not in the column ♪blobs by the event directory (I-02 and I-18 No, no, no, no.
+// Partly exported, filtered by root, events outside the scope of the list are not visible: the serial number is earlier than the first, and missing messages and returns are not reported (only in non-screened records starting with article 1).
+// Read-only includes Number of fields to be used for each type, not whole fields verified by directory: data format is not correct I-02 The thing is, A6 The second round of the modified fields (the deadline for approval, etc.) will not be touched.
 import { isPlainObject, type EventEnvelope } from '@product/protocol';
 import type { InvariantCheck } from '../../invariant.js';
 import type { VerifyRecord } from '../../record.js';
@@ -24,11 +24,11 @@ function callOf(event: EventEnvelope): CallInfo | undefined {
   const instructions = numbers(field(includes, 'instructions'));
   const messages = strings(field(includes, 'messages'));
   const reports = strings(field(includes, 'reports'));
-  if (instructions === undefined || messages === undefined || reports === undefined) return undefined;   // 数据不合格式是 I-02 的事
+  if (instructions === undefined || messages === undefined || reports === undefined) return undefined;   // Data is not formatted I-02 About what?
   return { seq: event.seq, agentId: event.scope.agentId, taskId: event.scope.taskId, assignmentId: event.scope.assignmentId, instructions, messages, reports };
 }
 
-/** 带附言的审批回答：answer.note 是非空字符串。 */
+/** The approval reply with the accompanying statement: answer.note It's a non-empty string.*/
 function hasNote(event: EventEnvelope): boolean {
   const note = field(field(event.data, 'answer'), 'note');
   return event.type === 'approval.resolved' && typeof note === 'string' && note !== '';
@@ -76,7 +76,7 @@ export const invariant: InvariantCheck = {
           instructions.push({ seq: event.seq, agentId, ...(typeof assignmentId === 'string' ? { assignmentId } : {}), ...(typeof taskId === 'string' ? { taskId } : {}) });
         }
       } else if (hasNote(event)) {
-        // 审批附言归提出这次审批的 Agent：看这条自己的 scope，没有就看同一关联号的 approval.requested 的 scope。
+        // The approval is attached to the approval.Agent: Look at this one.scope No, just read the same connection number.approval.requested It's...scope.
         const agentId = event.scope.agentId ?? (event.corr === undefined ? undefined : requestedAgent.get(event.corr));
         if (agentId !== undefined) instructions.push({ seq: event.seq, agentId, ...(event.scope.assignmentId === undefined ? {} : { assignmentId: event.scope.assignmentId }) });
       }

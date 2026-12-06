@@ -1,7 +1,7 @@
-// I-02 每条合乎事件目录（01 第 10 节；11 第 6.3 节）：用 EventCatalog.checkDraft 对每条重新校验——类型已登记、版本已知、
-// 数据合格（旧版本先升级）、来源性质与产生者在名单里、必填关联齐全、关联号与大块内容引用合乎目录。
-// 产生者与写入时 seal 的 producerOf 同一认法：先查装配模块表（担任 models 的 test.fake-model 是 models，不是 fake-model）
-// 表里没有的再按 builtin.<名字>、test.<名字> 取名字，第三方用插件标识。表从 service.started 的组件报告还原：sandbox 位置是 exec，其余同名（01 第 2.5 节末条）。
+// I-02 Each match list of events (01 § 10; 11 § 6.3): used EventCatalog.checkDraft Re-check each article - the type is registered, the version is known,
+// Data are valid (upgraded in the old version), the nature of the source is fully linked to the generator ' s list, and the link numbers are consistent with the large content references.
+// Generater and on writing seal It's...producerOf Same recognition: check assembly module tables first (beginning)models It's...test.fake-model Yes.models No, it's not.fake-model)
+// I'm not gonna press anything else in the form.builtin.The name.test.Name of the name, third party identification with plugin. Form service.started The component report is restored: sandbox- Where is it?exec, the remaining same name (01 Section 2.5, end of section).
 import { producerOf as sealProducer } from '@product/journal';
 import { coreEventCatalog, pluginId, type EventCatalog, type EventDraft, type EventEnvelope, type SlotId } from '@product/protocol';
 import type { InvariantCheck } from '../../invariant.js';
@@ -16,7 +16,7 @@ function isStarted(event: EventEnvelope): event is EventEnvelope<'service.starte
   return event.type === 'service.started';
 }
 
-/** 记录里的装配模块表：担任某个位置的插件 → 这个位置的模块名。后一次启动覆盖前一次。 */
+/** The assembly module table in the record: the plugin that serves a certain position → the name of the module at this location. The last start covered the previous time.*/
 export function assemblyModules(events: readonly EventEnvelope[]): Readonly<Record<string, string>> {
   const modules: Record<string, string> = {};
   for (const event of events) {
@@ -26,7 +26,7 @@ export function assemblyModules(events: readonly EventEnvelope[]): Readonly<Reco
   return modules;
 }
 
-/** 插件标识 → 模块名。查表和截取都走 seal 的 producerOf，不另起一套名字。 */
+/** Plugin identification, → module name, check and intercept.seal It's...producerOf No other names.*/
 export function producerOf(plugin: string, modules: Readonly<Record<string, string>> = {}): string {
   const checked = pluginId.check(plugin);
   if (!checked.ok) return plugin;

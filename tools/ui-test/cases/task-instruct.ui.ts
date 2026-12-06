@@ -1,5 +1,5 @@
-// 2-13 界面那一半（12 第 5.5 节；04b 第 10.1 节）：场景 2-instruct 给子任务一条补充指示，
-// 下一次模型调用列入之后，打开对话视图能看到这句话。
+// 2-13 Half of the interface (12 § 5.5; 04b Section 10.1: scene 2 -instruct The blogger says that the police are not responsible for the crime.
+// The next model is called for, and the dialogue view will see that.
 import { test } from 'node:test';
 import { FakeToolProvider, Gates, processRegistry } from '@product/testkit';
 import { repoRoot } from '../../check/lib/files.js';

@@ -1,5 +1,5 @@
-// 假的 ApiClient：bootstrap() 交出一条可以手动推帧、推状态、推新快照的流；command() 挂起，由测试决定成功还是失败。
-// 没有定时器、没有随机数（CR-08）：所有“等”都是测试里手动 resolve。
+// Fake.ApiClient: bootstrap () Hand over a flow that can be manually pushed, pushed in a state of the art and pushed in a new snapshot; command () Hang up, the test determines whether it is successful or not.
+// No timer, no random number (in thousands of years)CR-08: All "wait" is manual.resolve.
 import type { ApiClient, ApiError, BootstrapStream, ConnectionState } from '@product/client';
 import type { CommandId, CommandMap, CommandName, CommandResult, LiveChannel, Snapshot, StreamFrame } from '@product/protocol';
 
@@ -24,10 +24,10 @@ export interface SentCommand {
 export interface FakeClient extends ApiClient {
   readonly bootstrapCalls: number;
   readonly sent: SentCommand[];
-  /** 发过的查询；answer 决定怎么回（默认抛：没安排就不该有查询）。 */
+  /** (a) The inquiries sent; answer How to get back.*/
   readonly queried: { name: string; params: unknown }[];
   answer: (name: string, params: unknown) => unknown;
-  /** 让最早一次挂起的 bootstrap() 成功，交出流。 */
+  /** The first time I hung it up.bootstrap ( ) Success, surrender stream.*/
   resolveBootstrap(snapshot: Snapshot, initial?: ConnectionState): FakeStream;
   rejectBootstrap(error: ApiError): void;
 }
@@ -61,7 +61,7 @@ export function createFakeStream(initial: ConnectionState = { kind: 'catching_up
 interface Deferred<T> { resolve(value: T): void; reject(error: unknown): void; promise: Promise<T> }
 function deferred<T>(): Deferred<T> {
   let settle: { resolve(value: T): void; reject(error: unknown): void } | undefined;
-  // Promise 的执行器同步运行，所以 settle 在下面一行就已经有值。
+  // Promise..and the controllers are running simultaneously, so...settle It's worth it in the line below.
   const promise = new Promise<T>((resolve, reject) => { settle = { resolve, reject }; });
   return { promise, resolve: (value) => { settle?.resolve(value); }, reject: (error) => { settle?.reject(error); } };
 }
@@ -78,7 +78,7 @@ export function createFakeClient(): FakeClient {
     whoami: unused('whoami'),
     query(name, params) {
       queried.push({ name, params });
-      // 测试自己安排的回答，类型由测试保证。
+      // Test your own responses, the type is guaranteed by the test.
       return Promise.resolve(client.answer(name, params)) as never;
     },
     fetchBytes: unused('fetchBytes'),
@@ -98,7 +98,7 @@ export function createFakeClient(): FakeClient {
     get bootstrapCalls() { return bootstrapCalls; },
     sent,
     queried,
-    // 模型列表是启动时自动取的，默认回空；别的查询没安排就不该有。
+    // Model list automatically takes it on startup, default return empty; no other query is scheduled.
     answer: (name) => { if (name === 'models.list') return []; throw new Error('假客户端没有安排查询的回答'); },
     resolveBootstrap(snapshot, initial) {
       const next = waiting.shift();

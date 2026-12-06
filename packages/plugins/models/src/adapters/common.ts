@@ -1,4 +1,4 @@
-// 两个写法适配器共用的部分：错误体归类（03 第 6.1 节）、目录的 errorRules、用量自检（11.1）、SSE 读取层的产出转成 SseEvent。
+// Part of the two writing adapters shared: Misuse group (03 Section 6.1), table of contents errorRules, self-checking (11.1)SSE Read layer output to SseEvent.
 import type {
   CatalogProvider, ContentPart, EffectiveCapabilities, HeaderMap, ModelMessage, ModelRequest, ProviderErrorInfo, ReasoningReplay,
   ResolvedTarget, SseEvent,
@@ -21,7 +21,7 @@ export function asArray(v: JsonValue | undefined): readonly JsonValue[] | undefi
   return Array.isArray(v) ? v : undefined;
 }
 
-/** 解析不了或不是对象时为 undefined。 */
+/** If you can't parse or not the object, undefined. */
 export function parseObject(text: string): JsonObject | undefined {
   const parsed = parseJson(text, json());
   return parsed.ok ? asObject(parsed.value) : undefined;
@@ -32,7 +32,7 @@ export function toSseEvent(item: SseItem): SseEvent {
   return item.event === '' ? { data: item.data } : { event: item.event, data: item.data };
 }
 
-/** 6.1 的状态码一栏；429 再看错误码分出 quota。 */
+/** 6.1 Status code column; 429, read the error code quota. */
 export function kindOfStatus(status: number): ModelFailureKind {
   if (status === 401 || status === 403) return 'auth';
   if (status === 402) return 'quota';
@@ -43,10 +43,10 @@ export function kindOfStatus(status: number): ModelFailureKind {
   return 'http';
 }
 
-// 6.1 quota 一行：“429 且错误码表示额度用完”。各家的码未逐一核实（V-03-6），先收 OpenAI 与 Anthropic 文档里出现过的。
+// 6.1 quota Line one: "429, and wrong code means the amount is exhausted." The codes of the families are not verified individually.V-03-6 I'll take it first.OpenAI and Anthropic It's been in the document.
 const QUOTA_CODES = ['insufficient_quota', 'billing_hard_limit_reached', 'billing_error', 'credit_balance_too_low', 'spend_limit_exceeded'];
 
-/** 两种写法错误体里 error.type、error.code 的常见值（protocols.md 1.A、1.B）；不认识的返回 undefined。 */
+/** In both lingo-methods.error.type, error.code Common value (%2)protocols.md 1.A,1.B); return unknown undefined. */
 export function kindOfErrorCode(code: string): ModelFailureKind | undefined {
   if (QUOTA_CODES.includes(code)) return 'quota';
   switch (code) {
@@ -65,7 +65,7 @@ function header(headers: HeaderMap, name: string): string | undefined {
   return hit === undefined ? undefined : headers[hit];
 }
 
-/** retry-after-ms 优先；retry-after 只认秒数（HTTP 日期要读时钟，交给退避的默认值）。 */
+/** retry-after-ms Priority; retry-after Only seconds (%2)HTTP Date reads the clock, gives the default value of the retreat)*/
 export function retryAfterMs(headers: HeaderMap): number | undefined {
   const ms = Number(header(headers, 'retry-after-ms'));
   if (Number.isFinite(ms) && ms >= 0 && header(headers, 'retry-after-ms') !== undefined) return Math.round(ms);
@@ -78,17 +78,17 @@ export function requestIdOf(headers: HeaderMap): string | undefined {
   return header(headers, 'request-id') ?? header(headers, 'x-request-id');
 }
 
-/** 错误体里的 error 对象：Anthropic 是 {type:'error', error:{type,message}}，OpenAI Chat 是 {error:{message,type,code}}。 */
+/** In the wrong body.error Object: Anthropic Yes type:'error', error:{type, message}}, OpenAI Chat Yes error:{message, type, code}}. */
 export function errorObjectOf(body: JsonObject | undefined): JsonObject | undefined {
   return asObject(body?.['error']);
 }
 
-/** 错误码取 error.code（字符串）优先，其次 error.type。 */
+/** Error Code Fetching error.code (string) First, second error.type. */
 export function providerCodeOf(err: JsonObject | undefined): string | undefined {
   return asString(err?.['code']) ?? asString(err?.['type']);
 }
 
-/** 非 2xx 的响应：状态码定大类，错误码再细分；消息取错误体里的 message，没有就写状态码。 */
+/** Not 2xx Response: state code large, error code subdivided; message-taker message Write the status code if you don't have it.*/
 export function classifyHttp(status: number, headers: HeaderMap, body: string): ProviderErrorInfo {
   const parsed = parseObject(body);
   const err = errorObjectOf(parsed);
@@ -96,7 +96,7 @@ export function classifyHttp(status: number, headers: HeaderMap, body: string): 
   const codes = [asString(err?.['code']), asString(err?.['type'])].filter((c): c is string => c !== undefined);
   let kind = kindOfStatus(status);
   if (status === 429 && codes.some((c) => QUOTA_CODES.includes(c))) kind = 'quota';
-  // 4.1 末条：2xx 却回了 JSON 错误体，状态码说明不了什么，只看错误码。
+  // 4.1 End of article: 2xx But I did.JSON Wrong body, state code doesn't mean anything. Just wrong number.
   if (status >= 200 && status < 300) kind = codes.map(kindOfErrorCode).find((k) => k !== undefined) ?? 'http';
   const message = asString(err?.['message']) ?? `服务返回 HTTP ${status}`;
   const retry = retryAfterMs(headers);
@@ -111,7 +111,7 @@ export function classifyHttp(status: number, headers: HeaderMap, body: string): 
 
 export type ErrorRule = NonNullable<CatalogProvider['errorRules']>[number];
 
-/** 目录条目的 errorRules（8.1）按顺序比对，第一条全部条件都满足的定 kind；都不满足原样返回。 */
+/** Table of contents errorRules (8.1) By order, all conditions of Article 1 are met kind;does not satisfy the same return.*/
 export function applyErrorRules(info: ProviderErrorInfo, rules: readonly ErrorRule[]): ProviderErrorInfo {
   const hit = rules.find((r) => (r.status === undefined || r.status === info.status)
     && (r.code === undefined || r.code === info.providerCode)
@@ -130,7 +130,7 @@ export function imagesOf(req: ModelRequest): BlobRef[] {
   return out;
 }
 
-/** 03 第 2.1 节规则 2：回传块只发回同一服务商、同一模型、同一写法，其余整段去掉（不转成文字），由模型接入在交给适配器前做。 */
+/** 03 Section 2.1: Returning message to the same service provider only, same model, same writing, removal of the rest of the entire paragraph (not text), model access before delivery to adapter.*/
 export function stripForeignReplay(req: ModelRequest, target: ResolvedTarget, wireFormat: ProtocolId): ModelRequest {
   const own = (r: ReasoningReplay): boolean => r.wireFormat === wireFormat && r.providerId === target.providerId && r.modelId === target.modelId;
   const messages = req.messages.map((m) => ({
@@ -141,8 +141,8 @@ export function stripForeignReplay(req: ModelRequest, target: ResolvedTarget, wi
 }
 
 /**
- * 这条助手消息的推理回传块要不要发（7.1 的 reasoning.replay）。暂定：能力未知（null）按 tool_turns 处理，只在带工具调用的轮次发回，
- * 那是 DeepSeek、Anthropic 续调工具时都要求的最小范围。
+ * Should this assistant's reasoning be sent back?reasoning.replay...tentative: unknown capacity ()null Press tool_turns Processing, only re-offends with the wheel with the tools.
+ * That's...DeepSeek, Anthropic The minimum range required to re-commend the tool.
  */
 export function sendReplay(caps: EffectiveCapabilities, message: ModelMessage): boolean {
   const policy = caps.reasoning.replay;
@@ -151,7 +151,7 @@ export function sendReplay(caps: EffectiveCapabilities, message: ModelMessage): 
   return message.content.some((p) => p.type === 'tool_call');
 }
 
-/** 11.1 的两条自检：违反时原样留着并记 anomaly。 */
+/** 11.1 Self-examination: keep the same as before when the violation occurred anomaly. */
 export function checkUsage(u: Usage): Usage {
   const anomalies: string[] = [];
   if (u.input < u.cacheRead + u.cacheWrite) anomalies.push('cache_exceeds_input');

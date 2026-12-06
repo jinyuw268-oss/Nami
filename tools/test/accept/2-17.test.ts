@@ -1,4 +1,4 @@
-// 验收 2-17 的 T3b：dev:service 真沙箱里，下载并运行和 git push 都先问，拒绝后沙箱没有这次运行、测试仓库没有推送。
+// Receiving and Inspection 2-17 T3b: dev:service In the sandbox, download and run and git push Ask everyone, the sandbox didn't run this time after the rejection, the testing warehouse didn't send it.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { repoRoot } from '../../check/lib/files.js';

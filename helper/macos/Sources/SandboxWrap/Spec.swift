@@ -1,8 +1,8 @@
 import Darwin
 import Foundation
 
-// 启动说明（06b 第 6.2 节）与策略（06 第 4.1 节 SandboxPolicy；env 已挪到启动说明上）的读取和校验。
-// 不认识的键、类型不对、路径不是真实路径，一律 bad_spec；做不到的策略项 unsupported_policy（第 6.3 节第 2 步）。
+// Start Note (%1)06b Section 6.2 and Strategy (06 Section 4.1 SandboxPolicy; env Read and verified on startup instructions.
+// Keys not known, type not right, path not true, all the same.bad_spec;unable to use strategy items unsupported_policy (Section 6.3, step 2)
 
 public let maxSpecBytes = 256 * 1024
 
@@ -18,7 +18,7 @@ public struct PathRule { public let path: String; public let subtree: Bool }
 
 public enum Loopback { case proxyOnly; case denyPorts([Int]) }
 
-/// root 是真实路径，按字面认；pattern 是 root 下的相对模式，只认 `**`（任意层，必须独占一段）和 `*`（一段里任意个字符）。
+/// root is the true path, literally; pattern Yes.root The relative pattern below, only recognize `**`(Arbitrary, one paragraph must be exclusive) and `*`(any character in a single paragraph)
 public struct PathPattern { public let root: String; public let pattern: String }
 
 public enum NetPolicy { case none; case proxy(port: Int, loopback: Loopback) }
@@ -41,7 +41,7 @@ public struct LaunchSpec {
     public let program: String
     public let args: [String]
     public let cwd: String
-    public let policy: SandboxPolicy?      // nil 即 sandbox 为 none
+    public let policy: SandboxPolicy?      // nil That's...sandbox Yes none
     public let env: [String: String]
     public let dataDir: String
     public let servicePid: pid_t
@@ -49,7 +49,7 @@ public struct LaunchSpec {
     public var runDir: String { dataDir + "/exec/runs/" + runId }
 }
 
-/// 认得出运行和数据目录时才写得了结果文件：解析失败也带回这两项。
+/// The outcome document was written when the directory of operations and data was recognized: the failure to interpret brought back both.
 public struct SpecFailure: Error {
     public let error: SetupError
     public let runId: String?
@@ -57,7 +57,7 @@ public struct SpecFailure: Error {
     public let sandbox: String
 }
 
-/// 从标准输入逐字节读到第一个换行，不多读一个字节；超过 256 KB 就不再读。
+/// Read bytes from standard input to first line break, not more than one byte; over 256 KB I'm not reading anymore.
 public func readSpecLine(fd: Int32 = 0) throws -> Data {
     var data = Data()
     var byte: UInt8 = 0
@@ -102,7 +102,7 @@ private func object(_ value: Any?, _ name: String, keys: Set<String>, required: 
     return dict
 }
 
-/// 绝对、规范化（没有空段、. 和 ..），并且已存在的最长前缀取真实路径后与原样一致。
+/// Absolute, normative (no empty sections,... and...) and the longest prefix existing after the true path is consistent with the original.
 func checkRealPath(_ path: String, _ name: String) throws {
     guard path.hasPrefix("/") else { throw badSpec("\(name) must be absolute: \(path)") }
     let parts = path.split(separator: "/", omittingEmptySubsequences: false).dropFirst()

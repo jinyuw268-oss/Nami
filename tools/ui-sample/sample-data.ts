@@ -1,8 +1,8 @@
-// 带样例数据的预览（P1-25）用的样例世界：一个任务、一个 Agent、几条对话（含一条等回答的提问、一条已作废的提问）、一张待批的审批卡片，加设置里“模型”一页的一家样例服务商。
-// 不是手写的状态：写成真的事件草稿，交给 testkit 的 MemoryJournal 按核心目录校验、盖章，再用 B 的推算规则推出 WorldState，
-// 所以快照一定合法（readWorldSnapshot 认得），依据面板要取的事件也是真的信封。
-// 内容明显是假的：名字、路径、文字都带“样例”，没有真实产品名、人名、路径；Agent 的形象用内置的假图标识（不碰 assets/locked/）。
-// 只在 tools/ 里：预览包构建时把它生成的 JSON 当数据写进去，正式构建（build:ui）不经过这里。
+// Preview with sample data (P1-25) Example of the world: one mission, one mission Agent Several conversations (with one question for answers, one question for which the question has been invalidated), a card for approval pending approval, and a sample service provider with a page on the "model" set up.
+// Not handwritten: Written in a real draft of events, hand it over to testkit It's...MemoryJournal Check the core catalog, stamp, re-use B The rules of deduction are being introduced.WorldState,
+// So the snapshot must be legal.readWorldSnapshot I know, the event that you're going to take from the panel is also a real envelope.
+// The content is clearly false: names, paths, words are "samples", no real product names, names, paths; Agent Images are marked with embedded false maps (no touch)assets/locked/).
+// Only tools/In: The package generated when it was built JSON When data is written in, formally build (build:ui♪ Not through here ♪
 import { FakeClock, MemoryJournal, SeededIds, markTestOnly } from '@product/testkit';
 import { createWorldProjection, readWorldSnapshot } from '@product/projection';
 import {
@@ -104,7 +104,7 @@ export async function buildSample(): Promise<SampleData> {
     messageId: U1, from: user, to: agent, kind: 'chat', summary: '【样例】继续', body: '【样例】前一个问题不用管了，继续做', route: 'next_call',
   }, { actor: user });
   wait(5);
-  // 一条补充指示：样例里没有后续的模型调用，所以对话里写“还没看到”。
+  // A supplementary instruction: there is no subsequent model call in the sample, so it says "not seen yet."
   await emit('intervention.instruction_added', { agentId: AGT, text: '【样例】摘要不要超过一页', target: { taskId: ROOT }, urgent: false }, { scope: inA2, actor: user });
   wait(15);
   await emit('tool.call_requested', {
@@ -133,14 +133,14 @@ export async function buildSample(): Promise<SampleData> {
   if (!checked.ok) throw new Error(`样例状态没有通过快照校验：${checked.issues.map((issue) => `${issue.path} ${issue.message}`).join('；')}`);
   const events: EventEnvelope[] = [];
   for await (const event of journal.read({})) events.push(event);
-  // 服务器时间取最后一条事件之后两分钟：“已等”从这里算起，卡片上能看到等了一会儿。
+  // The server time is two minutes after the last event: "Waiting" starts here, and the card can see it waiting for a while.
   const last = events.at(-1);
-  // 模型列表：显示名和模型标识不同，预览里才看得出“写显示名”。
+  // Model List: The display name is different from the model's signature, and only when you preview it, you can see the "written display name".
   const models: ModelSummary[] = [{ ref: MODEL, displayName: '样例模型 V1', providerName: '样例服务商', brand: 'sample', kind: 'other', ready: true, problems: [], images: null }];
   return { snapshot, events, serverTime: (last?.ts ?? clock.now()) + 120 * SECOND, models, providers: [SAMPLE_PROVIDER] };
 }
 
-// 设置里“模型”一页的预置服务商：样例服务商已经配过（上面的模型列表里有它，密钥就显示“已设置”）；模板只是形状对，预览里命令一律被拒。
+// Preset service provider for the one page of Model: the sample service provider has already been matched (it is in the list of models above, the key is shown as "setd"); the template is only in shape, and the preview commands are rejected.
 const SAMPLE_PROVIDER: Provider = {
   providerId: MODEL.providerId, displayName: '样例服务商', kind: 'other', brand: 'sample', auth: 'api_key', keyHelpUrl: '', secretSlot: 'provider:sample',
   wireFormats: ['anthropic_messages'], configured: true,

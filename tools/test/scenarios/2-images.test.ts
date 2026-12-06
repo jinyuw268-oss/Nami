@@ -1,4 +1,4 @@
-// 2-22：真 product-helper 把 WebP、GIF、长边 6000 的 PNG 转进 127.0.0.1 夹具请求；没有辅助程序时三张换成一行文字。
+// 2-22: True product-helper- Put it on.WebP, GIF Long edge, 6000.PNG 127.0.0.1 Request for a handheld; three pieces in one line when no supporting procedures are available.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

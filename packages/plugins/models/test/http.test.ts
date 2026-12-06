@@ -9,7 +9,7 @@ import { openaiChat } from '../src/adapters/openai-chat.js';
 import { createHttpTransport, type HttpTransportDeps } from '../src/http.js';
 import { CAPTURES, SECRET, httpTarget, replayCapture, summarize, testRequest } from './helpers.js';
 
-// 夹具服务器只听 127.0.0.1；回放不等 t 的间隔。
+// Plugin server only listens to 127.0.0.1; playbacks vary t The interval.
 const instant: Clock = { now: () => 0, sleep: async () => {} };
 
 const secrets: Pick<SecretStore, 'use'> = {

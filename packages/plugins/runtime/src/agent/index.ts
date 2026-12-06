@@ -1,4 +1,4 @@
-// 做事循环（04 第 3 节）、deliver、fail、内置子 Agent 提供者（04 第 10 节）、tool.* 事件、runtime 位置的内置插件。归 E（分工计划第 13.2、13.6 节）。
+// The cycle of doing business (04 §3), deliver, fail The built-in.Agent Provider (04 § 10), tool.:: Events, runtime Internal plugin for position.E (Section 13.2, 13.6 of the division of labour plan)
 export { BuiltinAgentRuntime, type AgentLoopDeps, type LoopWorld, type RunEnd } from './loop.js';
 export { collabToolProvider } from './collab-tools.js';
 export { inboxInstruction, utcText, type InboxInstruction, type InboxInstructions } from './instructions.js';

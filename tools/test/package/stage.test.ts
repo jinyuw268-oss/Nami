@@ -14,7 +14,7 @@ function realConfig(): BundleConfig {
   return loaded.config;
 }
 
-// 一份很小的配置：一个外壳入口、两个拷贝项（一个必需、一个可选）、一个预构建脚本。
+// A small configuration: a shell entry, two copies (one necessary, one optional), a pre-build script.
 function smallConfig(): BundleConfig {
   const base = realConfig();
   return {
@@ -34,7 +34,7 @@ function project(files: Record<string, string> = {}): string {
   return root;
 }
 
-// 拷贝项的源（如 packages/ui/dist-web）是预构建脚本生成的，预构建之前它不在是正常的，所以不在这里查，copyResources 拷之前查。
+// Source of the copy entry (e.g.packages/ui/dist-web It's built pre-script, it's not normal until pre-scrambled, so it's not checked here.copyResources Check before you torture him.
 test('findMissingInputs：缺的一次列全，不是遇到一个就停', () => {
   const root = makeTempDir('empty');
   const problems = findMissingInputs({ root, config: smallConfig(), nodeArchive: path.join(root, 'node.tar.gz'), electronZip: path.join(root, 'electron.zip') });
@@ -112,7 +112,7 @@ async function archives(): Promise<{ nodeArchive: string; electronZip: string }>
   fs.chmodSync(path.join(nodeSrc, TOP, 'bin', 'node'), 0o755);
   const nodeArchive = path.join(makeTempDir('node-arch'), `${TOP}.tar.gz`);
   assert.equal((await run(tar, ['-czf', nodeArchive, '-C', nodeSrc, TOP])).code, 0);
-  // Electron 的压缩包是 zip，里面有顶层的 LICENSE 与 LICENSES.chromium.html；bsdtar 能读 zip，用它造
+  // Electron The compression package is...zip There's a top floor in there.LICENSE and LICENSES.chromium.html; bsdtar Can read.zip Make it with it.
   const electronSrc = makeTempDir('electron-src');
   writeFiles(electronSrc, { LICENSE: 'electron 许可证\n', 'LICENSES.chromium.html': '<p>chromium</p>\n', 'Electron.app/x': 'x' });
   const electronZip = path.join(makeTempDir('electron-arch'), 'electron.zip');

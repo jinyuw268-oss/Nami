@@ -1,5 +1,5 @@
-// ImageConverter ← HelperClient.call('img.convert')（06b 第 4.9 节）。
-// 字节经暂存文件进、出；协议形状不改。没有辅助程序或指令失败时由调用方按「发不了」处理。
+// ImageConverter ← HelperClient.call ('img.convert')(06b I'm sorry 4.9 Section).
+// Bytes are entered through temporary files; the protocol shapes are not changed. No ancillary program or command failed by the caller pressing "not issued".
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { HelperClient } from '@product/contracts';
@@ -17,11 +17,11 @@ function helperFailReason(error: unknown): 'unsupported' | 'failed' | undefined 
 }
 
 export interface HelperConvertOpts {
-  /** 本机服务暂存根（01 第 6.4 节）；每次转换自建子目录，用完删。 */
+  /** The current server service has a temporary root (01 Section 6.4); every conversion to a self-constructed subdirectories is exhausted.*/
   stagingDir: string;
 }
 
-/** 把内存里的图写成 inPath，调 sandbox 位置的 HelperClient，再读回 outPath。 */
+/** Write the memory in a picture.inPath- Yeah.sandbox Location HelperClient Read it back.outPath. */
 export function imageConverterFromHelper(
   helper: Pick<HelperClient, 'call'>,
   opts: HelperConvertOpts,
@@ -49,7 +49,7 @@ export function imageConverterFromHelper(
         mime: args.format === 'jpeg' ? 'image/jpeg' : 'image/png',
       };
     } catch (error) {
-      // 预期失败：辅助程序解不开、IO/期限/取消等 → 这张图发不了（03 第 2.1 节第 7 条）。
+      // Intended failure: the secondary program cannot be solved, IO/The duration/cancellation of the period of time, etc.
       const reason = helperFailReason(error);
       if (reason !== undefined) return { ok: false, reason };
       throw error;

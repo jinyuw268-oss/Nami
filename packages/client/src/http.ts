@@ -1,4 +1,4 @@
-// 一次 HTTP 往返、拼请求、读回应（08 第 2、7.1、10 节）。超时只经 ClientClock（CR-08）；网络错误只收 fetch 抛的 TypeError（CR-05）。
+// Once.HTTP Round trip, spell-up, read response (08 Section 2,71.110). Timeout only.ClientClock (CR-08;Web error only received fetch Throw it.TypeError (CR-05).
 import {
   buildPath, commandResult, parseJson, pathParamNames, urlPathOf, type CommandId, type CommandResult, type RouteSpec, type Schema,
 } from '@product/protocol';
@@ -21,7 +21,7 @@ export type Outcome<B> = { readonly ok: true; readonly exchange: Exchange<B> } |
 export const REQUEST_TIMEOUT_MS = 10_000;
 const HOLD_MARGIN_MS = 5_000;
 
-/** 08 第 7.1、10 节：标了 holdMs 的挂起类请求按它加 5 秒，其余 10 秒。 */
+/** Section 7.1, 10: Marked holdMs The hang-up type requests plus five seconds, the rest of 10 seconds.*/
 export function timeoutOf(route: RouteSpec): number {
   return route.holdMs === undefined ? REQUEST_TIMEOUT_MS : route.holdMs + HOLD_MARGIN_MS;
 }
@@ -30,8 +30,8 @@ function isPrimitive(value: unknown): value is string | number | boolean {
   return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
 }
 
-/** 路径模板里的名字从 params 取；其余字段 GET 时进查询串（数组写成同名的几项），POST、PUT、PATCH 时进 JSON 请求体，DELETE 不带请求体。
- *  公开路由不带 Authorization，不把令牌送给不需要它的地方。参数的形状不对是调用方的缺陷，抛错。 */
+/** The name in the path template is from params taking;the remainingfields GET The time-in-time query string (the array is written in several names), POST, PUT, PATCH Timewise JSON Requestor, DELETE No request.
+ * Open route without route Authorization Not to send the token to a place that doesn't need it. The shape of the parameter is not the fault of the caller.*/
 export function prepare(ctx: HttpContext, route: RouteSpec, params: object, extraHeaders: Readonly<Record<string, string>> = {}): Prepared {
   const template = urlPathOf(route);
   const names = new Set(pathParamNames(template));
@@ -67,7 +67,7 @@ export function prepare(ctx: HttpContext, route: RouteSpec, params: object, extr
   return { url: `${ctx.baseUrl}${path}`, init };
 }
 
-/** 一次往返，读完回应体才算完。超时（经 ClientClock 中止）、连不上、中途断线都给 network_error，不抛。 */
+/** One round trip, and the response is finished. Time out.ClientClock I can't even get it. I'll give it to you.network_error No, don't throw.*/
 export async function exchange<B>(ctx: HttpContext, prepared: Prepared, timeoutMs: number, read: (response: Response) => Promise<B>): Promise<Outcome<B>> {
   const controller = new AbortController();
   const timer = ctx.clock.setTimeout(() => controller.abort(), timeoutMs);
@@ -76,7 +76,7 @@ export async function exchange<B>(ctx: HttpContext, prepared: Prepared, timeoutM
     const body = await read(response);
     return { ok: true, exchange: { status: response.status, headers: response.headers, body } };
   } catch (error) {
-    // 预期失败：被我们按超时中止，或 fetch、读回应体时连接出错（规范里是 TypeError）。其余重新抛出。
+    // Expected failure: suspended by our timeout, or fetch, the connection was wrong when reading the response.TypeError The rest of you throw it back.
     if (controller.signal.aborted) return { ok: false, error: networkError('timeout') };
     if (error instanceof TypeError) return { ok: false, error: networkError('fetch_failed') };
     throw error;
@@ -93,7 +93,7 @@ function where(issues: readonly { path: string }[]): string {
   return issues.map((issue) => (issue.path === '' ? '根' : issue.path)).join('、');
 }
 
-/** 2xx 按 schema 校验后交出（CR-03）；不是 2xx 抛照 2.3 的 ApiError；格式不对抛 bad_response。 */
+/** 2xx Press schema Hand over after validation (%1)CR-03); not 2xx Throw 2.3 ApiError;formatting incorrectly bad_response. */
 export function decode<T>(exchanged: Exchange<string>, schema: Schema<T>): T {
   if (exchanged.status < 200 || exchanged.status > 299) throw errorFromResponse(exchanged.status, exchanged.body, exchanged.headers);
   const parsed = parseJson(exchanged.body, schema);
@@ -109,7 +109,7 @@ export function sleep(clock: ClientClock, ms: number): Promise<void> {
 
 const DEFAULT_RETRY_AFTER_MS = 1000;
 
-/** Retry-After 按秒数读（08 第 2.2 节）；没有或写成日期就按 1 秒。 */
+/** Retry-After Read in seconds (08 Section 2.2); press 1 second without date or date.*/
 export function retryAfterMs(headers: Headers): number {
   const value = headers.get('retry-after');
   return value !== null && /^[0-9]+$/.test(value) ? Number(value) * 1000 : DEFAULT_RETRY_AFTER_MS;
@@ -117,7 +117,7 @@ export function retryAfterMs(headers: Headers): number {
 
 const RETRY_DELAYS_MS: readonly number[] = [200, 600, 1500];
 
-/** 有 data 的命令按它的格式查 data；没有的把 data 去掉（响应可以加字段，客户端不认）。 */
+/** Yes.data The orders are checked in its form.data;no one data Remove it.*/
 function withData(result: CommandResult, data: Schema<unknown> | undefined, status: number): CommandResult {
   const { data: value, ...rest } = result;
   if (data === undefined) return rest;
@@ -126,8 +126,8 @@ function withData(result: CommandResult, data: Schema<unknown> | undefined, stat
   return { ...rest, data: checked.value };
 }
 
-/** 命令（08 第 10 节）：网络错误、超时、503 按 200、600、1500 毫秒重试，最多 3 次，每次同一个键；409 command_in_progress 按 Retry-After 再发，
- *  从第一次发送起过了这条路由的超时就不再等（暂定，08 没给上限）；其他 4xx 不重试；replayed: true 是普通的成功回应。 */
+/** Command (08 Section 10): Network error, timeout, 503 pressed 200 600 1500 ms, retrying up to 3 times, each with the same key; 409 command_in_progress Press Retry-After I'm not going to be able to get rid of it.
+ * Timeout after this route has passed since the first dispatch is no longer available (tentative, 08 does not have a ceiling); other 4xx (a) Not to try again; replayed: true It's a common response.*/
 export async function sendCommand(ctx: HttpContext, route: RouteSpec, params: object, commandId: CommandId, data: Schema<unknown> | undefined): Promise<CommandResult> {
   const prepared = prepare(ctx, route, params, { 'Idempotency-Key': commandId });
   const timeoutMs = timeoutOf(route);

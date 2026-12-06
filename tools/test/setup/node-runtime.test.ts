@@ -19,7 +19,7 @@ function realConfig(): BundleConfig {
   return loaded.config;
 }
 
-// 用真的 tar 造一个小压缩包：bin/node、LICENSE、还有一个不该被取出来的文件。
+// Really?tar Make a little compression bag: bin/node, LICENSE And there's another file that shouldn't be taken out.
 async function makeArchive(): Promise<{ archive: string; digest: string }> {
   const source = makeTempDir('node-src');
   writeFiles(source, { [`${TOP}/bin/node`]: '假的 node\n', [`${TOP}/LICENSE`]: '许可证\n', [`${TOP}/other.txt`]: '别的\n' });

@@ -1,5 +1,5 @@
-// 授权页上系统写的字（05 第 6.5 节）。对象的说法与审批卡片同一份 describeMatcher。
-// 有 deviceId 但世界状态还没有 devices 时，不编设备名，写“在一台设备上批准”。
+// The words on the authorized page are systematically written (05 Section 6.5). The description of the object is the same as the one on the approved card describeMatcher.
+// Yes.deviceId But the world is not yet in shape.devices When you do not write a name for the device, write "Approval on a device".
 import type { ActorRef, TextField } from '@product/protocol';
 import type { Grant } from '@product/protocol';
 
@@ -41,7 +41,7 @@ export function originText(origin: Grant['origin']): string {
   }
 }
 
-/** 谁批的。没有设备名时不编一个。 */
+/** Who gave it to? Not one without the name of the device.*/
 export function approvedBy(actor: ActorRef, deviceName: string | undefined): string {
   if (actor.kind !== 'user') return GRANT_TEXTS.recorded;
   if (actor.deviceId === undefined) return GRANT_TEXTS.you;

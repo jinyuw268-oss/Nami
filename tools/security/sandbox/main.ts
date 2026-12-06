@@ -1,11 +1,11 @@
-// 产品沙箱探针 ST-0.1、ST-0.3、ST-0.4、ST-0.6 的命令行（10 第 11 节；12 的 P1-20）。
-//   node tools/dist/security/sandbox/main.js --st <ST-0.1|ST-0.3|ST-0.4|ST-0.6|all> [--helper <product-helper>] [--json <报告路径>]
-// 跑的是产品的沙箱：product-helper sandbox-run + 默认拒绝底子 + 按平台清单算的策略（默认档 workspace_auto）。
-// --helper 换一个产品辅助程序的构建；--x0-03 给阶段 0 实验的包装程序，就是在实验程序上复测（策略仍按产品的算，
-// 实验程序不认 writeDenyPatterns、unixSockets，那几条探针在它上面报出来的差别是实验与产品的差别）。
-// 命令行只跑 cli 一类；app_only 一类（catalog.ts 说明为什么）在这里一律不跑，记“没跑”，ST-0.1 因此是 INCOMPLETE。
-// 那一类只能由本产品自己的应用拉起来跑（app-hosted.ts；用法见 docs/04-实施计划/2026-11-12-P1-20-产品沙箱探针.md）。
-// 退出码：0 PASS；1 FAIL；2 参数不对；3 INCOMPLETE（有没跑的部分）。输出里只有探针编号、说明和错误码，没有路径。
+// Product Sandbox Probes ST-0.1, ST-0.3, ST-0.4, ST-0.6 command line (10 § 11; 12)P1-20).
+//   node tools/dist/security/sandbox/main.js --st <ST-0.1|ST-0.3|ST-0.4|ST-0.6|all> [--helper <product-helper>] [--json[Report path]
+// The sandbox of the product runs: product-helper sandbox-run+ Default rejection of bottom + policy based on platform list (default slot)workspace_auto).
+// --helper (a) The construction of a product-aided program; -x0-03 The packaging program for phase 0 is to re-examine the experiment (the strategy is still based on product, but the strategy is still based on the product).
+// The experiment didn't recognize it.writeDenyPatterns, unixSockets The difference between the probes and the product is the difference.
+// Order line only to run cli Category I; app_only Category I (Class I)catalog.ts That explains why.ST-0.1 So, yes.INCOMPLETE.
+// The only way to do that is to use the product's own applications.app-hosted.ts;for use docs/04-Implementation plan 2026-11-12-P1-20-Product sandbox probe.md).
+// Exit code: 0 PASS;1 FAIL;2 Wrong parameters;3 INCOMPLETE The output is only a probe number, description and error code, no path.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,7 +41,7 @@ export function parseCli(argv: readonly string[], cwd: string): { ok: true; args
   return { ok: true, args: { sts, ...(helper === undefined ? {} : { helper: path.resolve(cwd, helper) }), ...(x003 === undefined ? {} : { x003: path.resolve(cwd, x003) }), ...(json === undefined ? {} : { json: path.resolve(cwd, json) }) } };
 }
 
-/** skipped：固定不跑的那条（打开网址），不算没做完；not_run：该跑没跑，算没做完。 */
+/** skipped: the fixed-stop piece (opening the web site), not to mention unfinished; not_run- It's not done.*/
 export type ProbeVerdict = 'pass' | 'fail' | 'recorded' | 'not_run' | 'skipped';
 export interface ProbeResult { id: string; st: St; kind: ProbeDef['kind']; expect: ProbeDef['expect']; what: string; verdict: ProbeVerdict; blocked?: boolean; code?: string; reason?: string }
 export interface Report { status: 'pass' | 'fail' | 'incomplete'; results: ProbeResult[] }
@@ -66,15 +66,15 @@ export function summarize(results: readonly ProbeResult[]): Report {
 }
 
 /**
- * ids：只跑这几条（测试用放宽的策略时只挑第一类里无害的几条）。skip：这一轮不做的几条和原因（应用那一侧的前置不满足，如计算器已开着、没有 SSH 代理），记 not_run，算没做完。
- * appHosted 只由 app-hosted.ts 给。
+ * ids: Just a few.skip: several pieces and reasons for not doing this round (applying the front side of the file if the calculator is open, no SSH I'm not sure.not_run It's not done.
+ * appHosted Only by app-hosted.ts Here.
  */
 export interface RunOptions {
   root?: string; helper: string; policyHelper?: string; dialect?: 'x0-03'; sts: readonly St[]; base: string; ids?: readonly string[]; loosen?: Loosen;
   skip?: ReadonlyMap<string, string>; appHosted?: { sshSock?: string };
 }
 
-/** 跑 sts 里的探针：appHosted 不给时只跑 cli 一类，app_only 记 not_run。 */
+/** Run!sts The probe in the head: appHosted You don't give it to me, you run.cli One, app_only Remember not_run. */
 export async function runProbes(options: RunOptions): Promise<Report> {
   const chosen = PROBES.filter((probe) => options.sts.includes(probe.st) && (options.ids === undefined || options.ids.includes(probe.id)));
   const runnable = chosen.filter((probe) => (options.appHosted !== undefined || probe.kind === 'cli') && probe.never === undefined && options.skip?.has(probe.id) !== true);

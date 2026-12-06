@@ -7,9 +7,9 @@ import { encodePipeLine, NODE_REQUIRED_ARGS, parseServiceToShellLine, type Compo
 import { repoRoot } from '../check/lib/files.js';
 import { NOTES_REQUEST } from '../scenarios/1-notes.js';
 
-// dev:service 跑真的任务（P1-13 第 2、3 块）：--model-script 起服务，经本机接口把任务交给默认 Agent，
-// 真的协作编排、做事循环、判定、builtin.exec（真辅助程序、真沙箱）一路走到交付、任务完成。时间是真时钟，最多等 60 秒。
-// 子进程的 HOME 换成临时目录：命令在沙箱里起 zsh 时不读你自己的 shell 配置。
+// dev:service Run a real job.P1-13 Blocks 2.3: -model-script Service start-up, task is given by default via this interface Agent,
+// And indeed, in a joint arrangement, in a circular manner, builtin.exec The mission is complete. The time is real, 60 seconds at most.
+// Subprocess HOME Replaced with a temporary directory: commands in sandboxes zsh You don't read your own.shell Configure.
 
 const ENDED = new Set(['task.completed', 'task.failed', 'task.cancelled']);
 const tmp = path.join(repoRoot, 'out', 'tmp');
@@ -22,17 +22,17 @@ interface Dev {
   readonly api: string;
   readonly auth: Record<string, string>;
   readonly components: ComponentsReport;
-  /** 管道上收到的全部消息。 */
+  /** All the information you got on the pipe.*/
   readonly messages: readonly ServiceToShell[];
-  /** 停服务（SIGTERM），返回退出码和标准错误；删临时目录由调用方在断言之后做。 */
+  /** Discontinuation of services (SIGTERM) returns exit codes and standard errors; delete temporary directories are done by the caller after the assertion.*/
   stop(): Promise<{ code: number | null; stderr: string }>;
-  /** 关掉标准输入（外壳不在了），等它自己退出。 */
+  /** Turn off the standard input, and wait for it to quit.*/
   closeInput(): Promise<{ code: number | null; stderr: string }>;
 }
 
 /**
- * 起 dev:service（数据目录、页面目录、安装位置、工作文件夹都在 out/tmp/ 下的一个新目录里），登录拿到令牌。
- * desktop：像外壳那样先写 boot 行，用启动口令登录（参数里要带 --mode desktop）。
+ * Rise dev:service (Data directory, page directory, installation location, working folders all in out/tmp/In the next directory, get the token.
+ * desktop: Write first like the shell boot Okay, login with a start password (in the parameters to be...mode desktop).
  */
 async function startDev(extra: (dirs: { workspace: string }) => string[], opts: { desktop?: boolean } = {}): Promise<Dev> {
   const base = fs.mkdtempSync(path.join(tmp, 'dev-service-task-'));
@@ -101,7 +101,7 @@ async function listEvents(dev: Dev): Promise<Envelope[]> {
   return (await response.json() as { events: Envelope[] }).events;
 }
 
-/** 把 request 交给默认 Agent，等到任务结束（最多 60 秒），停服务；返回全部事件和停服务的结果。删临时目录由调用方做。 */
+/** - Put it on.request Give to Default Agent, wait until the end of the task (maximum 60 seconds) and stop the service; return all events and stop the service... Deleting the temporary directory is done by the caller.*/
 async function runToEnd(dev: Dev, request: string): Promise<{ events: Envelope[]; stopped: { code: number | null; stderr: string } }> {
   const taskId = 'tsk_01ARZ3NDEKTSV4RRFFQ69G5FAV';
   let events: Envelope[] = [];
@@ -127,7 +127,7 @@ async function runToEnd(dev: Dev, request: string): Promise<{ events: Envelope[]
   return { events, stopped: await dev.stop() };
 }
 
-/** 任务完成了；没完成时把判定和失败的事件带进消息里。 */
+/** Mission accomplished; if not, bring the verdicts and failures into the news.*/
 function assertCompleted(events: readonly Envelope[]): void {
   const types = events.map((e) => e.type);
   const why = events.filter((e) => ['policy.decided', 'tool.call_rejected', 'tool.call_failed', 'task.failed'].includes(e.type)).map((e) => `${e.type} ${JSON.stringify(e.data)}`);

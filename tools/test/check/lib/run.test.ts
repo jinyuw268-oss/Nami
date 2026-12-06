@@ -6,7 +6,7 @@ import type { CheckDefinition, RawFinding } from '../../../check/lib/report.js';
 import { main, runCheck } from '../../../check/lib/run.js';
 import { makeTempDir, writeFiles } from '../../support.js';
 
-// 只为测试写的小检查：.txt 文件里每个含 BAD 的行报一条。
+// Only for minor tests:...txt Every in the file contains BAD The line.
 function badLines(extra: Partial<CheckDefinition> = {}): CheckDefinition {
   return {
     name: 'toy',

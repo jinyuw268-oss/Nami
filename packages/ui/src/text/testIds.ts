@@ -1,5 +1,5 @@
-// 测试选择器（data-test 的值）：自动化测试和比对工具只认这些名字，不认类名和文字（07 第 15 节、07b 第 11 节）。
-// 新增一项要同时在组件里用上它；名字由小写字母、数字、点、下划线、短横线组成。
+// Test Selector (data-test: Automation testing and benchmarking tools recognize only these names, and do not recognize class names and text (07 Section 15, 07b Section 11)
+// Add a new one to the component at the same time; the name is composed of lowercase letters, numbers, points, underlined, short lines.
 export const TEST_IDS = Object.freeze({
   app: 'app',
   topBar: 'top-bar',
@@ -33,7 +33,7 @@ export const TEST_IDS = Object.freeze({
   grantsEmpty: 'grants.empty',
   grantsItem: 'grants.item',
   grantsRevoke: 'grants.revoke',
-  // 设置里的“模型”一页和对话视图里去那一页的入口。
+  // The model page and the dialogue view go to the entrance to that page.
   modelsPage: 'settings.models',
   modelsKeyState: 'models.key.state',
   modelsKeyInput: 'models.key.input',
@@ -102,7 +102,7 @@ export const TEST_IDS = Object.freeze({
   chatAttachmentThumb: 'chat.attachment.thumb',
   inboxOpen: 'inbox.open',
   inboxItem: 'inbox.item',
-  // 根任务的“继续”“停止”：对话视图标题处一组，“等你处理”那一项上一组，两组不重名。
+  // Root mission "continue" "Stop": dialogue view heading group, "Wait for you" last group, two groups without a name.
   taskHead: 'task.head',
   taskStatus: 'task.status',
   taskResume: 'task.resume',

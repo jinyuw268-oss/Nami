@@ -1,8 +1,8 @@
-// 依据面板（07 第 9.1 节）：画面上的每个说法，都能点开看它依据的执行记录里的哪几条事件。纯展示：事件由使用方取好传进来。
-// 每条事件：序号、服务器时间（到毫秒）、事件的中文名、发起者（你、系统、Agent 的名字）、来源性质（中文）、“原文”开关（信封的 JSON，纯文本，不可见字符转义）。
-// 摘要行不露英文的事件类型（approval.requested）和模块名（policy）：那些只在“原文”里。事件类型的中文名取 protocol 的 EVENT_TYPE_LABELS（01 第 3 节）
-// 名称表里没有的类型（来自更新的服务）写“未命名的事件”，不编名字，类型标识在原文里。
-// 没做：按类型挑关键数据、“会因什么离开这个状态”、往前看因果链、在对话视图中定位。
+// Based on panel (07 Section 9.1): Every statement on the screen can be seen which events it uses in its execution record. Pure display: the event is captured by the user.
+// Every event: serial number, server time (ms), event name in Chinese, sponsor (you, system, Agent The name of the original, source nature, "original" switch.JSON, plain text, invisible character conversion)
+// Type of event not available in English in summary line (approval.requested) and module name (policy: Those are only in the original. The event type is in Chinese.protocol It's...EVENT_TYPE_LABELS (01 Section 3)
+// The type that doesn't appear in the name list (from the updated service) says "unnamed event", without a name, with a type identifier in the original.
+// Nothing: Pick key data by type, "What's going to get out of this state," look forward to the causal chain, position in the conversation view.
 import type { ReactNode } from 'react';
 import { EVENT_TYPE_LABELS, type ActorRef, type EpochMs, type EventEnvelope, type Provenance, type Seq } from '@product/protocol';
 import { escapeInvisible } from '../text/escape.js';
@@ -28,13 +28,13 @@ export const BASIS_TEXTS = Object.freeze({
 
 const PROVENANCE: Readonly<Record<Provenance, string>> = { observed: '系统观察', model: '模型自述', external: '外部报告' };
 
-/** 事件类型的中文名；表里没有就是 undefined。 */
+/** Chinese name for event type; not on the list undefined. */
 export function eventTypeLabel(type: string): string | undefined {
   const labels: Readonly<Record<string, string | undefined>> = EVENT_TYPE_LABELS;
   return labels[type];
 }
 
-/** 发起者的中文写法：你、系统、Agent 的名字；设备、模块、定时任务和插件的标识不在摘要行里，只在原文里。 */
+/** The founder of the project in Chinese: You, the system, Agent the name of the item; the device, the module, the time job and the plugin identification are not in the summary line, but only in the original language.*/
 export function actorText(actor: ActorRef, agentName?: (agentId: string) => ReactNode): ReactNode {
   switch (actor.kind) {
     case 'user': return '你';
@@ -47,21 +47,21 @@ export function actorText(actor: ActorRef, agentName?: (agentId: string) => Reac
 }
 
 export interface BasisPanelProps {
-  /** “画面显示「…」”里的那段系统写的字；不知道就不写这一半。 */
+  /** The part of the system in "the image" says, "I don't know, not this half."*/
   readonly label?: string;
   readonly seqs: readonly Seq[];
-  /** 已取到的事件（可以只有一部分）。 */
+  /** Events retrieved (possibly only part of the event).*/
   readonly events: ReadonlyMap<Seq, EventEnvelope>;
   readonly loading: boolean;
   readonly errorText?: string;
-  /** 这一类依据还没接。 */
+  /** That kind of basis is not yet taken.*/
   readonly unwired?: boolean;
-  /** 断开时：画面停在的序号。 */
+  /** Disconnect: The image is stopped by the serial number.*/
   readonly disconnectedAt?: Seq;
   readonly formatTime: (at: EpochMs) => string;
-  /** Agent 的名字（世界状态里有的）；没有就写“Agent”。 */
+  /** Agent"and write it without it."Agent". */
   readonly agentName?: (agentId: string) => ReactNode;
-  /** 已显示几条（按 50 条分页）。 */
+  /** Showed several (50 pages).*/
   readonly shown: number;
   readonly rawOpen: ReadonlySet<Seq>;
   readonly onToggleRaw: (seq: Seq) => void;

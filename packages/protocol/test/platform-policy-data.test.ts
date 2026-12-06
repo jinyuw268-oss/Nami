@@ -8,7 +8,7 @@ function issues(result: { ok: boolean; issues?: readonly SchemaIssue[] }): reado
   return result.ok ? [] : result.issues ?? [];
 }
 
-// 取值都是中性的：check:platform、check:tests 对 packages/ 下的源码和测试拦系统相关的字面量，macOS 的真实取值在 packaging/ 里（P1-19 其余部分）。
+// The values are neutral: check:platform, check:tests Yeah.packages/The source code below and the amount of text associated with the test stop system, macOS The real value is packaging/Lee P1-19 (the remainder)
 const sample: PolicyPlatformData = {
   commandRules: [
     { program: 'demo-wipe', args: ['erase*'], category: 'catastrophic', keyArity: 2 },
@@ -44,7 +44,7 @@ test('[CR-03] PolicyPlatformData：五项缺哪个报哪个；多出的键、app
   assert.deepEqual(issues(policyPlatformData.check({ ...sample, appCatalog: [{ ...entry, extra: 1 }] })), [{ path: 'appCatalog[0].extra', message: '不认识的字段' }]);
 });
 
-// 完全放开不进沙箱以后只剩判定层这一道（06b 第 9 节“policy”一条）：catastrophic、payment 两类要能用现有形状写全，不加字段。
+// After completely untying the sandbox, only the sentencing chamber is left.06b Section 9 "policy"Article 1: catastrophic, payment Two types of shape to write in, no fields.
 test('[CR-03] commandRules：catastrophic、payment 的规则能写全——同一程序多条、args 逐个对位带 *、同类别不同键长、各带 impliesSites', () => {
   const rules: PolicyPlatformData['commandRules'] = [
     { program: 'demo-wipe', args: ['erase*'], category: 'catastrophic', keyArity: 2 },
@@ -73,7 +73,7 @@ test('[CR-03] commandRules：keyArity 数程序名所以不小于 1；args、imp
   }
 });
 
-// 独立抄自 05 第 3.3 节 ActionCategory 的类型块，不从被测代码里取：两边对不上就是抄错了或文档改了。
+// Independent copy from 05 Section 3.3 ActionCategory The type blocks, not taken from the code: the wrong copy or the document changed.
 const DOC_CATEGORIES = [
   'collab', 'internal', 'self_permission', 'product_protected', 'fs_read', 'fs_write', 'fs_delete', 'discard_changes',
   'fs_outside', 'auto_exec_config', 'catastrophic', 'sandbox_escape', 'cmd', 'cmd_opaque', 'program_install', 'net_direct',

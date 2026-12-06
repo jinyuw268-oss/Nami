@@ -7,7 +7,7 @@ import { ProxyRuns } from '../src/proxy/runs.js';
 import type { HostResolver } from '../src/proxy/types.js';
 import { eventsOf, fakeCore, must, resolvedOf, waitFor } from './support/proxy-fakes.js';
 
-// 06 第 4.3 节、10 SR-18：一条连接能不能连、连哪个地址。这一层不碰网络：解析用注入的函数，判定和审批用假的，连不连是上一层的事。
+// Section 4.3, 10 SR-18: Can a connection be connected, or which address? This layer is netless: the function of the infusion, the determination and approval of the false, or even the failure to go above.
 
 function setup(options: { resolve?: HostResolver; netAllowAll?: boolean } = {}): ReturnType<typeof fakeCore> & {
   admitter: Admitter; runs: ProxyRuns; begin(): ReturnType<ProxyRuns['begin']>; owner(): ReturnType<ProxyRuns['ownerOf']>; table: HoldTable;

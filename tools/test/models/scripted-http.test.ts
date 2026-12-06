@@ -1,5 +1,5 @@
-// 按脚本回话的 HTTP 假模型（testkit 的 startScriptedServer）接到真的模型接入上：1-3（断网）、1-9（删掉密钥）、1-14 的不能看图一半。
-// 只连 127.0.0.1；密钥只用 fakeSecret()。
+// I'm talking to you in script.HTTP False Model (Phone Model)testkit It's...startScriptedServer) received real model access on 1-3 (wire off), 1-9 (delegate key), 1-14 not in half.
+// 127.0.0.1; key only fakeSecret ().
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';

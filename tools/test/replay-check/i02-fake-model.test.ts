@@ -1,5 +1,5 @@
-// 1-notes 的模型接入换成 test.fake-model。写入时 seal 按装配模块表把它认成 models
-// 离线 I-02 必须用同一种产生者。换上以后 I-02 通过，一个真的不在目录里的产生者仍然失败。
+// 1-notes The model access is replaced by test.fake-model... when writing seal Press the assembly module table to recognize it as models
+// Offline I-02 We must replace it with the same generator.I-02 By a real non-catalogue generator still fails.
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';

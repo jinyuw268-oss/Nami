@@ -1,5 +1,5 @@
-// 任务视图（07 第 6.1 至 6.3 节）：根任务外框里按列放子任务卡片，下面是已交接的连线。
-// 视觉沿用 tokens.css 的变量，不在这里定颜色和尺寸；立绘和场景视图不在这一块（阶段 3）。锁定形象不重画。
+// Job View (07 Section 6.1 to 6.3): Row-in sub-task card in the root job frame, followed by a connected connection.
+// Visualization tokens.css The variable, not here to determine colour and size; the stand-up and scene view is not in this block (phase 3). Locking image not redrawing.
 import { useEffect, useState } from 'react';
 import { ApiError } from '@product/client';
 import type { EpochMs, EventEnvelope, TextField } from '@product/protocol';
@@ -80,7 +80,7 @@ function ArtifactLine({ artifact }: { readonly artifact: TaskArtifact }) {
       <button type="button" data-test={TEST_IDS.taskArtifact} data-artifact={artifact.artifactId} onClick={(event) => {
         event.stopPropagation();
         if (artifact.blob === undefined) { setBody(''); return; }
-        // 不等：副本读不了就显示没有留副本，抛出来的只会是缺陷。
+        // It's not: if you can't read it, you can't leave a copy. It's just a flaw.
         void store.readBlob(artifact.blob.hash).then((text) => { setBody(text ?? ''); });
       }}><Text value={artifact.name} /></button>
       {artifact.blob?.containsSecret === true ? <span data-test={TEST_IDS.taskArtifactSecret}> 含密钥</span> : null}
@@ -136,11 +136,11 @@ function RootFrame({ task, formatTime, leadRevisions, usage }: {
       {leadRevisions === 0 ? null : <span data-test={TEST_IDS.taskRootLead}>{` · ${T.leadCount(leadRevisions)}`}</span>}
       {usage === undefined ? null : <span data-test={TEST_IDS.taskRootUsage}>{` · ${usage}`}</span>}{' '}
       {phase === 'running' ? <button type="button" data-test={TEST_IDS.taskPause} disabled={held} onClick={() => {
-        // 不等：预期失败写在 pending 里，抛出来的只会是缺陷。
+        // Different: Expected failure written in pending Lee, it's just a flaw.
         void pauseRoot(store, task.taskId);
       }}>{TASK_TEXTS.pause}</button> : null}
       {phase === 'paused' ? <button type="button" data-test={TEST_IDS.taskResume} disabled={held} onClick={() => {
-        // 不等：预期失败写在 pending 里，抛出来的只会是缺陷。
+        // Different: Expected failure written in pending Lee, it's just a flaw.
         void resumeRoot(store, task.taskId);
       }}>{TASK_TEXTS.resume}</button> : null}
       <TaskControlsConnected task={task} place="head" />
@@ -167,7 +167,7 @@ export function TaskView({ formatTime }: { readonly formatTime: (at: EpochMs) =>
     const plan = root === undefined ? undefined : planOf(current.world, root);
     if (plan === undefined) return undefined;
     let live = true;
-    // 不等：事件列表读不了就先不标，抛出来的只会是缺陷。
+    // The difference is that if you can't read the list, you can't. The thing you throw is a flaw.
     void store.planHistory(plan.planId).then((events) => {
       if (live) setMarks(leadMarks(readPlanFacts(events)));
     }).catch((error: unknown) => {
@@ -182,7 +182,7 @@ export function TaskView({ formatTime }: { readonly formatTime: (at: EpochMs) =>
     const root = effectiveRoot(current.world, current.local.rootTaskId);
     if (root === undefined) return undefined;
     let live = true;
-    // 不等：历史读不了就先不算用时和产出，抛出来的只会是缺陷。
+    // It doesn't matter. History doesn't mean time and output. It just throws out a flaw.
     void store.rootEvents(root).then((events) => {
       if (live) setRootLog(events);
     }).catch((error: unknown) => {

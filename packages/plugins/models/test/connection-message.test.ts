@@ -1,5 +1,5 @@
-// 连接测试出错时带上服务商回的原话：每项 error 时可选的 message，先替换已保存的密钥，截到 200 字。
-// 只在失败是服务商回的（带 HTTP 状态码或服务商的错误码）时有；本产品自己判的失败（没按流式返回、超时、准备阶段）没有。
+// When the connection is tested wrong, bring the original words from the service provider: error The option.message, replace the saved key, intercept 200 words.
+// Only failure is the service provider returning.HTTP State code or service provider error code) does; failure of the product's own judgement (failure to return in stream, time out, preparation phase) does not.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Contributed, ModelProvider, SecretRedactor, SecretStore } from '@product/contracts';

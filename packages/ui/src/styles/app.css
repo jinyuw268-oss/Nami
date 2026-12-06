@@ -1,4 +1,4 @@
-/* 页面骨架（07 第 4 节）。类名写成 c-组件__部分。不写过渡和动画（07 第 2.4 节；check:uiclock）：按下、悬停、变灰都是立刻变化。 */
+/* Page skeleton (07 Section 4). Class name c-Component__Part. No transition and animation (Section 2.4 of 07); check:uiclock Press, hang, turn ash and change immediately.*/
 html, body { margin: 0; height: 100%; background: var(--color-bg); color: var(--color-text); font: var(--font-size-body) / var(--line-height) var(--font-body); }
 button { font: inherit; }
 
@@ -42,7 +42,7 @@ button { font: inherit; }
 .c-chat__agents { display: flex; gap: var(--space-2); list-style: none; margin: 0 0 var(--space-3); padding: 0; }
 .c-chat__agent[data-selected], .c-task-card[data-selected], .c-detail [data-selected] { outline: 2px solid var(--color-accent); }
 
-/* 任务视图（07 第 6 节）。颜色和间距只用 tokens.css，方便以后换样式。 */
+/* Task View (Section 6 of 07). Colours and spacing only tokens.css, change style later.*/
 .c-tasks__empty { margin: 0; color: var(--color-text-muted); }
 .c-tasks__columns { display: flex; gap: var(--space-4); align-items: flex-start; }
 .c-tasks__column { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); min-width: 0; }
@@ -69,7 +69,7 @@ button { font: inherit; }
 .c-plan__field[data-changed] { background: var(--color-banner-yellow-bg); }
 .c-plan__meta { color: var(--color-text-muted); font-size: var(--font-size-small); }
 
-/* 模型写的文字（07 第 9.2 节）：行内点状下划线；整段左侧竖线、浅底。数值取自 tokens.css，暂定。 */
+/* Modeled text (07 Section 9.2): Lines in the inner-lined line underline; whole left vertical line, shallow bottom... value from tokens.css- tentatively. - [ Laughing ]*/
 .c-model--inline { text-decoration: underline dotted; text-underline-offset: 3px; }
 .c-model--block { border-left: 3px solid var(--color-model-bar); background: var(--color-model-bg); padding: var(--space-2) var(--space-3); margin: var(--space-2) 0; }
 .c-model__label { font-size: var(--font-size-small); color: var(--color-text-muted); }
@@ -77,7 +77,7 @@ button { font: inherit; }
 .c-model__hint { margin: 0; font-size: var(--font-size-small); color: var(--color-text-muted); }
 .c-model__toggle { font: inherit; font-size: var(--font-size-small); color: var(--color-accent); background: none; border: 0; padding: 0; cursor: pointer; }
 
-/* 安全说明（07 第 11.1 节）：块状排版，数值取自 tokens.css，暂定。 */
+/* Safety Note (07 Section 11.1): block layout, value taken from tokens.css- tentatively. - [ Laughing ]*/
 .c-safety__title { font-size: var(--font-size-title); margin: 0 0 var(--space-3); }
 .c-safety__item { border-top: 1px solid var(--color-border); padding: var(--space-3) 0; }
 .c-safety__list { margin: 0; padding-left: 1.6em; }
@@ -93,17 +93,17 @@ button { font: inherit; }
 .c-safety-intro__lead { margin: 0 0 var(--space-3); }
 .c-safety-intro__dismiss { margin-top: var(--space-3); font: inherit; padding: var(--space-2) var(--space-4); }
 
-/* 确认框（07 第 8.3 节）：样式先给你看了再定；数值取自 tokens.css，暂定。背景遮罩不做动画（check:uiclock）。 */
+/* Confirmation box (07 Section 8.3): Styles are shown to you before setting; values are taken from tokens.css, tentatively. Background mask is not animated (check:uiclock). */
 .c-modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--color-scrim); }
 .c-modal__box { background: var(--color-surface); color: var(--color-text); border-radius: var(--radius); padding: var(--space-5); max-width: 520px; }
 .c-modal__title { margin: 0 0 var(--space-3); font-size: var(--font-size-title); }
 .c-modal__actions { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-4); }
 
-/* 被拒绝条上的错误码小字和按钮（07 第 12.1 节）。 */
+/* Error code small words and buttons on rejected bars (07 Section 12.1).*/
 .c-banners__detail { display: block; font-size: var(--font-size-small); opacity: 0.8; }
 .c-banners__action { margin-top: var(--space-1); font: inherit; font-size: var(--font-size-small); }
 
-/* 审批卡片（07 第 8.2 节）：版式先给的，可换；不用动画和过渡（CR-24）。 */
+/* Approval of cards (07 Section 8.2): layout first, changeable; no animation and transition (0.07)CR-24). */
 .c-approval-queue { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); max-height: 70vh; overflow: auto; }
 .c-approval-queue__title { margin: 0 0 var(--space-2); font-size: var(--font-size-body); }
 .c-approval-group { border: 1px dashed var(--color-border); border-radius: var(--radius); padding: var(--space-2); margin-bottom: var(--space-3); }
@@ -135,7 +135,7 @@ button { font: inherit; }
 .c-approval__buttons button { font: inherit; padding: var(--space-2) var(--space-4); }
 .c-approval__error { margin: 0; color: var(--color-banner-red-text); background: var(--color-banner-red-bg); padding: var(--space-1) var(--space-2); }
 
-/* 依据面板、新任务输入框（07 第 9.1、5.4 节）：版式先给的，可换。 */
+/* Based on panel, new task input box (07 Section 9.1, 5.4): layout first, interchangeable.*/
 .c-basis__head { display: flex; justify-content: space-between; align-items: baseline; }
 .c-basis__head h3 { margin: 0; font-size: var(--font-size-body); }
 .c-basis__intro { margin: var(--space-2) 0; }
@@ -156,7 +156,7 @@ button { font: inherit; }
 .c-newtask__request textarea { font: inherit; width: 100%; }
 .c-newtask__foot { display: flex; justify-content: flex-end; }
 .c-newtask__error { margin: 0; color: var(--color-banner-red-text); background: var(--color-banner-red-bg); padding: var(--space-1) var(--space-2); }
-/* 对话视图（07 第 5.2 节）：工作日志，左时间、中内容、右序号标签；你说的话靠右、浅蓝，Agent 的提问靠左。版式暂定，要用户看了再定。 */
+/* Dialogue View (07 Section 5.2): Work Log, Left Time, Central, Right Serial Tag; You speak right, Light Blue, Agent The question is left. The layout is left. The user will see.*/
 .c-chat { padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-3); }
 .c-chat__head { display: flex; justify-content: space-between; align-items: center; }
 .c-chat__head h2 { margin: 0; font-size: var(--font-size-title); }
@@ -193,7 +193,7 @@ button { font: inherit; }
 .c-inbox__item { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; font-size: var(--font-size-small); }
 .c-inbox__group { display: inline-flex; gap: var(--space-2); align-items: center; }
 .c-newtask__back { margin-left: var(--space-3); }
-/* 输入框上方的一行（07 第 5.4 节）和新任务表单：表单是输入框的一种状态，贴在对话底部，不再占整屏。版式暂定。 */
+/* Enter a line above the box (07 Section 5.4) and a new task sheet: the form is a status of the input box, attached to the bottom of the dialogue and no longer a full screen. The layout is provisional.*/
 .c-chat__compose { display: grid; gap: var(--space-2); border-top: 1px solid var(--color-border); padding-top: var(--space-2); }
 .c-chat__to { margin: 0; }
 .c-chat__urgent { display: inline-flex; align-items: center; gap: var(--space-2); margin-left: var(--space-3); }
@@ -202,7 +202,7 @@ button { font: inherit; }
 .c-newtask__later { color: var(--color-text-muted); }
 .c-newtask__agents { display: grid; gap: var(--space-1); }
 .c-newtask__model { margin-left: var(--space-2); color: var(--color-text-muted); font-size: var(--font-size-small); }
-/* 设置页（07 第 11.1 节）：版式暂定，等第二轮视觉设计。 */
+/* Setup page (07 Section 11.1): layout tentative, second round visual design.*/
 .c-settings { display: grid; gap: var(--space-4); }
 .c-settings__title { margin: 0; font-size: var(--font-size-title); }
 .c-settings__block h3 { margin: 0 0 var(--space-2); font-size: var(--font-size-body); }

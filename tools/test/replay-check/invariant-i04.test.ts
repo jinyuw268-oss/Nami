@@ -1,4 +1,4 @@
-// I-04（01 第 7.4、10 节）查的是推算规则，记录本身造不出违规：真规则推好记录全过；变异换成“忘了记依据”的规则，从那一条起报出。
+// I-04 The rules of extrapolation are not the rules of record themselves: the rules of truth are over-recorded; the mutations are replaced by the rules of "forgot to write down the basis" and are reported from that point forward.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createWorldProjection } from '@product/projection';

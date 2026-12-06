@@ -1,5 +1,5 @@
-// request_permission（04 第 6 节、05 第 7.3 节）：申请改自己的权限；类别 self_permission，不算只读；
-// facts.permission 原样放 change；答疑委派不提供；批准前权限不变由管线第 3 步保证，execute 只回报已获批。
+// request_permission (04 § 6, 05 § 7.3): Application for change of competence; category self_permission- Not just read;
+// facts.permission Place as is change; no reply to the question assignment is provided; no authority until approval is granted is guaranteed by step 3 of the pipeline.execute Only the reward has been approved.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Tool, ToolExecContext, ToolsetContext } from '@product/contracts';

@@ -1,5 +1,5 @@
-// 一个请求的处理顺序（08 第 1.1 节第 2 至 10 步）：Host、路由匹配、Origin、凭据、权限、限流、校验、幂等、执行。
-// 第 1 步（连接过滤）在监听器上做；推送流的三条路由过完第 7 步交给推送流那一块。不认识 HTTP 框架，进来的是 ApiRequest。
+// Order of processing of a request (08 Section 1.1 2-10 steps): Host♪ ♪ Roads match, ♪Origin By the evidence, authority, restricted flow, verification, cylindrical, etc., execution.
+// Step 1 (link filter) is done on the listening device; the three routers that push the stream are passed by step 7 to the one that push the stream.HTTP Framework.ApiRequest.
 import { createHash } from 'node:crypto';
 import type { AuthFailure, BlobStore, Clock, ConnContext, Principal } from '@product/contracts';
 import {
@@ -21,10 +21,10 @@ import type { SettingsWriter } from './settings.js';
 import { API_HEADERS, failure, fromError, jsonResponse, type ApiResponse } from './respond.js';
 import type { UserTextGuard } from './user-text.js';
 
-/** headers 的键是小写。body 是已读完的请求体（体积上限在监听器读的时候也拦一道）。 */
+/** headers The key is lowercase.body It's a read-out request.*/
 export interface ApiRequest {
   readonly method: string;
-  readonly url: string;                                  // 路径加查询串
+  readonly url: string;                                  // Path plus query string
   readonly headers: Readonly<Record<string, string | undefined>>;
   readonly body?: Uint8Array;
   readonly conn: ConnContext;
@@ -34,7 +34,7 @@ export type Outcome =
   | { readonly kind: 'response'; readonly response: ApiResponse }
   | { readonly kind: 'stream'; readonly route: RouteSpec; readonly principal: Principal; readonly query: URLSearchParams; readonly lastEventId?: string };
 
-/** 访问日志要的：匹配上的路由名、认出的人（没走到那一步就没有）。 */
+/** Visiting logs for: matching the route name, the person identified.*/
 export interface RequestSeen { route?: string; principal?: Principal }
 
 export interface DispatchDeps {
@@ -43,17 +43,17 @@ export interface DispatchDeps {
   readonly host: GatewayHost;
   readonly limiter: RateLimiter;
   readonly idempotency: IdempotencyTable;
-  /** 这个监听器的 Host 白名单（08 第 5.2 节）。 */
+  /** This is the wire.Host White List (Section 5.2 of 08).*/
   hosts(listener: ListenerKind): readonly string[];
-  /** 500 的 errorId，与日志对应。 */
+  /** 500 errorId It's a log.*/
   errorId(): string;
-  /** 页面目录（--ui-dir）；没给时 static.get 回 501。 */
+  /** Page Directory (--ui-dir; when not given static.get Return 501.*/
   readonly pages?: Pages;
-  /** 第 8 步查你写的文字里有没有已保存的密钥；没给时不查（密钥库没交进来）。 */
+  /** Step 8 to check if you have saved the key in your text; do not check it when you don't;*/
   readonly userText?: UserTextGuard;
-  /** settings.set 写 settings.changed；没给时回 501 not_implemented（没接执行记录）。 */
+  /** settings.set Write settings.changed;back when not given 501 not_implemented (Irresponsible execution record)*/
   readonly settings?: SettingsWriter;
-  /** attachment.upload 存大块内容（08 第 6.8 节）；没给时回 501。 */
+  /** attachment.upload Large block (08 Section 6.8); return 501.*/
   readonly blobs?: Pick<BlobStore, 'put'>;
 }
 

@@ -1,4 +1,4 @@
-// 2-10 T3a：只看不动拒写；完全放开下 （抹盘拒绝、付款交还）（05 第 2 节；file 与 cmd 在场景装配里真走判定）。
+// 2-10 T3a: only unobstructed; completely unbundled (rejection of the application, return of payment) (05 Section 2; file and cmd It's a good decision in the scenery.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

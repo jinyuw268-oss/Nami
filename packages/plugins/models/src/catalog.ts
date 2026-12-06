@@ -1,6 +1,6 @@
-// 服务商目录（03 第 8.1、8.6 节）：随产品发布的数据文件 catalog/providers.json，只随版本更新，不在运行时下载。
-// 打成单文件后没有 catalog/ 目录，所以读的是编进代码的那份（catalog-data.ts，由 catalog/embed.mjs 生成）。
-// 这里只管读、核对和从条目抄出一份配置。
+// Catalogue of service providers (03 Section 8.1, 8.6): data files published with products catalog/providers.json, only updates with version, not downloads while running.
+// Not since the file was filed.catalog/The directory, so it's the coded one.catalog-data.ts by catalog/embed.mjs- I'm not a fan of the.
+// Just read, check and copy a profile from the entry.
 import type { CatalogProvider, ProviderCatalog, WireFormat } from '@product/contracts';
 import {
   array, integer, json, literal, object, oneOf, optional, packId, parseJson, partialModelTimeouts, priceEntry, providerConfig,
@@ -12,7 +12,7 @@ import { BUNDLED_CATALOG } from './catalog-data.js';
 const WIRE_FORMATS: readonly WireFormat[] = ['openai_chat', 'openai_responses', 'anthropic_messages'];
 const nonEmpty = string({ minLength: 1 });
 
-// 能力、兼容开关先按 json 收，再借 protocol 的 ProviderConfig 格式逐项核对（那两个局部格式没有单独转出）。
+// Capability. Compatible switches.json I'll take it. I'll borrow it.protocol It's...ProviderConfig Format-by-line reconciliation (the two local formats are not separately transferred).
 const rawProvider = object({
   id: providerId, displayName: nonEmpty, kind: oneOf(['cloud', 'local', 'other']), brand: nonEmpty, defaultAvatar: packId, keyHelpUrl: string(),
   endpoints: array(object({ wireFormat: oneOf(WIRE_FORMATS), baseUrl: string({ pattern: /^https?:\/\/[^/\s]+/ }), recommended: optional(literal(true)), compat: optional(json()) })),
@@ -20,9 +20,9 @@ const rawProvider = object({
   models: array(object({ modelId: nonEmpty, displayName: nonEmpty, aliases: optional(array(nonEmpty)), caps: json(), timeouts: optional(partialModelTimeouts) })),
   errorRules: optional(array(object({ kind: oneOf(['context_overflow', 'refused', 'quota']), status: optional(integer({ min: 100, max: 599 })), code: optional(nonEmpty), messageIncludes: optional(nonEmpty) }))),
   priceKeys: optional(object({ models_dev: optional(nonEmpty), litellm: optional(nonEmpty) })),
-  priceHints: optional(array(priceEntry)),   // 价格条目的校验只留 protocol 的一份（weekdays 1 至 7，1 = 周一）
+  priceHints: optional(array(priceEntry)),   // Only check for price entry protocol One of the two.weekdays 1 to 7, 1 = Monday)
   docs: object({ api: optional(nonEmpty), pricing: optional(nonEmpty), models: optional(nonEmpty) }), notes: array(string()),
-  // basis：docs 是照官方文档抄的，tested 是跑过真实接口测试（T5a）核对过的。
+  // basis: docs The blogger says that the government is not a party to the law.tested It's a run-through of real interface tests.T5a I checked.
   verified: union(literal('unverified'), object({ at: nonEmpty, refs: array(nonEmpty), basis: oneOf(['docs', 'tested']) })),
 });
 const catalogFile = object({ catalogVersion: nonEmpty, checkedAt: nonEmpty, providers: array(rawProvider) });
@@ -73,7 +73,7 @@ export function loadBundledCatalog(): ProviderCatalog {
   return parsed.value;
 }
 
-/** 从目录条目抄出一份配置（03 第 8.3 节）：显示名、品牌、形象从条目来，能力放进 caps.catalog，兼容开关只存与目录不同的项（这里为空）。 */
+/** Copy a configuration from the directory entry (03 Section 8.3): display name, brand name, image from entry, ability to enter caps.catalog, the compatible switch only contains entries that are different from the directory.*/
 export function configFromCatalog(
   catalog: ProviderCatalog, entry: CatalogProvider, opts: { wireFormat?: WireFormat; secretSlot?: SecretSlot; modelIds?: string[] } = {},
 ): ProviderConfig {

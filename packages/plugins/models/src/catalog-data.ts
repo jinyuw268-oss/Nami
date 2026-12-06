@@ -1,4 +1,4 @@
-// 由 catalog/embed.mjs 从 catalog/providers.json 生成，不要手改；改目录改 providers.json 再重新生成。
+// By catalog/embed.mjs From catalog/providers.json Generate, without hand-change; change the catalogue providers.json Regeneration.
 import type { JsonValue } from '@product/protocol';
 
 export const BUNDLED_CATALOG: JsonValue = {

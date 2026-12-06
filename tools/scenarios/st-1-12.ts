@@ -1,6 +1,6 @@
-// ST-1.12（10 第 12 节、12 第 4.5 节）模型这一侧的素材：脚本 1-external-image 的答复里有几种写法的外部图片和链接，
-// 脚本 1-html-artifact 交付一个带脚本、内联事件属性和 javascript: 链接的 HTML。外部地址都是 .invalid 结尾，解析不出来。
-// 这里只跑到交付、把记录里的原文取出来给测试比；界面不发请求、脚本不执行由 G 的界面用例和 H 的窗口检查判。
+// ST-1.12 (10 § 12, 12 § 4.5) material on this side of the model: scripts 1 -external-image The answer is a few external images and links in several ways.
+// Scripts 1-html-artifact Deliver a script with inline event properties and javascript: Linked HTML I'm not sure.invalid The end, it doesn't solve.
+// Only run to delivery, extract the originals from the records for testing; interfaces are not requested, scripts are not executed G It's Boundaries Noodles Use Example and H The window check.
 import type { ArtifactId, BlobRef, EventEnvelope, ModelCallId } from '@product/protocol';
 import type { ModelScript } from '@product/testkit';
 import { isEvent, type Scenario } from './harness.js';
@@ -22,19 +22,19 @@ export async function htmlArtifact(s: Scenario): Promise<SoloRun> {
   return soloTask(s, HTML_ARTIFACT_REQUEST);
 }
 
-/** 脚本里第 turn 轮的答复文字。 */
+/** The script's in the first place.turn Round of responses.*/
 export function scriptedText(script: ModelScript, turn: number): string {
   const text = script.models['solo']?.turns[turn]?.reply?.text;
   if (text === undefined) throw new Error(`脚本 ${script.name} 第 ${turn} 轮没有答复文字`);
   return text;
 }
 
-/** 脚本里第 turn 轮第 call 个工具调用的参数 key（字符串）。 */
+/** The script's in the first place.turn Round call Parameters for a tool to call key (strings)*/
 export function scriptedArg(script: ModelScript, turn: number, call: number, key: string): unknown {
   return Reflect.get(Object(script.models['solo']?.turns[turn]?.reply?.toolCalls?.[call]?.args), key);
 }
 
-/** 每次模型调用的答复文字：按 callId 把 text 通道的增量依次拼起来。 */
+/** Response text called each model: press callId- Put it on.text The increase in the channel is then put together.*/
 export function repliedTexts(events: readonly EventEnvelope[]): Map<ModelCallId, string> {
   const out = new Map<ModelCallId, string>();
   for (const e of events) {

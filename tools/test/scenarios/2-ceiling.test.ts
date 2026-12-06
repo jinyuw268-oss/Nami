@@ -1,4 +1,4 @@
-// 2-9 T3a：updateAgent 把子 Agent 上限抬过负责人 → agent.updated 照样保存 → policy.ceiling_applied（05 第 7.2 节）。
+// 2-9 T3a: updateAgent The cleaver.Agent The ceiling has been lifted by the head.agent.updated Save also policy.ceiling_applied (05 Section 7.2 )
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -34,7 +34,7 @@ test('[2-9] updateAgent 抬高子上限：写 agent.updated，并触发 policy.c
 
     await stopCeilingRoot(s, team.rootTaskId);
     await s.stop();
-    // 整体按阶段 1；I-15 起检阶段 2，另跑一遍只认它（I-19 等未齐时会 not_checked）。
+    // Overall, by stage 1; I-15 Checkpoint 2 and run it again.I-19 When it's not done.not_checked).
     const report = await s.verify();
     assert.equal(report.result, 'pass', JSON.stringify({
       error: report.error,

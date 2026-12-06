@@ -1,6 +1,6 @@
-// 替身模型接入 FakeModelGateway（03 第 14 节；插件标识 test.fake-model）：整个“模型接入”位置换成它，其他代码不改（阶段 1 验收第 10 条）。
-// 回话照 ModelScript 走 ScriptedModel；事件按 03 第 5.1 节的状态图写，但不合并片段、不判停顿、超时，重试固定等 1 秒、最多 2 次。
-// 设置一面只写对应事件，不校验。
+// Substitute access FakeModelGateway (03 Section 14; Plugin Identification test.fake-model: the whole "model access" position is replaced by it, and the other codes are unchanged.
+// Answer the call.ModelScript Let's go.ScriptedModel; the event is written as a status chart in Section 5.1 of 03, but without combining the clip, without suspension, overtime, try again to fix the waiting for one second, up to two times.
+// Set one side to write only to events, not verify.
 import type {
   AppendOptions, CatalogProviderOffer, Clock, ConfigError, ConnectionTestCancelled, DiscoveredModel, EffectiveCapabilities, IdGenerator, Journal, ModelAdmin,
   ModelCallOutcome, ModelFailure, ModelGateway, ModelRequest, ModelSummary, RedactStream, SecretRedactor,
@@ -26,11 +26,11 @@ export interface FakeModelGatewayOptions {
   clock: Clock;
   ids: IdGenerator;
   script: ModelScript;
-  /** ModelRef.providerId；默认 fake。 */
+  /** ModelRef.providerId;defaults fake. */
   providerId?: ProviderId;
-  /** 不给就原样写（不脱敏）。 */
+  /** I'm not gonna write it in the original form.*/
   redactor?: SecretRedactor;
-  /** 这些模型按“缺密钥”处理：models() 标 no_credentials，call 在准备阶段失败。 */
+  /** These models are treated by the missing key: models () Indicators no_credentials, call Failed at the preparatory stage.*/
   missingCredentials?: readonly string[];
 }
 
@@ -53,7 +53,7 @@ export class FakeModelGateway implements ModelGateway, ModelAdmin {
     this.#providerId = opts.providerId ?? 'fake';
   }
 
-  /** 脚本自己的错（断言不满足、用完了），与被测代码的失败分开看（11 第 5.2 节第 4 条）。 */
+  /** Scripts are their own faults (assets are not satisfied, used out), separately from failure of the tested code (Section 5.2, Article 4).*/
   get violations(): readonly string[] {
     return this.#model.violations;
   }
@@ -110,7 +110,7 @@ export class FakeModelGateway implements ModelGateway, ModelAdmin {
       try {
         await this.#o.journal.append([started], attempt === 1 && opts.guard !== undefined ? { guard: opts.guard } : undefined);
       } catch (error) {
-        // 预期失败：guard 前提不成立（03 第 3.1 节、第 5.3 节第 1 条），照真接入返回 cancelled、stage prepare。别的写入失败照常抛出。
+        // Expected failure: guard Failure to establish a condition (03 Section 3.1, Section 5.3 Article 1) and return with genuine access cancelled, stage prepare...and other failures to write are thrown out as usual.
         if (!(error instanceof Error && 'reason' in error && error.reason === 'guard')) throw error;
         return { ok: false, failure: { callId, kind: 'cancelled', stage: 'prepare', message: '前提不成立，没有发出', retryable: false, attempts: 0 } };
       }
@@ -135,7 +135,7 @@ export class FakeModelGateway implements ModelGateway, ModelAdmin {
       try {
         await this.#o.clock.sleep(RETRY_DELAY_MS, opts.signal);
       } catch (error) {
-        // 预期失败：等重试时被取消。只认 signal 已中止，别的照常抛出。
+        // Expected failure: Canceled while retrying.signal Aborted. Other throws as usual.
         if (!opts.signal.aborted) throw error;
         await this.#o.journal.append([draft('model.retry_abandoned', { callId, reason: 'cancelled' })]);
         return { ok: false, failure: { ...failure, kind: 'cancelled', retryable: false } };
@@ -182,7 +182,7 @@ export class FakeModelGateway implements ModelGateway, ModelAdmin {
           parts.set(ev.part, { channel: 'tool_args', text: '', safe: '', stream: undefined, tool: { name: ev.name, providerCallId: ev.providerCallId ?? `call_${ev.part}` } });
         } else if (ev.t === 'tool_args') await emit(ev.part, 'tool_args', ev.text);
         else if (ev.t === 'finish') {
-          // 对照本体 parts.ts 的 flushStreams：flush 放出来的尾巴要写成片段，再计入 safe。只加进 safe 的话，textLength 和完整回复里有这段，片段合计仍是 0（I-22）。
+          // Control Body parts.ts It's...flushStreams: flush The tail is to be written in a piece and then included.safe..only add safe I'm not sure if I'm going to be able to do this.textLength And the complete response is this, and the total of the clips is still 0 (I-22).
           for (const [index, p] of [...parts].sort(([a], [b]) => a - b)) {
             if (p.stream === undefined) continue;
             const tail = p.stream.flush();
@@ -197,7 +197,7 @@ export class FakeModelGateway implements ModelGateway, ModelAdmin {
         }
       }
     } catch (error) {
-      // 预期失败：取消时 ScriptedModel 的等待以 signal.reason 拒绝；没取消时的错误按断流算，与本体一样。
+      // Expected failure: when cancelled ScriptedModel♪ Waiting for ♪signal.reason Reject; no cancellation errors are cut, same as in the body.
       if (signal.aborted) return { kind: 'cancelled', message: '调用被取消', hadOutput };
       return { kind: 'network', message: error instanceof Error ? error.message : '传输出错', hadOutput };
     }
@@ -245,7 +245,7 @@ export class FakeModelGateway implements ModelGateway, ModelAdmin {
     });
   }
 
-  // ---- 设置一面：只写事件 ----
+  // _ Set side: write events only _
 
   async #write<T extends CoreEventType>(type: T, data: PayloadOf<T>, actor: ActorRef, blobs?: BlobRef[]): Promise<void> {
     await this.#o.journal.append([{ type, provenance: 'observed', actor, scope: {}, data, ...(blobs === undefined ? {} : { blobs }) }]);
@@ -270,7 +270,7 @@ export class FakeModelGateway implements ModelGateway, ModelAdmin {
 
   testConnection(ref: ModelRef, actor: ActorRef): Promise<ConnectionTestReport>;
   testConnection(ref: ModelRef, actor: ActorRef, opts: { signal: AbortSignal }): Promise<ConnectionTestReport | ConnectionTestCancelled>;
-  /** 替身不发调用，只在开始时看一眼信号。 */
+  /** The double doesn't call, just looks at the signal at the beginning.*/
   async testConnection(ref: ModelRef, actor: ActorRef, opts?: { signal: AbortSignal }): Promise<ConnectionTestReport | ConnectionTestCancelled> {
     if (opts?.signal.aborted === true) return { cancelled: true };
     const skipped = { outcome: 'skipped' as const, callIds: [] };
@@ -292,7 +292,7 @@ export class FakeModelGateway implements ModelGateway, ModelAdmin {
     return { error: `替身没有价格来源 ${sourceId}` };
   }
 
-  /** 取消沿用这个替身自己设过的那份（03 第 12 节）；没设过就不写。 */
+  /** Cancel the double's part of the story.*/
   async setBudget(rootTaskId: TaskId, budget: BudgetInput | null, actor: ActorRef): Promise<void> {
     if (budget !== null) {
       const { data } = budgetSetDraft(rootTaskId, budget, actor);
@@ -310,7 +310,7 @@ export class FakeModelGateway implements ModelGateway, ModelAdmin {
     await this.#write('provider.default_model_set', { modelRef: ref }, actor);
   }
 
-  /** 替身没有内置目录。 */
+  /** The double has no internal catalogue.*/
   async catalogProviders(): Promise<CatalogProviderOffer[]> {
     return [];
   }

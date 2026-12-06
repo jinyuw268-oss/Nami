@@ -9,9 +9,9 @@ import { buildBundles } from '../../package/stage.js';
 import { describeResult, main, smokeService, smokeShellWindow } from '../../smoke/packaged.js';
 import { makeTempDir, writeFiles } from '../support.js';
 
-// 不开窗口的那一半冒烟：用一个拼出来的 .app（真的本机服务单文件、真的平台清单、当前的 Node 当“附带的 Node”、一个只有 index.html 的页面目录、
-// 真的辅助程序）跑。本机服务没有辅助程序就起不来（builtin.exec，06b 第 10.1 节），所以和真包一样放在 Contents/Helpers/ 下。
-// 不起 Electron、不开窗口；每个被起的进程都在 smokeService 里按进程号结束，测试再核对没有残留。
+// The half of the smoke that doesn't open the window: one of them.app (Dernal S.O.S., real platform list, current)Node When "inside"Node" One, only index.html. The page directory,
+// Run. We can't start without a program.builtin.exec, 06b Section 10.1) so it's like real bags.Contents/Helpers/Down.
+// No, I'm not.Electron, window not opened; every process is being set up smokeService The Lee ends with a process number and the tests are rechecked with no residue.
 
 const PAGE = '<!doctype html><title>smoke-ui</title>\n';
 const PLATFORM_TEXT = fs.readFileSync(path.join(repoRoot, 'packaging', 'macos', 'platform.json'), 'utf8');
@@ -55,7 +55,7 @@ function alive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch {
-    // 预期失败：进程已经不在。
+    // Expected failure: the process is no longer in place.
     return false;
   }
 }

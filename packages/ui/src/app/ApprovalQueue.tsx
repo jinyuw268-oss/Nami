@@ -1,8 +1,8 @@
-// 审批（07 第 8.2 节）：卡片本身（ApprovalCardConnected）嵌在对话视图里所属工具调用行下面；回答发 approval.resolve，不做乐观更新，
-// 等推送来的 approval.resolved 才把卡片撤掉（07 第 3.3 节）。
-// 这里的“等你处理”按 07 第 8.1 节的清单画：审批（同组的合成一行）、开工前待确认的方案、还在等回答的提问、
-// 重启中断的根任务（就地选继续或停止）、出错或已停下的任务。顺序用 projection 的 inboxItems。
-// 真实世界以外（没有 approvals）什么也不画。
+// Approval (07 Section 8.2): The card itself (ApprovalCardConnected)be embedded in the dialogue view with the tool to call line; answer go approval.resolve I'm not sure I'm going to be happy.
+// Wait for it to come.approval.resolved I took the card off.
+// The "waiting" here is a list of the questions that are being answered, as follows: "Approving the approval (a line for the same group), the pending programme before work starts,
+// Restart interrupted root tasks (select to continue or stop in situ), wrong or stopped tasks... in order projection It's...inboxItems.
+// Outside the real world.approvals Nothing.
 import { useMemo, type ReactNode } from 'react';
 import type { ApprovalAnswer, EpochMs, GrantScope } from '@product/protocol';
 import { inboxItems, latestModelCall, type ApprovalState, type InboxItem } from '@product/projection';
@@ -49,7 +49,7 @@ function clearDraft(store: UiStore<unknown>, approvalId: string): void {
   store.local((local) => withDraft(local, key(approvalId, 'reason'), ''));
 }
 
-/** 发回答；成功就丢掉这张卡片上没提交的选择。失败留在 pending 里，卡片写错误。 */
+/** Send an answer; lose the option that was not submitted on this card.pending Lee, the card is wrong.*/
 export async function answerApproval(store: UiStore<unknown>, state: ApprovalState, answer: ApprovalAnswer): Promise<CommandOutcome> {
   const outcome = await store.send('approval.resolve', { approvalId: state.approvalId, answer }, approvalControl(state.approvalId));
   if (outcome.ok) clearDraft(store, state.approvalId);
@@ -70,10 +70,10 @@ function controlStatus(local: LocalUiState, approvalId: string, formatTime?: (at
 
 type World = NonNullable<Parameters<typeof agentNameOf>[0]>;
 
-/** 一张审批卡片接 store：草稿、在途、错误都从本地状态读；回答走 answerApproval。 */
+/** A card caller.store: Draft, in transit, error read from local state; answer go answerApproval. */
 export function ApprovalCardConnected({ state, world, now, local, store, formatTime }: {
   readonly state: ApprovalState; readonly world: World; readonly now: EpochMs; readonly local: LocalUiState; readonly store: UiStore<unknown>;
-  /** 写“已由…在{时间}…”用的时间写法（别处已处理过的 409，07 第 3.3 节）。 */
+  /** Write "by time..." (Section 3.3, "At time" ).*/
   readonly formatTime?: (at: EpochMs) => string;
 }) {
   const status = controlStatus(local, state.approvalId, formatTime);
@@ -89,12 +89,12 @@ export function ApprovalCardConnected({ state, world, now, local, store, formatT
       {...(recentReads === undefined ? {} : { recentReads })}
       onDraft={(draft) => { writeDraft(store, state.approvalId, draft); }}
       onToggleReason={() => { store.local((current) => withDraft(current, key(state.approvalId, 'reason'), current.drafts[key(state.approvalId, 'reason')] === '1' ? '' : '1')); }}
-      // void：命令的预期失败在 pending 里显示，抛出来的只会是缺陷，让它成为未处理的拒绝。
+      // void: The expected failure of the command is pending It shows that the only thing to throw is a flaw, making it an unprocessed rejection.
       onAnswer={(answer) => { void answerApproval(store, state, answer); }} />
   );
 }
 
-/** 全部批准 / 全部拒绝：逐条发命令；“批准”只对每条都提供“只这一次”时才可用。 */
+/** All approval / All rejection: Order by article; "Access" only applies when it is provided for "only this time" for each article.*/
 function GroupRow({ items, world, now, store, frozen }: { readonly items: readonly ApprovalState[]; readonly world: World; readonly now: EpochMs; readonly store: UiStore<unknown>; readonly frozen: boolean }) {
   const first = items[0];
   if (first === undefined) return null;
@@ -104,7 +104,7 @@ function GroupRow({ items, world, now, store, frozen }: { readonly items: readon
   const all = (button: 'approve' | 'deny'): void => {
     for (const state of items) {
       const answer = buildAnswer(state, button, EMPTY_DRAFT);
-      // void：命令的预期失败在 pending 里显示，抛出来的只会是缺陷，让它成为未处理的拒绝。
+      // void: The expected failure of the command is pending It shows that the only thing to throw is a flaw, making it an unprocessed rejection.
       if (answer !== undefined) void answerApproval(store, state, answer);
     }
   };
@@ -131,7 +131,7 @@ function who(world: World, agentId: string | undefined) {
   return typeof name === 'string' ? name : <ModelTextView text={name} variant="inline" />;
 }
 
-/** 同一条清单（inboxItems）画成行：审批仍可同组合成一行。 */
+/** List of the same article (in millions of United States dollars)inboxItems The project is still in line with the approval process.*/
 function InboxRows({ items, world, now, store, frozen, formatTime }: {
   readonly items: readonly InboxItem[]; readonly world: World; readonly now: EpochMs; readonly store: UiStore<unknown>; readonly frozen: boolean;
   readonly formatTime: (at: EpochMs) => string;

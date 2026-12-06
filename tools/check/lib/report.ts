@@ -1,4 +1,4 @@
-// 检查脚本共用的报告格式（11 第 3.1 节）。只有通过与不通过，没有警告。
+// Check the reporting format common to scripts (11 Section 3.1). Only through default, without warning.
 export type EpochMs = number;
 export interface Finding { rule: string; file: string; line: number; col: number; message: string; hint: string }
 export interface AllowUse { file: string; entry: string; reason: string; ref: string }
@@ -10,11 +10,11 @@ export interface CheckReport {
   allowUsed: AllowUse[];
   startedAt: EpochMs; durationMs: number;
   error?: string;
-  // 检查附在报告里的汇总（check:allowed 的许可证类别汇总，11 第 3.2 节）；没有就没有这个键。
+  // Check the summary attached to the report (in thousands of euros)check:allowed The license category is aggregated, 11 Section 3.2; no key.
   summary?: Record<string, unknown>;
 }
 
-// related：问题也“涉及”的文件。--files 一类模式只报涉及所选文件的问题，比如依赖写在 package.json、问题报在 tsconfig.json。
+// related"The problem is also a matter of "document."files One type of model only concerns the selected document, for example, relying on writing in package.json Question reported.tsconfig.json.
 export interface RawFinding extends Finding { related?: string[] }
 
 export interface CheckContext {
@@ -23,17 +23,17 @@ export interface CheckContext {
   files: readonly string[];
   allFiles(): readonly string[];
   readText(file: string): string;
-  // 检查往里放要附进报告的汇总，空着就不进报告。
+  // Checking to put a summary of the report in the report, and leave it empty.
   summary: Record<string, unknown>;
 }
 
-/** 豁免清单的收紧：只放行哪些规则、谁能批准、一条只放行哪一种用法。没写就是：所有规则、user 或 architect 都行、不分用法。 */
+/** Tightening the list of exemptions: only which rules are to be allowed, who can approve, and which one is to be allowed to be used.user or architect Whatever. No use.*/
 export interface AllowPolicy {
   rules?: readonly string[];
   approvers?: readonly ('user' | 'architect')[];
-  /** 给问题分“用法”；一条豁免条目放行的问题分属不同用法就不放行，条目算问题。 */
+  /** Give the question a "utilisation"; the question of release of an exemption entry is a different use, the entry is a problem.*/
   kindOf?(finding: Finding): string;
-  /** 问题自己的那段文字；有它时，条目的 match 必须落在这段文字里（同一行里别的问题的文字不算），不然条目对不上这个问题。 */
+  /** The text of the question; when it is, the purpose match It has to be in this text (the text does not include the other questions in the same line), otherwise the entry is not right for the problem.*/
   anchorOf?(finding: Finding): string;
 }
 

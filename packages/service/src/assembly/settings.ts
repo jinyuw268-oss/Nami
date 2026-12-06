@@ -1,5 +1,5 @@
-// 设置里命令沙箱的四项（08 第 6.7 节的 exec.*；06 第 4.2 节）：内置执行部件每条命令现取，判定视图的 netAllowAll、建任务时的工作文件夹检查
-// 读同一处。推算是 projection 的（B4），这里只从执行记录的视图里取出 settings 交给它；路径是用户写的原样。
+// Four of the sandboxes in the settings (08 Section 6.7)exec.*;06 Section 4.2: Each command of the built-in executing component is now taken, and the view is determined netAllowAll, work folder check when creating a task
+// Read the same place.projection..of the B4) This is only taken from the view of the execution record settings Hand it over; the path is the original user's writing.
 import type { ExecSettings } from '@product/exec';
 import { commandSandboxSettings as fromWorld, type Settings } from '@product/projection';
 

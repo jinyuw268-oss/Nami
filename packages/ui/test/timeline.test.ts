@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { EventEnvelope } from '@product/protocol';
 import { taskTimeline } from '../src/store/select/timeline.js';
 
-// 07 第 6.4 节：时间线按 Agent 分行。进行中的条延伸到现在；出错单独一种。
+// 07 Section 6.4: Timeline by Agent Sub-sections. Ongoing articles extend to the present; a single type of error.
 
 const AGENT = 'agt_0123456789ABCDEFGHJKMNPQRS';
 const OTHER = 'agt_22222222222222222222222222';

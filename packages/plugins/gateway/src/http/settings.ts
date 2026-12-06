@@ -1,17 +1,17 @@
-// settings.set（08 第 6.7 节）：键和取值已按 protocol 的 SETTINGS 校验过（不认识的键 422）。阶段 1 只做命令沙箱的四个键
-// 写一条 settings.changed（产生者 gateway），当前值由它推算进 WorldState.settings；6.7 表里别的键是阶段 7 的，回 501 unsupported。
-// 写进执行记录才回 applied：durable 的事件等 append 返回（01 第 6.5 节）。
+// settings.set (08 Section 6.7): Keys and values have been pressed protocol It's...SETTINGS Phase 1. Only four keys to the command sandbox.
+// Write one.settings.changed (Producer gateway) The current value is extrapolated from it WorldState.settings; 6.7 The other keys in the table are in Stage 7, go back 501 unsupported.
+// Write in the execution record and return.applied: durable Events etc.append returns (Section 6.5.
 import { SETTINGS, type CommandId, type EventDraft, type JsonValue, type Seq, type SettingKey } from '@product/protocol';
 import { failure, jsonResponse, type ApiResponse } from './respond.js';
 
-// TODO(P1-23-5) exec.allowLocalBinding 的平台条件（6.7：平台不支持按端口拒绝时不能打开）这里不查：阶段 1 只有 macOS，支持。
+// TODO (P1-23-5) exec.allowLocalBinding The platform condition (6.7: Platform cannot open if it does not support refusal by port) is not checked: Stage 1 macOS- Yes, yes.
 export const PHASE1_SETTING_KEYS: readonly SettingKey[] = Object.freeze(['exec.denyRead', 'exec.allowUnixSockets', 'exec.allowLocalBinding', 'exec.netAllowAll']);
 
 function settingKey(key: JsonValue | undefined): key is SettingKey {
   return typeof key === 'string' && Object.hasOwn(SETTINGS, key);
 }
 
-/** 盖好 gateway 章的那一面执行记录（PluginContext.slot('journal')）。 */
+/** Cover it up.gateway The chapter's implementation record.PluginContext.slot ('journal')). */
 export interface SettingsJournal {
   append(drafts: EventDraft[]): Promise<readonly { readonly seq: Seq }[]>;
 }

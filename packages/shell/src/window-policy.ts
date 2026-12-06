@@ -1,8 +1,8 @@
-// 窗口的加固设置和导航规则（11 第 9.6 节，SR-32、SR-43、SR-45）。都是纯数据和纯函数，窗口真正创建在组装处，
-// 逐项对着这里的值写；这样“有没有开 nodeIntegration”之类可以在没有 Electron 的测试里核对。
+// Window hardening and navigation rules (11 § 9.6, SR-32, SR-43, SR-45... are pure data and pure functions, and windows are actually created in assembly,
+// Write it down to the value here; so "Is it open?"nodeIntegration"and so on and so forth.Electron Checking in the tests.
 //
-// 不设预加载脚本（preload）：页面拿不到外壳的任何接口，所以外壳要给你看的东西只能走系统对话框和窗口标题。
-// `partition` 不带 `persist:` 前缀就是内存会话，浏览器存储不落盘（SR-45）。
+// No preloading scripts ()preload: The page does not have any interfaces to the shell, and what the shell has to show you is only the system dialogue box and window title.
+// `partition`No, I don't.`persist:`Prefix is a memory session, which the browser does not store on disk (in the case of a memory session).SR-45).
 
 export const SESSION_PARTITION = 'product-window';
 
@@ -22,31 +22,31 @@ export function serviceOrigin(port: number): string {
   return `http://127.0.0.1:${port}`;
 }
 
-/** 08 第 9.1 节第 4 步：口令放在地址片段里，页面用它换桌面会话。 */
+/** 08 Section 9.1 step 4: The password is placed in the address section and the page is used for desktop sessions.*/
 export function loginAddress(port: number, code: string): string {
   return `${serviceOrigin(port)}/#login=${code}`;
 }
 
-/** 窗口只许停留在本机服务的来源上；别的地址一律不在窗口里打开。 */
+/** The window is only allowed to stay at the source of the machine service; no other address is opened in the window.*/
 export function isServiceNavigation(url: string, port: number): boolean {
   try {
     return new URL(url).origin === serviceOrigin(port);
   } catch {
-    // 预期失败：不是合法的网址，按“不许导航”处理。
+    // Expected failure: Not a legitimate web site, using "no navigation".
     return false;
   }
 }
 
 export type ExternalLink = { ok: true; display: string; href: string } | { ok: false };
 
-/** 只有网页链接（http、https）才可能被你确认后交给系统浏览器；`display` 是规范化后的写法（域名转 punycode 等），给你看的就是它。 */
+/** Web links only (in thousands of United States dollars)http, https The system browser is the only one that can be sent to the system when you confirm it.`display`It's a standardized version.punycode Wait, that's what I'm showing you.*/
 export function externalLink(url: string): ExternalLink {
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return { ok: false };
     return { ok: true, display: parsed.href, href: parsed.href };
   } catch {
-    // 预期失败：不是合法的网址，按“不是网页链接”处理。
+    // Expected failure: Not a legitimate site, on "not a web link".
     return { ok: false };
   }
 }

@@ -1,7 +1,7 @@
-// 1-3 缺的那一截（12 第 4.5 节；11 第 7.2 节）：不开外壳，单独运行 dev:service（不带 --model-script，models 仍是 builtin.models），
-// 经已经有的本机接口把走 HTTP 的服务商指到仓库里的故障夹具，再建成一个任务。协议用现成的 Anthropic Messages
-// （scriptedHttpConfig + startScriptedServer），故障用现成的 FaultProxy。这条用 reset（连上就断开），验收的断网用 blackhole、超时 30 秒。
-// 不给 dev:service 加参数：指过去靠 secret.set、provider.save、models.setDefault。
+// 1-3 missing swab (12 sections 4.5; 11 section 7.2): no shell, running alone dev:service (without--model-script, models Still.builtin.models),
+// The existing interfaces are moving away.HTTP The service provider points to the malfunctioning device in the warehouse, and the mission is built.Anthropic Messages
+// (scriptedHttpConfig + startScriptedServer It's a problem.FaultProxy This one.reset (connecting unconnected)blackhole 30 seconds.
+// I'm not giving it to you.dev:service Parameters: Past leaning secret.set, provider.save, models.setDefault.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -47,7 +47,7 @@ function brief(status: number, text: string): string {
   return code === undefined ? String(status) : `${status} ${code}`;
 }
 
-/** 单独运行，不带脚本假模型。安装位置和工作文件夹分成两个目录，免得工作文件夹落在安装位置里被拒。 */
+/** Run alone without scripting false models. Install location and work folders into two directories, so that work folders are not rejected in the installation position.*/
 async function startHeadless(): Promise<Dev> {
   const base = fs.mkdtempSync(path.join(repoRoot, 'out', 'tmp', 'fault-fixture-'));
   const [dataDir, workspace, uiDir, appRoot, home] = ['data', 'ws', 'ui', 'app', 'home'].map((name) => path.join(base, name)) as [string, string, string, string, string];

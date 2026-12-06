@@ -1,6 +1,6 @@
-// npm run test:security：现在不是汇总入口，只打印各探针的用法（架构师 2026-11-12 20:30，H 定）。
-// 汇总不了的原因：每个探针都要一个运行中的东西——ST-0.5 要先有一份检索值文件，ST-1.13 要本机服务的进程号，ST-0.9 的外壳部分要外壳的进程号，
-// 它们由验收条目（tools/accept/items/）或 tools/shell-check/ 的脚本带着被测的东西一起起，不由这里无参数跑。
+// npm run test:security: Not now a general entrance, only printing the use of the probes (architect 2026-11-12 2030, H Done.
+// The reason why we can't sum up: every probe needs something that's running.ST-0.5 The search value file is the first one to be available.ST-1.13 The process number for this machine, ST-0.9 The shell parts need the shell's process number,
+// They're accepted entries (in the case of tools/accept/items/(c) or tools/shell-check/The scripts are taken with the things that were detected, and there's no running without parameters.
 import { USAGE as ST05 } from './st-0.5/main.js';
 import { USAGE as ST09 } from './st-0.9/main.js';
 import { APP_USAGE as SANDBOX_APP } from './sandbox/app-hosted.js';

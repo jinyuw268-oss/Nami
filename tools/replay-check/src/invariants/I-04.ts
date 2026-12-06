@@ -1,5 +1,5 @@
-// I-04 每次状态变化都有依据（01 第 7.4、10 节）：用推算规则把记录逐条推一遍，前后两份状态里新出现或值变了的 Tracked 字段，
-// 依据里必须有这条事件。只比 Tracked 的值、不往值里找，值没变只换依据不算：比较用 projection 导出的 basisViolations（与 checkBasis 同一份）。
+// I-04 Each change in status is justified (01 Section 7.4.10): the record is extrapolated by extrapolation rule, and both states are either newly present or have changed values Tracked fields,
+// It's a matter of necessity. It's only a matter of time.Tracked The value, not the value, not the basis, not the basis: the comparative value.projection Export basisViolations (with checkBasis I'm not going to be able to do that.
 import { basisViolations, createWorldProjection, type Projection } from '@product/projection';
 import type { InvariantCheck } from '../../invariant.js';
 import type { Violation } from '../../verify-report.js';

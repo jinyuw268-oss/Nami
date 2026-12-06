@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { routePermissions } from '@product/protocol';
 import { canUse } from '../src/store/permissions.js';
 
-// 公告栏 2026-11-12 02:30 第 1 条：设备令牌能调什么只看 routePermissions 这张表，不把“手机只能看和批”写死。
+// Bulletin board 2026-11-12 0230 Article 1: Device tokens to see only what to turn to routePermissions This watch, not "phones can only read and approve" is written to death.
 
 const table = { 'a.open': 'public', 'b.device': 'device', 'c.desktop': 'desktop' } as const;
 

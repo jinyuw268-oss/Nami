@@ -1,5 +1,5 @@
-// 只读的文件工具：fs_read、fs_list、fs_search（06 第 3.3 节）。传进来的路径已经是真实路径（file-ops.ts 先解析好）。
-// 这里不做越界判断：进沙箱时由系统拒绝（EACCES 等换成 denied_by_sandbox，file-common.ts），文件工作进程里跑的就是这份代码。
+// Read-only file tool: fs_read, fs_list, fs_search The path that's coming in is already the real path.file-ops.ts I'll figure it out first.
+// No cross-border judgement: system refusal when entering a sandbox (EACCES Wait till you get it.denied_by_sandbox, file-common.ts This is the code running through the file process.
 import { lstat, readFile, readdir } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { Stats } from 'node:fs';
@@ -44,7 +44,7 @@ async function statIfPresent(target: string): Promise<Stats | undefined> {
   try {
     return await lstat(target);
   } catch {
-    // 预期失败：列目录途中这一项被删了，大小和时间记 0
+    // Expected failure: this item was deleted during the catalogue, size and time count 0
     return undefined;
   }
 }
@@ -98,7 +98,7 @@ export async function searchOp(op: SearchOp, real: string): Promise<FsOpResult> 
       if (!stat.isFile() || stat.size > MAX_SEARCH_FILE_BYTES) return;
       bytes = await readFile(absolute);
     } catch {
-      // 预期失败：搜索途中文件被删或读不了，跳过这个文件
+      // Expected failure: files are deleted or not read during search, skipping this file
       return;
     }
     if (looksBinary(bytes)) return;
@@ -123,7 +123,7 @@ export async function searchOp(op: SearchOp, real: string): Promise<FsOpResult> 
       names = (await readdir(join(real, relativeDir), { withFileTypes: true })).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     } catch (error) {
       if (relativeDir === '') throw error;
-      // 预期失败：子目录读不了（权限、刚被删），跳过它
+      // Expected failure: unable to read subdirectories (authorities, just deleted) Skip it
       continue;
     }
     for (const entry of names) {

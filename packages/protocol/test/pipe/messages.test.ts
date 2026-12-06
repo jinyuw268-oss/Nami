@@ -5,7 +5,7 @@ import {
   STARTING_STALL_MS, type ComponentsReport, type ServiceToShell, type ShellToService,
 } from '../../src/index.js';
 
-// 假的启动口令：前缀加 43 个 base64url 字符，正文以 FAKE- 开头（提交钩子只放行这种写法）。
+// False start-up password: prefix 43 base64url Character, text with FAKE-Start (only this way to submit hooks).
 const BODY = `FAKE-${'A'.repeat(38)}`;
 const BOOT_SECRET = `lgc_${BODY}`;
 const OTHER_CODE = `lgc_FAKE-${'B'.repeat(38)}`;
@@ -15,7 +15,7 @@ const REPORT: ComponentsReport = {
   assembly: { source: 'data_dir', revision: 1, drift: false },
 };
 
-// 08 第 9.2 节 ShellToService 的每一种消息各一条（含可选字段写与不写两种）。
+// 08 Section 9.2 ShellToService Each message is one article (with optional fields written and none written).
 const SHELL_TO_SERVICE: readonly ShellToService[] = [
   { type: 'boot', v: 1, bootSecret: BOOT_SECRET },
   { type: 'mint_login_code', id: 1 },

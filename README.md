@@ -1,9 +1,9 @@
 # team-agent
 
-多模型协作的桌面智能体应用，开发中。
+A desktop app where several models work together as agents. Still in development.
 
-本仓库只包含项目代码、构建配置和用到的图片素材，按开发进度不定期同步。
+This repository holds the project code, the build configuration, and the image assets. It is updated from time to time as development moves forward.
 
-## 许可
+## License
 
-保留所有权利，仅供浏览。未经书面授权，不得使用、复制、修改、分发或复刻（fork）本仓库。详见 [LICENSE](LICENSE)。
+All rights reserved, for viewing only. You may not use, copy, modify, distribute, or fork this repository without written permission. See [LICENSE](LICENSE).

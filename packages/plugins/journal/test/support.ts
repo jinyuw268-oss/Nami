@@ -1,10 +1,10 @@
-// 执行记录包自己的测试用：临时目录只建在仓库的 out/tmp/ 下（CR-15）；信封由本包构造（CR-10 的事实库归属）。
+// Performing record packs for their own testing: temporary catalogues only built in warehouses out/tmp/Down (%1)CR-15); Envelope constructed from this package ()CR-10 The fact that the fact sheet belongs to me.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { EventEnvelope } from '@product/protocol';
 import { tempDir } from '@product/testkit';
 
-// 进程号会被重用。目录名由 mkdtemp 生成，系统保证不和已有的撞；测试退出时由 testkit 删掉。
+// Process numbers will be reused. The directory name is mkdtemp Generate, system guarantees against collisions; by test exit testkit Delete it.
 export function makeTempDir(label: string): string {
   const dir = path.join(tempDir(`facts-test-${process.pid}`), label);
   fs.mkdirSync(dir, { recursive: true });

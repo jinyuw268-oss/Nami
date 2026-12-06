@@ -1,8 +1,8 @@
-// 注入的推算模型（07 第 2.3 节）：状态容器对推算后的世界泛型，B 线的 WorldState 合并之前测试用玩具模型（计划第 1 节）。
+// Injection simulation model (07 Section 2.3): state packagings for a world wide-scale extrapolated, B Line WorldState Test toy models before merging (Section 1 of the plan).
 import type { Projected, Projection } from '@product/projection';
 import type { Checked, Snapshot } from '@product/protocol';
 
-/** 推算规则，加一个把快照校验成 Projected<S> 的函数（快照的 state 对 client 是不透明的；校验要对照外层的 atSeq、projectionVersion，所以整份快照交进去）。 */
+/** And then we'll have to add a quick check.Projected<S> Function (scattered)state Yeah.client It's not transparent; check against the outer layer.atSeq, projectionVersion So I'm gonna hand in the whole picture.*/
 export interface WorldModel<S> {
   readonly projection: Projection<S>;
   decode(snapshot: Snapshot): Checked<Projected<S>>;

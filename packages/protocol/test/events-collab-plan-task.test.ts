@@ -1,5 +1,5 @@
-// plan.*、task.* 的数据（04b 第 2.1、2.2、10、16 节）：每种一份完整的合格样例、至少一份不合格的样例。
-// 样例先标注成导出的数据接口（编译器核对样例合乎接口），再交给 coreEventCatalog.checkDraft（核对校验规则认它）。
+// plan.*, task.* Data (%)04b Section 2.1, 2.2, 10, 16: Each complete and one unqualified sample.
+// Samples are marked as exported data interfaces (composer check templates are compatible) and handed over to coreEventCatalog.checkDraft (check and check rules to recognize it)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -29,7 +29,7 @@ function issues(type: EventType, data: unknown, over: Partial<EventDraft> = {}):
   return result.ok ? [] : result.issues.map((issue) => issue.path);
 }
 
-/** 去掉一个字段（不合格样例用）；不读字段的值。 */
+/** Remove one field (unqualified sample); value of unread field.*/
 function without(value: object, key: string): Record<string, unknown> {
   return Object.fromEntries(Object.entries(value).filter(([name]) => name !== key));
 }

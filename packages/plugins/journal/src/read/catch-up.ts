@@ -1,5 +1,5 @@
-// 某个序号时的推算状态（01 第 7.5 节第 6 条、第 9.1 节第 2 步）：取规则版本相同、序号不超过它的最新快照接着推，没有就从头推。
-// 快照来自 derived.db（B 的 DerivedStore 合 SnapshotCache 的形状），是可删可重建的派生数据：状态按 schema 核不过就当没有。
+// The extrapolation status of a serial number (01 Section 7.5 Article 6, Section 9.1 Step 2: Same version of the rule, serial number not exceeding its latest snapshot and then push without a head start.
+// Scrapshot from derived.db (B It's...DerivedStore- Yeah.SnapshotCache shape),It's a reusable derivative.:Status by schema It's just not going to work.
 import type { JournalStore } from '@product/contracts';
 import type { Schema, Seq, Snapshot } from '@product/protocol';
 import type { WriterProjection } from '../writer/seal.js';
@@ -10,7 +10,7 @@ export interface SnapshotCache {
   saveSnapshot(snap: Snapshot): void;
 }
 
-/** 快照的存取，和把快照里的 state 还原成推算状态的校验规则（CR-03：从文件读回的数据先校验再用）。 */
+/** The access to the snapshot and the photo in it.state Revert to the verification rules for the extrapolation status (in the case of the "A" version).CR-03: Data read from file to be verified and used first.*/
 export interface SnapshotStore<S> { cache: SnapshotCache; schema: Schema<S> }
 
 export async function stateAt<S>(store: JournalStore, projection: WriterProjection<S>, snapshots: SnapshotStore<S> | undefined, at: Seq): Promise<{ state: S; replayed: number }> {

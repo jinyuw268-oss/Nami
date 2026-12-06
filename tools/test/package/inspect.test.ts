@@ -48,7 +48,7 @@ test('signatureProblems：相符就没有问题；签名方式、Hardened Runtim
 
 const SYNTH_FUSES = Buffer.concat([
   Buffer.from('dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX'),
-  // RunAsNode 关、CookieEncryption 关、NodeOptions 关、CliInspect 开、其余照 Electron 默认
+  // RunAsNode Off, CookieEncryption Off, NodeOptions Off, CliInspect Open, the rest of the picture.Electron Default
   Buffer.from([1, 9, 0x30, 0x30, 0x30, 0x31, 0x30, 0x30, 0x30, 0x31, 0x31]),
 ]);
 

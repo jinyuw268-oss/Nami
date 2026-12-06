@@ -1,6 +1,6 @@
-// 对话视图的条目列表（07 第 5.2 节）：工作日志，按序号排。纯展示：数据由 selectChat 推出、命令和状态由使用方经 render 属性接进来。
-// 左边是时间，右边是事件序号标签（点开就是依据面板，9.1）。模型写的文字（提问的摘要和正文、Agent 的名字）一律经 ModelTextView（9.2）。
-// 提问的显示照 （文字暂定，在 text/chat.ts）：pending 写“等你回答”并带回答框，answered 写“已回答”，voided 写“已作废：这次分派…”并换掉回答框。
+// List of entries for the dialogue view (07 Section 5.2): the work log, in order of serial number. Pure display: data by selectChat Launch, command and status by user render The property is connected.
+// On the left is time, on the right is the event serial number label (point is based on panel, 9.1). Text written by the model (summary of questions and text, etc.)Agent"The name of the person who passed the law"ModelTextView (9.2).
+// Showcasing of questions (tentative, in the text/chat.ts): pending Write "Wait till you answer" and take the box.answered Write "Assponded", voided Write "Cancelled: This assignment..." and replace the answer box.
 import type { ReactNode } from 'react';
 import type { EpochMs, Seq, TextField } from '@product/protocol';
 import type { MessageState } from '@product/projection';
@@ -21,7 +21,7 @@ export interface ChatListProps {
   readonly renderApproval: (state: Extract<ChatEntry, { kind: 'approval' }>['approval']) => ReactNode;
   readonly renderAnswer: (message: MessageState) => ReactNode;
   readonly onBasis: (seq: Seq) => void;
-  /** 图片缩略图的字节。不给就只显示名字（07 第 5.6 节）。 */
+  /** Bytes of graphic thumbnails. Show only names without giving them (Section 5.6.07).*/
   readonly loadAttachment?: (hash: string) => Promise<Uint8Array>;
 }
 

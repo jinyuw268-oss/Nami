@@ -8,7 +8,7 @@ function sample(): JsonRecord {
   return structuredClone(readJsonFile(repoRoot, 'packaging/macos/bundle.json').value);
 }
 
-// 沿路径走到父节点改一项；value 为 undefined 就删掉这一项。返回改过的副本。
+// (a) Renumber the path to the parent node; value Yes undefined Just delete this one. Return the changed copy.
 function edit(root: JsonRecord, at: readonly (string | number)[], value: unknown): JsonRecord {
   const copy = structuredClone(root);
   let node: unknown = copy;

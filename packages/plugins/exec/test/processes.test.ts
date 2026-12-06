@@ -17,7 +17,7 @@ function setup(options: Parameters<typeof runEnv>[0] = { launcher: { script: () 
   const exited: Parameters<ProcessReporter['exited']>[0][] = [];
   const reporter: ProcessReporter = { started: (info) => { started.push(info); }, exited: (info) => { exited.push(info); } };
   const processes = new BackgroundProcesses(env.deps, reporter, new SeededIds({ seed: 5, clock: env.clock }));
-  // 收尾：还在跑的都结束，输出文件关好了再删目录
+  // End: All that's running is over. The output file is closed and the directory is deleted.
   const close = async (): Promise<void> => { await processes.endAll(ME); await processes.endAll(OTHER); env.cleanup(); };
   return { env, processes, started, exited, close };
 }
@@ -25,8 +25,8 @@ function setup(options: Parameters<typeof runEnv>[0] = { launcher: { script: () 
 const tick = (): Promise<void> => new Promise((resolve) => { setImmediate(resolve); });
 
 /**
- * 让出事件循环，直到条件成立（命令收尾要经过关文件、存大块内容几步，磁盘慢、机器忙的时候要的时间长得多）。
- * 上限按墙上时间给 60 秒（早先按轮次数给，机器快时轮次转得飞快，几秒就用完，负载高时磁盘一慢就误报“等不到”）。
+ * Let the event cycle until conditions are set.
+ * The maximum is 60 seconds by the wall.
  */
 async function until(condition: () => boolean): Promise<void> {
   const deadline = process.hrtime.bigint() + 60_000_000_000n;

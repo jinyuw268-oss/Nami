@@ -1,4 +1,4 @@
-// 主管自述（01 第 2.2、3.5 节 agent.status_claimed；04b 第 6.4 节）：只记最近一次声称，供 DisplayState.taskClaims 对照任务真状态。
+// The supervisor ' s statement (01 Section 2.2, 3.5)agent.status_claimed; 04b Section 6.4: only the most recent claim shall be recorded for the purpose of DisplayState.taskClaims Check the job status.
 import type { AgentId, EpochMs, EventEnvelope, Seq, StatusClaim, TaskId } from '@product/protocol';
 import type { Projector } from '../projection.js';
 import { asCore, patch } from './core.js';

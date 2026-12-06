@@ -1,5 +1,5 @@
-// FileWorkerExecutor（服务端一侧）：每个 Agent 一个常驻文件工作进程、策略变了就换、崩了下次重起、备份入大块内容库。
-// 工作进程用进程内替身（support/worker-process.ts），不起真进程；真沙箱的一条在 file-worker-real.test.ts。
+// FileWorkerExecutor (service side): each Agent A permanent file work process changes the strategy, crashes the next re-start, backs up into a large content library.
+// Work process internal (in-process)support/worker-process.ts♪ Can't afford the real process; the one in the real sandbox ♪file-worker-real.test.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,11 +20,11 @@ const EXITED_OK: RunExit = { kind: 'exited', exitCode: 0, signal: null, duration
 const ME = 'agt_1' as AgentId;
 const OTHER = 'agt_2' as AgentId;
 
-/** 记下每次 put 带的选项的大块内容库。 */
+/** Write down every time.put Large content library with options.*/
 class RecordingBlobs implements BlobStore {
   readonly inner = new MemoryBlobs();
   readonly puts: { mime: string; copy: boolean }[] = [];
-  /** 为真时 put 拒绝，用来看入库失败原文件还在不在。 */
+  /** For real put Refuse. Use the file to see if the file failed.*/
   failPuts = false;
   put(data: Uint8Array | AsyncIterable<Uint8Array>, mime: string, opts?: { copy?: true }): Promise<BlobRef> {
     if (this.failPuts) return Promise.reject(new Error('库写不进去'));
@@ -42,7 +42,7 @@ interface Env {
   clock: FakeClock;
   workspace: string;
   tempRoot: string;
-  /** 改它就改了策略（模拟设置变了）。 */
+  /** Changed it, changed the strategy.*/
   denyRead: string[];
   policies: number;
   context(agent?: AgentId, change?: Partial<FsContext>): FsContext;
@@ -160,7 +160,7 @@ test('[06-3.2] 工作进程在处理请求时崩了：这一个请求回 io_erro
   env.launcher.mute = true;
   try {
     const inFlight = env.executor.execute(write('a.txt', '1'), env.context());
-    // 等工作进程收到了这个请求再让它崩
+    // We'll let this happen when the work process gets this request.
     while ((env.launcher.workers[0]?.received ?? 0) === 0) await new Promise<void>((resolve) => { setImmediate(resolve); });
     env.launcher.workers[0]?.crash();
     const lost = await inFlight;
@@ -232,7 +232,7 @@ test('[06-3.3][Z-383] 删除：工作进程暂存的备份校验摘要后存进�
 test('[06-3.3] 暂存的备份被人动过（摘要对不上）：不当成备份存，回 io_error', async () => {
   const env = setup();
   const claimed = createHash('sha256').update('原来的内容').digest('hex');
-  // 一个按脚本答话的工作进程：先 ready，收到请求后在暂存目录里放一份内容不对的文件，响应里却声称它的摘要是 claimed
+  // A script-based answer process: first ready After receiving the request, put a file in the temporary directory with the incorrect contents, and the response claimed that it was summarized as claimed
   const scripted: SandboxLauncher = {
     probe: () => env.launcher.probe(),
     launch: (request) => {
@@ -251,7 +251,7 @@ test('[06-3.3] 暂存的备份被人动过（摘要对不上）：不当成备�
         }));
       });
       const done = new Promise<RunExit>((resolve) => { input.on('close', () => { output.end(); resolve(EXITED_OK); }); });
-      return Promise.resolve({ runId: request.runId, stdout: output, stderr: (async function* () { /* 没有错误输出 */ })(), stdin: Writable.toWeb(input), stop: () => { input.end(); return done.then(() => undefined); }, exited: done });
+      return Promise.resolve({ runId: request.runId, stdout: output, stderr: (async function* () { /* No error output*/ })(), stdin: Writable.toWeb(input), stop: () => { input.end(); return done.then(() => undefined); }, exited: done });
     },
   };
   const executor = new FileWorkerExecutor({

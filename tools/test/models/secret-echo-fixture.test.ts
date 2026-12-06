@@ -1,5 +1,5 @@
-// 现成的脚本服务器能不能在错误里回显假密钥，并把它拆成两段 text_delta。
-// 用的是已有的 fail.body 和 reply.pace.chunkChars，不给服务器加新开关。做不到就让这条失败，验收不另造协议。
+// Can the off-the-shelf script server redisplay the false key in error and break it into two parts?text_delta.
+// It's already there.fail.body and reply.pace.chunkChars No new switches to the server. No failure, no new protocols.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { json, parseJson } from '@product/protocol';

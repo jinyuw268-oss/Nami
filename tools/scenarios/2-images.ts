@@ -1,7 +1,7 @@
-// 场景 2-image-convert / 2-image-plain（12 第 5.5 节 2-22）。
-// 只收 PNG、JPEG、长边 2048 的模型，经 127.0.0.1 上的夹具服务器收请求。
-// 有辅助程序：WebP、GIF 转成 PNG，6000 像素的 PNG 缩到 2048，原图大块内容不动。
-// 没有辅助程序：三张都换成一行文字，调用照常发出。
+// Scene 2-image-convert / 2-image-plain (12 Section 5.5 2-22).
+// Only PNG, JPEG, the long edge 2048 model, received by the plugin server on 127.0.0.1.
+// There are supporting procedures: WebP, GIF Convert PNG 6,000 pixels.PNG We're gonna get to 2048, and the original figure is still big.
+// No supporting program: all three are replaced by one line of text, and call them as usual.
 import { rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -182,7 +182,7 @@ function judgeFixes(expect: ImageExpect, call: EventEnvelope, problems: string[]
   else notes.push(`endpointHost ${call.data.endpointHost}`);
 }
 
-/** 跑一遍。调用方按 expect 决定场景有没有接上真辅助程序。 */
+/** Run it. Call the phone.expect Make sure the scenes are fully supported.*/
 export async function playImages(s: Scenario, expect: ImageExpect): Promise<ImageRun> {
   const notes: string[] = [];
   const problems: string[] = [];

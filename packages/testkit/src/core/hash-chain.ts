@@ -1,9 +1,9 @@
-// 哈希链（01 第 6.3 节）：hash = sha256(上一条 hash 的 32 个原始字节 ‖ 本条去掉 hash 后的规范化 JSON 的 UTF-8 字节)
-// 第一条的“上一条”是空串；规范化用 protocol 的 canonicalJson（RFC 8785）。MemoryJournal 和契约用例都用这一份。
+// Hash chain (01 Section 6.3): hash = sha256 (Purple Article)hash 32 original bytes of this article hash The post-normativeization JSON It's...UTF-8 bytes)
+// The first one is an empty string; it's a standardized one.protocol It's...canonicalJson (RFC 8785).MemoryJournal And this one for the contract.
 import { createHash } from 'node:crypto';
 import { canonicalJson, type EventEnvelope } from '@product/protocol';
 
-/** 信封里有写不进 JSON 的值（NaN、undefined 等）返回 undefined：按 01 第 2.5 节是校验失败。 */
+/** It's not in the envelope.JSON Value (%2)NaN, undefined Waiting) Back undefined: Press 01 Section 2.5 to be verified as failure.*/
 export function tryChainHash(prevHash: string, event: Omit<EventEnvelope, 'hash'> | EventEnvelope): string | undefined {
   const rest: Record<string, unknown> = { ...event };
   delete rest['hash'];

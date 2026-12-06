@@ -1,5 +1,5 @@
-// 快照引导（01 第 8.1 节；08 第 8.4 节第 1、5 条，第 10 节 bootstrap）：从快照的序号开流；收到 resync 或 409 cursor_ahead，
-// resync 帧照样交给界面，再重取快照、经 onSnapshot 交出新快照（暂定的出口），从新快照的序号开一条新流。
+// Scratch guide (01 § 8.1;08 § 8.4 Article 1,5, 10 bootstrap: Run from the serial number of the snapshot; copy resync or 409 cursor_ahead,
+// resync The frame is also sent to the interface, then the snapshot is retrieved, and then the photo is taken.onSnapshot Give me a new snapshot, and start a new stream from the new one's serial number.
 import type { LiveChannel, Seq, Snapshot, StreamFrame } from '@product/protocol';
 import { ApiError, unauthenticatedReason } from './errors.js';
 import { sleep } from './http.js';
@@ -54,13 +54,13 @@ export class BootstrapConnection implements BootstrapStream {
     };
   }
 
-  /** 记下来，换流时带给新的那条。 */
+  /** Write it down. Bring the new one when you change.*/
   subscribeLive(channels: LiveChannel[]): Promise<void> {
     this.#live = [...channels];
     return this.#inner.subscribeLive(this.#live);
   }
 
-  /** 正在重取快照时里面那条已经关了，什么都不做。 */
+  /** The one in there was closed when the snapshot was being retrieved. Nothing.*/
   wake(): void {
     this.#inner.wake();
   }
@@ -80,13 +80,13 @@ export class BootstrapConnection implements BootstrapStream {
     });
     inner.onState((state) => {
       this.#setState(state);
-      // void：重新引导自己报告结果（状态变化、onSnapshot），抛出的只会是缺陷，让它成为未处理的拒绝。
+      // void: Redirecting themselves to report results (change of state, onSnapshot It's just a defect, and it's an unprocessed rejection.
       if (state.kind === 'resyncing') void this.#resync(inner);
     });
     return inner;
   }
 
-  // 重取快照：失败按推送流同样的退避再试；401 就停在 unauthorized，不可重试的 403 停在 rejected。
+  // Retake snapshot: failure to push the stream to try again; 401 stops unauthorized No retrying 403 in rejected.
   async #resync(stale: StreamHandle): Promise<void> {
     stale.close();
     for (let attempt = 1; !this.#closed; attempt += 1) {
@@ -94,7 +94,7 @@ export class BootstrapConnection implements BootstrapStream {
       try {
         snapshot = await this.#deps.fetchSnapshot();
       } catch (error) {
-        // 预期失败：取快照被拒或连不上（ApiError）。其余重新抛出。
+        // Expected failure: Cables denied or not connected (%)ApiError The rest of you throw it back.
         if (!(error instanceof ApiError)) throw error;
         if (error.status === 401) {
           this.#setState({ kind: 'unauthorized', reason: unauthenticatedReason(error) });

@@ -1,5 +1,5 @@
-// 幂等表（08 第 7.2 节，D-08）：以（会话或设备，commandId）为键，存请求指纹、状态、完整响应、过期时间；只在内存里。
-// 领域拒绝（4xx）也记下并回放；5xx 不记，重试由领域守卫兜底。重启间隙从记录重建（第 7 条）：rebuildIdempotency。
+// Table of unicodes (Section 7.2, 08, D-08): by (meeting or device, commandId) key, requested fingerprints, state, complete response, expiry time; only in memory.
+// Field rejected (%1)4xx It's also written down and replayed; 5xx Ignoring, retrying, undermining, the field guards. Re-launching the gap from the record (Article 7): rebuildIdempotency.
 import { createHash } from 'node:crypto';
 import type { Clock, GatewayHost } from '@product/contracts';
 import { canonicalJson, type EpochMs, type EventEnvelope, type JsonValue, type Seq } from '@product/protocol';
@@ -28,7 +28,7 @@ function replayed(response: ApiResponse): ApiResponse {
   return { ...response, body: { ...body, replayed: true } };
 }
 
-/** 从记录重建出的一项：写了哪些事件；deviceId 没有就是桌面发的（重启后桌面会话都是新的，按任一桌面会话认）。 */
+/** One re-established from the record: which events were written; deviceId No, it's just the desktop.*/
 interface Rebuilt { readonly deviceId?: string; readonly seqs: Seq[]; readonly expiresAt: EpochMs }
 
 export class IdempotencyTable {
@@ -73,7 +73,7 @@ export class IdempotencyTable {
     };
   }
 
-  /** 只收“你”发起、带 commandId、还在保留期里的事件；同一个 commandId 的序号按先后排。 */
+  /** Just "you" start, tape.commandId, the event in the reserve period; the same commandId The serial number is in order.*/
   restore(event: EventEnvelope): void {
     const { actor } = event;
     if (actor.kind !== 'user' || actor.commandId === undefined) return;
@@ -87,7 +87,7 @@ export class IdempotencyTable {
   async #wait(done: Promise<ApiResponse | undefined>): Promise<ApiResponse | undefined> {
     const timer = new AbortController();
     const timeout = this.#clock.sleep(IDEMPOTENCY_LIMITS.waitMs, timer.signal).then(() => undefined, (error: unknown) => {
-      // 预期失败：先等到了结果，等待被取消。别的错误照常抛出。
+      // Expected failure: wait for the results, wait for the cancellation. Other mistakes are thrown out as usual.
       if (timer.signal.aborted) return undefined;
       throw error;
     });
@@ -111,10 +111,10 @@ export class IdempotencyTable {
 }
 
 /**
- * 启动时（监听之前）读一遍记录，把保留期里的命令写入的事件交给 restore（08 第 7.2 节）。
- * GatewayHost 只有 subscribe，所以从头读到此刻的末尾；只留带 commandId 的，不占多少内存。
+ * Read the record on startup (before listening) and hand over the events written in the order of the reserved period restore (08 Section 7.2 )
+ * GatewayHost Just...subscribe, so read from the beginning to the end of the moment; only leave it.commandId No, not much memory.
 */
-// TODO(P1-23-4)：从头整个读一遍；记录变大以后加按时间或序号范围读的接口，只读保留期里的。
+// TODO (P1-23-4: Read it all from the beginning; the interfaces read by time or serial number after the records have grown larger, read only during the retention period.
 export function rebuildIdempotency(host: GatewayHost, table: IdempotencyTable, clock: Clock): Promise<void> {
   const head = host.head();
   if (head === 0) return Promise.resolve();

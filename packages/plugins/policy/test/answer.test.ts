@@ -1,4 +1,4 @@
-// 回答的校验（05 第 8.2、12.2 节）：手机只有预算“不设上限”不行。
+// Response check (05 Section 8.2 12.2): Cell phones are only budget "no ceiling".
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ActorRef, ApprovalRequest } from '@product/protocol';

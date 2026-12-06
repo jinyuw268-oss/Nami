@@ -1,6 +1,6 @@
-// “等你处理”（07 第 8.1 节）：从世界状态算出，不另存。比对工具和界面用同一份。
-// 审批、开工前待确认的方案、问你且还没回答的提问按发出时间先后，等得最久的在前；
-// 重启中断的根任务、出错或已停下的任务按序号排在后面。不读模型写的文字。
+// "When you're dealing with it," (07, section 8.1): from the state of the world, no one is left. Compare tools and interfaces with the same.
+// (a) Approval, pending confirmation of the programme, and the questions asked and not answered, in the order in which they were sent, are expected to wait as long as possible;
+// Restart interrupted root, error or stopped task in order of serial number. Text written without the model.
 import type { ApprovalId, EpochMs, MessageId, PlanId, TaskId } from '@product/protocol';
 import type { WorldState } from '../world.js';
 import { sortedValues } from '../rules/core.js';
@@ -17,7 +17,7 @@ interface Later { item: InboxItem; seq: number }
 
 const OPEN_APPROVAL: ReadonlySet<string> = new Set(['reviewing', 'pending']);
 
-/** 审批、方案、提问按发出时间；其余按序号。时间相同再按序号，结果不随对象键的顺序变。 */
+/** Approval, programme, questions by time of issuance; the rest by serial number... same time and serial number, with results unchanged from the order of the object key.*/
 export function inboxItems(world: WorldState): InboxItem[] {
   const timed: Timed[] = [];
   for (const approval of sortedValues(world.approvals)) {

@@ -1,4 +1,4 @@
-// 拟方案与确认（04b 第 4.1、4.2 节；P2-03）：propose_plan；confirm/revise/discard 开工前一次写入落地。
+// Proposed programme and confirmation (P)04b Section 4.1, 4.2; P2-03): propose_plan; confirm/revise/discard Write down before work starts.
 import type { AssignmentJob, CollabResult, ModelSummary, StopReason } from '@product/contracts';
 import type { AssignmentState, PlanState } from '@product/projection';
 import type {

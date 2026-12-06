@@ -6,7 +6,7 @@ import { runCheck } from '../../check/lib/run.js';
 import type { CheckReport } from '../../check/lib/report.js';
 import { makeTempDir, writeFiles } from '../support.js';
 
-// 像密钥的串都在运行时拼出来，源码里没有一个完整的（CR-14）。
+// A string like a key is all spelled out while running, and there is no complete source code (CR-14).
 const body43 = 'Ab3dEf6hIj9kLm2nOp5qRs8tUv1wXy4zAb7cDe0fGh3';
 const LOGIN_CODE = ['lgc', body43].join('_');
 const PEM = ['-----BEGIN', 'RSA PRIVATE', 'KEY-----'].join(' ');

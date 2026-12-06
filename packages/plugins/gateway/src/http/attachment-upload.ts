@@ -1,5 +1,5 @@
-// attachment.upload（08 第 6.8 节）：请求体是文件字节，文件名用 protocol 的清洗，大块内容只走 BlobStore.put。
-// 一条的个数和合计在 task.create、agent.instruct、message.send 受理时查，不过就不调归属章。
+// attachment.upload (08 Section 6.8): The requested body is byte of the document and the file name is used protocol The cleaning, the big pieces go.BlobStore.put.
+// Number of each article and total task.create, agent.instruct, message.send Check it out at the time of admission, but don't change the title.
 import type { BlobStore } from '@product/contracts';
 import { sanitizeFileName, type BlobRef, type JsonValue } from '@product/protocol';
 import { failure, type ApiResponse } from './respond.js';
@@ -36,7 +36,7 @@ function headerName(value: string | undefined): string {
   try {
     return decodeURIComponent(value);
   } catch {
-    // 预期失败：X-File-Name 不是合法的 URL 编码，按原文再清洗
+    // Expected failure: X-File-Name It's not legal.URL Encoding, cleaning the original.
     return value;
   }
 }
@@ -45,7 +45,7 @@ function isImage(bytes: Uint8Array, sig: readonly number[], at = 0): boolean {
   return sig.every((byte, index) => bytes[at + index] === byte);
 }
 
-/** 与 6.8 写的判法相同：四种图片按文件头，其余合法 UTF-8 且没有空字节的当文本。 */
+/** Same sentence as 6.8: four pictures by file head, the rest legal UTF-8 And there's no empty bytes of the text.*/
 export function attachmentMime(bytes: Uint8Array): string {
   if (isImage(bytes, [0x89, 0x50, 0x4e, 0x47])) return 'image/png';
   if (isImage(bytes, [0xff, 0xd8, 0xff])) return 'image/jpeg';
@@ -56,7 +56,7 @@ export function attachmentMime(bytes: Uint8Array): string {
       new TextDecoder('utf-8', { fatal: true }).decode(bytes);
       return 'text/plain; charset=utf-8';
     } catch (error) {
-      // 预期失败：TextDecoder 对非法 UTF-8 抛 TypeError，这种按二进制存
+      // Expected failure: TextDecoder Yes, illegal.UTF-8 Throw!TypeError This is binary.
       if (!(error instanceof TypeError)) throw error;
     }
   }

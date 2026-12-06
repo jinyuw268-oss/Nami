@@ -1,5 +1,5 @@
-// 外壳测试用的假依赖：一个手动推进的时钟加定时器、一个脚本化的“本机服务进程”、一份内存日志。
-// 不起真进程、不开窗口、不弹对话框（任务要求：自动测试里不碰真实的系统界面）。
+// The false reliance on the shell test: a manual advance clock timer, a script-based "in-service" process, a memory log.
+// Do not count on real processes, do not open windows, do not play dialogue boxes (mission requirement: no real system interface in automatic testing).
 import { encodePipeLine, parseShellToServiceLine, type ServiceToShell, type ShellToService } from '@product/protocol';
 import type { Clock, ExitInfo, LaunchSpec, ProcessHandlers, ServiceLauncher, ServiceProcess, ShellLog, TimerId, Timers } from '../src/deps.js';
 
@@ -22,7 +22,7 @@ export class TestTime implements Clock, Timers {
   clear(id: TimerId): void { this.#timers.delete(id); }
   get pending(): number { return this.#timers.size; }
 
-  /** 往前走 ms 毫秒，途中到期的定时器按到期先后触发（触发时 now 就是它的到期时刻）。 */
+  /** Move forward.ms ms, the timer that expires in transit is activated by the due date (when triggered)now It's the due date.*/
   advance(ms: number): void {
     const target = this.#now + ms;
     for (;;) {
@@ -75,7 +75,7 @@ export class FakeProcess implements ServiceProcess {
     if (signal === 'SIGKILL') this.exit({ code: null, signal });
   }
 
-  /** 把服务写到标准输出的消息交给外壳（一条一行）。 */
+  /** Give the service to the shell.*/
   say(message: ServiceToShell): void { this.#handlers.onStdout(encodePipeLine(message)); }
   rawOut(text: string): void { this.#handlers.onStdout(text); }
   err(text: string): void { this.#handlers.onStderr(text); }

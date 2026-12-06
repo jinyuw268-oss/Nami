@@ -1,9 +1,9 @@
-// SeededRandom、SeededIds（11 第 4.2 节）：实现 contracts 的 Random、IdGenerator，同种子同序列；性质测试失败时打印 seed 就能复现。
-// 不是安全随机数，只给测试用。
+// SeededRandom, SeededIds (11) Section 4.2: Achieved contracts It's...Random, IdGenerator,same sequences with torrents; printing when nature testing fails seed I can recreate.
+// Not a safe random number, just for testing.
 import type { Clock, IdGenerator, Random } from '@product/contracts';
 import { makeId, type Id, type IdPrefix } from '@product/protocol';
 
-/** mulberry32：32 位状态，周期 2^32。 */
+/** mulberry32:32 bits, cycle 2^32.*/
 export class SeededRandom implements Random {
   readonly seed: number;
   #state: number;
@@ -22,7 +22,7 @@ export class SeededRandom implements Random {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
 
-  /** [min, maxExclusive) 里的整数。 */
+  /** [min, maxExclusive The integers in it.*/
   int(min: number, maxExclusive: number): number {
     if (!Number.isSafeInteger(min) || !Number.isSafeInteger(maxExclusive) || maxExclusive <= min) {
       throw new RangeError(`int 的区间要是 min < maxExclusive 的整数，实际是 [${min}, ${maxExclusive})`);
@@ -36,7 +36,7 @@ export class SeededRandom implements Random {
   }
 }
 
-/** 标识的时间部分取自注入的时钟，随机部分取自种子（01 第 2.1 节的格式，经 protocol 的 makeId）。 */
+/** The time portion of the marking is taken from the injected clock and the random portion from the torrent (01 Section 2.1 format, by protocol It's...makeId). */
 export class SeededIds implements IdGenerator {
   readonly #clock: Clock;
   readonly #random: SeededRandom;

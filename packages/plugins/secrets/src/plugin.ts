@@ -1,5 +1,5 @@
-// 内置插件 builtin.secrets（02 第 5.1、5.4 节）：担任受保护位置 secrets。启动时要写 secret.* 事件，所以 requires journal
-// （装配顺序 journal 在 secrets 之前，02 第 7.2 节）。随机数只用 ctx.secureRandom，真实来源在装配处。
+// Inline Plugins builtin.secrets (02 Section 5.1, 5.4): To occupy protected positions secrets...on startup secret.:: Events, so requires journal
+// (Consorture order)journal Yes.secrets Before, 02 Section 7.2. Random numbers only ctx.secureRandom The real source is in the assembly.
 import type { BuiltinPlugin } from '@product/contracts';
 import { createSecrets } from './store.js';
 

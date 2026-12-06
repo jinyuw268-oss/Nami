@@ -10,9 +10,9 @@ import { PERSIST_KEYS } from '../src/store/persist.js';
 import { StoreProvider } from '../src/store/react.js';
 import { helloFrame, memoryStorage, started } from './support/storeHarness.js';
 
-// 07 第 11.1 节“安全说明”、10 第 9.3 节：阶段 1 显示 12 条，每条默认折叠，只显示标题和“意味着什么”的第一句，点开看四栏全文
-// 第一次打开界面时出现一次，收起记在 dismissed 的 intro:safety（值 1），之后常驻设置页。不显示内部编号；不加强制手段。
-// 本章只排版：条目的内容来自 10 第 9.3 节，放在 safety/items.ts 一处。
+// 07 Section 11.1 "Security statement",10 Section 9.3: Stage 1: Show Article 12, each default fold, only the title and the first sentence "What does it mean" and click on the full text of the four columns
+// The first time you opened the interface, it appeared. Put it in the memory.dismissed It's...intro:safety (value 1) and then stay on the settings page. No internal numbers shown; no enforcement.
+// This chapter is only available in a layout: the contents of the entry are from section 9.3, which safety/items.ts One.
 
 const sample: readonly SafetyItem[] = [
   { id: 'RR-90', title: '第一件事', means: '示例：<b>不是标签</b>。这是第二句。', mitigation: '先问', shown: '安全说明', advice: '少用“以后都”' },

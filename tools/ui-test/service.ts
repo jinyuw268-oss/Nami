@@ -1,6 +1,6 @@
-// 界面测试起的本机服务：单独运行模式的 dev:service（08 第 9.4 节），数据目录在 out/tmp/<运行号>/ 下，只绑 127.0.0.1，界面用真的构建产物
-// （packages/ui/dist-web，先 build:ui）。登录码只在程序里传：不打印、不进日志和报告；报错里出现的一律先抹掉（scrub）。
-// 只停自己起的这个进程号：stop 发 SIGTERM，到点还没退出补发 SIGKILL 并在结果里写明；kill 发 SIGKILL（1-4 的强杀）；都等它真的退出；登记进 processRegistry。
+// The UI tested for the service: individual running mode dev:service (08 Section 9.4) Data catalogue in out/tmp/< Run-in > /, only 127.0.0.1 tied to a real construct of interfaces
+// (packages/ui/dist-web First build:ui). login code is only available in the program: no printout, no log and report; all errors in reporting are erased (scrub).
+// The process number is only for the rest of us: stop Let's go.SIGTERM We haven't quit the re-offer yet.SIGKILL The government has also been able to provide information on the situation in the country.kill Let's go.SIGKILL (One-four killing); both waiting for it to quit; registered in.processRegistry.
 import { spawn, type ChildProcess, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +11,7 @@ import { isRecord, parseJsonObject } from '../check/lib/json.js';
 
 export const UI_DIST = path.join(repoRoot, 'packages', 'ui', 'dist-web');
 
-/** 抹掉登录码、登录地址的片段和会话令牌，再拿去打印或抛错。 */
+/** Remove the login code, the clips and message signs from the address, and then print or throw them wrong.*/
 export function scrub(text: string): string {
   return text.replace(/lgc_[A-Za-z0-9_-]+/g, 'lgc_…').replace(/#login=[^\s"']*/g, '#login=…').replace(/ses_[A-Za-z0-9_-]+/g, 'ses_…');
 }
@@ -20,32 +20,32 @@ export interface UiService {
   readonly pid: number;
   readonly port: number;
   readonly dataDir: string;
-  /** 这次的工作文件夹（填进“交代新任务”）：和数据目录、当安装位置的目录在同一个 out/tmp/ 下的目录里，脚本的 WS 就是它。 */
+  /** This work folder (fill "New Job"): and the data directory, when the directory is in the same location out/tmp/In the directory below, the script.WS That's it.*/
   readonly workspace: string;
   readonly origin: string;
-  /** 登录地址（带 #login=）。只交给浏览器，不打印。 */
+  /** Login Address (with #login=. Only to browser, not to print.*/
   loginUrl(): string;
-  /** 1-4：强杀（SIGKILL），等进程真的退出。 */
+  /** 1-4: Strong killing (SIGKILL♪ When the process really quits ♪*/
   kill(): Promise<void>;
-  /** 发 SIGTERM 优雅退出，STOP_TIMEOUT_MS 到点补 SIGKILL；返回退出码和补杀没有。删掉数据目录；beforeRemove 在进程退出后、删之前调（读它写下的日志）。 */
+  /** Let's go.SIGTERM The government is not willing to take the initiative.STOP_TIMEOUT_MS To fill in the point.SIGKILL; returns exit codes and by-elections without... deleting the data catalogue; beforeRemove After the process exits, delete before debugging.*/
   stop(opts?: { beforeRemove?: (dataDir: string) => void }): Promise<StopResult>;
 }
 
-/** 停本机服务的结果：退出码（被信号杀掉的是 null），以及是不是到点补发了 SIGKILL。 */
+/** The result of the stop-of-service: exit code.null And if it's time to re-issue.SIGKILL. */
 export interface StopResult {
   readonly code: number | null;
   readonly forced: boolean;
 }
 
-/** SIGTERM 以后等多久再补发 SIGKILL：机器忙时本机服务收尾要几十秒，20 秒到点补杀会让退出码变成 null。 */
+/** SIGTERM How long will it take to re-issue?SIGKILL: The machine closes down in seconds when it's busy, 20 seconds to a point to kill it will turn exit code into null. */
 export const STOP_TIMEOUT_MS = 90_000;
 
-/** 写进步骤和断言消息的一句；补杀了就写明“已补发 SIGKILL”。 */
+/** "Step and adjective": "Stick and kill, "supplied."SIGKILL". */
 export function describeStop(stopped: StopResult, timeoutMs = STOP_TIMEOUT_MS): string {
   return stopped.forced ? `SIGTERM 后 ${timeoutMs / 1000} 秒没退出，已补发 SIGKILL（退出码 ${String(stopped.code)}）` : `退出码 ${String(stopped.code)}`;
 }
 
-/** 对还在的子进程发 SIGTERM，timeoutMs 内没退出就补发 SIGKILL；等它真的退出。已经退出的直接给退出码。 */
+/** Yeah, it's still in the subprocess.SIGTERM, timeoutMs You're not leaving, you're re-offending.SIGKILL- When it's out... - It's out of direct to the exit code.*/
 export async function stopChild(child: ChildProcess, exited: Promise<number | null>, timeoutMs = STOP_TIMEOUT_MS): Promise<StopResult> {
   const gone = (): boolean => child.exitCode !== null || child.signalCode !== null;
   let forced = false;
@@ -60,12 +60,12 @@ export async function stopChild(child: ChildProcess, exited: Promise<number | nu
   return { code, forced };
 }
 
-/** 访问日志的一行（gateway 的 access-log.ts 写的 fields）；合并的行有 count，没有 credential。 */
+/** Visit a line of the log (in the case of the log)gateway It's...access-log.ts It's written.fields;mergered lines count No, I don't.credential. */
 export interface AccessLine { readonly route?: string; readonly path?: string; readonly status: number; readonly code?: string; readonly credential?: string; readonly count?: number }
 
 /**
- * 读这次临时数据目录里本机服务的访问日志（<数据目录>/logs/service-*.log，11 第 2.4 节； 准许测试程序读自己建的临时数据目录，不含 secrets/）。
- * 只取访问日志那几个字段，不把原文打印出来。
+ * Read the access logs (<DataBook>)/logs/service-*.log Section 2.4; allowed testing procedures to read their own provisional data catalogues, excluding secrets/).
+ * Just get the logs, not print them out.
 */
 export function accessLines(dataDir: string): AccessLine[] {
   const dir = path.join(dataDir, 'logs');
@@ -95,16 +95,16 @@ function accessOf(file: string, text: string): AccessLine | undefined {
 }
 
 export interface UiServiceOptions {
-  /** 起之前对数据目录做的事（ST-1.9 改权限）。 */
+  /** The first thing about the data catalogue (the first time I did it)ST-1.9 Change of permission)*/
   readonly prepare?: (dataDir: string) => void;
   readonly uiDir?: string;
   /**
-   * 按 fixtures/scripts/<script>.script.json 回话的假模型（K 的 dev:service --model-script：起来后把脚本的第一个模型存成服务商、设成默认）。
-   * 工作文件夹作为 WS 交给脚本，scriptVars 给别的变量。
+   * Press fixtures/scripts/<script>.script.json Fake model for answering calls (in English)K It's...dev:service --model-script: Up, store the first model of the script as a service provider and set it as default.
+   * _Other Organiser WS Hand over the script.scriptVars Give another variable.
    */
   readonly script?: string;
   readonly scriptVars?: Readonly<Record<string, string>>;
-  /** 接着用这个目录（1-8 用同一个数据目录重开）：停的时候不删，由调用方删。不给就在 out/tmp/<运行号>/ 下新建一个，停的时候删。 */
+  /** Then reset the directory with the same data directory (1-8): not delete it when it stops, by the caller. Not right here.out/tmp/< Run-#/ New one, delete when stopped. >*/
   readonly dir?: string;
 }
 
@@ -118,7 +118,7 @@ export async function startUiService(label: string, opts: UiServiceOptions = {})
   if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   for (const dir of [workspace, appRoot]) fs.mkdirSync(dir, { recursive: true });
   opts.prepare?.(dataDir);
-  // 安装位置另给 out/tmp/ 下的一个空目录：判定把安装位置当产品自己的目录不许写，默认的仓库根把 out/tmp/ 下的工作文件夹也圈了进去。
+  // Installed to a different location out/tmp/The next empty directory: determines that the installation location is not to be written as the product's own directory, the default repository root out/tmp/The work folders are in the loop.
   const scriptArgs = opts.script === undefined ? [] : [
     '--model-script', opts.script, ...Object.entries({ WS: workspace, ...opts.scriptVars }).flatMap(([name, value]) => ['--script-var', `${name}=${value}`]),
   ];
@@ -170,7 +170,7 @@ export async function startUiService(label: string, opts: UiServiceOptions = {})
   try {
     up = await ready;
   } catch (error) {
-    // 预期失败：起不来；收掉自己起的进程再报。
+    // Expected failure: no ups and downs, no backs.
     await stop();
     throw error;
   }

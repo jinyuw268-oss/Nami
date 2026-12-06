@@ -1,6 +1,6 @@
-// Logger（02 第 5.4 节 PluginContext.log；11 第 2.4 节）：每行一个 JSON（ts、level、plugin、msg、fields），写日志文件，不进执行记录。
-// 写之前整行过 SecretRedactor 的 log 出口（10 第 4.4 节）。执行记录排在密钥库前面启动（02 第 7.2 节），密钥库就位之前
-// 只按本产品令牌的模式隐去，已保存密钥的匹配等密钥库起来再加。
+// Logger (02 Section 5.4 PluginContext.log; Section 2.4: one per line JSON (ts, level, plugin, msg, fields), write log files, not in the execution record.
+// I've been through it before.SecretRedactor It's...log Export (10 Section 4.4). Enforcement record is set to start in front of key library (02 Section 7.2) before key library is in position
+// Just hide in this product token, and then add to the key library with the key matching saved.
 import type { Clock, Logger, LogLevel, SecretRedactor } from '@product/contracts';
 import { SECRET_PATTERNS, type JsonValue, type PluginId } from '@product/protocol';
 
@@ -20,9 +20,9 @@ export interface LoggerOptions {
   plugin: PluginId;
   clock: Clock;
   sink: LogSink;
-  /** 每写一行取一次：密钥库启动后才有。 */
+  /** Take every line: the key library is not active until it is.*/
   redactor?: () => SecretRedactor | undefined;
-  /** 写日志本身出错时；日志写不进去不该让调用方跟着失败。标准输入输出只许在 access.json 列的位置碰（CR-10），所以由装配根决定报到哪里。 */
+  /** Error writing the log itself; failure to include the log should not cause the caller to follow failure. Standard input output is only allowed in access.json Column position bump (in %2)CR-10 So where to report from the assembly roots.*/
   onSinkError: (error: Error) => void;
 }
 

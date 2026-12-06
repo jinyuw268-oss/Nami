@@ -1,13 +1,13 @@
-// 本机服务和文件工作进程之间的按行 JSON 通信（06 第 3.2 节，plugins/exec 内部格式，不对外）。
-// 一行一个对象：服务发 WorkerRequest，工作进程回 WorkerResponse，用 id 对上；工作进程起来后先发一行 { ready: true }。
-// 要删、要盖的原文件：工作进程先按 phase 'stage' 拷进备份目录并回话，原文件不动；
-// 服务端存进大块内容以后再发 phase 'commit'，工作进程才真删、真盖。没有 phase 的请求仍是一次做完（进程内直接调用）。
+// Lines between the service and the document process JSON Communications (06 Section 3.2, plugins/exec Internal format, not external)
+// One object in one line: service delivery WorkerRequest, Work Process Back WorkerResponse♪ With ♪id Up; start with a line after the work process ready: true }.
+// Delete, original file to be covered: Work process first phase 'stage' Copying and responding to backup directories, the original file remains unchanged;
+// Save large pieces of the service before sending them phase 'commit'Cause it's the work that's really done.phase The request is still a complete one (direct call within the process).
 import type { FsOp, FsOpResult } from '@product/contracts';
 import {
   array, blobRef, boolean, integer, json, literal, object, optional, record, string, union, type Schema,
 } from '@product/protocol';
 
-/** 备份暂存目录在草稿区 tmp/ 下的名字；服务端和工作进程都认这一个。 */
+/** Backup suspense directory in draft area tmp/The name of the next one; this one is recognized by the service and the work process.*/
 export const BACKUP_DIR_NAME = 'file-worker-backups';
 
 const path = string({ minLength: 1, maxLength: 4096 });
@@ -51,7 +51,7 @@ export const fsOpResultSchema: Schema<FsOpResult> = union(
 export interface WorkerResponse { id: number; result: FsOpResult }
 export const workerResponseSchema: Schema<WorkerResponse> = object({ id: integer({ min: 0 }), result: fsOpResultSchema });
 
-/** 工作进程起来后的第一行。 */
+/** First line after the work process.*/
 export const READY_LINE = '{"ready":true}';
 export const workerReadySchema: Schema<{ ready: true }> = object({ ready: literal(true) });
 

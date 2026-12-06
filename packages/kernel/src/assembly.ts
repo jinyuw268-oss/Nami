@@ -1,5 +1,5 @@
-// 装配清单（02 第 7.1、7.3 节）：<数据目录>/assembly.json，或 --assembly 指定的只读清单。只有内核写它：临时文件、落盘、改名替换。
-// assemblyHash：对解析后的 Assembly 对象取 protocol 的 canonicalJson（RFC 8785），UTF-8 字节的 SHA-256，64 位小写十六进制。
+// Packing list (02 Section 7.1, 7.3): <Data Catalogue>/assembly.json- Or--assembly The list of specified read-only names. Only kernels write it: temporary files, drops, changes of name.
+// assemblyHash: After the analysis Assembly Object Pick protocol It's...canonicalJson (RFC 8785), UTF-8 Bytes SHA-256 64-bit lowercase hexadecimal.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,7 +41,7 @@ export type AssemblyLoad =
 
 export interface LoadAssemblyOptions { dataDir: string; cliPath?: string; clock: Clock }
 
-/** 原子写：同目录的临时文件写好、落盘，再改名替换；文件只给当前用户。 */
+/** Atomic writing: temporary files written in the same directory, set down the disc and changed the name; the file is only for current users.*/
 export function writeAssemblyFile(file: string, assembly: Assembly): void {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const tmp = `${file}.tmp`;
@@ -80,7 +80,7 @@ export function loadAssembly(opts: LoadAssemblyOptions): AssemblyLoad {
 
 export type ResolvedSlots = { ok: true; slots: Record<SlotId, PluginId> } | { ok: false; problems: string[] };
 
-/** 每个位置的担任者：清单写了的用清单的，没写的用默认担任者；担任者必须在生产清单里（02 第 7.3 节第 3 行）。 */
+/** Holder of each location: Listed, not written, by default; holder must be on the production list (02 Section 7.3 Line 3).*/
 export function resolveSlots(assembly: Pick<Assembly, 'slots'>, available: ReadonlySet<string>): ResolvedSlots {
   const problems: string[] = [];
   for (const slot of SLOT_ORDER) {

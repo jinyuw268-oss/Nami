@@ -1,5 +1,5 @@
-// 把状态容器接给 React（07 第 2.3 节）：用 React 自带的 useSyncExternalStore 订阅，不引入状态管理库。
-// 组件不自己读时钟：本帧的时间在 snapshot.now 里（3.2）。服务端快照参数同客户端，所以同一份组件能在 Node 里渲染成字符串来测。
+// Get the status container.React (07 Section 2.3): Use React I brought it with me.useSyncExternalStore Subscriptions, no status management library.
+// Component does not read clocks by itself: the time of this frame is snapshot.now ri(3.2). Service-end snapshot parameters are with the client, so the same component is capable of Node Rendering to string.
 import { createContext, useContext, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import type { StoreSnapshot, UiStore } from './store.js';
 
@@ -15,7 +15,7 @@ export function useStore(): UiStore<unknown> {
   return store;
 }
 
-/** 选一小块：快照没换就不重算；算出来的东西与上次相等（默认同一个引用）就还给上次那一个，免得组件白重渲。 */
+/** Select a small piece: the snapshot is not recalculated; the same thing is calculated as the last one (the same quote by default) and is returned to the last one, so that the component is not revalued.*/
 export function useStoreSelector<T>(select: (snapshot: StoreSnapshot<unknown>) => T, equal: (a: T, b: T) => boolean = Object.is): T {
   const store = useStore();
   const cache = useRef<{ snapshot: StoreSnapshot<unknown>; value: T } | null>(null);

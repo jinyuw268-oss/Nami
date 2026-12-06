@@ -1,8 +1,8 @@
-// 最近用过的工作文件夹（07 第 5.4 节，N-14）：来自 WorldState.usedWorkspaces（B 的推算），最近用的在前；
-// 新任务输入框默认选最近一个，手机上只能从这里面选（13.6）。
+// The most recent work folders (07 Section 5.4)N-14: From WorldState.usedWorkspaces (B (a) The most recent;
+// The last one is selected by default in the new task input box, which can only be used on the cell phone (13.6).
 import type { WorldState } from '@product/projection';
 
-/** 最近用的在前；同一时刻用的按路径排，结果不随对象键的顺序变。 */
+/** The most recent is in the front; the path line used at the same time does not change the order of the object key.*/
 export function recentWorkspaces(world: WorldState, limit = 8): string[] {
   return Object.values(world.usedWorkspaces)
     .sort((a, b) => b.lastUsedAt - a.lastUsedAt || a.path.localeCompare(b.path))

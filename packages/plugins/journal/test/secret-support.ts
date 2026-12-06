@@ -1,4 +1,4 @@
-// 写入一侧密钥检查的测试辅助：按 10 第 4.4 节的接口做一个只认两个值的假脱敏器，和带 secret.leak_blocked 的目录。
+// Writing test aids for side key check: press 10 Section 4.4 to make a false de-sensitizer with only two values, and tape secret.leak_blocked- The directories.
 import type { RedactStream, Redacted, SecretHit, SecretRedactor } from '@product/contracts';
 import { CONTRACT_CATALOG } from '@product/testkit';
 import { coreEventCatalog, createEventCatalog, json, object, optional, string, type EventCatalog, type EventTypeSpec, type JsonValue } from '@product/protocol';
@@ -40,8 +40,8 @@ function replace(text: string, patternsOnly = false): Redacted<string> {
 }
 
 /**
- * 记下每个出口被调了几次；stream 按整段攒到 flush 再替换（够测“切在两块之间也认得出”）。
- * patternsOnly：密钥库“解不开”时的样子：只认本产品令牌的模式，不认已保存的密钥，也不抛错。
+ * Note that each exit has been transferred several times; stream Saved by whole paragraph flush Replace.
+ * patternsOnly The key library "can't untie": it's only the pattern of the token, it doesn't recognize the key that's saved, and it doesn't throw it wrong.
 */
 export class FakeRedactor implements SecretRedactor {
   readonly version = '1';

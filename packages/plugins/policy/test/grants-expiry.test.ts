@@ -1,4 +1,4 @@
-// 本次任务内授权随根任务结束失效（05 第 6.3 节）：completed / cancelled 写 task_ended；failed / stopped 不写。
+// The mandate in this mandate expires with the end of the mandate (Section 6.3: 05): completed / cancelled Write task_ended; failed / stopped Don't write.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AgentId, EventDraft, GrantId, SourceRef, TaskId } from '@product/protocol';

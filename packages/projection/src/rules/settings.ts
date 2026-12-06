@@ -1,8 +1,8 @@
-// 设置的推算规则（01 第 7.2 节 WorldState.settings；08 第 6.7 节的键）：只由 settings.changed 推算，键就是设置键，值原样记（Tracked<JsonValue>）。
-// 没改过的键不在 settings 里，读的一方取 08 第 6.7 节表里的默认值：commandSandboxSettings 给出命令沙箱四项（exec.*）带默认值、
-// 校验过形状的当前值（界面 → settings.set → settings.changed → 这里 → 执行一侧读到当前值）。
-// 暂定：值的形状不对（不是字符串数组、不是布尔）时按默认值读，不抛错——写入前由 settings.set 校验，这里只防坏数据把推算带崩。
-// 没带键或值的记录跳过：状态里不留值为 undefined 的键（规范化 JSON 写不进）。
+// The extrapolation rule set (01 Section 7.2)WorldState.settings;08 Key to sect. 6.7: only by settings.changed Generate, the key is the set key, the value is the original (Tracked<JsonValue>).
+// The unaltered key is not here.settings, the reading party takes the default value in the Table of Section 6.7: commandSandboxSettings Give command sandboxes four ()exec.*) with default value,
+// Verify the current value of the shape (interface →)settings.set → settings.changed Here, here, here. Here, here, here, here.
+// Tentative: values are not in the right shape (not string arrays, not Boolean) read by default, without error -- by settings.set Check, it's only against bad data that the extrapolation drops.
+// Recording without keys or values skips: no value in status is undefined Keys (Adjusted)JSON I can't write it.
 import type { EventEnvelope, JsonValue } from '@product/protocol';
 import type { Projector } from '../projection.js';
 import { sameValue } from '../basis.js';
@@ -26,7 +26,7 @@ export const settings: Projector<Settings> = {
   },
 };
 
-/** 命令沙箱四项的当前值（06 第 4.2 节只对以后启动的运行生效，所以由启动时的一方现读）。默认值见 08 第 6.7 节。 */
+/** Orders the current value of four sandboxes (Section 4.2 only effective for operations that are to be started later, so read by the party at the time of commencement). The default value is found in Section 6.7.*/
 export interface CommandSandboxSettings {
   denyRead: string[]; allowUnixSockets: string[]; allowLocalBinding: boolean; netAllowAll: boolean;
 }

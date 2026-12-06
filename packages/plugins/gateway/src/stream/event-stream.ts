@@ -1,12 +1,12 @@
-// 一条推送流（08 第 8.3 节第 1 至 6 步和第 8 步）：hello、补发、caught_up、实时推、心跳、背压、凭据复查、停止时发完排队的帧。
-// 不认识 HTTP：帧编码成 SSE 文本交给 FrameWriter，监听器把它接到响应上。临时帧（第 5 步）还没做。
+// One push stream (08 Section 8.3 1 to 6 and 8 steps): hello- To the post.caught_up Real time push, heartbeat, back pressure, review, and then stop with the queue frame.
+// No, I don't.HTTP: Frame Encoding SSE Text to be handed over FrameWriter The wires put it on the response. The frame is still open.
 import type { Clock } from '@product/contracts';
 import { encodeSseFrame, encodeSsePrime, encodeSseRetry, type EventEnvelope, type Seq, type StreamFrame } from '@product/protocol';
 import type { GatewayHost } from '../host.js';
 
 export const STREAM_FLOW = Object.freeze({ heartbeatMs: 1000, maxQueuedEvents: 10_000, maxQueuedBytes: 8 * 1024 * 1024 });
 
-/** write 返回 false 表示写缓冲满了（同 node 的 Writable），满了之后的帧排队，等 onDrain 再写；onClose 是对方断开。 */
+/** write Back false It means it's buffered.node It's...Writable♪ Waiting in line after full frame ♪onDrain Rewriting; onClose It's the other side that broke.*/
 export interface FrameWriter {
   write(text: string): boolean;
   onDrain(fn: () => void): void;
@@ -24,7 +24,7 @@ export interface EventStreamSetup {
   readonly after: Seq;
   readonly hello: Hello;
   readonly primeBytes: number;
-  /** 凭据还有效吗（设备被吊销、会话被结束、局域网被关都是否）。每次醒来都查。 */
+  /** Is the evidence still valid? Every time I wake up, I'll check.*/
   readonly recheck: () => boolean;
 }
 
@@ -54,7 +54,7 @@ export class EventStream {
     });
   }
 
-  /** 写开头、订阅、跑心跳；流结束时兑现结束原因。 */
+  /** Write the beginning, subscribe, run the heart; cash the end of the flow.*/
   run(): Promise<StreamEnd> {
     const { clock, host, after, hello, primeBytes } = this.#setup;
     const headSeq = host.head();
@@ -64,11 +64,11 @@ export class EventStream {
     if (after >= headSeq) this.#caughtUp(after);
     else this.#caughtUpAt = headSeq;
     this.#unsubscribe = host.subscribe(after, (event) => this.#onEvent(event));
-    if (this.#end === undefined) void this.#heartbeats();   // 心跳循环自己收尾，不抛错；结束原因经 #ended 交出
+    if (this.#end === undefined) void this.#heartbeats();   // Heart cycle ends itself, without error; end cause#ended Hand it over.
     return this.#ended;
   }
 
-  /** 'stopping' 时还有排队的帧就先发完再关写端（第 8 步）；超过宽限期由监听器强制断开。其余原因马上关。 */
+  /** 'stopping' There are queue frames to be fired before the writing ends (step 8); the wire is disconnected beyond the grace period. The rest is closed immediately.*/
   close(end: StreamEnd): void {
     if (this.#end !== undefined) return;
     this.#end = end;
@@ -108,7 +108,7 @@ export class EventStream {
       try {
         await clock.sleep(Math.max(1, this.#lastFrameAt + STREAM_FLOW.heartbeatMs - clock.now()), this.#stop.signal);
       } catch {
-        // 预期失败：流已关闭，等待被取消。
+        // Expected failure: flow closed, awaiting cancellation.
         return;
       }
       if (!recheck()) {

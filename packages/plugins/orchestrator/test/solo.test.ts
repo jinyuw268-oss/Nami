@@ -1,4 +1,4 @@
-// 单独交代（04b 第 2.2、6.2、6.5 节，P1-18）：开工、交付、放弃、做事循环判出的失败。
+// Separately (single)04b Section 2.2, 6.2, 6.5, P1-18: Start work, deliver, give up, and fail in the loop.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { OrchestratorError } from '@product/contracts';

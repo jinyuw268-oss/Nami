@@ -1,5 +1,5 @@
-// 确定性自测和 golden:update 共用（11 第 5.6 节）：一个场景跑两遍，每遍一个新进程、一个新的、名字长短也不同的目录
-// （目录依赖在自己的工作树里就会露出来）；compare 为 hash 的比最后一条的 hash，全部都比规范化序列，再和黄金文件比。
+// Determination self-measurement golden:update Shared (11 Section 5.6): A scene runs twice, a new process every time, a new directory with different names
+// (The catalogue is dependent on the existence of its own work tree); compare Yes hash The last one.hash All of them are more than regular sequences, and more than gold files.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +9,7 @@ import type { ScenarioDef } from './index.js';
 import type { RunOutput } from './run-one.js';
 
 const RUN_TIMEOUT_MS = 180_000;
-/** 两遍的目录：名字长短不同，路径长度带进记录的地方（摘要、估算）也会露出来。 */
+/** Two-time catalogues: different names, and the length of the path to the record (summarized, estimated) will also be revealed.*/
 const RUN_DIRS = ['a', 'second-run-longer-name'] as const;
 
 export interface GoldenPaths { root: string; runOne: string; goldenDir: string; work: string }
@@ -42,7 +42,7 @@ function runOnce(p: GoldenPaths, name: string, round: number): RunOutput | strin
   return parsed.value;
 }
 
-/** 两遍一致时交回规范化序列；不一致、没跑完、记录没过 verify 时交回问题。 */
+/** Return the regularized sequences twice; inconsistent, uncompleted, unrecorded verify Turn back the problem.*/
 export function runTwice(p: GoldenPaths, def: ScenarioDef): { normalized: string[] } | { problems: string[] } {
   fs.mkdirSync(p.work, { recursive: true });
   const first = runOnce(p, def.name, 1);
@@ -61,7 +61,7 @@ export function runTwice(p: GoldenPaths, def: ScenarioDef): { normalized: string
 
 export type GoldenState = GoldenVerdict | 'missing';
 
-/** 和黄金文件比：是哪一种，第一处差异（有的话）。 */
+/** Compared to the gold file: which is the first difference (if any).*/
 export function againstGolden(p: GoldenPaths, name: string, now: readonly string[]): { state: GoldenState; diff: string[] } {
   const file = goldenFile(p, name);
   if (!fs.existsSync(file)) return { state: 'missing', diff: [] };
@@ -70,7 +70,7 @@ export function againstGolden(p: GoldenPaths, name: string, now: readonly string
   return { state: classifyGolden(old, now), diff: diff === undefined ? [] : [formatDiff('黄金文件（左）与这次（右）', diff)] };
 }
 
-/** 对不上时怎么办：只有请求清单和发送记录的摘要变了，改动的那条线自己重做；别的变了先报架构师。 */
+/** What happens when the list of requests and the summary of the transmission records change, the line of change is remade; the other changes are for the precursor architect.*/
 export function goldenAdvice(name: string, state: Exclude<GoldenState, 'same'>): string {
   const cmd = `npm run golden:update -- ${name} --reason "<改了什么>"`;
   if (state === 'missing') return `没有黄金文件 fixtures/golden/${name}.events.jsonl；两遍一致时运行 ${cmd} 新建`;

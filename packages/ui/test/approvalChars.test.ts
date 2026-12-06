@@ -1,4 +1,4 @@
-// 审批卡片的字符层（10 第 5.4 节、07 第 8.2 节）：punycode 与原文并列，命中的主机和命令键高亮，命令全文在页面里，最近读过有一行。
+// Character layer for approving cards (10 Section 5.4, 07 Section 8.2): punycode The original text, the host and the command key are high, the full text of the command is on the page, and a line has been read recently.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';

@@ -1,4 +1,4 @@
-// 跨视图选中（07 第 10 节；验收 2-15）：点 Agent 选中它并清掉任务；切视图不改选中；被选中的元素带 data-selected。
+// Cross-view selection (07 Section 10; acceptance 2-15): points Agent Select it and clear the task; cut view without changing the selection; selected element belt data-selected.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';

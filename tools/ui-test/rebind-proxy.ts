@@ -1,5 +1,5 @@
-// E4 在 Firefox、WebKit 上模拟域名重绑定：这两种引擎没有 Chrome 的 --host-resolver-rules。
-// 只把一个域名的 HTTP 请求转到 127.0.0.1 的目标端口，Host 仍是那个域名。不改 hosts 文件，不接受别的主机。
+// E4 Yes.Firefox, WebKit Re-couping of the super-simulator domain name: none of these engines Chrome It's...host-resolver-rules.
+// Only one domain name.HTTP Request to go to target port 127.0.0.1, Host Still that domain name.hosts File, no other host.
 import http from 'node:http';
 import net from 'node:net';
 
@@ -44,7 +44,7 @@ function responseHeaders(source: http.IncomingHttpHeaders): http.OutgoingHttpHea
   return headers;
 }
 
-/** 在 127.0.0.1 上听一个只转发 host:port 的代理。别的主机回 403。 */
+/** 127.0.0.1 Listen to one forward only host:port The agent. The other hosts are returning 403.*/
 export function serveRebindProxy(host: string, targetPort: number): Promise<RebindProxy> {
   const server = http.createServer((req, res) => {
     const target = requestPath(req.url ?? '', req.headers.host, host, targetPort);

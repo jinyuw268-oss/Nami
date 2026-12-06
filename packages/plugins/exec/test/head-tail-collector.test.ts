@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HEAD_BYTES, HeadTailCollector, TAIL_BYTES, headAndTail } from '../src/output.js';
 
-// 内容混着一、二、三、四字节的字，切口落在不同位置，逐个大小核对“边收边留头尾”与“对完整输出一次算”结果一致。
+// The word "one, two, three, four-bytes" is mixed, and the cut is in different places, checking each size for "screw and leave the end" and "one-time count" results.
 function sample(length: number, seed: number): Uint8Array {
   const pieces = ['a', 'é', '字', '😀', '\n', 'xy'];
   const encoder = new TextEncoder();

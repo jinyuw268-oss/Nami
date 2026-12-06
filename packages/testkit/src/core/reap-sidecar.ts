@@ -1,8 +1,8 @@
-// 测试进程外面的收尾（架构师 2026-12-03）。
-// 自己单独一个进程组：测试进程被杀掉时，管道一断就来收它记下的子进程。
-// 先对进程组发 SIGTERM（组号如果就是测试进程自己的，只发到这个进程号，免得把测试一起杀掉），
-// 宽限过后还在就 SIGKILL。锁一直不放的也会被强杀，不是把错误盖住。
-// packages 里不能用 setTimeout（CR-08），宽限用 Atomics.wait 的超时，不读时钟。
+// End of the test process (architect 2026-12-03).
+// A single process team: When the test process is killed, the pipe comes to capture the subprocess it records.
+// Start with the process.SIGTERM (If the group number is the test process itself, only the process number will be sent to prevent the test being killed together.)
+// It's still there after the grace.SIGKILL The locks are always gonna be killed, not covered in mistakes.
+// packages It's not working.setTimeout (CR-08),Way-to-Restrict Atomics.wait Timeout, no reading clocks.
 import { execFileSync } from 'node:child_process';
 import * as nodeProcess from 'node:process';
 import { createInterface } from 'node:readline';
@@ -25,7 +25,7 @@ function psField(pid: number, field: 'pgid' | 'command' | 'state'): string | und
     const text = execFileSync('/bin/ps', ['-p', String(pid), '-o', `${field}=`], { encoding: 'utf8' }).trim();
     return text === '' ? undefined : text;
   } catch (error) {
-    // 预期失败：进程已经不在，ps 以非 0 退出
+    // The process is no longer in place, and the process is not in place.ps Quit as Not 0
     if (error instanceof Error && 'status' in error && typeof error.status === 'number') return undefined;
     throw error;
   }
@@ -48,10 +48,10 @@ function still(pid: number): boolean {
   const info = tracked.get(pid);
   if (info === undefined) return false;
   const stat = psField(pid, 'state');
-  // 分离后退出的进程会留下僵尸；它已经结束，不能因为进程号还查得到就再发信号。
+  // The process that exits after separation leaves a zombie; it's over, and it can't send a signal because the process number is still there.
   const command = psField(pid, 'command');
   const pgid = numeric(psField(pid, 'pgid'));
-  // 进程号会被系统很快复用。命令和进程组同时没变，才算还是刚才登记的那个。
+  // Process numbers will be re-used soon. The orders and process groups will remain the same.
   if (stat === undefined || command === undefined || pgid === undefined || !/^[SRITU]/.test(stat) || stat.includes('E')
     || command !== info.command || pgid !== info.pgid) {
     tracked.delete(pid);
@@ -62,7 +62,7 @@ function still(pid: number): boolean {
 
 function signal(pid: number, name: NodeJS.Signals): void {
   const pgid = numeric(psField(pid, 'pgid'));
-  // 子进程没离开测试进程的组时，对组发信号会把测试自己杀掉。这种只打这个进程号。
+  // When the subprocesses do not leave the group of the test process, the signal to the group will kill itself. This is the process number.
   const group = pgid !== undefined && parentPgid !== undefined && selfPgid !== undefined
     && pgid > 1 && pgid !== parentPgid && pgid !== selfPgid;
   try {
@@ -77,7 +77,7 @@ function reapList(pids: readonly number[]): void {
   for (const pid of pids) {
     if (still(pid)) signal(pid, 'SIGTERM');
   }
-  // 按次数等，不按累计时间减。系统时钟前跳时，按时间减会把宽限直接跳过。
+  // The number of times, not the cumulative time. When the system clock jumps, the time limit is directly passed.
   for (let step = 0; step < GRACE_MS / STEP_MS && pids.some((pid) => still(pid)); step += 1) {
     pause(STEP_MS);
   }
@@ -121,7 +121,7 @@ function main(): void {
     output: stream(nodeProcess, 'stdout') as NodeJS.WritableStream,
   };
   io.output.on('error', (error: NodeJS.ErrnoException) => {
-    // 预期失败：测试进程结束并关闭了管道
+    // Expected failure: testing process completed and pipeline closed
     if (error.code !== 'EPIPE') throw error;
   });
   const input = createInterface({ input: io.input });

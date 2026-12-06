@@ -1,4 +1,4 @@
-// 一条推送流（08 第 8.3 节第 1 至 4、6 步）：对假宿主和内存里的写端测，不开端口。
+// A push stream (08 Section 8.3 1 to 4,6 moves): no beginning of the writing end for false host and memory.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FakeClock } from '@product/testkit';
@@ -23,7 +23,7 @@ async function open(events: number, after: number, primeBytes = 0): Promise<Open
   return { clock, host, writer, stream, ended, valid };
 }
 
-/** 写 count 条，等推到流上。 */
+/** Write count-Long, wait till it's flowing.*/
 async function push({ host, clock }: Opened, count: number): Promise<void> {
   await host.append(count);
   await clock.advance(0);

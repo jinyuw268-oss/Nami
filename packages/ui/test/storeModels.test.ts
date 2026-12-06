@@ -4,7 +4,7 @@ import { ApiError } from '@product/client';
 import type { ModelSummary } from '@product/protocol';
 import { flush, started } from './support/storeHarness.js';
 
-// 07 第 5.6 节：模型的显示名取 models.list（ModelSummary.displayName）；取不到就留空，界面退回写模型标识。
+// 07 Section 5.6: Display name of model models.list (ModelSummary.displayName; leave empty if not available, interface back to model identification.
 
 const summary = (modelId: string, displayName: string): ModelSummary => ({
   ref: { providerId: 'deepseek', modelId }, displayName, providerName: 'DeepSeek', brand: 'deepseek', kind: 'cloud', ready: true, problems: [], images: null,

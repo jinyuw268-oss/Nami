@@ -1,2 +1,2 @@
-// 测试不在 src/ 下，不归 check:purity 管。
+// The test is not here.src/No, I'm not going back.check:purity What?
 export const at = Date.now();

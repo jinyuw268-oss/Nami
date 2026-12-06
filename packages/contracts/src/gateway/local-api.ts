@@ -1,15 +1,15 @@
-// 本机接口位置的契约 LocalApi（08 第 1.2 节）：只含宿主调担任者的四个方法，名字和参数与 08 第 9.2 节的管道消息一一对应。
-// 整个位置的契约还包括路由表（08 第 6 节）与推送流（08 第 8 节）：担任者自己监听端口对外提供，由 11 的路由表测试和路由一致性测试核对。
+// The contract for the location of the interface LocalApi (08 Section 1.2): Only four methods, with names and parameters corresponding to the conduit message of Section 9.2.
+// The contract for the entire location also includes route chart (Section 8): the monitor is provided by the incumbent's own listening port, which is checked by the route chart test and route consistency test.
 import type { EpochMs } from '@product/protocol';
 
-/** 线上名 call.gateway.<方法>（08 第 6.6 节 ①）。 */
+/** Online name call.gateway.< Methodology > (Section 6.6 (1).*/
 export interface LocalApi {
-  /** 回环监听建立后返回；对应 9.2 的 ready 里的同名字段。 */
+  /** Back after the loop is set up; corresponding to 9.2 ready It's the same name section.*/
   start(req: { dataDir: string; mode: 'desktop' | 'standalone' }): Promise<{ apiVersion: number; port: number }>;
-  /** 对应 9.2 的 boot；登记为一次性登录码。 */
+  /** Counterpart 9.2 boot;registered as one-time login.*/
   registerBootSecret(secret: string): Promise<void>;
-  /** 对应 9.2 的 mint_login_code 和 login_code；holder 缺省 window，ttlSec 缺省 60 秒（单位的换算见 9.2）。 */
+  /** Counterpart 9.2 mint_login_code and login_code; holder Default window, ttlSec Default 60 seconds (converted in 9.2).*/
   mintLoginCode(req: { holder?: 'window' | 'shell'; ttlSec?: number }): Promise<{ code: string; expiresAt: EpochMs }>;
-  /** 对应 9.2 的 stop。 */
+  /** Counterpart 9.2 stop. */
   stop(req: { reason: 'user' | 'shell' | 'signal'; graceMs?: number }): Promise<void>;
 }

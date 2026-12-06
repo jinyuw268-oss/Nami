@@ -1,7 +1,7 @@
-// H1 完全放开自动到期（05 第 2.5 节；12 P2-07）：开着时切到完全放开满 2 小时，policy 写
-// policy.mode_changed（to: workspace_auto，发起者为系统）；计时只用 Clock.sleep（CR-08）。
-// 关着 H1 不排计时；中途切回默认档取消计时；开着时对外动作仍先问由 decide 用例覆盖。
-// 根任务先结束：开启时在进行、开启后开工的根任务（少一个）都已结束，与两小时先到为准。
+// H1 Full liberalization of automatic expiry (05 § 2.5; 12)P2-07: Cut to full release for 2 hours while it's open.policy Write
+// policy.mode_changed (to: workspace_auto, the system is initiated; time is only used Clock.sleep (CR-08).
+// Close it.H1 No counting; cutback to default log cancellation; external movements are still asked for reasons when open decide Use exemplify.
+// The root mission ends first: at the start of the operation, the mission (one less) is completed, whichever is two hours before.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AgentId, EventDraft, SourceRef, TaskId } from '@product/protocol';

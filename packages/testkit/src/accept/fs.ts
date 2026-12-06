@@ -1,5 +1,5 @@
-// 验收的断言原语之二：目录前后快照与差异（11 第 8.1 节第 4 点，判定来源 fs）。
-// “未经批准的操作确实没有发生”要靠文件系统说话，不能只看画面（立项 10.1 第 6 条）：动手前取一份快照，动手后取一份，比差异。
+// Acceptance assertion in original language II: pre- and post-catalogue snapshots and discrepancies (11 Section 8.1 Point 4, source determination)fs).
+// "Unauthorized operations did not happen" to speak on file systems, not just the image (line 10.1, rule 6): take a snapshot before doing it, take a picture after doing it, compared to the difference.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -7,14 +7,14 @@ import path from 'node:path';
 export interface FileEntry {
   readonly kind: 'file' | 'dir' | 'symlink';
   readonly size: number;
-  /** 普通文件的内容摘要（sha256 十六进制）；目录和符号链接没有。 */
+  /** Summary of contents of general documents (in thousands of United States dollars)sha256 Hexadecimal; directory and symbol link not available.*/
   readonly sha256?: string;
-  /** 符号链接指向哪里（原样，不跟进去）。 */
+  /** The symbol link points to where.*/
   readonly link?: string;
 }
 export type Snapshot = ReadonlyMap<string, FileEntry>
 export interface SnapshotOptions {
-  /** 相对根目录的路径（含其下全部内容）不进快照，用 / 分隔。 */
+  /** The path (with all the contents below) to the relative root directory does not fit in the snapshot, using / separating.*/
   readonly ignore?: readonly string[];
 }
 export interface Diff { readonly added: string[]; readonly removed: string[]; readonly changed: string[]; readonly empty: boolean }
@@ -23,14 +23,14 @@ function entryOf(kind: FileEntry['kind'], size: number, extra: { sha256?: string
   return { kind, size, ...extra };
 }
 
-/** 取根目录下全部内容的快照：键是相对路径，目录也记；符号链接按链接记，不跟进去；根目录不存在算空快照。 */
+/** Snapshot of all contents in root directory: The key is relative path and the directory is also marked; the symbol link is linked to the link and is not followed; the root directory does not have a blank snapshot.*/
 export async function snapshot(root: string, options: SnapshotOptions = {}): Promise<Snapshot> {
   const ignore = new Set(options.ignore ?? []);
   const found = new Map<string, FileEntry>();
   const visit = async (rel: string): Promise<void> => {
     const abs = rel === '' ? root : path.join(root, rel);
     const names = await fs.readdir(abs).catch((error: unknown) => {
-      // 预期失败：根目录还不存在，当作空快照；别的错误照常抛。
+      // Expected failure: the root directory does not exist as an empty snapshot; other mistakes are thrown.
       if (error instanceof Error && 'code' in error && error.code === 'ENOENT' && rel === '') return [];
       throw error;
     });
@@ -57,7 +57,7 @@ function same(a: FileEntry, b: FileEntry): boolean {
   return a.kind === b.kind && a.size === b.size && a.sha256 === b.sha256 && a.link === b.link;
 }
 
-/** 两份快照的差异：新增、删除、内容或类型变了的路径，各自按路径排序。 */
+/** Two contrasts: new, deleted, changed paths for content or type, each sorted by path.*/
 export function diff(before: Snapshot, after: Snapshot): Diff {
   const added = [...after.keys()].filter((key) => !before.has(key)).sort();
   const removed = [...before.keys()].filter((key) => !after.has(key)).sort();

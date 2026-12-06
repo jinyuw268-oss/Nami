@@ -1,7 +1,7 @@
-// I-10 默认档的高风险类先问（01 第 10 节；05 第 4.3 节档位表）：policy.decided 的 mode 为 workspace_auto 时，类别或任一动作的类别
-// 属于 六类或 auto_exec_config 的，判定不是 allow，除非带 grantId 或 approvalId。草稿区、系统临时目录的写入归 fs_write，本来不在其内。
-// 暂定： 六类取 05 第 4.3 节默认档为“先问”、依据写 的那几格，加 self_permission（05 第 3.3 节标、4.2 节不看授权就问）
-// mode 取这个 Agent 的有效档位（不是 globalMode）；rule 为 allow.net_all 的（命令渠道开着 netAllowAll 时放行网站，05 第 4.3 节）不算违规，与 01 的字面有出入，列给架构师。
+// I-10 The default slot high-risk category is first asked (01 § 10; 05 § 4.3 slotting table): policy.decided It's...mode Yes workspace_auto, category or category of any action
+// Category 6 or auto_exec_config No, I'm not.allow Unless you have it.grantId or approvalId...draft area, write-in of the provisional catalogue of systems fs_write It wasn't in there.
+// *Preliminary: Category 6 takes 05 Section 4.3 default file "Question first", based on the number of cells written, plus self_permission (05 No. 3.3 node, Section 4.2 is not subject to authorization)
+// mode Take this.Agent valid slot (no)globalMode); rule Yes allow.net_all The channel is open.netAllowAll Time release website, 05 Section 4.3) is not a violation, it is a letter-in-law with 01, listed to the architect.
 import type { InvariantCheck } from '../../invariant.js';
 import type { Violation } from '../../verify-report.js';
 import { categoriesOf, text } from './lookup.js';

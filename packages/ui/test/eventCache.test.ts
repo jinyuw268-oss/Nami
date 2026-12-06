@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { EventEnvelope, EventsPage, Seq } from '@product/protocol';
 import { createEventCache } from '../src/store/eventCache.js';
 
-// 07 第 9.1 节：取事件 events.list?seqs=，每次至多 200 条，取回的永久缓存；同一条同时有人要，只取一次。
+// Section 9.1: Take-off of events events.list?seqs= up to 200 per round, permanent cache recovered; the same article is requested at the same time, only once.
 
 const event = (seq: Seq): EventEnvelope => ({ seq } as EventEnvelope);
 

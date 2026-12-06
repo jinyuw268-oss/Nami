@@ -1,6 +1,6 @@
-// 预算（05 第 8.5 节）：根任务因预算暂停就问你（kind budget、规则 budget、类别 internal，cause 指向 task.paused）
-// 你没理它、直接在任务视图里继续或停止，它作废（superseded）。两个实例都看到也只问一次：写入前提是这个根任务没有在等的预算请求。
-// 阶段 1 只写到 approval.resolved；以你的身份改预算、继续任务在阶段 6 接。
+// Budget (05 Section 8.5): Mandates are suspended because of budget suspension (kind budget Rules budget category internal, cause Point task.paused)
+// You ignore it, you go straight to the mission view and you stop it. It's useless.superseded Both examples see and ask only once: the inclusion of the premise that the underlying task is not subject to a pending budget request.
+// Stage 1 Only approval.resolved; re-budget as you, continue the mission at phase 6.
 import type { ApprovalRequest, EventEnvelope, TaskId, TaskPausedData, TaskResumedData, TaskStoppedData } from '@product/protocol';
 import { draft, isGuardRejection, SYSTEM, type Core } from './core.js';
 import { groupKey } from './pure/request.js';
@@ -12,7 +12,7 @@ const openFor = (world: PolicyWorld, root: TaskId) => Object.values(world.approv
 function budgetRequest(core: Core, root: TaskId): ApprovalRequest {
   return {
     approvalId: core.deps.ids.next('apr'), kind: 'budget', rootTaskId: root, subject: { kind: 'budget' },
-    // 事实栏（已花、上限、币种）要 03 的 BudgetState，推算里还没有，先空着
+    // Factual bar (expended, capped, currency) for 03 BudgetState It's not in the calculations yet. It's empty.
     action: { summary: '预算到上限，任务已暂停', category: 'internal', target: { kind: 'none' }, items: [], facts: [] },
     consequence: { text: '任务停在这里，等你提高上限、不设上限继续，或保持暂停', reversible: 'yes' },
     rule: 'budget', options: { answers: ['raise_budget', 'unlimited_budget', 'keep_paused'], scopes: [], objects: [] },
@@ -21,7 +21,7 @@ function budgetRequest(core: Core, root: TaskId): ApprovalRequest {
 }
 
 function expected(error: unknown): void {
-  // 预期失败：另一个实例或你先写进去了；别的错是程序缺陷，照抛
+  // Expected failure: another example or you wrote it in first; the other mistake was a procedural defect, and then you left it behind.
   if (!isGuardRejection(error)) throw error;
 }
 
@@ -51,11 +51,11 @@ export function watchBudget(core: Core): void {
   core.watchers.push((event) => {
     if (event.type === 'task.paused') {
       const data = event.data as TaskPausedData;
-      // 不等：看到暂停就排进串行队列去写；写不进去只可能是别处先问了
+      // Not to be: Line up when you see pause; it's probably just a question from somewhere else.
       if (data.reason === 'budget') void core.serial(() => ask(core, event, data.taskId)).catch(expected);
     } else if (event.type === 'task.resumed' || event.type === 'task.stopped') {
       const data = event.data as TaskResumedData | TaskStoppedData;
-      // 不等：同上，作废排进串行队列
+      // Different: Idem, scrap in line
       void core.serial(() => supersede(core, event, data.taskId)).catch(expected);
     }
   });

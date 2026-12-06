@@ -1,4 +1,4 @@
-// 依赖就绪与派出（04b 第 5.1、5.2、5.3 节；P2-04）：上游都完成后写 task.ready 并 assignment.created；写入守卫保证不重复派活。
+// Reliance on readiness and dispatch (Landing)04b Section 5.1, 5.2, 5.3; P2-04: Upstream after completion task.ready and assignment.created;writing guard guarantees of non-repetition.
 import type { TaskState } from '@product/projection';
 import type { EventDraft, Layer, ModelRef, PlanItem, Seq, TaskId } from '@product/protocol';
 import { type Ctx } from './core.js';
@@ -25,7 +25,7 @@ function lastUpstreamCompleted(world: World, task: TaskState): Seq | undefined {
   return last;
 }
 
-/** 子任务能不能派出干活委派（04b 第 5.2 节前提）。 */
+/** Can you send a job assignment?04b Section 5.2 Presupendums). 5*/
 export function dispatchProblem(world: World, taskId: TaskId): OrchestratorFailure | undefined {
   const task = world.tasks[taskId];
   if (task === undefined || task.root !== undefined) {
@@ -127,7 +127,7 @@ function draftsFor(ctx: Ctx, task: TaskState, needReady: boolean, cause: Seq | u
   ];
 }
 
-/** 扫一遍：依赖齐了的 pending 写 ready 并派出；已 ready 且没有未结束干活委派的补派。 */
+/** Sweep it: It's all tied up.pending Write ready and sent; already ready And there's no parting that's not finished.*/
 export async function dispatchReady(ctx: Ctx): Promise<void> {
   for (const task of childrenInPlanOrder(ctx.world())) {
     const before = dispatchProblem(ctx.world(), task.taskId);
@@ -142,7 +142,7 @@ export async function dispatchReady(ctx: Ctx): Promise<void> {
     try {
       await ctx.write(drafts, check);
     } catch (error) {
-      // 预期失败：别的写入抢先派出了（两个上游同时完成），继续看下一个任务。
+      // Expected failure: other writings were sent first (both upstream) and continue to look at the next mission.
       if (error instanceof OrchestratorFailure) continue;
       throw error;
     }

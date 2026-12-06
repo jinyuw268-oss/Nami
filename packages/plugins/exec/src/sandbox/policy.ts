@@ -1,14 +1,14 @@
-// SandboxPolicy 的构建（06 第 4.1、4.2 节）：由执行边界、设置、平台支持和位置算出策略。纯函数：路径都由调用方先取成真实路径传进来，这里不碰文件系统。
-// 默认策略表：
-//   文件工作进程（默认档、只看不动档）：读全部，除 exec.denyRead；写工作文件夹、草稿区、系统临时目录、extraWritable；不联网；只能运行自己。
-//   Agent 的命令（默认档）：读写同上；联网经过滤代理（回环只连得上自己的代理端口，exec.allowLocalBinding 打开时只拒 denyPorts）；可以再启动程序。
-//   Agent 的命令（只看不动，read_only）：只能写草稿区和系统临时目录；其余同默认档。
-// 数据目录由辅助程序强制不可读写，策略里不放；sandbox 为 none 的运行不要策略（调用方不调这里）。
+// SandboxPolicy Construction (06 Section 4.1, 4.2): The execution boundary, settings, platform support and position calculates the policy. Pure function: the path is sent in by the caller first to the real path, and the file system is not touched here.
+// Default policy table:
+//   Document work process (default, unobserved): read all, except exec.denyRead;writing work folders, draft areas, temporary catalogues of systems, extraWritable; not connected; only run on your own.
+//   Agent Command (default): read and write as above; network is filtered by proxy (returning only to your own proxy port, and you can read and write it in the same way as you do).exec.allowLocalBinding Only denied when opening denyPorts; can be re-started.
+//   Agent The command (but not to see, read_only: Only the draft area and system ad hoc catalogue can be written; the rest is the same default file.
+// The data catalogue is made unreadable by a secondary program and is not included in the strategy; sandbox Yes none Run without strategy(The caller doesn't call here.).
 import type { ExecBoundary, PathPattern, PathRule, SandboxPolicy, SandboxSupport } from '@product/contracts';
 
 /**
- * 设置的四项（06 第 4.2 节），都只对以后启动的运行生效。settings 给的路径是用户写的原样（…、~ 或 ~…）；
- * 交到 buildPolicy 手上时 denyRead 已展开 ~、取成真实路径（policy-source.ts）。
+ * The four (06 Section 4.2) settings are effective only for operations that are to be started later.settings The path given is the original version of the user's writing (..., ~ or ~);
+ * Present.buildPolicy When I'm on my hand, denyRead Expand ~, to the real path (policy-source.ts).
 */
 export interface ExecSettings {
   denyRead: readonly string[];
@@ -22,19 +22,19 @@ export type PolicySubject = 'command' | 'fs_worker';
 export interface PolicyInput {
   subject: PolicySubject;
   boundary: ExecBoundary;
-  /** 工作文件夹的真实路径。 */
+  /** The true path to the work folder.*/
   workspace: string;
-  /** 草稿区（product-scratch/<agentId>）的真实路径。其下 attachments/ 整棵拒写（06 第 3.5 节）。 */
+  /** Draft Area (Preliminary)product-scratch/<agentId> ) real path.attachments/The whole tree is not written (06 Section 3.5).*/
   scratchRoot: string;
-  /** shell 设置快照所在的目录（草稿区同一层的 _shell/），放进 writeDeny。 */
+  /** shell Set the directory where the snapshot is located (the one in the draft section on the same floor)_shell/Put it in.writeDeny. */
   shellSnapshotDir: string;
-  /** 默认可写的系统临时目录（平台清单 tempWritable 展开后，加 probe 报的 userTempDir），真实路径。 */
+  /** Default writeable system temporary directory (platform list)tempWritable After extension, add probe Report.userTempDir The real path.*/
   tempWritable: readonly string[];
   settings: ExecSettings;
-  /** 设置 exec.allowUnixSockets 里的路径：是目录还是文件决定 subtree。 */
+  /** Settings exec.allowUnixSockets Path in: Directory or File Decision subtree. */
   unixSockets: readonly { path: string; kind: 'dir' | 'file' }[];
   support: SandboxSupport;
-  /** 命令才有：分到的代理端口和回环要拒绝的端口。 */
+  /** Only if you have the: the proxy port and the port to be rejected by the loop.*/
   net?: { proxyPort: number; denyPorts: readonly number[] };
 }
 
@@ -59,7 +59,7 @@ function isInsideRule(path: string, rule: PathRule): boolean {
   return path === rule.path || path.startsWith(rule.path === '/' ? '/' : `${rule.path}/`);
 }
 
-/** 自动执行配置只读（06 第 4.2 节）：根上的.git.vscode 写成路径规则，更深层的.git/hooks、.git/config 写成以工作文件夹为 root 的三条模式。 */
+/** Auto-implement configuration read-only (06 Section 4.2): on root.git.vscode It's written in the path code, deeper.git/hooks,.git/config Synchronising folder root Three models.*/
 export function autoExecWriteDeny(workspace: string): { writeDeny: PathRule[]; writeDenyPatterns: PathPattern[] } {
   const git = `${workspace}/.git`;
   const vscode = `${workspace}/.vscode`;
@@ -78,7 +78,7 @@ export function buildPolicy(input: PolicyInput): SandboxPolicy {
     ...input.tempWritable.map(subtree),
     ...(lookOnly ? [] : boundary.extraWritable),
   ]);
-  // exec.denyRead；批准过读你自己禁读的位置（extraReadable）把整条被它盖住的禁读规则去掉
+  // exec.denyRead;permits your own banned place (extraReadable Take off the whole ban on reading that it covers.
   const deny = unique(settings.denyRead.map(subtree)).filter((rule) => !boundary.extraReadable.some((allowed) => isInsideRule(rule.path, allowed)));
 
   const policy: SandboxPolicy = {
@@ -89,7 +89,7 @@ export function buildPolicy(input: PolicyInput): SandboxPolicy {
     exec: input.subject === 'command' ? { mode: 'any' } : { mode: 'initial_only' },
   };
 
-  // 平台做不到时 writeDeny 不下发（probe 如实报告），只靠 05 先问和文件变化记录事后标出（06 第 4.2 节）
+  // When the platform fails, writeDeny Do Not Send probe As reported in the report, only 05 was used to identify first-instance and change in documentation (06 Section 4.2)
   if (support.writeDeny) {
     const auto = lookOnly ? { writeDeny: [] as PathRule[], writeDenyPatterns: [] as PathPattern[] } : autoExecWriteDeny(input.workspace);
     const attachments = subtree(`${input.scratchRoot}/attachments`);
@@ -99,7 +99,7 @@ export function buildPolicy(input: PolicyInput): SandboxPolicy {
   }
 
   if (input.subject === 'command' && input.net !== undefined) {
-    // exec.allowLocalBinding 平台不支持按端口拒绝时开不了：仍是只连自己的代理端口
+    // exec.allowLocalBinding Platform does not support not opening when rejecting by port: still only its own proxy port
     const open = settings.allowLocalBinding && support.loopbackDenyPorts;
     policy.net = { mode: 'proxy', proxyPort: input.net.proxyPort, loopback: open ? { denyPorts: [...input.net.denyPorts] } : 'proxy_only' };
   }
@@ -110,8 +110,8 @@ export function buildPolicy(input: PolicyInput): SandboxPolicy {
 }
 
 /**
- * 一次性批准的路径只加在这一次调用的策略上（06 第 3.2 节）。
- * buildPolicy 不读 onceWritable / onceReadable：那两项一进常驻进程的指纹，常驻进程就会重起，批准一次就把常驻边界放宽了。
+ * The one-time approved path is added to this one-time call strategy (06 Section 3.2).
+ * buildPolicy No reading onceWritable / onceReadable The fingerprints of the two permanent missions will re-open the permanent missions and the permanent missions will be relaxed once they are approved.
 */
 export function withOncePaths(policy: SandboxPolicy, once: { writable: readonly PathRule[]; readable: readonly PathRule[] }): SandboxPolicy {
   if (once.writable.length === 0 && once.readable.length === 0) return policy;

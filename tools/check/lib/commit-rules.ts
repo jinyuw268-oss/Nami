@@ -1,8 +1,8 @@
-// check:commit 的纯规则（11 第 3.2 节；规则 CR-14、CR-17、CR-20），不碰 git：路径、改动的性质、大小。
-// 路径与大小的口径和 P0-01 的最小钩子（tools/hooks/ 里的旧版）一致，换钩子时行为不变。
+// check:commit Section 3.2; Rules CR-14, CR-17, CR-20♪ Don't touch ♪git Path, nature of change, size...
+// caliber and calibration of paths and sizes P0-01 Minimum hook (tools/hooks/The old version of the same, the same behavior when changing hooks.
 export const LIMITS = { files: 12, lines: 400, packages: 2 } as const;
 
-// 暂存了不该进仓库的路径时给出原因；放行返回 undefined。任一层目录、不分大小写。
+// Reasons for temporarily saving paths that should not be entered in the warehouse; release back undefined...any level of catalogue, no matter what.
 export function pathProblem(file: string): string | undefined {
   const lower = file.normalize('NFC').toLowerCase();
   if (lower.startsWith('agent形象/')) return '原件目录 agent形象/ 不提交，副本在 assets/locked/';
@@ -24,13 +24,13 @@ const TEST_ARTIFACT: readonly RegExp[] = [
   /(?:^|\/)test\//, /\.test\.[cm]?[jt]sx?$/, /(?:^|\/)fixtures\//, /(?:^|\/)golden\//, /(?:^|\/)scenarios\//, /^tools\/accept\/items\//, /\.cases\.json$/,
 ];
 
-// 测试、夹具、黄金文件、验收条目（CR-17）：改了既有的，说明里的“测试改动”不能写“无”。
+// Tests, kits, gold files, acceptance entries (in thousands of United States dollars)CR-17: Changed the existing "test changes" in the note.
 export function isTestArtifact(file: string): boolean {
   return TEST_ARTIFACT.some((pattern) => pattern.test(file));
 }
 
-// 改既有的检查脚本、豁免清单，说明里要有“已获架构师同意：<日期>，<编号>”或“已获用户同意：<日期、一句话>”（CR-17，11 第 2.3 节第 10 项）。
-// 新增的检查与样例不要；open-items.json 不要；trace-ids.json 只增不删的不要（分工计划第 6.1 节）；allow/ 下任何改动都要。
+// The existing scripts, the list of exemptions, should be changed to include "a date agreed by the architect: <date>, >number" or "a date agreed by the user: < date, word" (see para.CR-17 11 Section 2.3, item 10)
+// No new tests and sample examples; open-items.json No, no, no.trace-ids.json (a) To add and delete only (section 6.1 of the division of labour plan); allow/Any change you want.
 export function needsConsent(change: { path: string; status: string; removed: number }): boolean {
   const { path } = change;
   if (path.startsWith('tools/check/allow/')) return true;
@@ -46,7 +46,7 @@ function packageOf(path: string): string {
   return parts[1] === 'plugins' ? parts.slice(0, 3).join('/') : parts.slice(0, 2).join('/');
 }
 
-// CR-20 的数法：只算 packages/ 与 tools/（不含 tools/experiments/），锁文件、夹具、黄金文件、生成物不算。
+// CR-20: Count only packages/and tools/(excluding tools/experiments/Lock the file, the clamp, the gold file, the product doesn't count.
 export function measure(changes: readonly { path: string; added: number; removed: number }[]): { files: number; lines: number; packages: string[] } {
   const counted = changes.filter(({ path }) => (path.startsWith('packages/') || path.startsWith('tools/')) && !path.startsWith('tools/experiments/') && !NOT_COUNTED.some((pattern) => pattern.test(path)));
   return {

@@ -1,6 +1,6 @@
-// 模型接入自己的推算（03 第 8.3、8.7 节）：服务商配置、最近的连接测试、默认模型、已设置的密钥位。01 的 WorldState.providers、
-// defaultModel 还没有推算器（16.1 节要加），capabilities()、models() 又是同步的，所以本插件从执行记录读一遍、再跟着订阅更新。
-// 另记开着的调用和排着的重试，重启时 recover 据此补结束事件（01 第 9.1 节第 4 步）。
+// Models access their own calculations (03 Section 8.3.8.7): Service provider configuration, recent connection tests, default model, set key.01 WorldState.providers,
+// defaultModel The projector is not yet available (16.1 +).capabilities (), models () It's synchronized again, so this plugin is read from the execution record and updated with the subscription.
+// And then you'll remember the call and the retry, and when it's restarted, recover Ending the event accordingly(01 I'm sorry 9.1 Section 4 Step).
 import type { Journal } from '@product/contracts';
 import type {
   ConnectionTestReport, CoreEventType, EventEnvelope, EventType, ModelCallId, ModelRef, ProviderConfiguredData, ProviderId, Scope, Seq, TaskId,
@@ -11,32 +11,32 @@ function is<T extends CoreEventType>(e: EventEnvelope, type: T): e is EventEnvel
   return e.type === type;
 }
 
-/** seq 是开始那一条（call_started 或 retry_scheduled）的序号，scope 照它记。 */
+/** seq It's the one that started.call_started or retry_scheduled)Serial number, scope Just do it.*/
 export interface OpenCall { callId: ModelCallId; seq: Seq; scope: Scope; output: boolean }
 export interface PendingRetry { callId: ModelCallId; seq: Seq; scope: Scope }
 
 export class ModelBook {
   readonly providers = new Map<ProviderId, ProviderConfiguredData>();
-  /** 键是 `${providerId}/${modelId}`。 */
+  /** The key is...`${providerId}/${modelId}`. */
   readonly lastTests = new Map<string, ConnectionTestReport>();
   readonly secretSlots = new Set<string>();
-  /** 根任务现行的预算（03 第 12 节）；取消（cleared）就删掉，取消时沿用它的币种、提醒线、汇率。 */
+  /** Current budget for the root mission (Section 12 of 03); cancelled (Section 12)cleared And then we delete it, and we cancel it in the currency, the alarm line, the exchange rate.*/
   readonly budgets = new Map<TaskId, UsageBudgetSetData>();
   defaultModel: ModelRef | null = null;
-  /** call_started 之后还没有 call_finished、call_failed 的。 */
+  /** call_started Not since.call_finished, call_failed It's...*/
   readonly openCalls = new Map<ModelCallId, OpenCall>();
-  /** 键是 retry_scheduled 的序号：下一次尝试的 call_started 以它为 cause（03 第 6.3 节），放弃时写 retry_abandoned。 */
+  /** The key is...retry_scheduled Serial number: the next one.call_started Take it as cause (03 Section 6.3 ), writing at waiver retry_abandoned. */
   readonly pendingRetries = new Map<Seq, PendingRetry>();
   private seq: Seq = 0;
 
-  /** 读到、订阅送来的事件按序号走一遍，不重复。 */
+  /** Read, the event that was sent by subscription is followed by serial number, without repetition.*/
   observe(e: EventEnvelope): void {
     if (e.seq <= this.seq) return;
     this.seq = e.seq;
     this.apply(e);
   }
 
-  /** 自己刚写的先应用，不推进序号：订阅随后按顺序再送一遍，结果相同，也不会漏掉在它之前别人写的。 */
+  /** You just put it in your own first, and you don't push the serial number: the subscription is then sent again in order, the results are the same, and it's not missing from anyone else who wrote it before.*/
   apply(e: EventEnvelope): void {
     if (is(e, 'provider.configured')) this.providers.set(e.data.providerId, e.data);
     else if (is(e, 'provider.removed')) {
@@ -66,7 +66,7 @@ export class ModelBook {
     }
   }
 
-  /** 读完已有的事件，再订阅之后的；返回退订。 */
+  /** Read the events that are already in place, then subscribe; return to unsure.*/
   static async load(journal: Pick<Journal, 'read' | 'subscribe'>): Promise<{ book: ModelBook; stop: () => void }> {
     const book = new ModelBook();
     for await (const e of journal.read({ afterSeq: 0 })) book.observe(e);

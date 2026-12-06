@@ -1,4 +1,4 @@
-// testkit 的 killWhen 不依赖 journal：这里核对 journal 的 openFactsReader 正好能传进去（架构师第四轮）。
+// testkit It's...killWhen No dependent journal Check here journal It's...openFactsReader It's just right in there.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openFactsReader } from '@product/journal';

@@ -1,12 +1,12 @@
-// 界面本地状态（07 第 2.3 节）：十二项，是你的操作，不是业务数据，不发给本机服务，不进执行记录。
-// 凡是任务、Agent、审批的状态，一律不得放进来；新增字段要先改 07 第 2.3 节。
-// 本文件只有类型、默认值和纯的改法：没变就返回同一个引用，订阅者不会被无谓地通知。
+// Interface local status (07 Section 2.3): item 12, your operation, not business data, does not send in service, does not enter the execution record.
+// I'm not sure if I'm going to be able to do anything.Agent, the status of approval shall not be allowed in; the new field shall be modified to read Section 2.3.
+// This document is only of type, default and pure modification: returns the same reference without change and the subscriber is not unnecessarily notified.
 import type { AgentId, CommandId, ComputerSessionId, EpochMs, MessageId, PlanId, Seq, TaskId } from '@product/protocol';
 import type { ApiError } from '@product/client';
 
 export type ViewKind = 'chat' | 'scene' | 'tasks' | 'settings';
 
-/** 依据面板打开的对象（07 第 9.1 节）；每一种都能由推算状态得到一组序号。 */
+/** Objects opened on the panel (07 Section 9.1); each can be given a serial number by extrapolation status.*/
 export type BasisTarget =
   | { kind: 'agent_activity'; agentId: AgentId }
   | { kind: 'task'; taskId: TaskId }
@@ -18,7 +18,7 @@ export type BasisTarget =
   | { kind: 'usage'; rootTaskId?: TaskId; agentId?: AgentId; taskId?: TaskId }
   | { kind: 'entry'; seqs: Seq[] };
 
-/** 对话视图的条目种类（07 第 5.2 节）。 */
+/** Type of entry for the dialogue view (07 Section 5.2).*/
 export type ChatEntryKind = 'user_message' | 'plan' | 'assignment' | 'model_call' | 'tool_call' | 'approval' | 'handoff'
   | 'message' | 'report' | 'claim' | 'compaction' | 'loop' | 'skipped' | 'intervention' | 'error' | 'delivery'
   | 'external' | 'system';
@@ -26,7 +26,7 @@ export type ChatEntryKind = 'user_message' | 'plan' | 'assignment' | 'model_call
 export interface SceneLocal {
   scope: 'root' | 'all';
   compact: boolean;
-  /** 默认 'selected'（07b D-18）。 */
+  /** Default 'selected'(07b D-18). */
   edges: 'all' | 'selected' | 'none';
   zoom: 'fit' | number;
   renderer: 'auto' | 'pixi' | 'dom';
@@ -34,28 +34,28 @@ export interface SceneLocal {
 
 export interface ChatLocal { filterAgentId?: AgentId; kinds?: ChatEntryKind[]; pages: number }
 
-/** 已发出、还没看到结果的命令（07 第 3.3 节）。 */
+/** Orders issued, not yet seen (Section 3.3).*/
 export interface PendingCommand { name: string; control: string; sentAt: number; resultSeq?: Seq; error?: ApiError }
 
 export interface ReplayLocal { rootTaskId: TaskId; playing: boolean; speed: 1 | 2 | 5 | 10; at: EpochMs }
 
 export interface LocalUiState {
   view: ViewKind;
-  /** 正在看的根任务。 */
+  /** The rooting mission.*/
   rootTaskId: TaskId | null;
-  /** 跨视图选中（07 第 10 节）。 */
+  /** Cross-view selection (Section 10 of 07).*/
   selection: { agentId?: AgentId; taskId?: TaskId };
   basis: BasisTarget | null;
   drawers: { inbox: boolean; detail: boolean; pinnedLive: ComputerSessionId[] };
   scene: SceneLocal;
   chat: ChatLocal;
-  /** 还没提交的输入：输入框、改到一半的方案。 */
+  /** Unsubmitted input: Input box, move to half plan.*/
   drafts: Record<string, string>;
   pending: Record<CommandId, PendingCommand>;
   replay: ReplayLocal | null;
-  /** 每个 Agent 上次打开记忆时的改动次数（07 第 7.4 节）。 */
+  /** Every one.Agent Number of changes made at the last time the memory was opened (Section 7.4.07).*/
   memorySeen: Record<AgentId, number>;
-  /** 已收起的提示：键是提示的标识，值是收起时它所依据的序号或时刻（07 第 2.3 节列出全部键）。 */
+  /** A key is the symbol of the hint and the value is the number or moment on which it is based at the time of the close (07 Section 2.3 lists all keys).*/
   dismissed: Record<string, number>;
 }
 
@@ -76,18 +76,18 @@ export function defaultLocalState(): LocalUiState {
   };
 }
 
-/** 提示的依据值大于记下的值（没有这个键按 0）才显示，所以依据换了新的，提示重新出现。 */
+/** The tip is based on values that are larger than the one that is recorded (without this key pressed 0), so the hint is re-emerged.*/
 export function shouldShow(state: LocalUiState, key: string, basis: number): boolean {
   return basis > (state.dismissed[key] ?? 0);
 }
 
-/** 收起只增不减：用更小的值再收起，不会让旧提示重新出现。 */
+/** The collection is only increasing: the collection is done with a smaller value, and the old hints are not re-emerged.*/
 export function dismiss(state: LocalUiState, key: string, basis: number): LocalUiState {
   if (basis <= (state.dismissed[key] ?? 0)) return state;
   return { ...state, dismissed: { ...state.dismissed, [key]: basis } };
 }
 
-/** 空字符串就是删掉这个草稿。 */
+/** The empty string is the deletion of the draft.*/
 export function withDraft(state: LocalUiState, key: string, text: string): LocalUiState {
   if (text === '') {
     if (!(key in state.drafts)) return state;

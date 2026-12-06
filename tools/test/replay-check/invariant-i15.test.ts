@@ -1,5 +1,5 @@
-// I-15 权限不超过上级（01 第 10 节；05 第 7.2 节；11 第 6.2 节）：重算 effective 须是负责人子集
-// 有压回时 ceiling_applied 须存在且与重算一致。好记录存盘可超限；坏记录缺事件或改坏 effective/clipped。
+// I-15 Competence not exceeding superior (01 § 10; 05 § 7.2; § 6.2): recosting effective If it's the head of the sub-unit,
+// When there's pressure back, ceiling_applied Requires existence and is consistent with recosting. Good record memory is beyond limit; bad record missing or corrupted effective/clipped.
 import { test } from 'node:test';
 import { assertCeilingMutationsCaught, assertCeilingPasses } from './ceiling-record.js';
 

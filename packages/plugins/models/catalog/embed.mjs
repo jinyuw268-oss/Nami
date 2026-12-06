@@ -1,6 +1,6 @@
-// 把 catalog/providers.json 编进代码，生成 src/catalog-data.ts：builtin.models 打成单文件后没有 catalog/ 目录
-// 目录数据要跟着代码走。providers.json 仍是唯一的出处；改了它就跑一次：npm run catalog:embed -w @product/models
-// （或在包目录 node catalog/embed.mjs）。test/catalog.test.ts 核对两边一致，忘了跑会红。
+// - Put it on.catalog/providers.json Enter code, generate src/catalog-data.ts: builtin.models Not since the file was filed.catalog/Contents
+// The directory data is going with the code.providers.json It's still the only source; it's only run once: npm run catalog:embed -w @product/models
+// (or a package directory)node catalog/embed.mjs).test/catalog.test.ts Check the sides and forget the run-in.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const source = new URL('./providers.json', import.meta.url);

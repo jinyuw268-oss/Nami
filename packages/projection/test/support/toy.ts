@@ -1,5 +1,5 @@
-// 测框架用的两个小领域和一串随机事件：counts 按类型计数，latest 记每个 Agent 最近一条事件的类型（带依据）。
-// 以 later. 开头的类型当作“本版本不认识”；v 为 1 的 toy.renamed 升到 v 2（模拟 01 第 5.3 节的上升转换）。
+// Two small fields and a random sequence of events used for the monitoring framework: counts By type, latest Remember each one.Agent Type of recent event (with basis).
+// Here.later.The first type is considered "not known in this version"; v With 1 toy.renamed Raise v 2 (Model 01 Section 5.3 upturn).
 import { array, integer, object, record, string, type AgentId, type EventEnvelope, type EventType, type Schema } from '@product/protocol';
 import type { Projected, Projector } from '../../src/projection.js';
 import { track, type Tracked } from '../../src/tracked.js';
@@ -44,7 +44,7 @@ export const toySchema: Schema<Projected<Toy>> = object({
 const TYPES: readonly EventType[] = ['toy.a', 'toy.b', 'toy.renamed', 'later.thing', 'service.started'];
 const AGENTS: readonly (AgentId | undefined)[] = [undefined, 'agt_01ARYZ6S41TSV4RRFFQ69G5FAA', 'agt_01ARYZ6S41TSV4RRFFQ69G5FAB'];
 
-/** count 条事件，序号递增、中间可以有空号，时间随序号走。 */
+/** count The number of events, the number of serials, the number of spaces, the time, the number.*/
 export function randomEvents(r: Rng, count: number): EventEnvelope[] {
   const events: EventEnvelope[] = [];
   let seq = 0;

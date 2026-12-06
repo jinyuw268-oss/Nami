@@ -1,10 +1,10 @@
-// 脱敏计时（10 第 4.4 节规则 5：每 100 KB 文字不超过 20 毫秒，建议值）。放在被量的包里，不进 tools/、不进 verify。
-// 量的是 SecretRedactor 的实现 SecretMatcher：一次 redact 整段，和按模型输出片段 push 再 flush 的流式两种。
-// 计时要真实时钟，所以写成 .mjs、从编译产物引；文字由固定种子生成，每次相同。
-// 跑法：先 npm run build（或 npx tsc -b packages/plugins/secrets），再
-//   node packages/plugins/secrets/bench/redact-timing.mjs [--runs 200] [--secrets 20] [--chunk 64] [--out <文件>]
-// 末行是一行 JSON：Node 版本、负载、核数、两种做法各自的 p50、p99、最大值（毫秒）和按 p99 的判断。
-// Node 不是.node-version 写的那一版就退出码 2；开始或结束时 1 分钟负载不低于核数标“机器不安静，不算数”（照 V-00-2 的脚本）。
+// De-sensitization time (10 Section 4.4 Rule 5: per 100 KB Text not exceeding 20 ms, recommended). In the package of the quantity, not entered tools/No, I'm not.verify.
+// The measure is...SecretRedactor Implementation of the Convention SecretMatcher: Once redact The whole paragraph, and the output clip by model push Again.flush It's a two-style.
+// The clock is real, so it's written.mjs, from the compiler; text generated from fixed seeds, same at each time.
+// Run: first npm run build (or npx tsc -b packages/plugins/secrets♪ And again ♪
+//   node packages/plugins/secrets/bench/redact-timing.mjs [--runs 200] [--secrets 20] [--chunk 64] [--out[Documents]
+// The last line is a line.JSON: Node Versions, loads, numbers, each of these two approaches.p50, p99,Maximity (ms) and press p99 The judgment.
+// Node No, I'm not.node-version The version that you write is the exit code 2; the load is not less than the nuclear number mark for 1 minute at the beginning or end of the day.V-00-2 Scripts.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cpus, loadavg } from 'node:os';
 import { performance } from 'node:perf_hooks';

@@ -1,25 +1,25 @@
 import Darwin
 import Foundation
 
-// sandbox-watch（06b 第 6.5 节，Z-234）：常驻读系统日志里 sender == "Sandbox" 的违规记录，按规则带的运行标记
-// （打底和每条显式 deny 的 with message，第 10.1 节第 1 组）每条打一行 WatchedDenial 到标准输出。
-// 日志的实时流没有公开的接口（OSLogStore 只能读已落盘的，读本机全部要管理员），所以起一个子进程 /usr/bin/log stream；
-// 普通用户读得到，不要授权（V-06-2）。生命周期写在标准错误上，一行一个 JSON：{"watch":"ready",…}、{"watch":"error",…}。
-// 退出：收到 SIGTERM、SIGINT、SIGHUP，或起它的进程不在了，退出码 0；log stream 起不来、10 秒内没看到自检记录、
-// 中途退出，退出码 69，本机服务据此重启它或在 SandboxSupport.detection 里去掉 os_log。
-// 它自己是进程组长（组号就是它的进程号），强杀时要对整组发信号。
+// sandbox-watch (06b Section 6.5, Z-234: In the permanent reading system log sender == "Sandbox" The record of violations, the standard tags
+// (Back and every single visible form)deny It's...with message Section 10.1 Group 1) and lined each WatchedDenial To standard output.
+// There are no open interfaces for the real-time stream of the log (OSLogStore Read only the down-boarded, all the readers want) so start a subprocess/usr/bin/log stream;
+// Read without authorization by ordinary users (%)V-06-2) Life cycle written on standard error, one line JSON:{"watch":"ready",...},{"watch":"error",...}.
+// Withdrawal: received SIGTERM, SIGINT, SIGHUP Or the process of starting it is gone, exit code 0; log stream I can't get up. I don't see a self-check in 10 seconds.
+// Exit in the middle, exit code 69. This is where the service restarts it or SandboxSupport.detection Get it out of there.os_log.
+// It's the process leader, and it's gonna signal the whole group when it's killed.
 
 let logTool = "/usr/bin/log"
 public let watchUnavailableExitCode: Int32 = 69
 let watchReadySeconds = 10.0
 
-/// 实测的记录格式（macOS 26.2）：首行 "Sandbox: <进程名>(<进程号>) deny(<n>) <操作> <目标>"，规则的 message 另起一行。
-/// 合并的重复记录以 "<n> duplicate report(s) for Sandbox: …" 开头，不当新的一条（同一个操作和目标已经交过）。
+/// A measured record format (in macOS 26.2: First line "Sandbox: Process name (Procedure No.)deny (<n"Opportunity, "in the rules.message Let's get another line.
+/// Consolidated duplicate record with " <n> duplicate report (s) for Sandbox:"...the beginning, not the new one.
 private let denialLine = try! NSRegularExpression(pattern: "^Sandbox: (.+)\\((\\d+)\\) deny\\(\\d+\\) (\\S+)(?: (.*))?$")
 private let runTag = try! NSRegularExpression(pattern: "^run_[0-9A-HJKMNP-TV-Z]{26}$")
 
-/// 06 第 4.4 节：forbidden-link-priv 算写（建链接）；signal、lsopen 一类记 exec；mach-lookup、sysctl 一类记 read。
-/// 认不出的操作名记 exec（X0-07 的归法）。
+/// Section 4.4: forbidden-link-priv Counting (linking); signal, lsopen First category exec; mach-lookup, sysctl First category read.
+/// Unrecognized operational name exec (X0-07- I'm not going to do it.
 func denialOp(_ operation: String) -> String {
     if operation.hasPrefix("file-read") { return "read" }
     if operation.hasPrefix("file-write") || operation.hasPrefix("file-link") || operation.hasPrefix("forbidden-link") || operation == "file-ioctl" { return "write" }
@@ -35,7 +35,7 @@ private let logTimestamp: DateFormatter = {
     return formatter
 }()
 
-/// 日志的一条 → WatchedDenial；不是违规记录、或认不出运行标记的，返回 nil（丢弃）。
+/// A log.WatchedDenial;not a violation record or failure to recognize a running tag, return nil (screws)
 func watchedDenial(eventMessage: String, timestamp: String?) -> [String: Any]? {
     let lines = eventMessage.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
     guard let first = lines.first else { return nil }
@@ -109,7 +109,7 @@ final class Watcher {
         exit(code)
     }
 
-    /// 读 log stream 的输出：自检记录用来确认流已经通了；违规记录转成 WatchedDenial 写到标准输出。
+    /// Read it.log stream Output: Self-checking records to confirm flow is passed; violation records are converted WatchedDenial Write to standard output.
     func read(fd: Int32) {
         var buffer = Data()
         var chunk = [UInt8](repeating: 0, count: 65536)
@@ -138,11 +138,11 @@ final class Watcher {
         }
         guard let denial = watchedDenial(eventMessage: message, timestamp: object["timestamp"] as? String),
               let data = try? JSONSerialization.data(withJSONObject: denial, options: [.sortedKeys]) else { return }
-        // 读的一方不在了（本机服务关了管道）就当它走了
+        // The reading party is gone.
         if !writeAll(1, data + Data("\n".utf8)) { finish(0) }
     }
 
-    /// 流通没通只能看自检：每 250 毫秒用 sandbox-exec 触发一条带 canary 的拒绝，直到在流里读到它。
+    /// The circulation is not working, but self-censorship: every 250 ms sandbox-exec Trigger a belt canary And refused until it was read in the stream.
     func pingUntilReady() {
         let profile = "(version 1)(allow default)(deny file-read-data (literal \"/usr/bin/true\") (with message \"\(canary)\"))"
         while !queue.sync(execute: { ready }) {
@@ -172,8 +172,8 @@ final class Watcher {
         sources.append(parentSource)
         if getppid() != parent { exit(0) }
 
-        // 自己当进程组长，log stream 在同一组里：本进程被强杀时 log stream 不会跟着退（实测，管道断了也照跑），
-        // 起它的一方对整组（进程号取负）发 SIGKILL 才收得干净。
+        // The government is not a party leader.log stream In the same group: when this process is being forcefully killed log stream No retreat.
+        // The one who's up there is going to fire the whole group.SIGKILL I'm not gonna take it.
         _ = setpgid(0, 0)
         var fds: [Int32] = [0, 0]
         guard pipe(&fds) == 0 else { finish(watchUnavailableExitCode, "pipe: \(String(cString: strerror(errno)))") }

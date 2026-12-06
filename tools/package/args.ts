@@ -1,4 +1,4 @@
-// npm run package -- --mode local|release 的命令行（11 第 9.3 节）。
+// npm run package -- --mode local|release Order line (11 § 9.3.
 import { parseArgs } from 'node:util';
 import { DEFAULT_CONFIG } from './config.js';
 
@@ -36,7 +36,7 @@ export function parsePackageArgs(argv: readonly string[]): ParsedArgs {
       },
     });
   } catch (error) {
-    // 预期失败：不认识的选项或缺参数，把说明交给调用方打印。
+    // Expected failure: Unknown options or missing parameters, handing over the description to the caller for printing.
     return { ok: false, reason: error instanceof Error ? error.message : String(error) };
   }
   const { values, positionals } = parsed;

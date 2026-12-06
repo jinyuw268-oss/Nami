@@ -52,7 +52,7 @@ test('[ST-0.5] 探针：自检：新探针文件读不到（since 在未来）�
 
 test('[ST-0.5] 探针：自检：旧文件也被读到（since 没起作用）时不通过', async () => {
   const { input } = sample();
-  // since 设成两天前：一天前的“旧”探针文件也晚于它，会被读到，说明这次的时间界线没法证明旧文件被跳过
+  // since Two days ago: the old probe file one day was later than it was, and it was read, which means the time line cannot prove that the old file was skipped.
   const result = await runSt05({ ...input, since: Date.now() - 2 * 86_400_000 });
   assert.equal(result.selfCheck.skippedOld, false);
   assert.equal(result.pass, false);

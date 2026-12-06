@@ -1,7 +1,7 @@
-// 1-8 界面那一半（12 第 4.5 节；01 第 9.1 节；11 第 7.2 节；07 第 12.2 节）：
-// ① 跑完 1-notes 后关掉本机服务，用同一个目录（数据目录、工作文件夹都在里面）重开，对话条目（probe 的 chatEntries()）与关闭前一致；
-// ② 有 Agent 在工作时强杀、同一个目录重开（interrupt.ts），在“等你处理”里点“停止”、再确认：任务停下，状态是“已取消”，
-// 记录里有 task.cancelled、没有 task.completed。点“继续”接着做完的那一条在 cases/resume.ui.ts。
+// 1-8 Half of the interface (12 sections 4.5; 01 section 9.1; 11 sections 7.2; 07 sections 12.2):
+// One, run. One, run.notes, and then shut down the machine service and reopen it with the same directory (data directories, work folders are all in them), and the dialogue entry (in the form of a dialogue box).probe It's...chatEntries () Consistent with pre-closure;
+// 2 Yes.Agent Kill strongly while working, reopen the same directory (interrupt.ts"Wait for your processing" "stop" and confirm: "Stop the mission, the status is "end"
+// It's in the record.task.cancelled No, I don't.task.completed The one that goes on and on.cases/resume.ui.ts.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
@@ -13,7 +13,7 @@ import { describeStop, startUiService, type UiService } from '../service.js';
 
 type ChatGlobal = { readonly __displayStateProbe?: { chatEntries(): ProbeChatEntryView[] } };
 
-/** 工具调用都结束了：task.completed 比最后那次交付的 tool.call_finished 先写，任务完成时界面上那一条可能还在运行。 */
+/** The tools are all over: task.completed It's better than the last time.tool.call_finished Write first, the interface may still be running when the mission is completed.*/
 function callsSettled(): boolean {
   const entries = (globalThis as ChatGlobal).__displayStateProbe?.chatEntries() ?? [];
   return entries.filter((entry) => entry.kind === 'tool_call').every((entry) => entry.status !== 'running' && entry.status !== 'requested');

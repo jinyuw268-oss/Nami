@@ -1,11 +1,11 @@
-// 推算规则共用的小件：世界状态的 recognize 只放行核心目录里的类型，规则据此按 type 收窄 data。
+// Small pieces of the rule of extrapolation: state of the world recognize Only the type in the core directory is released. The rules are then pressed.type Zoom In data.
 import type { CoreEvent, EventEnvelope } from '@product/protocol';
 
 export function asCore(event: EventEnvelope): CoreEvent {
   return event as CoreEvent;
 }
 
-/** 按键排序后的各条记录：推算结果不能随插入顺序变（01 第 7.5 节第 2 条）。 */
+/** Key-ordered entries: The extrapolation cannot change with the insertion order (01 Section 7.5 Article 2).*/
 export function sortedValues<T>(record: Record<string, T>): T[] {
   return Object.keys(record).sort().flatMap((key) => {
     const value = record[key];
@@ -22,7 +22,7 @@ export function omit<T>(record: Record<string, T>, drop: string): Record<string,
   return next;
 }
 
-/** 改一条记录：没变就返回原对象（Projector 的约定：没变返回同一个引用）。 */
+/** Resize: return to the object as it is (in the end)Projector The agreement: not to return to the same reference).*/
 export function patch<T extends object>(record: Record<string, T>, key: string, next: NoInfer<T> | undefined): Record<string, T> {
   if (next === undefined || record[key] === next) return record;
   return { ...record, [key]: next };

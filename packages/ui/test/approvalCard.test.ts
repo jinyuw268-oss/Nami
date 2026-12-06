@@ -6,7 +6,7 @@ import type { ApprovalRequest } from '@product/protocol';
 import type { ApprovalState } from '@product/projection';
 import { ApprovalCard, buildAnswer, effectiveScope, EMPTY_DRAFT, type ApprovalCardProps } from '../src/app/ApprovalCard.js';
 
-// 07 第 8.2 节：三栏分开；标题和按钮只取系统写的字；范围默认只这一次；没有倒计时，只有“已等”；作废变灰；Agent 的理由不进标题和按钮。
+// Section 8.2: three columns separated; title and buttons only take the words written in the system; range only this time; no countdown, only "negative"; waste to ash; Agent The reason is not in the title and button.
 
 const APR: ApprovalRequest['approvalId'] = 'apr_0123456789ABCDEFGHJKMNPQRS';
 
@@ -73,7 +73,7 @@ test('[E-01] “沙箱里不能读的位置”那一项事实是“做什么”�
 });
 
 test('[E-01] 名称表里没有的类别和规则：显示标识本身，不自拟名字', () => {
-  // 名称表已覆盖全部取值；记录可能是更新的版本写的，所以故意编两个任何表里都没有的标识。
+  // The name sheet has covered all the values; the records may be written in an updated version, so they deliberately create identifications that are not found in either of the tables.
   const futureRule: string = 'C-99.future';
   const futureCategory: string = 'future_category';
   const html = render(state({

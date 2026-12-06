@@ -1,4 +1,4 @@
-// 2-10 的界面部分和 ST-2.4 的取消：切到完全放开先确认；点取消或框外不发 policy.setMode；确认后横幅出现，切回默认档横幅消失。
+// 2-10 interfaces and ST-2.4 Cancelled: cut to full release before confirmation; point cancelled or undisclosed policy.setMode; after confirmation the banner appears, cut back the default slotting banner disappears.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { processRegistry } from '@product/testkit';

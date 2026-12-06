@@ -1,14 +1,14 @@
-// 压缩后的 summary 段（04 第 4.6 节）：系统从记录生成的事实清单，与模型写的摘要并列、分开标注。
+// Compressed summary Paragraph (04 Section 4.6): The system generates a list of facts from the records, which is presented in parallel with the summary of the model, and is separated from the description.
 import type { FileEffect } from '@product/protocol';
 
 export interface FactDigestInput {
   toolCalls: { tool: string; ok: number; failed: number; rejected: number }[];
-  /** 本委派写入、删除、移动过的文件，按发生顺序；同一路径只留最后一次。 */
+  /** This assignment is written, deleted, moved, in the order in which it occurred; only the last time is left on the same path.*/
   files: { path: string; op: FileEffect['op']; to?: string; sha256?: string }[];
-  /** 已声明的产出。 */
+  /** Declared outputs. 5*/
   outputs: string[];
   approvals: { summary: string; outcome: string }[];
-  /** 按发生顺序；只留最近 5 个。 */
+  /** In order of occurrence; only the nearest five.*/
   errors: { tool: string; message: string }[];
   messages: { direction: 'sent' | 'received'; peer: string; summary: string }[];
 }
@@ -34,12 +34,12 @@ export function renderFactDigest(facts: FactDigestInput): string {
   return lines.join('\n');
 }
 
-/** 摘要调用失败（method: 'truncate'）时没有模型摘要，只放事实清单。 */
+/** Summary call failed (%1)method: 'truncate There was no model summary, only a list of facts.*/
 export function renderSummarySegment(input: { digest: string; modelSummary?: string }): string {
   return input.modelSummary === undefined ? input.digest : `${input.digest}\n\n【模型摘要（未核实）】\n${input.modelSummary}`;
 }
 
-/** 压缩用的固定提示词（04 第 4.6 节）；改文字时换版本号。 */
+/** Fixed hint for compression (04 Section 4.6); change the version number for text change.*/
 export const SUMMARY_PROMPT: Readonly<{ version: string; text: string }> = {
   version: 'summary-1',
   text: [

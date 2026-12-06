@@ -1,5 +1,5 @@
-// assignment 领域（01 第 3.4 节；数据照 04b 第 2.3、6.3、8、16 节）。委派的状态全由这些事件推算（04b 第 3.3 节）；
-// 不变量 I-07 靠 assignment.created 的 purpose、reason、trigger，I-25 靠 assignment.reported.evidence 能由 buildEvidence 重算。
+// assignment Area (01 Section 3.4; data exposure)04b Sections 2.3, 6.3, 8, 16. The full status of the assignment is inferred from these events (Sections 2.3, 6.3, 8, 16).04b Section 3.3;
+// No Variable I-07 Shit.assignment.created It's...purpose, reason, trigger, I-25 Shit.assignment.reported.evidence Yes, I can.buildEvidence Recost.
 import { defineEvents } from '../../catalog.js';
 import { modelText, type EpochMs, type ModelText, type Seq } from '../../envelope.js';
 import { id, type AgentId, type ApprovalId, type ArtifactId, type AssignmentId, type MessageId, type ModelCallId, type TaskId, type ToolCallId } from '../../ids.js';
@@ -12,17 +12,17 @@ export const assignmentPurpose: Schema<AssignmentPurpose> = named('AssignmentPur
 
 export interface AssignmentCreatedData {
   assignmentId: AssignmentId; taskId: TaskId; assigneeAgentId: AgentId;
-  requester: Principal;                // 结果回传给谁
+  requester: Principal;                // And who did it go back to?
   purpose: AssignmentPurpose;
-  attempt: number;                     // work：这个任务第几次干活委派，从 1 起；plan、consult 为 1
+  attempt: number;                     // work: the first assignment to work from 1; plan, consult With 1
   provider: string;                    // SubAgentProviderId
   reason: 'initial' | 'reassigned' | 'retry' | 'reopened' | 'consult';
-  inheritsFrom?: AssignmentId;         // 改派、重试、退回时的上一任
-  trigger?: Seq;                       // reason 不是 initial 时，它兑现的那条改派、重试或退回事件（04b 第 5.3 节）
-  carryOver?: 'evidence' | 'none';     // 改派时你的选择
-  consultFor?: MessageId;              // 答疑委派对应的提问
-  modelRef: ModelRef;                  // 开工时的模型（快照）
-  layers: Layer[];                     // 这次能用的层，已取交集
+  inheritsFrom?: AssignmentId;         // Reassignment, retry, return to the last one.
+  trigger?: Seq;                       // reason No, it's not.initial, it delivers the reassignment, retests or returns the incident (04b Section 5.3)
+  carryOver?: 'evidence' | 'none';     // Your choice when you're reassigned.
+  consultFor?: MessageId;              // Answering the question of the assignment.
+  modelRef: ModelRef;                  // Model for starting work (scanning)
+  layers: Layer[];                     // This time, the floors are ready.
 }
 export const assignmentCreatedData: Schema<AssignmentCreatedData> = named('AssignmentCreatedData', object({
   assignmentId: id('asg'), taskId: id('tsk'), assigneeAgentId: id('agt'), requester: principal, purpose: assignmentPurpose, attempt: positive,
@@ -30,7 +30,7 @@ export const assignmentCreatedData: Schema<AssignmentCreatedData> = named('Assig
   trigger: optional(seqRef), carryOver: optional(oneOf(['evidence', 'none'])), consultFor: optional(id('msg')), modelRef, layers: array(layer),
 }));
 
-/** 委派失败的原因（04b 第 2.3 节）：message 是系统写的一句话，detail 是 fail 工具里模型写的理由。 */
+/** Reasons for failure in accreditation (%1)04b Section 2.3: message It's a word written by the system.detail Yes.fail The reason for the modeling in the tool.*/
 export interface AssignmentError {
   kind: 'model' | 'gave_up' | 'no_completion' | 'verification' | 'step_limit' | 'stuck' | 'context_overflow' | 'provider' | 'internal';
   message: string;
@@ -66,23 +66,23 @@ export const assignmentResumedData: Schema<AssignmentResumedData> = named('Assig
   assignmentId: id('asg'), after: oneOf(['interrupted', 'paused']),
 }));
 
-/** 外部提供者报告的内部进展（04b 第 8 节 SubAgentHost.progress）：哪个委派在 scope.assignmentId 里；text 是外部程序给的文字，按 04b 写作 string。 */
+/** Internal progress reported by external providers (in thousands of United States dollars)04b Section 8 SubAgentHost.progress: Which assignment is made scope.assignmentId Lee; text It's text from an external program. Press.04b Writing string. */
 export interface AssignmentProgressReportedData { providerId: string; text: string; stage?: string }
 export const assignmentProgressReportedData: Schema<AssignmentProgressReportedData> = named('AssignmentProgressReportedData', object({
   providerId: subAgentProviderId, text: string(), stage: optional(string()),
 }));
 
-/** 证据（04b 第 6.3 节）：projection 的 buildEvidence 从这个委派范围内的事件算出，不经模型（I-25）。
- *  暂定：04b 第 6.3 节说外部提供者的证据里有“外部报告条数”，Evidence 里没有这一栏；照接口写，不另加字段。 */
+/** Evidence (in thousands of euros)04b Section 6.3: projection It's...buildEvidence The event within this assignment was calculated without a model (in the case of the I-25).
+ * Provisional: 04b Section 6.3 states that the evidence from outside providers contains "the number of external reports"Evidence; write as an interface, without fields.*/
 export interface Evidence {
   window: { fromSeq: Seq; toSeq: Seq; startedAt: EpochMs; endedAt: EpochMs };
   model: { calls: number; failed: number; inputTokens: number; outputTokens: number; costMicros?: number; currency?: string };
   tools: { total: number; ok: number; failed: number; rejected: number; byTool: Record<string, number> };
-  notable: { seq: Seq; toolCallId: ToolCallId; summary: string; result: 'ok' | 'failed' | 'rejected'; files: number }[];  // 至多 20 条
-  files: { path: string; op: FileEffect['op']; sha256?: string; lastWriteSeq: Seq }[];   // 按路径合并，至多 100 条
+  notable: { seq: Seq; toolCallId: ToolCallId; summary: string; result: 'ok' | 'failed' | 'rejected'; files: number }[];  // Up to 20
+  files: { path: string; op: FileEffect['op']; sha256?: string; lastWriteSeq: Seq }[];   // Merged by path up to 100
   artifacts: ArtifactId[];
   approvals: { approvalId: ApprovalId; decision: string }[];
-  errors: { seq: Seq; summary: string }[];         // 至多 5 条，系统写的错误摘要
+  errors: { seq: Seq; summary: string }[];         // Up to 5 summaries of system-written errors
   messages: { sent: number; received: number };
   compactions: number;
   loopWarnings: number;
@@ -103,7 +103,7 @@ export const evidence: Schema<Evidence> = named('Evidence', object({
   loopWarnings: count,
 }));
 
-/** 结果回传（04b 第 2.3 节）：assignment.reported 的数据。证据是系统生成的，summary 是负责人自己的说明（未核实）。 */
+/** Results returned (overhead)04b Section 2.3: assignment.reported Data. Evidence is generated by the system, summary It's the head's own statement.*/
 export interface AssignmentReport {
   assignmentId: AssignmentId;
   to: Principal;
@@ -111,7 +111,7 @@ export interface AssignmentReport {
   evidence: Evidence;
   summary?: ModelText;
   artifacts: ArtifactId[];
-  error?: AssignmentError;             // 失败时
+  error?: AssignmentError;             // When failed
 }
 export type AssignmentReportedData = AssignmentReport;
 export const assignmentReport: Schema<AssignmentReport> = named('AssignmentReport', object({
@@ -132,8 +132,8 @@ export interface AssignmentEventData {
   'assignment.reported': AssignmentReportedData;
 }
 
-// 必填关联：resumed、progress_reported 为 assignmentId（01 第 3.4 节末段、04b 第 16 节）；其余文档没写，暂定不要求。
-// corr：01 第 2.3 节没给委派定关联号，暂定 optional。带 ModelText 的可能经 fullRef 引用大块内容，blobs 为 optional。
+// To fill in association: resumed, progress_reported Yes assignmentId (01 Section 3.4, end, 04b Section 16; the remaining documents are not written and are not requested for the time being.
+// corr:01 Section 2.3 does not assign a link number, provisional optional I'm not sure.ModelText Possible history fullRef The blogger says: blobs Yes optional.
 const ASSIGNMENT = { owner: '04', producers: ['orchestrator'], corr: 'optional' } as const;
 
 export const ASSIGNMENT_EVENTS = defineEvents<AssignmentEventData>({

@@ -1,6 +1,6 @@
-// 一条连接能不能连、连哪个地址（06 第 4.3 节）：解析主机名、把规范地址交给 05 的 decideSite、按放行 / 拒绝 / 先问处理。
-// 网站怎么匹配（SiteRule、matchSite、解析到本机和内网的怎么判）归 05：这里不另写一份规则，只保证“判的地址就是连的地址”（10 SR-18）——
-// 一个连接只解析一次，候选地址先全部规范化再逐个交给 05，之后只连判过放行的地址，连的时候不再解析。
+// Could a connection be connected and which address (06 Section 4.3): decipher the host name and give the standard address to 05 decideSite Press release / refuse / deal with first.
+// How does the website match (in the past)SiteRule, matchSite And the answer to this is 05: there's no rule here, but only the word "the address of the company."SR-18)--
+// One connection is only to be deciphered once, the candidate addresses are standardized and handed over to 05, then only the release address is judged, and the company is not deciphered.
 import net from 'node:net';
 import type { Logger } from '@product/contracts';
 import type { PolicyDecision } from '@product/protocol';
@@ -12,18 +12,18 @@ import type { EgressProxyDeps, ProxyOwner } from './types.js';
 
 const MAX_CANDIDATES = 8;
 
-/** 拒绝的原因：决定回什么状态码和一句话（egress-proxy.ts）。 */
+/** Reason for rejection: Decision on the status code and one sentence (in the case of the egress-proxy.ts). */
 export type Refusal = 'denied' | 'declined' | 'abandoned' | 'no_run' | 'unknown' | 'dns' | 'bad_request' | 'unsupported' | 'unreachable' | 'internal';
 
 export type Admission = { verdict: 'go'; addresses: readonly string[] } | { verdict: 'refuse'; reason: Refusal };
 
 export interface Attempt {
   readonly owner: ProxyOwner;
-  /** 交给 05 的协议：CONNECT 记 https（多数是 TLS，05 不按协议区分 http 和 https），绝对地址的明文请求记 http。 */
+  /** Agreements to 05: CONNECT Remember https (Most of them are)TLS 05 Not by protocol http and https), an express request for absolute address http. */
   readonly scheme: 'http' | 'https';
   readonly host: string;
   readonly port: number;
-  /** 客户端断开时触发。 */
+  /** Trigger when client is disconnected.*/
   readonly gone: AbortSignal;
 }
 
@@ -48,7 +48,7 @@ export class Admitter {
     const candidates = await this.#candidates(attempt.host);
     if (candidates.length === 0) return refuse('dns');
     if (attempt.gone.aborted) return refuse('abandoned');
-    // 解析的时候别的连接可能已经为同一个站点挂起了：并进去，不为同一个站点发两份审批。
+    // Other connections may have been hung for the same station at the time of the analysis: go inside, not issue two approvals for the same station.
     const raced = this.#holds.find(attempt.owner, attempt.host, attempt.port);
     if (raced !== undefined) return this.#await(attempt, raced);
     const [first = ''] = candidates;
@@ -59,7 +59,7 @@ export class Admitter {
     }
   }
 
-  /** 主机名解析成规范地址（交给 05 判的和去连的都是这个写法）；IP 字面量不解析；解析不了或没有可用的地址给空表。 */
+  /** The host name is interpreted to the standard address (this is the way it was given to the 05 and the missing); IP No textual resolution; no addresses available or available to empty table.*/
   async #candidates(host: string): Promise<string[]> {
     if (net.isIP(host) !== 0) return [host];
     try {
@@ -73,7 +73,7 @@ export class Admitter {
     }
   }
 
-  /** 问 05 的 decideSite；“命令访问公网网站不再逐个问”打开时，公网地址上的“先问”当放行。判定出错一律按拒绝，不放行。 */
+  /** Question 05 decideSite"Order to access the Internet website without asking" and "first to ask" on the Internet address when it's open.*/
   #judge(attempt: Attempt, address: string): PolicyDecision {
     try {
       const decision = this.#deps.policy.decideSite({
@@ -87,7 +87,7 @@ export class Admitter {
     }
   }
 
-  /** 放行：第一个地址是判过放行的；后面的候选地址各判一次，放行的才留下，供第一个连不上时依次试（只在放行时才回退，挂起批准后只连判过的那一个）。 */
+  /** Release: the first address was a release; the latter is a one-time decision, and the latter is left behind for the first failure (only the one that is returned at the release and only that has been suspended after the approval).*/
   #allow(attempt: Attempt, candidates: readonly string[]): Admission {
     const [first = '', ...others] = candidates;
     const addresses = [first, ...others.filter((address) => this.#judge(attempt, address) === 'allow')];
@@ -95,7 +95,7 @@ export class Admitter {
     return { verdict: 'go', addresses };
   }
 
-  /** 拒绝：写 sandbox.denied（held=false），记录写进去以后才回 403，让记录总在这次调用结束之前。 */
+  /** Reject: Write sandbox.denied (held=false The record is written in and returned to 403, so that it always ends before this call is made.*/
   async #deny(attempt: Attempt, address: string): Promise<Admission> {
     const run = attempt.owner.runs[0];
     if (run === undefined) {
@@ -106,7 +106,7 @@ export class Admitter {
     return refuse('denied');
   }
 
-  /** 挂起：登记（同步）、等结果。没有正在运行的命令就没有地方可问，按拒绝处理。 */
+  /** Hang up: register (sync), and so forth. There's no place to ask if there's no running order, and you can't deal with it as you refuse.*/
   #hold(attempt: Attempt, address: string): Promise<Admission> {
     const run = attempt.owner.runs[0];
     if (run === undefined) {

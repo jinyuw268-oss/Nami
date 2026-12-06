@@ -1,2 +1,2 @@
-// protocol 里别的文件也不行：要解析 JSON 就经 parseJson（packages/protocol/src/json.ts）
+// protocol Not the other files in it either: to solve them.JSON I'm going through.parseJson (packages/protocol/src/json.ts)
 export const f = JSON.parse('{}'); // expect: CR-03

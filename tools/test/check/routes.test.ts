@@ -4,7 +4,7 @@ import { check } from '../../check/routes.js';
 import { runCheck } from '../../check/lib/run.js';
 import { makeTempDir, writeFiles } from '../support.js';
 
-const DOC_FILE = 'docs/02-开发文档/08-本机服务接口与手机端.md';
+const DOC_FILE = 'docs/02-dev-docs/08-本机服务接口与手机端.md';
 const CODE_FILE = 'packages/protocol/src/api/routes.ts';
 
 const DOC = [

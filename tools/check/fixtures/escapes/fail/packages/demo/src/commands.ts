@@ -1,4 +1,4 @@
-// 子进程：exec 一族、shell 选项、拼出来的命令字符串
+// Subprocess: exec One family, shell Options, spelling command strings
 import { exec, execSync, execFile, spawn } from 'node:child_process'; // expect: CR-02, CR-02
 import * as cp from 'node:child_process';
 

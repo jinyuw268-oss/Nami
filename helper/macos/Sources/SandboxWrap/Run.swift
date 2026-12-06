@@ -1,14 +1,14 @@
 import Darwin
 import Foundation
 
-// sandbox-run 的步骤（06b 第 6.3 节）：读一行启动说明并校验 → enforce 时翻译成 SBPL、经 sandbox-exec 启动，none 时直接启动；
-// 两种都先挂起启动、写好已启动标记 started.json 再放行（Z-409）→
-// 目标进新进程组，继承余下的标准输入输出，包装进程随即关掉自己那三份 → 监护（终止信号、servicePid 不在、墙钟上限）→
-// 主进程退出后结束组里剩下的 → 先写临时文件再改名写结果 → 以目标的退出码退出（被信号结束时 128 加信号号）。
+// sandbox-run steps (in the case of the 06b Section 6.3: Read a line of start-up instructions and verify enforce Translation SBPL♪ And by the way ♪sandbox-exec Start.none, directly initiating the operation;
+// Both are on the top. Marks are on.started.json Release (List)Z-409)→
+// The target went into the new process group, inherited the remaining standard input output, and the packaging process then shut down its three guardianships (termination signal).servicePid No, no, no. Wall clock ceiling.
+// The rest of the group ends after the main process is out, then the temporary file is renamed, and the target exit code is withdrawn.
 
 public let setupExitCode: Int32 = 125
 let sandboxExec = "/usr/bin/sandbox-exec"
-let execFailedStatus: Int32 = 71   // sandbox-exec 自己 execvp 目标失败时的退出码（X0-03 实测）
+let execFailedStatus: Int32 = 71   // sandbox-exec For yourself.execvp Exit code when target fails (X0-03 (Inventory)
 
 func nowMs() -> Int64 { Int64((Date().timeIntervalSince1970 * 1000).rounded()) }
 
@@ -24,7 +24,7 @@ func signalName(_ sig: Int32) -> String {
 
 func runDir(runId: String, dataDir: String) -> String { dataDir + "/exec/runs/" + runId }
 
-/// 运行目录里的文件一律先写同目录的临时文件再改名：读的一方看到这个名字时内容一定是完整的（06b 第 6.4 节）。
+/// The files in the running directory are always written in the same temporary file as the directory and rename: the reading party must have the complete name when it sees it.06b Section 6.4.
 @discardableResult
 func writeRunFile(runId: String, dataDir: String, name: String, object: [String: Any]) -> Bool {
     let dir = runDir(runId: runId, dataDir: dataDir)
@@ -48,8 +48,8 @@ func writeResult(runId: String, dataDir: String, sandbox: String, fields: [Strin
     writeRunFile(runId: runId, dataDir: dataDir, name: "result.json", object: result)
 }
 
-/// 已启动标记（Z-409）：目标还挂起、一条指令都没执行时写下，所以没有标记就一定没运行过；结果文件不见了而标记在，是包装进程中途没了。
-/// 写不下标记就不放行目标：不然包装进程中途没了时，本机服务会把“可能运行过”误判成“没起来”。
+/// Marks started (in %2)Z-409 The target is still hanging, and a single directive is not executed, so it must have been unwieldy without a mark; the outcome document is missing and marked, and the packaging process is gone.
+/// If you can't write the tag, you won't let go: otherwise, when the packaging process is gone, the service will miscalculate "may have run" as "not up."
 func writeStarted(_ spec: LaunchSpec, pid: pid_t, startedAt: Int64) -> Bool {
     writeRunFile(runId: spec.runId, dataDir: spec.dataDir, name: "started.json",
                  object: ["v": 1, "runId": spec.runId, "pid": Int(pid), "startedAt": startedAt])
@@ -81,7 +81,7 @@ final class Monitor {
     var snapshot: [ProcInfo] = []
     var sources: [DispatchSourceProtocol] = []
 
-    /// 整组先发终止信号，graceMs 内组里还有进程就强杀；开始时按父子链查一次后代，供结束后报 leftovers。
+    /// The group will send a stop signal.graceMs If there's a process in the group, we kill them; we start with a descendant in the chain, and we report it after.leftovers.
     func beginStop(_ why: String, graceMs: Int) {
         lock.lock()
         if pid == 0 { pendingStop = pendingStop ?? (why, graceMs); lock.unlock(); return }
@@ -138,7 +138,7 @@ final class Monitor {
     }
 }
 
-/// posix_spawn 的公共设置：新进程组、信号恢复默认、只继承标准输入输出错误。
+/// posix_spawn Public Settings: New Process Group, signal recovery default, inheriting standard input output errors only.
 func spawnTarget(path: String, argv: [String], spec: LaunchSpec, suspended: Bool) -> (pid_t, Int32) {
     var attr: posix_spawnattr_t? = nil
     posix_spawnattr_init(&attr)
@@ -164,8 +164,8 @@ func spawnTarget(path: String, argv: [String], spec: LaunchSpec, suspended: Bool
     return (pid, rc)
 }
 
-/// sandbox-exec 起来以后要等它真的执行了目标：先挂起启动，挂上 NOTE_EXEC，再放行。
-/// 没等到 exec 就退出的，是规则编译失败、沙箱程序崩溃或找不到目标——一律不算启动成功，不退回不加规则运行。
+/// sandbox-exec When you get up, you wait for it to actually do the thing: start up, hang up.NOTE_EXEC Let go again.
+/// Not yet.exec The exit was the failure of the rules, the collapse of the sandbox program or the absence of a target -- it was not a start-up success, and it was not a return to the unruled operation.
 func awaitExec(_ pid: pid_t) -> Bool {
     let kq = kqueue()
     defer { close(kq) }
@@ -262,7 +262,7 @@ public func sandboxRunMain() -> Int32 {
         reaped = groupMemberCount(pid)
     }
     if reaped > 0 {
-        // 主进程退出后组里还有进程：它们属于这次运行，一并结束；查到零个就不发信号（06b 第 6.3 节第 4 步，Z-289）。
+        // There are processes in the group after the main process exits: they are part of this operation and end together; zero are detected without sending a signal (see figure).06b Section 6.3 step 4, Z-289).
         _ = killpg(pid, SIGTERM)
         let deadline = Date().addingTimeInterval(Double(spec.graceMs) / 1000)
         while groupAlive(pid) && Date() < deadline { usleep(10_000) }

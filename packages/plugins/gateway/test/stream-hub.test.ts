@@ -1,4 +1,4 @@
-// 开流之前的那几道（08 第 8.1 节、8.3 节第 6 至 8 步、5.3 节）：对假宿主测，不开端口。
+// The tracks before the opening of the flow (08 Section 8.1, 8.3 Section 6-8 Steps, 5.3): no beginnings for the false host.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Principal } from '@product/contracts';
@@ -47,11 +47,11 @@ test('[E-14] 8.1（D-15）：after 与 Last-Event-ID 都可省、取较大；大
   assert.match(fresh.headers['X-Stream-Id'] ?? '', /^stm_/);
   assert.equal(fresh.headers['Content-Type'], 'text/event-stream; charset=utf-8');
   const all = new MemoryWriter();
-  void fresh.start(all);   // 流一直开着，这里只看写出的帧
+  void fresh.start(all);   // The flow's open. It's just a frame.
   await h.clock.advance(0);
   assert.deepEqual(all.kinds(), ['hello', 'event:1', 'event:2', 'event:3', 'caught_up:3']);
   const header = new MemoryWriter();
-  void opened(h.hub.open(ask(h, 'after=1', '3'))).start(header);   // 同上
+  void opened(h.hub.open(ask(h, 'after=1', '3'))).start(header);   // Ibid.
   await h.clock.advance(0);
   assert.deepEqual(header.kinds(), ['hello', 'caught_up:3']);
   assert.equal(errorCode(h.hub.open(ask(h, 'after=4'))), '409 cursor_ahead');

@@ -1,5 +1,5 @@
-// 命令输出的实时通道（CommandRun.output）：把读到的块按到达顺序交给消费者。完整输出另存大块内容，这条通道只给显示用，
-// 没人读时最多留 MAX_UNREAD_BYTES，超过从最旧的丢，免得一条狂刷输出的命令把内存吃光。
+// Time channel for command output (CommandRun.output: Give the read piece to the consumer in the order in which it arrives. The complete output saves a large amount of content, and this channel is only shown for display purposes.
+// No one can read it.MAX_UNREAD_BYTES Over and above the old ones, before a command to brush out the memory is eaten.
 const MAX_UNREAD_BYTES = 4 * 1024 * 1024;
 
 export class OutputChannel<T extends { bytes: Uint8Array }> implements AsyncIterable<T> {

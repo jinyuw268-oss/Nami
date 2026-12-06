@@ -1,6 +1,6 @@
-// npm test（11 第 1.2 节）：脚本里先 tsc -b，这里跑全部工作区包 test/ 下的测试（T1 至 T3）。
-// 末行 TEST PASS|FAIL tests=… pass=… fail=… not_run=… report=…；单个包用 npm test -w @product/<包名>。
-// 同时跑几个测试进程和 verify 一样（见 tests.ts 的 chooseTestConcurrency）。
+// npm test (11) Section 1.2: In script first tsc -b All the work area bags here.test/Test below (T1 to T3).
+// End Line TEST PASS|FAIL tests=... pass=... fail=... not_run=... report=...;for individual packages npm test -w @product/The name of the bag.
+// Run a couple of tests and...verify Same thing.tests.ts It's...chooseTestConcurrency).
 import path from 'node:path';
 import { repoRoot } from '../check/lib/files.js';
 import { discoverTests } from './discover.js';
@@ -12,7 +12,7 @@ async function main(): Promise<0 | 1 | 2> {
   try {
     concurrency = chooseTestConcurrency(process.env[CONCURRENCY_ENV], machineSize());
   } catch (error) {
-    // 预期失败：环境变量写错，按“工具自己出错”报。
+    // Expected failure: Environmental variables are miswritten, reported by "tool error itself".
     console.log(`ERROR ${error instanceof Error ? error.message : String(error)}`);
     return 2;
   }

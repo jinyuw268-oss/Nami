@@ -1,5 +1,5 @@
-// 审批卡片的字符层（10 第 5.4 节）：国际化域名旁写 punycode；命中的命令键和主机从授权对象里取，用来高亮。
-// 用浏览器和 Node 都有的 URL，不另加依赖。已经是 ASCII 的主机不重复写。
+// Character layer for approving cards (10 Section 5.4): Internationalized domain names by-line punycode;the command keys and the host are taken from the authorized object and used to highlight.
+// Browser and Node Both.URL No more dependency. Already.ASCII The host does not repeat.
 import type { ApprovalRequest } from '@product/protocol';
 
 export function punycodeOf(host: string): string | undefined {
@@ -8,7 +8,7 @@ export function punycodeOf(host: string): string | undefined {
   try {
     ascii = new URL(`http://${host}`).hostname;
   } catch (error) {
-    // 预期失败：这段不是 URL 认的域名，就不写 punycode。
+    // Expected failure: Not URL Do not write if you recognize a domain name.punycode.
     if (error instanceof Error) return undefined;
     throw error;
   }
@@ -19,7 +19,7 @@ export function punycodeOf(host: string): string | undefined {
 
 const URL_HOST = /https?:\/\/([^/?#\s]+)/gi;
 
-/** 一段文字里出现的国际化域名，收成要并列显示的 punycode。 */
+/** The internationalized domain name that appears in a text. The harvest is shown in parallel.punycode. */
 export function punycodeIn(text: string): string | undefined {
   const found = new Set<string>();
   for (const match of text.matchAll(URL_HOST)) {
@@ -32,7 +32,7 @@ export function punycodeIn(text: string): string | undefined {
   return found.size === 0 ? undefined : [...found].join('、');
 }
 
-/** 授权对象里要高亮的片段：命令键、网站主机。不从动作目标取，免得把没写进对象的词划出来。 */
+/** The specter of the authorized object is highlighted: the command key, the website host... not from the action target, so that the words that are not written in the object are not drawn out.*/
 export function hitNeedles(objects: ApprovalRequest['options']['objects']): string[] {
   const out: string[] = [];
   for (const entry of objects) {

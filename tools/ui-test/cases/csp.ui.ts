@@ -1,6 +1,6 @@
-// 内容安全策略（08 第 2.2 节，V-07-4）：style-src 不带 'unsafe-inline'，界面自己不该报任何违规。
-// 违规由 launchHeadless 在页面自己的脚本之前装上的收集器记下。登录、把顶部的视图挨个点一遍，收集到的要是空的；
-// 再在页面里写一个样式属性字符串，它要被拦下、报出来：证明收集器是灵的，响应头里的策略也确实没放开内联样式。
+// Content security policy (Section 2.2, V-07-4): style-src Not with 'unsafe-inline'The interface itself should not report any irregularities.
+// Reason for violation launchHeadless The collectors that are loaded on the page before the page ' s own script are recorded... login, the top view is put through each other, and if collected, the data are empty;
+// And write a style attribute string on the page, it's stopped, and it's reported: it proves that the collector is spiritual and the strategy in the response head is not really unconnected.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { processRegistry } from '@product/testkit';
@@ -14,7 +14,7 @@ type StyleProbeGlobal = PageGlobal & {
   readonly document?: { createElement(tag: string): { setAttribute(name: string, value: string): void }; readonly body: { append(node: unknown): void } };
 };
 
-/** 在页面里写一个样式属性字符串（策略不放开内联样式时会被拦下）。 */
+/** Write a style attribute string in the page (when a policy does not release the inline style, it will be stopped).*/
 function writeInlineStyle(): void {
   const doc = (globalThis as StyleProbeGlobal).document;
   if (doc === undefined) throw new Error('页面里没有 document');

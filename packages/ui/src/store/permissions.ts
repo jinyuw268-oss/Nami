@@ -1,5 +1,5 @@
-// 入口按谁能调显示（07 第 13.2 节，公告栏 2026-11-12 02:30 第 1 条）：设备令牌能调什么只看 protocol 的 routePermissions，
-// 不在代码里写死“手机能做什么”。表里没有的名字不显示（默认拒绝）。权限改了表跟着变，入口自动跟着变。
+// Enter the entrance by whom it can be displayed (07 sect. 13.2, Bulletin Board 2026-11-12 0230 Art. 1): the device tokens can be used only to see what they are.protocol It's...routePermissions,
+// "What can a phone do without writing it in code?" No names on the list. Permissions changed the watch, the entrance automatically changed.
 import { routePermissions, type Permission } from '@product/protocol';
 
 export type SessionScope = 'desktop' | 'device';

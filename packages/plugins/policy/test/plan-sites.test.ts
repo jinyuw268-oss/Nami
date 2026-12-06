@@ -1,5 +1,5 @@
-// 05 第 5.1 节：你确认方案时，policy 为方案项里的网站写 grant.created
-// （kind: site，scope: task，对整个团队，origin: plan，cause 指向 plan.confirmed）。
+// Section 5.1: When you confirm the program, policy Write for the website in the program.grant.created
+// (kind: site, scope: task♪ TO THE WHOLE GROUP, origin: plan, cause Point plan.confirmed).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AgentId, EventEnvelope, Grant, PlanId, TaskId } from '@product/protocol';

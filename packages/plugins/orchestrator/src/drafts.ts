@@ -1,5 +1,5 @@
-// 协作编排写的事件草稿（04b 第 2、6、10、13 节）：纯函数，只拼形状；什么时候写、和谁同一批由调用方定。
-// 大块内容引用照 01 第 6.4 节列进 blobs（I-18）。模型写的文字一律整体包成 ModelText，不读内容（CR-12）。
+// Draft events organized in collaboration (in English)04b Section 2, 6, 10, 13: Pure function, only spelling shape; when to write, and who to use.
+// Large-Branch Reference 01 Insert Section 6.4 blobs (I-18)...and the text of the model is always packaged.ModelText, do not read (CR-12).
 import type { AssignmentState, TaskState } from '@product/projection';
 import type {
   ActorRef, AgentId, ArtifactId, ArtifactRecordedData, AssignmentError, BlobRef, EventDraft, EventType, Evidence, MessageId, ModelText,
@@ -25,12 +25,12 @@ export function scopeOf(asg: Pick<AssignmentState, 'rootTaskId' | 'taskId' | 'as
   return { rootTaskId: asg.rootTaskId, taskId: asg.taskId, agentId: asg.assigneeAgentId, assignmentId: asg.assignmentId };
 }
 
-/** 根任务的 title 取你原话的前 40 个字（04b 第 2.2 节）；按字符数，不切开代理对。 */
+/** Root Task title Take 40 words (in the original language)04b Section 2.2; by character number, not to be detached from proxy pairs.*/
 export function titleOf(request: string): string {
   return [...request].slice(0, 40).join('');
 }
 
-/** 同一批写入里，结束一个委派后必有一条结果回传（04b 第 3.3 节）。 */
+/** In the same writing, there is a result to be returned after the end of an assignment (see annex II).04b Section 3.3.*/
 export function reported(
   asg: AssignmentState, outcome: 'completed' | 'failed' | 'cancelled', evidence: Evidence, actor: ActorRef,
   extra: { summary?: ModelText; artifacts?: ArtifactId[]; error?: AssignmentError } = {},
@@ -43,7 +43,7 @@ export function reported(
   }, actor, scopeOf(asg));
 }
 
-/** 6.5：干活委派失败（单独交代的就是根任务失败），同一批 assignment.failed → task.failed → assignment.reported。 */
+/** 6.5: Failure to perform work assignment (single-described failure of the mission), same assignment.failed → task.failed → assignment.reported. */
 export function failure(asg: AssignmentState, error: AssignmentError, evidence: Evidence, actor: ActorRef, summary?: ModelText): EventDraft[] {
   return [
     draft('assignment.failed', { assignmentId: asg.assignmentId, error }, actor, scopeOf(asg)),
@@ -52,7 +52,7 @@ export function failure(asg: AssignmentState, error: AssignmentError, evidence: 
   ];
 }
 
-/** 10.3：取消一个委派（停止、改派、上级取消），同一批里带结果回传。 */
+/** 10.3: One assignment (stopping, reassignment, cancellation by superior) cancelled and the same results returned.*/
 export function cancellation(
   asg: AssignmentState, reason: PayloadOf<'assignment.cancelled'>['reason'], evidence: Evidence, actor: ActorRef,
 ): EventDraft[] {
@@ -70,7 +70,7 @@ export function artifactRecorded(data: ArtifactRecordedData, asg: AssignmentStat
   return draft('artifact.recorded', data, actor, scopeOf(asg), { blobs: data.blob === undefined ? [] : [data.blob] });
 }
 
-/** 6.2：交付消息，主管（或单独交代的那个 Agent）→ 你，附上交付的产出。 */
+/** 6.2: Delivery of the message, supervisor (or separately, the person who gave the message)Agent You, with the output delivered.*/
 export function deliveryMessage(
   messageId: MessageId, agentId: AgentId, summary: ModelText, artifacts: ArtifactId[], asg: AssignmentState,
 ): EventDraft<'message.sent'> {
@@ -79,7 +79,7 @@ export function deliveryMessage(
   }, SYSTEM, scopeOf(asg));
 }
 
-/** 13：重启（或正常退出）时补写的结束事件——进行中的委派中断、进行中的根任务暂停（01 第 9.1 节第 4 步的表）。 */
+/** 13: Closure event completed at restart (or normal exit) - Ongoing assignment interrupted and ongoing root mission suspended (01 Table for Section 9.1 step 4).*/
 export function interruption(roots: readonly TaskState[], live: readonly AssignmentState[]): EventDraft[] {
   return [
     ...roots.map((root) => draft('task.paused', { taskId: root.taskId, reason: 'interrupted' }, SYSTEM, { rootTaskId: root.taskId, taskId: root.taskId })),

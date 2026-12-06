@@ -1,4 +1,4 @@
-// CR-09：遍历对象前按键排序。
+// CR-09: Order by key in front of the object.
 export function keysOf(state: Record<string, number>): string[] {
   const out: string[] = [];
   for (const key in state) out.push(key); // expect: CR-09

@@ -1,19 +1,19 @@
-// 挂起：判定回“先问”的联网连接，不回应、不去连，等 05 的审批有了结果再放行或拒绝（06 第 4.3 节；05 第 8.3 节：等你回答不设期限）。
-// 同一个 Agent 在同一个根任务里对同一个站点（主机加端口）的后续连接并入同一条挂起记录，批准后都只连这条记录里那个已经判过的地址；
-// 记录的生命：05 回了结果（放行或拒绝）；挂着的连接全走了、或开始时在跑的几次运行都结束了，记为 abandoned 并通知 05 作废那条审批。
+// Hang up: decide on the "first-in" connection, no response, no connection, until the approval of 05 is completed before release or rejection (06 Section 4.3; 05 Section 8.3: no deadline for your answer).
+// Same.Agent (a) The subsequent connection to the same site (host plus port) in the same root task is added to the same record and is then added to the same record, even the address already determined in the same record;
+// Recorded life: 05 returned the result (leaved or rejected); all the attached connections were gone or several runnings were terminated at the beginning, as follows: abandoned And notify the 05 to cancel the approval.
 import type { Judgement, Logger } from '@product/contracts';
 import type { ApprovalId } from '@product/protocol';
 import { describeError, type Denial, type DenialLog } from './events.js';
 import type { ProxyOwner, ProxyPolicy, ProxyRun } from './types.js';
 
-/** 挂起结束时连接该怎么办：放行（连记录里的地址），或拒绝。 */
+/** What happens when the connection closes: release (or even address in the record), or refuse.*/
 export type HoldVerdict = { kind: 'allowed' } | { kind: 'refused'; reason: 'declined' | 'abandoned' | 'failed' };
 
 export interface HeldInfo {
   host: string;
   port: number;
   address: string;
-  /** 现在还挂着几条连接。 */
+  /** There's still a few connections.*/
   connections: number;
 }
 
@@ -22,19 +22,19 @@ export interface HoldRequest { owner: ProxyOwner; host: string; port: number; ad
 export interface Hold {
   readonly key: string;
   readonly request: HoldRequest;
-  /** 开始时这个主体在跑的几次运行：它们都结束了，这条记录才记为 abandoned。 */
+  /** The subject was running several times at the beginning: they were all over, so this record was recorded as abandoned. */
   readonly runs: readonly ProxyRun[];
-  /** sandbox.denied 写好了（undefined：没写成，按拒绝处理）。 */
+  /** sandbox.denied It's done.undefined: Not written, by rejecting)*/
   opened: Promise<Denial | undefined>;
   readonly verdict: Promise<HoldVerdict>;
   readonly finish: (verdict: HoldVerdict) => void;
   connections: number;
   settled: boolean;
-  /** 拦截已经交给 05：这个 Promise 在 05 处理完（审批请求已经建好）时兑现；要作废就得等它再通知 05。还没交给 05 时是 undefined。 */
+  /** Interception has been delivered to 05: this.Promise 05 when it's done (the approval request is already in place); to be invalidated, it will be until it has notified 05.undefined. */
   requested: Promise<void> | undefined;
 }
 
-/** voided：05 自己已经把审批作废了（回的是 aborted），不用再通知它。 */
+/** voided:05 has already invalidated the approval.aborted No more notice.*/
 interface Settlement { outcome: 'allowed' | 'denied' | 'abandoned'; verdict: HoldVerdict; approvalId?: ApprovalId; voided?: true }
 
 const ALLOWED: HoldVerdict = { kind: 'allowed' };
@@ -42,7 +42,7 @@ const refused = (reason: 'declined' | 'abandoned' | 'failed'): HoldVerdict => ({
 const ABANDONED: Settlement = { outcome: 'abandoned', verdict: refused('abandoned') };
 const FAILED: Settlement = { outcome: 'denied', verdict: refused('failed') };
 
-/** 05 对这条拦截的回话：放行、拒绝，或要问的话等回答（一直等）。 */
+/** 05 Reply to this intercept: release, refuse, or ask questions and answers (waiting all the time).*/
 async function outcomeOf(judgement: Judgement): Promise<Settlement> {
   const approvalId = judgement.approvalId;
   const named = (settlement: Settlement): Settlement => (approvalId === undefined ? settlement : { ...settlement, approvalId });
@@ -79,8 +79,8 @@ export class HoldTable {
   }
 
   /**
-   * 开一条挂起记录：登记是同步的，之后到的同站连接马上能并进来；写 sandbox.denied、请 05 发审批、等结果都在后台做。
-   * run 是这次拦截归的那次运行（最早开始的）。
+   * (a) A record of the suspension: registration is synchronized and the subsequent connection to the station is immediately available and entered; sandbox.denied Please issue a clearance for the 05s, and the results are done backstage.
+   * run It was the first time I stopped coming back.
    */
   open(request: HoldRequest, run: ProxyRun): Hold {
     const key = holdKey(request.owner, request.host, request.port);
@@ -98,7 +98,7 @@ export class HoldTable {
     return hold;
   }
 
-  /** 一条连接并进这条记录，等它的结果。这条连接自己先断开了，记录里少一条；一条都不剩，记录作废。 */
+  /** One connection and enter it, and it's the result. This link is broken up, and one is missing in the record, and none is left, and the record is broken.*/
   join(hold: Hold, gone: AbortSignal): Promise<HoldVerdict> {
     if (gone.aborted) return Promise.resolve(refused('abandoned'));
     hold.connections += 1;
@@ -113,12 +113,12 @@ export class HoldTable {
     });
   }
 
-  /** 关闭时把还挂着的都记为 abandoned 并通知 05。 */
+  /** Remember what's hanging when you close it.abandoned And notifying 005.*/
   async abandonAll(): Promise<void> {
     await Promise.all([...this.#held.values()].map((hold) => this.#settle(hold, ABANDONED)));
   }
 
-  /** 拦截记下以后交给 05，等它回话：一直等，不设期限。 */
+  /** Take a check and give it to 05, and wait for it to answer: wait until it's over, no deadline.*/
   async #pursue(hold: Hold): Promise<void> {
     const denial = await hold.opened;
     if (denial === undefined) {
@@ -134,7 +134,7 @@ export class HoldTable {
     try {
       const judgement = await this.#policy.intercept({ kind: 'sandbox', seq: denial.seq, denial: denial.data });
       judged();
-      // 05 迟迟不回话的时候，记录可能已经由别的原因收尾了（连接走光、运行结束、关闭）：那就不用再等它。
+      // 05 When you're late, the records may have been closed for another reason (links are gone, run is over, off): Then there's no need to wait for it.
       const answer = await Promise.race([outcomeOf(judgement), hold.verdict.then((): undefined => undefined)]);
       if (answer === undefined) return;
       settlement = answer;
@@ -146,7 +146,7 @@ export class HoldTable {
     await this.#settle(hold, settlement);
   }
 
-  /** 开始时在跑的几次运行都结束了：没有人在等这条连接的结果了。 */
+  /** The first few running runs are over: no one's waiting for the connection.*/
   async #watchRuns(hold: Hold): Promise<void> {
     await Promise.race([Promise.all(hold.runs.map((run) => run.ended)), hold.verdict]);
     await this.#settle(hold, ABANDONED);
@@ -158,10 +158,10 @@ export class HoldTable {
     if (this.#held.get(hold.key) === hold) this.#held.delete(hold.key);
     const denial = await hold.opened;
     if (denial !== undefined) {
-      // 先把结果记下，再放行或拒绝：记录里“批准了”总在连接建立之前。
+      // First, we write down the results, then release or reject: "Approval" in the records is always before the connection is established.
       await this.#denials.resolved(denial, settlement.outcome, settlement.approvalId);
       if (settlement.outcome === 'abandoned' && settlement.voided !== true && hold.requested !== undefined) {
-        // 05 还在建这条审批时就通知它作废会落空：等它建好再说。
+        // 05. Inform it when it's finished: when it's done.
         await hold.requested;
         await this.#abandon(denial);
       }

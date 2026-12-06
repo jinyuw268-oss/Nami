@@ -1,14 +1,14 @@
-// 第一层工具共用的件（06 第 3.3 节）：参数校验与给模型看的 JSON Schema 出自同一份 protocol 的 Schema（不各写一遍，不会对不上），
-// 命令与文件工具的结果映射、给模型的说明。
+// The first tier of tools shared (06 Section 3.3): Parameter verification and modeling JSON Schema From the same one.protocol It's...Schema"Not to write it all, not to be misappropriated."
+// The results of the command and file tools are map to describe the model.
 import type { Clock, DenialRecord, ExecBoundary, FsContext, FsOpResult, JsonSchemaObject, ToolExecContext } from '@product/contracts';
 import type { FileEffect, JsonValue, Schema, Seq, Shape } from '@product/protocol';
 
 export interface ToolDeps {
-  /** 05 的 boundaryFor（求值的方法由 05 在 PolicyEngine 上提供，06 第 4.2 节）；装配处接。 */
+  /** 05 boundaryFor (The method for seeking value is 05 in PolicyEngine* Reissued for technical reasons.*/
   boundaryFor(ctx: ToolExecContext): Promise<ExecBoundary>;
-  /** 平台清单 desktop.agentHints：关于沙箱的几句，写进 cmd_run、cmd_start 的说明（06 第 3.3 节）。 */
+  /** List of platforms desktop.agentHints: A few words about the sandbox, written in cmd_run, cmd_start Note (06 Section 3.3 )*/
   agentHints: readonly string[];
-  /** 写 sandbox.denied 事件（06 第 4.4 节），返回各条的序号；写事件的是装配处（执行记录归 01）。 */
+  /** Write sandbox.denied Event (Section 4.4 06) returns the serial number of the articles; the event is written in assembly (execution record 01).*/
   reportDenials(ctx: ToolExecContext, records: DenialRecord[]): Promise<Seq[]>;
   clock: Clock;
 }
@@ -56,14 +56,14 @@ function shapeToJson(shape: Shape, docs: Readonly<Record<string, string>>): Json
   }
 }
 
-/** 顶层是对象的 Schema 转成给模型的参数说明；docs 给顶层各字段补一句话。 */
+/** Top level is object.Schema (a) Description of the parameters to be converted to the model; docs Add a sentence to the top field.*/
 export function jsonSchemaFor(schema: Schema<unknown>, docs: Readonly<Record<string, string>> = {}): JsonSchemaObject {
   const json = shapeToJson(schema.shape, docs);
   if (typeof json !== 'object' || json === null || Array.isArray(json)) throw new RangeError('工具参数必须是对象');
   return json;
 }
 
-/** Tool.validate 的形状：合格返回解析后的参数，不合格返回 { error }（说明所有不合格的字段）。 */
+/** Tool.validate Shape: Eligible to return parsed parameters, ineligible to return {error} (states all unsatisfactory fields)*/
 export function validateWith<A>(schema: Schema<A>): (args: unknown) => A | { error: string } {
   return (args) => {
     const checked = schema.check(args);
@@ -75,7 +75,7 @@ export function text(value: string): { kind: 'text'; text: string } {
   return { kind: 'text', text: value };
 }
 
-/** 文件工具的 effects 换成 04 的 FileEffect（06 第 3.4 节“交给 04 的写法”）；写、改的文件带上摘要和大小。 */
+/** File Tool effects Replaced with 04 FileEffect Section 3.4 "Description to 04"; written, modified documents with summaries and sizes.*/
 export function effectsOf(result: Extract<FsOpResult, { ok: true }>): FileEffect[] {
   const found = result.effects;
   if (found === undefined) return [];

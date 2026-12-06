@@ -1,9 +1,9 @@
-// check:tests（11 第 3.2 节，CR-15、CR-16）：范围 packages/*/test/、packages/plugins/*/test/、tools/ 下的 TypeScript。
-// 导入了 node:test 的文件查：跳过与只跑（.skip/.todo/.only/.runOnly、选项里的 skip/todo/only）、没有测试体或没有断言、
-// 恒为真的断言。范围内所有文件查：--test-only、homedir()、~、out/tmp/ 之外的系统目录绝对路径。
-// 豁免（11 第 3.2 节）：tools/check/allow/tests.json，只放行 CR-15 的三类（homedir、~、系统目录绝对路径），一条只放行一种用法
-// CR-16 不设豁免，条目对上了也照报；批准人是 user 或 architect。现在没有条目。
-// “绝对路径”只认常见的系统顶层目录与 Windows 盘符，本机接口的路由（/v1/…）不算。
+// check:tests (11) Section 3.2, CR-15, CR-16: Scope packages/* /test/, packages/plugins/* /test/, tools/Down TypeScript.
+// Imported.node:test The file check: Skip and Run alone (..skip/.todo/.only/.runOnly, in the option skip/todo/only) without test body or no assertion,
+// And the constant assertion is true. And all documents within the range are checked: test-only, homedir (),~, out/tmp/The absolute path to the system directory outside.
+// Exemptions (11 Section 3.2): tools/check/allow/tests.json Only release CR-15 Category III (%)homedir~, the absolute path of the system directory) and one way only to use it
+// CR-16 No immunity, no entry is reported; the person authorized is user or architect There's no entry.
+// "Absolute Path" only recognizes common system top directories and Windows Disk, route to the interface (/v1/Not really.
 import ts from 'typescript';
 import { lineColAt } from './lib/files.js';
 import type { CheckDefinition, Finding, RawFinding } from './lib/report.js';
@@ -25,7 +25,7 @@ export function inScope(file: string): boolean {
 
 interface TestNames { tests: Set<string>; suites: Set<string>; namespaces: Set<string> }
 
-// 从 node:test 导入的名字；没导入就不是测试文件，返回 undefined。默认导出就是 test。
+// From node:test Imported name; not a test file without import, return undefined The default export is...test.
 function testNames(source: ts.SourceFile): TestNames | undefined {
   const names: TestNames = { tests: new Set(), suites: new Set(), namespaces: new Set() };
   let found = false;
@@ -154,7 +154,7 @@ export function checkTestSource(file: string, text: string): RawFinding[] {
   return found;
 }
 
-// CR-15 的三种用法：主目录函数、波浪线、系统目录绝对路径（按报出的说明分）。
+// CR-15 Three uses: main directory function, wave line, absolute path to the system directory (in numeric points reported).
 export function usageOf(finding: Finding): string {
   if (finding.message.includes('homedir()')) return 'homedir';
   return finding.message.includes('（~）') ? 'tilde' : 'system-path';

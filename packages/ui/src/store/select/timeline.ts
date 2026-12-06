@@ -1,5 +1,5 @@
-// 任务时间线（07 第 6.4 节）：每个 Agent 一行，从事件缓存算。进行中的条右端用 now。
-// 模型、工具是实心条；等批准、等别人是空心条；出错是红条；交接、消息、介入是点。
+// Task timeline (07 Section 6.4): Each Agent Line, from event cache.now.
+// Models, tools are solid; approvals, waiting for others to be empty; errors are red; hand-overs, messages, interventions are points.
 import type { EventEnvelope } from '@product/protocol';
 
 export interface TimelineMark {
@@ -24,7 +24,7 @@ function agentOf(event: EventEnvelope): string | undefined {
 
 interface OpenBar { agentId: string; start: number; seq: number }
 
-/** 工位顺序：第一次出现的时间，相同再按标识。 */
+/** Place order: the first time it appears, the same time it is marked.*/
 export function taskTimeline(events: readonly EventEnvelope[], now: number): TimelineRow[] {
   const marks: TimelineMark[] = [];
   const models = new Map<string, OpenBar>();

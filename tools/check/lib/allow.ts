@@ -1,15 +1,15 @@
-// 豁免清单 tools/check/allow/<名>.json（11 第 3.1 节）：{ "entries": [{ file, match, reason, ref, approvedBy, approvedAt }] }。
-// approvedBy 是 "user"（用户逐条点名）或 "architect"；architect 的 ref 里要有台账或裁决编号，让人查得到依据。
-// 个别检查可以用 allowPolicy.approvers 收紧。
-// allowPolicy.rules 限定只放行哪些规则（其余规则就算 match 对上了也照报）；allowPolicy.kindOf 限定一条只放行一种用法；allowPolicy.anchorOf 让 match 必须落在问题自己的文字里，不会因为同一行里别的问题而对上。
-// 问题所在的文件等于 file、那一行含 match，就放行；条目不再放行任何问题时，条目本身算问题（豁免只增不减就是漏洞）。
-// 加条目、放宽都要架构师同意（11 第 2.3 节第 10 项）。
+// List of exemptions tools/check/allow/- Your name.json (11) Section 3.1: {"entries": [{ file, match, reason, ref, approvedBy, approvedAt }] }.
+// approvedBy Yes "user" (User by article) or "architect"; architect It's...ref There's a bill or a ruling number in there that'll make it look like it's been found.
+// Individual checks are available.allowPolicy.approvers Tighten up.
+// allowPolicy.rules Limiting only rules to which rules are to be released (the rest of the rules are to be considered).match The government is not going to let the government get the money.allowPolicy.kindOf (a) Limiting one article to one usage; allowPolicy.anchorOf Jean.match It has to be in the language of the problem, not in the same line of issues.
+// The file that's the problem is equal to file That line.match, release; the entry itself is a problem (exemptions are loopholes).
+// Add the entry and relax with the consent of the architect (11 Section 2.3 item 10).
 import fs from 'node:fs';
 import path from 'node:path';
 import { isRecord, readJsonFile } from './json.js';
 import type { AllowPolicy, AllowUse, Finding } from './report.js';
 
-// 台账编号：一到两个大写字母、短横、数字，前后不连着别的字母数字。
+// Account number: one or two capital letters, short and long, numbers, and no other letters.
 export const LEDGER_ID = /(?<![A-Za-z0-9])[A-Z]{1,2}-\d+(?![A-Za-z0-9])/;
 
 interface AllowEntry { file: string; match: string; reason: string; ref: string; at: { line: number; col: number } }
@@ -58,7 +58,7 @@ export function applyAllowList(
     const anchor = policy?.anchorOf?.(finding);
     return entries.find((e) => e.file === finding.file && lineText.includes(e.match) && (anchor === undefined || anchor.includes(e.match)));
   };
-  // 一条只放行一种用法：它对上的问题分属不同用法，这条就不放行，并且算问题。
+  // One is to let go of the use: it is to use different ways of the problem, and it is not to let go, and it is to be considered a problem.
   const mixed = new Set<AllowEntry>();
   if (policy?.kindOf !== undefined) {
     const kinds = new Map<AllowEntry, Set<string>>();

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tempDir, testRunId } from '../../src/core/temp-dir.js';
 
-// 编译后本文件在 packages/testkit/dist/test/core/，往上五层是仓库根。
+// This document is available at www.un.org/sc/un.htm.packages/testkit/dist/test/core/Five floors up to the warehouse.
 const repoRoot = fs.realpathSync(fileURLToPath(new URL('../../../../../', import.meta.url)));
 
 test('[CR-15] tempDir：建在仓库的 out/tmp/<运行号>/ 下，每次新建、互不相同、是空目录', () => {

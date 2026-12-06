@@ -1,7 +1,7 @@
-// 1-11 的单独运行冒烟（12 第 4.5 节；08 第 9.4 节）：不开外壳，单独起本机服务（dev:service 的单独运行模式），
-// 无窗口浏览器打开登录地址、登录、看到主页面，再按自己记下的进程号停服务、关浏览器。
-// “同一任务得到同样的文件和日志顺序”不在这条冒烟里重复跑，由验收条目 1-11（tools/accept/support/same-task.ts）对照桌面模式。
-// 命令行：node tools/dist/smoke/standalone.js，最后一行 SMOKE PASS|FAIL|PARTIAL …；退出码 0 通过（含 PARTIAL），1 失败。
+// Single-run smoke (Sections 4.5 and 9.4): no shell, single-sourced (Sections 4.5 and 9.4)dev:service The only way to do this is to make sure that the project is implemented.
+// No window browser opens login address, login, sees the main page, then stops service by the process number you recorded, off browser.
+// "Same job gets the same file and log order" does not run over the smoke, by receiving entries 1-11.tools/accept/support/same-task.ts) Against Desktop Mode.
+// Command line: node tools/dist/smoke/standalone.js Last line SMOKE PASS|FAIL|PARTIAL...;exit code 0 by (include)PARTIAL),1 failed.
 import { pathToFileURL } from 'node:url';
 import { launchHeadless } from '../ui-test/browser.js';
 import { openLoggedIn, testId } from '../ui-test/page.js';
@@ -10,7 +10,7 @@ import { describeStop, scrub, startUiService } from '../ui-test/service.js';
 export interface SmokeResult {
   readonly steps: string[];
   readonly exitCode: number | null;
-  /** 没运行的那一半，写明在等什么。 */
+  /** The half that didn't run, it says what's waiting for.*/
   readonly notRun: string[];
 }
 
@@ -48,7 +48,7 @@ async function main(): Promise<number> {
     console.log(`SMOKE ${ok ? (result.notRun.length > 0 ? 'PARTIAL' : 'PASS') : 'FAIL'} steps=${result.steps.length} not_run=${result.notRun.length}`);
     return ok ? 0 : 1;
   } catch (error) {
-    // 预期失败：哪一步没走通；抹掉登录码再打印。
+    // Expected failure: one step that has not been taken; one that has been deleted and then printed.
     console.log(`SMOKE FAIL ${scrub(error instanceof Error ? error.message : String(error))}`);
     return 1;
   }

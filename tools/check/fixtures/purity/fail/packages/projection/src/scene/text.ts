@@ -1,4 +1,4 @@
-// E-03：推算不读模型文字。
+// E-03: extrapolation of non-read model text.
 interface Summary { modelText: string }
 export function read(s: Summary): string {
   return s.modelText; // expect: E-03

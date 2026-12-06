@@ -1,5 +1,5 @@
-// 顶栏档位（07 第 8.3 节）：只看不动、工作范围内自动直接发 policy.setMode。
-// 完全放开只在桌面会话出现；点了先弹确认框，点取消、Esc 或框外都不发命令。
+// Topbar slot (07 Section 8.3): Only see and automatically directly dispatch within the working area policy.setMode.
+// Full liberalization only occurs at desktop sessions; first clicks the confirmation box, then cancels the point, and then you can have a little more time.Esc Or out of context.
 import type { ApprovalMode } from '@product/protocol';
 import { openApprovals, isWorldState } from '../store/select/approvals.js';
 import { withDraft } from '../store/local.js';
@@ -31,14 +31,14 @@ export function ModeSwitch({ disabled }: { readonly disabled: boolean }) {
       return;
     }
     store.local((local) => withDraft(local, CONFIRM, ''));
-    // void：预期失败留在 pending 里，抛出来的是缺陷。
+    // void: expected failure to remain pending Lee, the defect is the throw.
     void store.send('policy.setMode', { mode }, 'policy.mode');
   };
   const cancel = (): void => { store.local((local) => withDraft(local, CONFIRM, '')); };
   const confirm = (): void => {
     store.local((local) => withDraft(local, CONFIRM, ''));
     if (disabled) return;
-    // void：预期失败留在 pending 里，抛出来的是缺陷。
+    // void: expected failure to remain pending Lee, the defect is the throw.
     void store.send('policy.setMode', { mode: 'full_access' }, 'policy.mode');
   };
   return (

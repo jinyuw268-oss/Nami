@@ -5,7 +5,7 @@ import {
   type GeneralErrorCode,
 } from '../../src/index.js';
 
-// 08 第 2.3 节通用码表，逐行抄写：码、HTTP 状态、可否重试。
+// 08 Section 2.3 Common code table, line by line: code, HTTP Status, can you try again.
 const TABLE: readonly (readonly [GeneralErrorCode, number, boolean])[] = [
   ['unauthenticated', 401, false],
   ['invalid_login_code', 401, false],

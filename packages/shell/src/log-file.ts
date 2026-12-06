@@ -1,6 +1,6 @@
-// 外壳日志：每行 `时间 级别 内容`，写进 <数据目录>/logs/shell.log（00 第 3.7 节 logs/；10、11）。
-// 日志是最后一道防线，前面的调用方本来就不该把口令、登录地址、ready 整行交进来（11 第 9.6 节，SR-43）；
-// 这里再脱一次敏：协议里全部密钥模式（SECRET_PATTERNS）加地址片段 `#login=…`；换行折成空格，防止一条消息伪造出多行日志。
+// Shell log: `Time level ' content `, written in <Data Catalogue > /logs/shell.log (00 Section 3.7 logs/;10,11).
+// Logs are the last line of defense, and the first caller should never have put the password on the address.ready The whole line is delivered in (Section 9.6, SR-43);
+// Here's another dissension: all key modes in the protocol (in the case of the protocol)SECRET_PATTERNS) Add Address Snippet `#login=…`; line-to-line into spaces to prevent a message from forging multiple logs.
 import fs from 'node:fs';
 import path from 'node:path';
 import { SECRET_PATTERNS } from '@product/protocol';
@@ -21,11 +21,11 @@ export function redact(text: string): string {
 
 export interface LogSink { write(line: string): void }
 
-/** 毫秒时间戳 → `2026-11-12T03:00:00.000Z`（UTC）。自己算而不用 Date：CR-08 不许 packages/ 里直接碰全局 Date。 */
+/** millisecond time stamp `2026-11-12T03:00:00.000Z`(UTC I'm not going to do it myself.Date: CR-08 No, no, no.packages/It's a direct hit.Date. */
 export function isoTime(ms: number): string {
   const days = Math.floor(ms / 86_400_000);
   const rest = ms - days * 86_400_000;
-  // 公历日期换算（Howard Hinnant 的 civil_from_days）
+  // Conversion of calendar dates (in millions of United States dollars)Howard Hinnant It's...civil_from_days)
   const z = days + 719_468;
   const era = Math.floor(z / 146_097);
   const doe = z - era * 146_097;
@@ -59,8 +59,8 @@ export function createShellLog(deps: { clock: Clock; sink: LogSink }): ShellLog 
 export const DEFAULT_LOG_MAX_BYTES = 5 * 1024 * 1024;
 
 /**
- * 追加写文件；超过 maxBytes 就把现有的改名成 `.1`（覆盖上一份旧的）再重新写，所以最多占两份的大小。
- * 目录 0700、文件 0600。写不进去不抛错（日志不能拖垮外壳），失败的次数记在 failures 里供测试和诊断读。
+ * additional writing documents;over maxBytes I'll just change the name of the existing one to `.1`Rewrite it again, so it's two sizes at most.
+ * Directory 0700, file 0600. Unable to write and not to throw.failures It's for testing and diagnostics.
  */
 export class FileLogSink implements LogSink {
   readonly #file: string;
@@ -80,7 +80,7 @@ export class FileLogSink implements LogSink {
       this.#rotateIfFull();
       fs.appendFileSync(this.#file, `${line}\n`, { mode: 0o600 });
     } catch {
-      // 预期失败：日志盘写不进（没有权限、磁盘满）。日志不能拖垮外壳，所以不往外抛，只记次数。
+      // Expected failure: Logs are not written (no access, disks are full). Logs cannot drag the shell down, so they do not throw out, only remember the number.
       this.#failures += 1;
     }
   }
@@ -90,7 +90,7 @@ export class FileLogSink implements LogSink {
     try {
       size = fs.statSync(this.#file).size;
     } catch {
-      // 预期失败：文件还不存在，没有什么要转。
+      // Expected failure: the document does not exist, nothing to turn on.
       return;
     }
     if (size >= this.#maxBytes) fs.renameSync(this.#file, `${this.#file}.1`);

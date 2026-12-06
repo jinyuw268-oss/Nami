@@ -1,4 +1,4 @@
-// 画面时钟目录以外：每个标了 expect 的行都要报；没标的不报。
+// Outside the video clock directory: each mark.expect All the lines are reported; no one is reported.
 export function direct(): void {
   setTimeout(() => undefined, 10); // expect: CR-24
   setInterval(() => undefined, 10); // expect: CR-24

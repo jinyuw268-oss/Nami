@@ -1,4 +1,4 @@
-// service、journal、blob 三个领域的事件（01 第 3.2 节；service.owner_confirm_declined 归 02 第 14 节）。
+// service, journal, blob (i) Events in three areas (01 § 3.2; service.owner_confirm_declined Section 14 of the Second Report.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { EXPORT_INCLUDE_DEFAULT, coreEventCatalog, type EventDraft, type EventType } from '../src/index.js';
@@ -19,7 +19,7 @@ function issuePaths(d: EventDraft, producer: string): string[] {
   return result.ok ? [] : result.issues.map((issue) => issue.path);
 }
 
-// 每种类型一份完整的合格样例和产生模块。
+// A complete sample of eligibility and generation module for each type
 const VALID: readonly (readonly [EventType, string, unknown, Partial<EventDraft>?])[] = [
   ['service.started', 'service', { version: '0.1.0', mode: 'desktop', catalogVersion: '1', projectionVersion: 'agents@1', components: COMPONENTS }],
   ['service.recovered', 'service', { interrupted: [{ type: 'tool.call_interrupted', count: 2 }, { type: 'task.paused', count: 1 }] }],

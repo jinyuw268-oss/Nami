@@ -1,5 +1,5 @@
-// 信封与事实表一行之间的编解码（01 第 6.2 节）：Scope 拆成列，actor、data、blobs、via 存 JSON 文本，hash 存 32 个原始字节。
-// 读回来的行整条再按 protocol 的信封格式校验，坏行作为问题返回，不抛错。
+// Decoding between envelopes and the line of the Factual Form (01 Section 6.2): Scope♪ Disguised in columns, actor, data, blobs, via Save JSON Text, hash Save 32 original bytes.
+// Read the whole line and press it.protocol Envelope format verification, bad lines return as a problem, no error.
 import { eventEnvelope, json, parseJson, type Checked, type EventEnvelope, type SchemaIssue } from '@product/protocol';
 import type { SQLOutputValue } from 'node:sqlite';
 

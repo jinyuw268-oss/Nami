@@ -1,5 +1,5 @@
-// 辅助程序包装用法的一致性用例（06b 第 8 节）：每条 helper/conformance/cases/wrap.*.json 是一个测试。
-// 另核对打底规则里没有 06b 第 10.1 节“不得加的”几条，和 sandbox-probe 的输出。
+// Consistent use of the adjunct packaging (Appliced by the 06b Section 8: Each article helper/conformance/cases/wrap.*.json It's a test.
+// It's not in the bottom check.06b Section 10.1 "No additional" articles, and sandbox-probe The output.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

@@ -1,4 +1,4 @@
-// 审批、授权、档位的推算规则（05 第 13.1 节）：开着 I-04 依据检查推。
+// Approval, authorization, slotting rules (05, section 13.1): on I-04 Based on the tests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope, EventType, JsonValue } from '@product/protocol';

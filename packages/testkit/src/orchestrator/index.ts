@@ -1,4 +1,4 @@
-// 子 Agent 提供者替身分区（阶段 2 P2-11；11 第 5.4 节）。
+// Son Agent Substitute status area for providers (phase 2 P2-11 Section 5.4)
 export {
   FakeSubAgentProvider, loadProviderScript,
   type FakeSubAgentOptions, type ProviderJob, type ProviderScript, type ProviderStep,

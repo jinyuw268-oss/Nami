@@ -1,4 +1,4 @@
-// I-11 的坏记录：模型调用的结束事件换了对象（开始的没结束）；工具调用多出一个结束；排定的重试没有收尾。
+// I-11 Bad record: the end event that the model calls replaced the object (starts uncompleted); the tool calls one more end; the scheduled retest is not finished.
 import type { Mutation } from '../../mutate.js';
 import { dataOf, edit, seqOf, where, type Match } from './edit.js';
 

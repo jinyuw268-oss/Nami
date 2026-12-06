@@ -1,6 +1,6 @@
-// 电脑会话与后台进程的推算规则（06 第 2.3 节的表）。
-// pausedBy：接管由你发起记 { user, takeover }；由系统发起的只有“你动了鼠标键盘”（cause 指向 desktop.user_input_detected），
-// 记 { system, user_input }，依据加上 cause。processes 只记后台进程，cmd_stop 据此核对目标是不是这个 Agent 自己起的。
+// Rules for extrapolating computer sessions and back-office processes (06 Table for Section 2.3).
+// pausedBy: Take over and start with you {user, takeover}; the system started with only "You moved the mouse keyboard"cause Point desktop.user_input_detected),
+// Records system, user_input♪ And then, on the basis of cause.processes The government has been working on the issue of the Internet.cmd_stop Check if this is the target.Agent I started it myself.
 import type {
   AgentId, BlobRef, ComputerId, ComputerSessionId, ComputerSessionKind, DesktopId, EventEnvelope, LeaseId, SessionEndReason, ToolCallId,
 } from '@product/protocol';

@@ -1,4 +1,4 @@
-// builtin.exec 写的事件（06 第 4.4、10 节）：sandbox.denied 的映射、写不成时的退路、后台进程 started 里的进程号取自“已启动”标记、exited 不先于 started。
+// builtin.exec Incidents written (Section 4.4, 10): sandbox.denied The map, the back-tracking, back-stage process.started The process number in it is taken from the "started" mark.exited No before started.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,4 +1,4 @@
-// 2-8 的界面部分：同一条根任务的对话里两张审批卡片，批准一张，另一张还在等。
+// Interface component for 2-8: two cards for approval in dialogue on the same mandate, one for approval and the other for waiting.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { processRegistry } from '@product/testkit';

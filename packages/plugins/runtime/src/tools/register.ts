@@ -1,15 +1,15 @@
-// 管线第 1 步“登记”（04 第 3.3 节第 2 条、第 5.3 节第 1 步、第 5.7 节）：一批调用的 tool.call_requested 同批写；
-// 工具不存在、参数不合格、参数里有已保存的密钥的，紧接着写结束事件，不进判定。
+// Step 1 of the pipeline "Registration" (04 Section 3.3 Article 2, 5.3 Step 1, 5.7): a call tool.call_requested (a) The same;
+// Tools do not exist, parameters are not satisfactory, and if there are saved keys in the parameters, write the event to end, not to go into judgement.
 import type { BlobStore, SecretHit, SecretRedactor, Tool } from '@product/contracts';
 import { canonicalJson, json, type BlobRef, type DeclaredEffect, type EpochMs, type EventDraft, type JsonValue, type ToolCallFacts, type ToolCallId, type ToolCallRequestedData } from '@product/protocol';
 import { sha256Hex, utf8Bytes } from '../digest.js';
 import { failed, leakBlocked, requested, type CallScope } from './events.js';
 import type { ToolOrigin } from './registry.js';
 
-/** 参数的规范化 JSON 超过它就存成大块内容，事件里放 BlobRef（04 第 5.7 节）。 */
+/** Normalization of parameters JSON It's a big piece of material, and it's in the event.BlobRef (04 Section 5.7)*/
 export const ARGS_INLINE_BYTES = 16 * 1024;
 
-/** retryOf：04 第 5.6 节沙箱外重跑时指向原调用。 */
+/** retryOf 04 When reruning outside the sandbox section 5.6 point to the original call.*/
 export interface BatchCall { toolCallId: ToolCallId; name: string; args: unknown; retryOf?: ToolCallId }
 
 export type Registered =
@@ -25,7 +25,7 @@ export interface RegisterDeps {
 
 const jsonValue = json();
 
-/** 返回同批要写的草稿（按调用顺序，每个调用的结束事件紧跟在它的 tool.call_requested 后面）和每个调用的登记结果。 */
+/** Returns drafts to be written in the same batch (in order of call, each call ending event follows it tool.call_requested And every call.*/
 export async function registerBatch(
   calls: readonly BatchCall[], tools: readonly Tool[], scope: CallScope & { workspace: string }, deps: RegisterDeps,
 ): Promise<{ drafts: EventDraft[]; items: Registered[] }> {
@@ -63,7 +63,7 @@ export async function registerBatch(
     }
     const facts = deps.redactor.redactJson(asJson(tool.facts(parsed, { agentId: scope.agentId, rootTaskId: scope.rootTaskId, workspace: scope.workspace })), 'tool_args');
     const summary = deps.redactor.redact(tool.summarize(parsed), 'tool_args');
-    // 事实和摘要由参数算出，同一个密钥会再命中一次；只有参数里没命中时才拿它们的命中计数。
+    // Facts and summaries are calculated by parameters, the same key hits again; only when the parameter hits, they count.
     if (hits.length === 0) hits.push(...facts.hits, ...summary.hits);
     const safeFacts = { ...(facts.value as object), summary: summary.value } as ToolCallFacts;
     if (hits.length > 0) {

@@ -1,4 +1,4 @@
-// 过滤代理测试的假部件：假的审批与权限、假的日志、带目录校验的内存执行记录；不碰网络（CR-15）。
+// Fake parts for filtering agent tests: false approvals and permissions, false logs, memory execution records with directory verifications; no network contact (CR-15).
 import type { ApprovalOutcome, Interception, Judgement, Logger, PolicyVerdict } from '@product/contracts';
 import {
   coreEventCatalog, sandboxDenialResolvedData, sandboxDeniedData, type AgentId, type ApprovalId, type EventEnvelope, type EventType, type JsonValue,
@@ -7,17 +7,17 @@ import {
 import { FakeClock, MemoryJournal, SeededIds } from '@product/testkit';
 import type { ProxyPolicy } from '../../src/proxy/types.js';
 
-/** 取出一个一定有的值；没有就是测试写错了，直接失败。 */
+/** Take out a certain value; none of it is written wrong, and it's a direct failure.*/
 export function must<T>(value: T | undefined, what = '值'): T {
   if (value === undefined) throw new Error(`应该有${what}，实际没有`);
   return value;
 }
 
-// ---- 等待 ----
+// - Wait -
 
 const nextTurn = (): Promise<void> => new Promise((resolve) => { setImmediate(resolve); });
 
-/** 轮询一个条件直到成立：用事件循环的轮次让出，不用定时器；超过 10 秒还不成立就失败。 */
+/** The question of a condition is to be asked until it is established: to be given the cycle of events, without a timer; to be unsuccessful if more than 10 seconds are not established.*/
 export async function waitFor(what: string, condition: () => boolean): Promise<void> {
   const deadline = process.hrtime.bigint() + 10_000_000_000n;
   while (!condition()) {
@@ -38,22 +38,22 @@ export function deferred<T>(): Deferred<T> {
   return { promise, resolve, reject };
 }
 
-// ---- 假的审批与权限 ----
+// - False approval and authority
 
 export interface SiteQuery { agentId: AgentId; rootTaskId: TaskId; channel: 'browser' | 'proxy'; scheme: string; host: string; port: number; url?: string; resolved?: string }
 
 const verdictOf = (decision: PolicyDecision): PolicyVerdict => ({ decision, rule: 'C-40.3', category: 'site', actions: [], mode: 'workspace_auto', agentText: '' });
 
-/** 一次 intercept：测试用 approve、decline、abort 给回答。 */
+/** Once.intercept: Test approve, decline, abort Answer me.*/
 export interface Interrupt { record: Interception; approvalId: ApprovalId; answer: Deferred<ApprovalOutcome> }
 
 export class FakePolicy implements ProxyPolicy {
   readonly queries: SiteQuery[] = [];
   readonly interceptions: Interrupt[] = [];
   readonly abandoned: { denialId?: string; blockId?: string }[] = [];
-  /** decideSite 怎么答；默认拒绝。 */
+  /** decideSite How? Default refusal.*/
   decide: (query: SiteQuery) => PolicyDecision = () => 'deny';
-  /** intercept 的直接回话；不设（默认）就是“先问”，等测试给回答。 */
+  /** intercept Direct answer; no "ahead" is "first" until the test answers.*/
   immediate: PolicyDecision | undefined;
   failIntercept = false;
   failDecide = false;
@@ -79,7 +79,7 @@ export class FakePolicy implements ProxyPolicy {
   };
 
   readonly queue = {
-    // 照真的队列：挂起的对象先结束了，那条审批作废（等着回答的承诺以 aborted 兑现）。
+    // Follow the true queue: the hang-up ends, the approval is invalidated (the promise to be answered is to be fulfilled)aborted♪ And I'll be back ♪
     abandon: (ref: { denialId?: string; blockId?: string }): Promise<void> => {
       this.abandoned.push(ref);
       for (const pending of this.interceptions) {
@@ -89,7 +89,7 @@ export class FakePolicy implements ProxyPolicy {
     },
   };
 
-  /** 等第 n 次（从 1 起）intercept 到达，返回它。 */
+  /** Wait n Number of times (from 1)intercept Get in, get back to it.*/
   async intercepted(n = 1): Promise<Interrupt> {
     await waitFor(`第 ${n} 次 intercept`, () => this.interceptions.length >= n);
     const found = this.interceptions[n - 1];
@@ -110,7 +110,7 @@ export class FakePolicy implements ProxyPolicy {
   }
 }
 
-// ---- 假的日志 ----
+// - False logs -
 
 export interface LogEntry { level: 'debug' | 'info' | 'warn' | 'error'; msg: string; fields: Readonly<Record<string, JsonValue>> | undefined }
 
@@ -123,7 +123,7 @@ export class SpyLogger implements Logger {
   at(level: LogEntry['level']): LogEntry[] { return this.entries.filter((entry) => entry.level === level); }
 }
 
-/** 事件数据按目录里登记的格式取出来（不合格直接失败）。 */
+/** Event data are taken in the format of the directory (failure to qualify directly).*/
 export function deniedOf(event: EventEnvelope): SandboxDeniedData {
   const checked = sandboxDeniedData.check(event.data);
   if (!checked.ok) throw new Error('sandbox.denied 的数据不合格');
@@ -138,14 +138,14 @@ export function resolvedOf(event: EventEnvelope): SandboxDenialResolvedData {
 
 export const SYSTEM_SOURCE = { plugin: 'builtin.exec', version: '0.0.0' } as const;
 
-/** 假时钟、有种子的标识、按核心目录校验的内存执行记录（草稿不合格会在写入时被拒绝）。 */
+/** Fake clocks, seed identifiers, memory execution records verified by core directory (drafts are rejected when written).*/
 export function fakeCore(): { ids: SeededIds; journal: MemoryJournal; policy: FakePolicy; log: SpyLogger } {
   const clock = new FakeClock();
   const ids = new SeededIds({ seed: 2026, clock });
   return { ids, journal: new MemoryJournal({ clock, ids, catalog: coreEventCatalog, source: SYSTEM_SOURCE }), policy: new FakePolicy(ids), log: new SpyLogger() };
 }
 
-/** 读出某一类事件。 */
+/** Read out a certain type of event.*/
 export async function eventsOf(journal: MemoryJournal, type: EventType): Promise<EventEnvelope[]> {
   const found: EventEnvelope[] = [];
   for await (const event of journal.read({ types: [type] })) found.push(event);

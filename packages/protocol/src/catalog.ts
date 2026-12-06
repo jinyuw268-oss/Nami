@@ -1,15 +1,15 @@
-// 事件目录（01 第 2.5 节）：每种事件类型一份说明 EventTypeSpec；目录 EventCatalog 按类型名取说明，做写入时校验里只看目录就能判的几条，
-// 读取时按 upcast 把旧版本升到当前版本（01 第 5.3 节）。各领域的说明在 events/ 下，核心目录 coreEventCatalog 在 events/index.ts。
-// 字段路径（modelText、volatile 用）：点号分段，段尾的 [] 表示数组的每个元素，如 items[].brief。
+// Catalogue of events (01 Section 2.5): a description of each type of event EventTypeSpec;catalogues EventCatalog By type, the only ones that can be judged by a catalogue when writing.
+// Press on Read upcast Raise old version to current version (01 sect. 5.3).events/Down, Core Directory coreEventCatalog Yes.events/index.ts.
+// Field Path (modelText, volatile Use: Point number, at the end of the paragraph [ ] for each element of the array, for example items[].brief.
 import { eventDraft, type EventDraft, type EventEnvelope, type Provenance, type Scope } from './envelope.js';
 import { eventType, type EventType } from './ids.js';
 import type { Checked, Field, Schema, SchemaIssue } from './schema.js';
 
-/** 归属章（01 第 2.5 节）。 */
+/** Title (01 Section 2.5). 5*/
 export type EventOwner = '01' | '02' | '03' | '04' | '05' | '06' | '08' | '09';
 export const EVENT_OWNERS: readonly EventOwner[] = Object.freeze(['01', '02', '03', '04', '05', '06', '08', '09']);
 
-/** 产生者写模块名（01 第 2.5 节末条）：sandbox 位置对应 exec，其余同名。 */
+/** The generator writes the module name (01 §2.5 at the end): sandbox Positions exec The rest of you.*/
 export const PRODUCER_MODULES = [
   'journal', 'secrets', 'policy', 'exec', 'models', 'runtime', 'orchestrator', 'gateway', 'mcp', 'skills', 'avatars', 'kernel', 'service',
 ] as const;
@@ -20,24 +20,24 @@ export type CorrRule = 'required' | 'optional' | 'none';
 export type BlobsRule = 'none' | 'optional' | 'required';
 export type Upcast = (old: unknown) => unknown;
 
-/** 一种事件类型的说明（01 第 2.5 节）。producers 照文档是字符串：核心类型写模块名，第三方的 ext.* 写该插件（02 第 14 节）。 */
+/** A description of the type of event (01 Section 2.5).producers Serial by document: Core Type Writing Module Name, Third Party ext.* Write the plugin (Section 14 of 02).*/
 export interface EventTypeSpec<P = unknown> {
   readonly type: EventType;
-  readonly v: number;                                  // 当前版本
+  readonly v: number;                                  // Current Version
   readonly owner: EventOwner;
   readonly producers: readonly string[];
   readonly provenance: readonly Provenance[];
-  readonly scope: readonly ScopeKey[];                 // 必填的关联
+  readonly scope: readonly ScopeKey[];                 // Association to fill
   readonly corr: CorrRule;
   readonly payload: Schema<P>;
-  readonly modelText: readonly string[];               // 哪些字段是 ModelText（字段路径）
+  readonly modelText: readonly string[];               // Which fields are they?ModelText (field path)
   readonly blobs: BlobsRule;
-  readonly durable: boolean;                           // 生产者是否必须等落盘后才能继续（01 第 6.5 节）
-  readonly volatile?: readonly string[];               // 每次运行都会变的字段路径，记录比对前屏蔽（11 第 5.6 节）
-  readonly upcast?: Readonly<Record<number, Upcast>>;  // 旧版本数据 → 下一个版本，键是旧版本号
+  readonly durable: boolean;                           // Whether producers must wait until they are laid off before they can continue (Section 6.5.01)
+  readonly volatile?: readonly string[];               // Field paths that change every run, record against front shield (11 Section 5.6)
+  readonly upcast?: Readonly<Record<number, Upcast>>;  // The old version data → the next version, the key is the old version number
 }
 
-/** 各领域写说明用：v 不写为 1，durable 不写为 true，来源性质不写为 observed（01 第 2.5、3 节的默认）；modelText 由校验规则推出。 */
+/** The following are the main areas of the report: v Do not write as 1, durable Do Not As true Source not written observed (01 Default of Section 2.5, 3); modelText The rules are being applied.*/
 export interface EventSpecInput<P> {
   readonly v?: number;
   readonly owner: EventOwner;
@@ -52,7 +52,7 @@ export interface EventSpecInput<P> {
   readonly upcast?: Readonly<Record<number, Upcast>>;
 }
 
-/** 一个领域的说明表：键是类型名，每个键都要有说明（M 是该领域“类型名 → 数据”的接口）。 */
+/** An illustrative table of an area: the key is a type name, with a description for each key (in the case of a key)M It's the interface for the "type name data."*/
 export type EventSpecTable<M> = { readonly [K in keyof M & EventType]: EventSpecInput<M[K]> };
 
 export function defineEvents<M>(table: EventSpecTable<M>): readonly EventTypeSpec[] {
@@ -78,7 +78,7 @@ function compare(a: string, b: string): number {
   return a < b ? -1 : 1;
 }
 
-// ---- 字段路径 ----
+// - Field path -
 
 function unwrap(schema: Schema<unknown>): Schema<unknown> {
   let current = schema;
@@ -86,7 +86,7 @@ function unwrap(schema: Schema<unknown>): Schema<unknown> {
   return current;
 }
 
-// 联合拆成各种写法；ModelText 本身不拆。
+// (b) Co-dismantling into various writings; ModelText It's not going to be opened.
 function alternatives(schema: Schema<unknown>): Schema<unknown>[] {
   if (schema.name === 'ModelText') return [schema];
   const inner = unwrap(schema);
@@ -103,7 +103,7 @@ function itemOf(schema: Schema<unknown>): Schema<unknown> | undefined {
   return shape.kind === 'array' ? shape.item : undefined;
 }
 
-/** 路径上能取到的全部校验规则（联合的各种写法里有这个字段的都算）；走不通给空数组。 */
+/** All the verification rules that can be retrieved on the path (all the fields in the joint writings); it doesn't work for empty arrays.*/
 export function schemasAtPath(schema: Schema<unknown>, path: string): Schema<unknown>[] {
   let current = alternatives(schema);
   for (const segment of path.split('.')) {
@@ -121,7 +121,7 @@ export function schemasAtPath(schema: Schema<unknown>, path: string): Schema<unk
   return current;
 }
 
-/** 数据里全部 ModelText 字段的路径，排序去重；键任意的对象（record）里的写成 <路径>.*。 */
+/** All of the data ModelText path to field, sorted to weight; keys to any object (record It's written in "Roads."*/
 export function modelTextPaths(schema: Schema<unknown>): string[] {
   const found = new Set<string>();
   const visit = (s: Schema<unknown>, at: string, depth: number): void => {
@@ -145,18 +145,18 @@ export function modelTextPaths(schema: Schema<unknown>): string[] {
   return [...found].sort(compare);
 }
 
-// ---- 目录 ----
+// Contents
 
 export interface EventCatalog {
-  /** 目录版本：service.started.catalogVersion、导出的 manifest.json 都带它（01 第 3.2、9.3 节）。 */
+  /** Version of directory: service.started.catalogVersion It's a direct one.manifest.json Take it all.*/
   readonly version: string;
-  /** 全部类型，按名字排序。 */
+  /** All types, sort by name.*/
   readonly types: readonly EventType[];
   get(type: string): EventTypeSpec | undefined;
-  /** 01 第 2.5 节“写入时校验”里只看目录就能判的几条：类型已登记、版本已知、数据合格（旧版本先升级再查）、来源性质与产生模块在允许范围内、
-   *  必填关联齐全、关联号与大块内容引用合乎目录。cause 小于序号、引用的大块内容存在、来源性质改写、密钥检查归执行记录（01 第 6.5 节）。 */
+  /** 01 Section 2.5 "Only the catalogue" reads: the type is registered, the version is known, the data is satisfactory (upgraded and checked), the nature of the source and the creation module is within the permitted range.
+   * It's all connected, and the correlation numbers match the directory with the big quotes.cause Less than serial number, large sections of the quoted content exist, source nature rewritten, key check is placed in the execution record (01 Section 6.5).*/
   checkDraft(draft: EventDraft, producer: string): Checked<EventDraft>;
-  /** 读取时把数据升到当前版本（01 第 5.3 节）；没登记、比当前新、缺转换函数给 undefined，推算跳过并计数（01 第 7.5 节）。 */
+  /** Raise data to current version when read (01 sect. 5.3); not registered, newer than currently, missing conversion function to undefined, extrapolate to skip and count (01 Section 7.5).*/
   upcast(event: EventEnvelope): EventEnvelope | undefined;
 }
 

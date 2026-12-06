@@ -42,7 +42,7 @@ test('[Z-497] 认进程：父进程是 launchd、命令行是这个包的主程�
 
 interface Script { readonly before: string; readonly after: readonly string[]; readonly open?: ProgramResult; readonly ps?: string }
 
-/** 假的系统程序：lsappinfo find 第一次给 before、之后依次给 after；open 照 script 回；记下每次调用。 */
+/** False system program: lsappinfo find First time.before And then I'll give it to you.after; open Photo script Back; take note of every call.*/
 function fakePrograms(script: Script): { deps: LaunchServicesDeps; calls: string[] } {
   const calls: string[] = [];
   let finds = 0;

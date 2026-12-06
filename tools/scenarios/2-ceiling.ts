@@ -1,5 +1,5 @@
-// 场景 2-ceiling（12 第 5.5 节 2-9；05 第 7.2 节）：updateAgent 抬高子上限 → 压回写 policy.ceiling_applied。
-// UI（Agent 管理）等 P2-13/14；本场景经 Orchestrator.updateAgent 产品路径直接调。
+// Scene 2-ceiling (12 Section 5.5 2-9; 05 Section 7.2): updateAgent Lift the upper limit of the tally.policy.ceiling_applied.
+// UI (Agent Management)P2-13/14;the scene Orchestrator.updateAgent Directly adjust the product path.
 import type { AgentId, EventEnvelope, PermissionCeiling, PlanId, TaskId } from '@product/protocol';
 import { SeededIds } from '@product/testkit';
 import { taskEnded } from './1-notes.js';
@@ -44,7 +44,7 @@ async function waitProposed(s: Scenario): Promise<{ planId: PlanId; events: Even
   return { planId: proposed.data.planId, events };
 }
 
-/** 先压低主管上限，再确认方案建子 Agent；返回主管 / 子 Agent 与根任务。 */
+/** First, you push down the supervisor's ceiling and then you confirm the program's builder.Agent;returning manager/ sub Agent With the root mission.*/
 export async function setupCeilingTeam(s: Scenario): Promise<CeilingTeam> {
   const leadId = defaultAgent(await s.events());
   if (leadId === null) throw new Error('没有默认 Agent');
@@ -71,11 +71,11 @@ export async function setupCeilingTeam(s: Scenario): Promise<CeilingTeam> {
   ));
   if (child === undefined || !isEvent(child, 'agent.created')) throw new Error('确认后没有子 Agent');
 
-  // 主管上限刚由 updateAgent 写成 LEAD_LOW；场景 journal 视图类型是 unknown，不在这里读推算。
+  // The supervisor's ceiling just passed.updateAgent Written LEAD_LOW;scenario journal View Type unknown Not here to read the calculations.
   return { rootTaskId, planId, leadId, childId: child.data.agentId, leadCeiling: LEAD_LOW };
 }
 
-/** 抬高子上限并等到 policy.ceiling_applied。 */
+/** Lift the top of the top and wait until policy.ceiling_applied. */
 export async function raiseChildAboveLead(
   s: Scenario, childId: AgentId, afterSeq: number,
 ): Promise<{

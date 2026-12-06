@@ -1,7 +1,7 @@
-// 审批卡片（07 第 8.2 节；做法见 05 第 8 节）：三栏把系统事实、网页或软件里的文字、Agent 的理由分开
-// 标题和按钮只取系统写的字，Agent 的理由永远不进标题和按钮（05 D-13）。纯展示：状态、命令都由使用方传入（ApprovalQueue 接 store）。
-// 没有倒计时：只有“已等 {elapsed}”，从 ApprovalState.requestedAt（approval.requested 的 ts）算到本帧的服务器时间。
-// 视觉：样式在 app.css 的 .c-approval 下，都是先给的、可换的。
+// Approval of cards (07 Section 8.2; see 05 Section 8): three columns for system facts, text on web page or software, Agent The reason is separate.
+// Titles and buttons only take the words written by the system.Agent The reason is never to go into the title and button (05)D-13)... pure presentation: state, commands are entered by the user (ApprovalQueue Answer store).
+// No countdown: only "wait" {elapsed"from ApprovalState.requestedAt (approval.requested It's...ts The time of the server on the frame.
+// Visual: Styles in app.css It's...c-approval It's all first, it's all right.
 import type { ApprovalAnswer, EpochMs, GrantScope, TextField } from '@product/protocol';
 import { ACTION_CATEGORY_LABELS, RECOGNITION_LABELS, RULE_CODE_LABELS } from '@product/protocol';
 import type { ApprovalState } from '@product/projection';
@@ -12,12 +12,12 @@ import { escapeInvisible } from '../text/escape.js';
 import { TEST_IDS } from '../text/testIds.js';
 import { abortedText, waitedText } from '../text/waiting.js';
 
-/** 卡片上还没提交的选择；存在界面本地的 drafts 里（见 ApprovalQueue）。 */
+/** Unsubmitted selection on card; local interface exists drafts Lee.ApprovalQueue). */
 export interface ApprovalDraft { readonly scope?: GrantScope; readonly wider: boolean; readonly note: string }
 
 export const EMPTY_DRAFT: ApprovalDraft = Object.freeze({ wider: false, note: '' });
 
-/** 范围默认“只这一次”；选项里没有它就取第一项（07 第 8.2 节）。 */
+/** Scope default "only this time"; take the first one without it.*/
 export function effectiveScope(state: ApprovalState, draft: ApprovalDraft): GrantScope | undefined {
   const { scopes } = state.request.options;
   if (draft.scope !== undefined && scopes.includes(draft.scope)) return draft.scope;
@@ -26,7 +26,7 @@ export function effectiveScope(state: ApprovalState, draft: ApprovalDraft): Gran
 
 export type AnswerButton = 'approve' | 'deny' | 'handover_done' | 'handover_declined' | 'unlimited_budget' | 'keep_paused';
 
-/** 按钮对应的回答；提高上限要金额，卡片还没有金额输入，所以这里不出（见回复）。 */
+/** Button answers; raise the ceiling, the card has not entered the amount, so here it is.*/
 export function buildAnswer(state: ApprovalState, button: AnswerButton, draft: ApprovalDraft): ApprovalAnswer | undefined {
   const note = draft.note.trim();
   switch (button) {
@@ -65,13 +65,13 @@ export interface ApprovalCardProps {
   readonly now: EpochMs;
   readonly draft: ApprovalDraft;
   readonly reasonExpanded: boolean;
-  /** 命令在途：按钮置灰。 */
+  /** Command in transit: Button ash.*/
   readonly busy: boolean;
-  /** 与本机服务断开（含重新同步、连接被拒绝）：会发命令的按钮停用（07 第 12.1 节）。 */
+  /** Disconnect with the service (including resynchronisation, the connection is rejected): the command button is disabled (07 Section 12.1).*/
   readonly frozen?: boolean;
-  /** 上次回答没成功：写在按钮下面（07 第 3.3 节）。 */
+  /** Last reply failed: written below the button (07 Section 3.3).*/
   readonly errorText?: string;
-  /** 这个 Agent 最近一次模型调用的外来内容短名（推算的 sources）。不传表示还没有这次调用。 */
+  /** This.Agent The last model uses an external short name.sources No calls yet.*/
   readonly recentReads?: readonly string[];
   readonly onDraft: (next: ApprovalDraft) => void;
   readonly onToggleReason: () => void;
@@ -170,7 +170,7 @@ export function ApprovalCard(props: ApprovalCardProps) {
           <h4>{T.factsTitle}</h4>
           <dl>
             <dt>{T.who}</dt><dd><AgentName name={props.agentName} fallback={agentFallback} /></dd>
-            {/* “做什么”几行取判定写的 facts，界面不从 target 自己拼；没有事实时写动作摘要，不留空。类别名只在“规则”里（07 第 8.2 节）。 */}
+            {/* "Doing what" takes the word "decided."facts, interfaces are not available target Scrub yourself; do a summary of the action when there is no facts, leave no blanks. Class name is only in "rules" (07, section 8.2).*/}
             <dt>{T.what}</dt>
             <dd>
               {request.action.facts.length === 0

@@ -1,5 +1,5 @@
-// 证据 Evidence（04b 第 6.3 节）：从一个委派范围内的事件（scope.assignmentId 是它的）算出，不经模型；纯函数，同一份事件永远同一份证据（I-25）。
-// 调用方按序号给事件；这里不再筛范围。费用（costMicros）要 03 的价格，阶段 1 不填。外部提供者的“外部报告条数”Evidence 没有这一栏（protocol 的暂定）。
+// Evidence Evidence (04b Section 6.3: Events from a single assignment (Section 6.3: scope.assignmentId It's it. It's not modeled; it's pure, it's always the same evidence.I-25).
+// Caller gives event numbering; no more sifting. costs (in US$)costMicros) =03 price, phase 1 not to fill out the external provider's = = = = external reporting number.Evidence No such column (in thousands of US dollars)protocol (tentative)
 import type { ArtifactId, EventEnvelope, Evidence, FileEffect, Seq, ToolCallId } from '@product/protocol';
 import { asCore } from './rules/core.js';
 

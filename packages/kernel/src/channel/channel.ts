@@ -1,7 +1,7 @@
-// 内核的通道模块（02 第 8.2 节；08 第 9 节）：本机服务和启动者（外壳或终端）之间的唯一一条线。
-// 桌面模式：标准输入是外壳发来的 JSON 行（第一行必须是 boot），标准输出是服务写给外壳的 JSON 行。
-// 单独运行：标准输入是终端，只认 login、stop 两条命令和对本人确认的回答；握手行照样写在标准输出。
-// 这里不碰 process 的标准输入输出：谁把它们接进来（write、notice、feed）由内核的入口决定，所以全部可以用假的输入输出测。
+// kernel tunnel module (02 Section 8.2; 08 Section 9): The only line between the service of this machine and the starter (shell or terminal).
+// Desktop mode: standard input is from the shell JSON Lines (the first line must be boot The standard output is written for the shell.JSON Okay.
+// Run alone: Standard input is terminal, only recognized login, stop Two orders and answers to the confirmation; handshakes are written in standard output.
+// Don't touch it here.process standard input output: who's going to connect them in?write, notice, feed It's determined by the kernel entrance, so all of it can be measured by false input output.
 import type { Clock } from '@product/contracts';
 import {
   MINT_LOGIN_CODE_DEFAULT_TTL_SEC, STANDALONE_LOGIN_CODE_TTL_SEC, STDIN_CLOSED_EXIT_MS, STOP_DEFAULT_GRACE_MS, encodePipeLine, parseShellToServiceLine,
@@ -15,38 +15,38 @@ import { StartupWriter, loginUrl } from './startup.js';
 
 export type ChannelProblem =
   | { kind: 'line_too_long' }
-  | { kind: 'invalid_line'; issues: readonly SchemaIssue[] }                       // 只有路径和说明，不含值（可能是口令）
+  | { kind: 'invalid_line'; issues: readonly SchemaIssue[] }                       // Paths and description only, not value (possibly password)
   | { kind: 'unexpected_message'; messageType: ShellToService['type'] }
-  // late：这个 id 发出过请求、已经结束（到期、取消、已回过）——外壳迟到或重复的回话，忽略就是，不是协议错误。
-  // 没有 late 的是从没发过的 id。问题里不写路径、登录码、口令。
+  // late This: id Request sent, terminated (expired, cancelled, returned) -- response to late or repeated shell, ignored or not wrong.
+  // No, I'm not.late It's never been sent.id No path, login, password.
   | { kind: 'unknown_id'; messageType: 'owner_confirm_result' | 'folder_picked' | 'helper_started'; late?: true }
   | { kind: 'unknown_command' }
   | { kind: 'handler_failed'; messageType: 'mint_login_code'; error: unknown };
 
 export interface ChannelHandlers {
-  /** 铸造登录码。管道上的 ttlSec 是秒，AuthService 用毫秒：换算只在通道这一处做（08 第 9.2 节）。 */
+  /** Casting login code.ttlSec It's seconds.AuthService ms: Conversion only at this end of the tunnel (Section 9.2).*/
   mintLoginCode(request: { holder: LoginCodeHolder; ttlMs: number }): Promise<{ code: string; expiresAt: number }>;
-  /** 请求优雅停止；通道只会调一次。 */
+  /** Request a graceful halt; the passage will be only once.*/
   stop(request: { reason: PipeStopReason; graceMs: number }): void;
-  /** 收到不该收到或读不懂的内容；不含原文。 */
+  /** Received from the State party which should not have received or read it; does not contain the original language.*/
   problem(problem: ChannelProblem): void;
 }
 
 export interface ChannelOptions {
   mode: RunMode;
   clock: Clock;
-  /** 写标准输出（每条消息一行，已带换行）。 */
+  /** Write standard output (one line per message, line replaced).*/
   write(text: string): void;
-  /** 写给终端前的人看的文字（标准错误）。 */
+  /** Text written to people in front of the terminal (standard error).*/
   notice(text: string): void;
-  /** 标准输入连着终端吗；只对单独运行有意义（08 第 9.4 节）。 */
+  /** Standard input attached to terminal; meaningful only for stand-alone operations (Section 9.4).*/
   hasTerminal: boolean;
   handlers: ChannelHandlers;
   maxLineChars?: number;
 }
 
 export class Channel {
-  /** 握手行：starting、ready、failed、stopping、components。 */
+  /** Handshake: starting, ready, failed, stopping, components. */
   readonly startup: StartupWriter;
   readonly #opts: ChannelOptions;
   readonly #splitter: LineSplitter;
@@ -69,7 +69,7 @@ export class Channel {
     }
   }
 
-  /** 桌面模式：启动口令关口的结果（从创建通道起计 5 秒）。 */
+  /** Desktop mode: results of the opening of the password level (5 seconds from creation of the channel).*/
   awaitBoot(): Promise<BootOutcome> {
     if (this.#bootOutcome === undefined) throw new Error('只有桌面模式有启动口令关口');
     return this.#bootOutcome;
@@ -79,22 +79,22 @@ export class Channel {
     return this.#dialogs.ownerConfirm(ask);
   }
 
-  /** 路线 A′：请外壳启动辅助程序（08 第 9.2 节）。授权实验有结论之前外壳回 unsupported；单独运行、输入已关闭回 unavailable。 */
+  /** Route A": Please initiate secondary procedures for the shell. Authorise the shell to return before the experiment has concluded.unsupported;run alone, input closed back unavailable. */
   startHelper(port: number, secret: string): Promise<HelperOutcome> {
     return this.#helpers.start(port, secret);
   }
 
-  /** 选文件夹：到时限（PICK_FOLDER_HOLD_MS）、信号取消、已经挂着一个都回 cancelled；单独运行、输入已关闭回 unavailable。 */
+  /** Select Folder: To Time (To Time)PICK_FOLDER_HOLD_MS The signal's off. We've got one hanging.cancelled;run alone, input closed back unavailable. */
   pickFolder(purpose: string, multiple: boolean, options?: PickFolderOptions): Promise<PickOutcome> {
     return this.#dialogs.pickFolder(purpose, multiple, options);
   }
 
-  /** 标准输入来了一块文本。 */
+  /** Standard input has a piece of text.*/
   feed(chunk: string): void {
     for (const item of this.#splitter.push(chunk)) this.#handle(item);
   }
 
-  /** 标准输入关了。桌面模式 5 秒后按 shell 请求停止（08 第 9.3 节）；单独运行不停（Ctrl-D 不该杀掉服务）。 */
+  /** Standard input is off. Desktop mode press in 5 seconds shell Request to stop (Section 9.3 of 08); run alone (Section 9.3)Ctrl-D I shouldn't have killed the service.*/
   inputClosed(): void {
     for (const item of this.#splitter.end()) this.#handle(item);
     this.#dialogs.inputClosed();
@@ -104,7 +104,7 @@ export class Channel {
     if (gate.result === undefined) return gate.inputClosed();
     if (!gate.result.ok) return;
     const abort = new AbortController();
-    // void：结果就是调用处理方的 stop；sleep 只在这里创建，不会被 abort，拒绝了是缺陷，让它成为未处理的拒绝。
+    // void: The result is the caller to the processor stop; sleep It's just here. It's not gonna be.abort It's a defect to refuse, to make it an unprocessed refusal.
     void this.#opts.clock.sleep(STDIN_CLOSED_EXIT_MS, abort.signal).then(() => this.#requestStop('shell', STOP_DEFAULT_GRACE_MS));
   }
 
@@ -166,10 +166,10 @@ export class Channel {
     this.#mint(undefined, 'window', STANDALONE_LOGIN_CODE_TTL_SEC * 1000, (code) => this.#opts.notice(`登录地址：${loginUrl(port, code)}`));
   }
 
-  /** id 为 undefined 是终端发起的：结果打印到终端，不写管道。 */
+  /** id Yes undefined It's the terminal. The result is printed to the terminal, not the pipe.*/
   #mint(id: number | undefined, holder: LoginCodeHolder, ttlMs: number, onCode?: (code: string) => void): void {
     const { handlers, write } = this.#opts;
-    // void：结果经下面的回调交出；处理方失败时报告问题，不抛出。
+    // void: the result is handed over in a reverse manner; the problem is reported if the handler fails, and not thrown out.
     void handlers.mintLoginCode({ holder, ttlMs }).then(
       (minted) => {
         if (id !== undefined) write(encodePipeLine({ type: 'login_code', id, code: minted.code, expiresAt: minted.expiresAt }));

@@ -1,8 +1,8 @@
-// 场景的装配：真的执行记录、密钥库、模型接入（接脚本化假模型）、判定、做事循环、第一层文件工具、协作编排，进程内跑。
-// 临时（让场景先跑起来）：生产清单 productPlugins 目前只有 journal、secrets，判定的 base、文件工具的 ToolDeps 也还没有生产装法
-// K 补齐生产装配以后，这里改成“productPlugins 加脚本化假模型”，本文件里 policy、exec 的装法删掉。
-// 文件工具默认在本机服务进程内直接做（LocalFs 不给 files）。调用方传入 files 时，文件操作交给那个执行器
-// （1-outside-write-once 传 FileWorkerExecutor，写入走一次性文件工作进程）。命令仍走替身启动器、不进真沙箱。
+// Scenario assembly: real execution records, key libraries, model access (script-based fake models), determination, loop, first tier documentation tools, collaborative programming, running within process.
+// Temporary (run the scene first): Production list productPlugins For now, there's only one.journal, secrets- The verdict.base, the file tool ToolDeps I don't have any assembly yet.
+// K After the assembly, the place is changed to productPlugins"Script-based fake model."policy, exec The dress is deleted.
+// File tool is defaulted to do directly within this machine service process (in the case of the file server)LocalFs I'm not giving it to you.files). Caller In files, the file is handled by the implementer
+// (1-outside-write-once Pass FileWorkerExecutor The order is to leave the double starter and not enter the real sandbox.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { BuiltinPlugin, PolicyEngine, PolicyView, ToolProvider } from '@product/contracts';
@@ -35,8 +35,8 @@ function policyBase(dirs: ScenarioDirs, platform: PlatformManifest): () => Omit<
   });
 }
 
-/** 只占住受保护位置，不 provide：场景不跑真沙箱、也不监听端口。
- * 版本用 0.0.0：内核把清单版本写进 service.started，和没有担任者时填的版本相同，场景黄金文件不用改。*/
+/** Only in protected positions. No.provide: The scene doesn't run the sandbox, nor the listening port.
+ * Version 0.0: kernel to write the version of the List service.started The same version as the one that you did when you didn't have the job.*/
 function seat(id: 'builtin.exec' | 'builtin.gateway', slot: 'sandbox' | 'gateway', name: string): BuiltinPlugin {
   return {
     manifest: {
@@ -49,24 +49,24 @@ function seat(id: 'builtin.exec' | 'builtin.gateway', slot: 'sandbox' | 'gateway
 
 export interface Assembly {
   plugins: BuiltinPlugin[];
-  /** 写失败时记下，场景结束时报出来。 */
+  /** When you fail, write it down.*/
   writeFailures: Error[];
   scripted: ReturnType<typeof scriptedModelPlugin>;
 }
 
-/** policy() 在服务起来以后才有值：文件工具取边界时才读。重启时传回上一次的 scripted，脚本接着上次的轮次走。 */
+/** policy () Value after service: file tool reads only when border is taken. Last sent back when restarted scripted Scripts go on the last turn.*/
 export function scenarioPlugins(opts: {
   script: ModelScript; dirs: ScenarioDirs; platform: PlatformManifest; clock: FakeClock; policy: () => PolicyEngine | undefined;
   scripted?: Assembly['scripted'];
-  /** 场景另装的工具（如 testkit 的闸门工具），和文件工具一起交给做事循环。 */
+  /** Tools for the scenes to be installed (e.g., testkit The door tools, the file tools, the work cycle.*/
   providers?: readonly ToolProvider[];
-  /** 场景另装的插件（如 FakeSubAgentProvider，挂扩展点；2-provider / 2-16）。 */
+  /** Plugin to be installed on the scene (e.g.FakeSubAgentProvider, hang extension points; 2-provider / 2-16). */
   extraPlugins?: readonly BuiltinPlugin[];
-  /** 文件操作交给谁。不给就在本机服务进程里直接写。 */
+  /** Who's going to do the file? Write it in the machine service.*/
   files?: FileExecutor;
-  /** test.fake-model 担任 models：写入时按装配模块表认成 models，不认成 fake-model。 */
+  /** test.fake-model Appointments models: Recognized as a form of assembly module when written models I don't think so.fake-model. */
   fakeModel?: boolean;
-  /** 图片转换走本机 product-helper 的 img.convert（2-22）。不设就用恒 unsupported 的替身。 */
+  /** Image Converter product-helper It's...img.convert (2-22).unsupported The double.*/
   helperConvert?: boolean;
 }): Assembly {
   const writeFailures: Error[] = [];
@@ -90,9 +90,9 @@ export function scenarioPlugins(opts: {
     clock,
   }, local);
   const scripted = opts.scripted ?? scriptedModelPlugin(opts.script);
-  // 场景沙箱空壳故意不 provide（见 seat）；models 现 requires sandbox，默认经 HelperClient 转图。
-  // 注入 convert 替身（恒 unsupported）：场景不真转图，也不去取空壳未 provide 的 sandbox；产品入口仍走 HelperClient。
-  // helperConvert：2-22 用本机 product-helper 的 img.convert，暂存放在场景的 tmp 下。
+  // The scene was empty.provide (See seat); models Current requires sandbox, Default Passage HelperClient- The map.
+  // Injection convert- A double.unsupported: The scene is not a true one, and it's not empty.provide It's...sandbox; product entry remains HelperClient.
+  // helperConvert: 2-22 Using the machine product-helper It's...img.convert I'll put it in the room.tmp Down.
   const noScenarioConvert: ImageConverter = async () => ({ ok: false, reason: 'unsupported' });
   const convert = opts.helperConvert === true
     ? helperImageConverter(path.join(dirs.tmp, 'img-convert'))
@@ -106,7 +106,7 @@ export function scenarioPlugins(opts: {
       ...(opts.fakeModel === true ? { modules: { [FAKE_MODEL_PLUGIN]: 'models' } } : {}),
     }), secretsPlugin, models, modelWiresPlugin, scripted,
     createPolicyPlugin({ base: policyBase(dirs, opts.platform) }), createRuntimePlugin({ providers: [tools, ...(opts.providers ?? [])] }), createOrchestratorPlugin(),
-    // 文件工具在进程里做、不进真沙箱，也不开 HTTP。这两个受保护位置仍要有担任者，否则内核拒绝启动。
+    // The file tools are made in the process, not in the sandbox, not open.HTTP...there will be a hold on these two protected positions, otherwise the kernel will refuse to start...
     seat('builtin.exec', 'sandbox', '场景沙箱空壳'), seat('builtin.gateway', 'gateway', '场景接口空壳'),
     ...(opts.extraPlugins ?? []),
   ];

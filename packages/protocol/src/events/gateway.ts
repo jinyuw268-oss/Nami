@@ -1,7 +1,7 @@
-// device、api、settings 三个领域的事件（01 第 3.9 节；完整数据归 08 第 14.1 节）：都归 08、产生者 gateway、observed、durable，没有任务范围。
-// 配对相关的 corr 用 pairingId（01 第 3.9 节末段）。事件里没有配对码、令牌、登录码的位置，只有标识（08 第 3.3 节；10 SR-79）；
-// 校验按“不认识的字段算错”写，所以有人把它们塞进来会被拒。
-// 监听种类、会话持有者、推送传输、设置键取 G 线本机接口分区（src/api/）的类型，不另写一份。
+// device, api, settings Events in three fields (01 Section 3.9; complete data in 08 Section 14.1) all in 08, generator gateway, observed, durable There's no mission.
+// Match Related corr Use pairingId (01 Section 3.9, end of paragraph). No pairing, tokens, login, only markings. (08 Section 3.3; SR-79);
+// Checking "unknown fields miscalculated" so someone would have to put them in.
+// Listening type, session holder, push transfer, set key to G Sub-part of the radio interface (in thousands of US dollars)src/api/The type, no other.
 import { SETTINGS, sessionHolder, streamTransport, type ListenerKind, type SessionHolder, type SettingKey, type StreamTransport } from '../api/index.js';
 import { defineEvents } from '../catalog.js';
 import type { EpochMs } from '../envelope.js';
@@ -12,38 +12,38 @@ import { epochMs } from './shared.js';
 const nonEmpty = string({ minLength: 1 });
 const port = integer({ min: 1, max: 65535 });
 
-/** 监听器的种类（08 第 3.1 节 ListenerKind，api/ 只有类型没有校验；预留的 lan_tls、remote 现在不收，加上时升版本）。 */
+/** Type of listening device (08 Section 3.1)ListenerKind, api/Type only not verified; reserved lan_tls, remote No, no, no.*/
 const listenerKind: Schema<ListenerKind> = oneOf(['loopback', 'lan_plain']);
 
-/** 推送连接的传输（08 第 8.5 节）。暂定：01 第 3.9 节只写“transport”，没说是监听器种类还是推送传输；取推送传输。 */
+/** Transfer of connection (08 § 8.5). Q.:01 Section 3.9 only written."transport" No indication of the type of listening device or the transmission; extraction of the transmission.*/
 const pushTransport = streamTransport;
 
-/** 设备的范围（08 第 3.4 节 DeviceScope）：现在只有 device。 */
+/** Scope of equipment (Section 3.4)DeviceScope: Now only device. */
 const DEVICE_SCOPES = ['device'] as const;
 
 // ---- device.* ----
 
-/** 08 第 3.3 节：配对码只在内存里，事件不记。 */
+/** Section 3.3: Pyramids are only in memory and events are not recorded.*/
 export interface DevicePairingStartedData { pairingId: PairingId; scope: 'device'; expiresAt: EpochMs; maxAttempts: number }
 export const devicePairingStartedData: Schema<DevicePairingStartedData> = named('DevicePairingStartedData', object({
   pairingId: id('pai'), scope: oneOf(DEVICE_SCOPES), expiresAt: epochMs, maxAttempts: integer({ min: 1 }),
 }));
 
-/** userAgent 暂定可选：08 第 3.4 节 PairingState.claim.userAgent 与 DeviceState.userAgent 都是可选；手机不一定报。 */
+/** userAgent Provisional options: 08 Section 3.4 PairingState.claim.userAgent and DeviceState.userAgent It's all optional; the phone doesn't always report.*/
 export interface DevicePairedData { pairingId: PairingId; deviceId: DeviceId; name: string; scope: 'device'; addr: string; userAgent?: string }
 export const devicePairedData: Schema<DevicePairedData> = named('DevicePairedData', object({
   pairingId: id('pai'), deviceId: id('dev'), name: nonEmpty, scope: oneOf(DEVICE_SCOPES), addr: nonEmpty, userAgent: optional(string()),
 }));
 
-/** name、addr、userAgent 是手机自报的，界面当纯文本显示（08 第 3.3 节）。 */
+/** name, addr, userAgent It's a cell phone self-report, and the interface is displayed in plain text (08, section 3.3).*/
 export interface DevicePairingClaimedData { pairingId: PairingId; name: string; addr: string; userAgent?: string }
 export const devicePairingClaimedData: Schema<DevicePairingClaimedData> = named('DevicePairingClaimedData', object({
   pairingId: id('pai'), name: nonEmpty, addr: nonEmpty, userAgent: optional(string()),
 }));
 
-/** 配对失败的原因（08 第 14.1 节补全）。 */
+/** Reason for failure in matching (08 § 14.1 completion)*/
 export const PAIRING_FAILED_REASONS = ['bad_code', 'expired', 'burned', 'denied', 'confirm_timeout', 'cancelled', 'phone_gone'] as const;
-/** pairingId 可选：没有进行中的配对时输码也算一次失败（08 第 3.3 节“不泄露原因”），这时没有标识，事件的 corr 也就没有（暂定）。 */
+/** pairingId Optional: Failure to match an ongoing match count as a failure (08 Section 3.3 "No Reason for Disclosure"), without identification, event corr And there's no.*/
 export interface DevicePairingFailedData {
   pairingId?: PairingId; addr?: string; attempts?: number; reason: (typeof PAIRING_FAILED_REASONS)[number];
 }
@@ -51,9 +51,9 @@ export const devicePairingFailedData: Schema<DevicePairingFailedData> = named('D
   pairingId: optional(id('pai')), addr: optional(nonEmpty), attempts: optional(integer({ min: 0 })), reason: oneOf(PAIRING_FAILED_REASONS),
 }));
 
-/** 锁定的触发方（08 第 14.1 节补全）。 */
+/** Locked trigger (08 § 14.1 COMPLETE).*/
 export const LOCKED_OUT_TRIGGERS = ['pairing', 'login_code'] as const;
-/** 暂定：01 第 3.9 节的表给 device.locked_out 列了 reason，08 第 14.1 节的补全只列 addr、until、trigger；取 08 的，不写 reason。 */
+/** Provisional 01 Table of Section 3.9 device.locked_out Yes.reason 08 Complete column of section 14.1 addr, until, trigger;for those taking 08, not writing reason. */
 export interface DeviceLockedOutData { addr: string; until: EpochMs; trigger: (typeof LOCKED_OUT_TRIGGERS)[number] }
 export const deviceLockedOutData: Schema<DeviceLockedOutData> = named('DeviceLockedOutData', object({
   addr: nonEmpty, until: epochMs, trigger: oneOf(LOCKED_OUT_TRIGGERS),
@@ -62,14 +62,14 @@ export const deviceLockedOutData: Schema<DeviceLockedOutData> = named('DeviceLoc
 export interface DeviceRenamedData { deviceId: DeviceId; name: string }
 export const deviceRenamedData: Schema<DeviceRenamedData> = named('DeviceRenamedData', object({ deviceId: id('dev'), name: nonEmpty }));
 
-/** 吊销的原因（08 第 3.4 节 DeviceState.revokedReason）。 */
+/** Reasons for revocation (Section 3.4)DeviceState.revokedReason). */
 export const DEVICE_REVOKED_REASONS = ['user', 'idle_expired', 'self'] as const;
 export interface DeviceRevokedData { deviceId: DeviceId; reason: (typeof DEVICE_REVOKED_REASONS)[number] }
 export const deviceRevokedData: Schema<DeviceRevokedData> = named('DeviceRevokedData', object({
   deviceId: id('dev'), reason: oneOf(DEVICE_REVOKED_REASONS),
 }));
 
-/** addr 是这次连接的地址：与该设备的 lastAddr 不同时推算出 addrChange（08 第 3.4 节）。 */
+/** addr The address of the connection: with the device.lastAddr Not all of them.addrChange (08 Section 3.4)*/
 export interface DeviceConnectedData { deviceId: DeviceId; transport: StreamTransport; addr: string }
 export const deviceConnectedData: Schema<DeviceConnectedData> = named('DeviceConnectedData', object({
   deviceId: id('dev'), transport: pushTransport, addr: nonEmpty,
@@ -81,15 +81,15 @@ export const deviceDisconnectedData: Schema<DeviceDisconnectedData> = named('Dev
 
 // ---- api.* ----
 
-/** 被拒的原因（08 第 14.1 节补全）。 */
+/** Reason for rejection (Section 14.1 COMPREHENSION). 5*/
 export const AUTH_REJECTED_REASONS = [
   'missing_credential', 'invalid_credential', 'expired', 'revoked', 'insufficient_scope', 'bad_host', 'bad_origin', 'wrong_listener',
   'not_private_address', 'rate_limited',
 ] as const;
 /**
- * 同一来源每分钟合并一条，count 是合并的次数；全局上限（每分钟 30 条）以外的并入一条汇总，汇总条没有 addr（08 第 5.4 节）。
- * 数据里不记请求头、请求体、查询串（08 第 1.1 节访问日志；10 SR-79）。
- * 暂定：route 照 01 第 3.9 节必填，值是路由名，路由表以外的写 unmatched（08 第 1.1 节访问日志的写法）；汇总条的 route 文档没写，不限定非空。
+ * The same source combines one item per minute.count is the number of times the merger is consolidated; a summary is added to the global ceiling (30 per minute), and no summary bar addr (08 Section 5.4 )
+ * Data not bearing the header, requesting body, query string (08 Section 1.1 Access log; 10)SR-79).
+ * Provisional: route 01 The value of Section 3.9 is the route name, written outside the route chart.unmatched (08 Section 1.1 Access logs); summary route The document is not written, it's not empty.
  */
 export interface ApiAuthRejectedData {
   route: string; reason: (typeof AUTH_REJECTED_REASONS)[number]; addr?: string; count: number; listener: ListenerKind;
@@ -103,20 +103,20 @@ export const apiListenerStartedData: Schema<ApiListenerStartedData> = named('Api
   listener: listenerKind, addresses: array(nonEmpty), port,
 }));
 
-/** 监听关闭的原因（08 第 14.1 节；auto_off 来自 08 第 4.1 节 H3）。 */
+/** Reason for the wiretapping closure (Section 14.1; auto_off From 08 Section 4.1 H3). */
 export const LISTENER_STOPPED_REASONS = ['user', 'service_stopping', 'error', 'auto_off'] as const;
 export interface ApiListenerStoppedData { listener: ListenerKind; reason: (typeof LISTENER_STOPPED_REASONS)[number] }
 export const apiListenerStoppedData: Schema<ApiListenerStoppedData> = named('ApiListenerStoppedData', object({
   listener: listenerKind, reason: oneOf(LISTENER_STOPPED_REASONS),
 }));
 
-/** sessionId 是标识（前缀 ssn），不是令牌（令牌以 ses_ 开头，不进记录，08 第 3.1 节）。 */
+/** sessionId It's a mark.ssn Not a token.ses_Start, no record, 08 Section 3.1.*/
 export interface ApiSessionCreatedData { sessionId: SessionId; holder: SessionHolder; addr: string }
 export const apiSessionCreatedData: Schema<ApiSessionCreatedData> = named('ApiSessionCreatedData', object({
   sessionId: id('ssn'), holder: sessionHolder, addr: nonEmpty,
 }));
 
-/** 会话结束的原因（08 第 14.1 节）。 */
+/** Reason for closing session (Section 14.1). 5*/
 export const SESSION_ENDED_REASONS = ['logout', 'evicted', 'service_stopping'] as const;
 export interface ApiSessionEndedData { sessionId: SessionId; reason: (typeof SESSION_ENDED_REASONS)[number] }
 export const apiSessionEndedData: Schema<ApiSessionEndedData> = named('ApiSessionEndedData', object({
@@ -125,9 +125,9 @@ export const apiSessionEndedData: Schema<ApiSessionEndedData> = named('ApiSessio
 
 // ---- settings.* ----
 
-/** 设置键（08 第 6.7 节的表；产生者 gateway）就是 api/ 的 SETTINGS 表里的键，事件不另列一份。不认识的键写入前就回 422，所以这里不收。 */
+/** Set key (08 Table for Section 6.7; generator gateway It's just...api/It's...SETTINGS The key in the table, not a separate one. The key that you don't know goes back to 422, so it's not here.*/
 export const SETTINGS_CHANGED_KEYS: readonly SettingKey[] = Object.freeze(Object.keys(SETTINGS).filter((key): key is SettingKey => Object.hasOwn(SETTINGS, key)));
-/** value 是任意 JSON 值：各键的取值范围由 settings.set 写入前校验（08 第 6.7 节），事件只记结果。 */
+/** value Any way you want to be.JSON Value: The range of values to be taken by the key settings.set Write to pre-check (Section 6.7 of 08), event only results.*/
 export interface SettingsChangedData { key: SettingKey; value: JsonValue }
 export const settingsChangedData: Schema<SettingsChangedData> = named('SettingsChangedData', object({
   key: oneOf(SETTINGS_CHANGED_KEYS), value: json(),
@@ -151,7 +151,7 @@ export interface GatewayEventData {
   'settings.changed': SettingsChangedData;
 }
 
-// 都归 08、产生者 gateway、observed（默认）、没有任务范围、不引用大块内容、durable（默认）。
+// All in 08, generator.gateway, observed (Default) No scope, no large sections, durable (default)
 export const GATEWAY_EVENTS = defineEvents<GatewayEventData>({
   'device.pairing_started': { owner: '08', producers: ['gateway'], scope: [], corr: 'required', payload: devicePairingStartedData, blobs: 'none' },
   'device.paired': { owner: '08', producers: ['gateway'], scope: [], corr: 'required', payload: devicePairedData, blobs: 'none' },

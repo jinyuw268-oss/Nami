@@ -1,5 +1,5 @@
-// 2-12 界面那一半（12 第 5.5 节；04b 第 10.2 节）：场景 2-reassign 把进行中的子任务改给新 Agent，
-// 留下数据目录再开任务视图。卡片换成接手的人，并写改派自上一任。
+// 2-12 Half of the interface (12 § 5.5; 04b Section 10.2: scene 2-reassign Reassign the ongoing sub-missions to the new one.Agent,
+// Leave the data catalogue and open the task view. The card is replaced by the person who took over and reassigned from the previous job.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FakeToolProvider, Gates, processRegistry } from '@product/testkit';

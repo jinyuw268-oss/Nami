@@ -1,5 +1,5 @@
-// 整条链对真沙箱：startCommand → SandboxPolicySource → ProxyNetBroker（F3 的端口池和运行登记）→ HelperSandboxLauncher → 真辅助程序。
-// 只做不弹系统授权框的事：目录都在 out/tmp/，目标是 node 自己和 sh，不碰文稿、桌面、下载、钥匙串、别的应用（那些归现场实验）。
+// The whole chain to the real sandbox: startCommand → SandboxPolicySource → ProxyNetBroker (F3 (d) The use of the Internet to create a new environment for the development of the Internet; HelperSandboxLauncher- Yeah, that's a little help.
+// Do not play with system authorization: the directories are all here.out/tmp/# And the goal #node Self and sh No scripts, desktops, downloads, key strings, other applications.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,13 +19,13 @@ import { demoManifest, tempDir } from './support/fixtures.js';
 const helperPath = ensureRealHelper();
 const NODE = process.execPath;
 const quote = (text: string): string => `'${text.replaceAll("'", "'\\''")}'`;
-// 设置里的“~”。主目录是 out/tmp 下的假目录，字面量登记在 tools/check/allow/tests.json。
+// The main directory in the setup is out/tmp The fake directory, the word count is registered in tools/check/allow/tests.json.
 const TILDE = '~';
 
 interface Rig {
   deps: CommandRunDeps;
   workspace: string;
-  /** 策略里的主目录（out/tmp 下的假目录）。 */
+  /** Home directory in the policy (%1)out/tmp The fake directories.*/
   home: string;
   pool: ProxyPortPool;
   settings: ExecSettings;
@@ -109,7 +109,7 @@ test('[ST-1.7][Z-487] exec.denyRead 存原样（~/…）：每条命令现读设
     const key = path.join(found.home, 'vault', 'key.txt');
     fs.mkdirSync(path.dirname(key));
     fs.writeFileSync(key, 'vault-content\n');
-    // 只用 sh 的内建命令读：测试给的 PATH 里只有 node
+    // Only sh. The internal command read: Tested PATH There's only one in there.node
     const readKey = `IFS= read -r line < ${quote(key)} && echo "$line"`;
     found.settings.denyRead = [`${TILDE}/vault`];
     const blocked = await run(found, readKey);

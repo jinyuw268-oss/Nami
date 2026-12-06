@@ -1,6 +1,6 @@
-// 等待与唤醒、消息进上下文（04 第 3.5、4.1 至 4.3 节；04b 第 7 节）：Agent 问用户 → 等 → 用户回答 → 醒来，回答在下一次模型调用的 inbox 里
-// → model.call_started 之后写 message.delivered。装配级：替身模型插件 + builtin.runtime + 真推算；协作编排一侧（ask 写 message.sent、
-// 用户回答写 message.sent 并 notify）由测试照 04b 第 7 节的写法代做。
+// Waiting and waking up, the message goes to the context (04 Sections 3.5, 4.1 to 4.3; 04b Section 7: Agent Ask the user to wait for the user to answer, wake up and answer the next call in the model inbox Lee.
+// → model.call_started And then write.message.delivered...According level: a double model plugin +builtin.runtime+ Realistic; collaborative programming side (ask Write message.sent,
+// User Answer Writing message.sent and notify) By testing 04b Section 7 is written by a curator.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SubAgentHost } from '@product/contracts';
@@ -127,7 +127,7 @@ test('带期限的等待（Agent 之间的提问）：到点没回答以 timeout
 
 const PEER = 'agt_01ARYZ6S41TSV4RRFFQ69G5FB2';
 
-/** Agent→Agent 提问：写带 deadline 的 message.sent，yield 等对方回答（04b §7）。 */
+/** Agent→Agent Question: Writing tape deadline It's...message.sent, yield Wait for the other one to answer.04b §7). */
 async function askPeer(a: Assembly, solo: Solo, deadline: number): Promise<{ result: Awaited<ReturnType<SubAgentHost['ask']>>; questionId: MessageId }> {
   const questionId = a.ids.next('msg');
   const from = { kind: 'agent' as const, agentId: SPEC.agentId };
@@ -213,7 +213,7 @@ test('到期醒了之后，迟到的 Agent 回答当普通消息送达（04b §7
   await until(() => a.journal.view().assignments[solo.assignmentId]?.status.value === 'waiting');
   assert.ok(questionId !== undefined);
   await a.clock.advance(60_000);
-  // 超时后下一轮先问用户，占住等待，再注入迟到回答（普通消息 woken，不是 satisfied）
+  // Ask the user, wait, and then respond late (common message)woken No, it's not.satisfied)
   await until(() => askedUser.length >= 1 && a.journal.view().assignments[solo.assignmentId]?.status.value === 'waiting');
   assert.ok(texts(model.gateway()?.calls[1]).includes('对方没有在期限内回答'));
 
@@ -271,7 +271,7 @@ test('协作编排已写 waiting_ended（closed）再 stop：不再写第二条�
   assert.equal((ended[0]?.data as { outcome: string }).outcome, 'closed');
 });
 
-/** held 通知：收件方闲着时先写着；本根下次开工第一次调用进 inbox 并 delivered；别的根的 held 不进（04b §7）。 */
+/** held Notification: Incoming mail is left idle; Bengen will be called for the first time at the next start inbox and delivered;other root held Inward (in)04b §7). */
 async function heldNotice(a: Assembly, toRoot: TaskId, body: string): Promise<MessageId> {
   const messageId = a.ids.next('msg');
   await a.journal.append([draft('message.sent', {

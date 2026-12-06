@@ -1,26 +1,26 @@
-// 共用的 SSE 读取层（03 第 4.2 节）：字节按 UTF-8 增量解码，按 \n、\r\n、\r 分行，event、data 拼成事件，冒号开头的是注释。
-// 字段规则照 WHATWG HTML 的 Server-sent events 一节（冒号后去掉一个空格；没有 data 的事件不派发；id、retry 与这里无关，忽略）。
-// “每收到一块字节就重置无响应计时”（第 4 条）归调用方：它每次 push 前自己重置。
+// Common SSE Read layer (03 #4.2 bytes): bytes by UTF-8 Incremental decode, press \\n,\r\n,\r Branch, event, data Scramble the event. The colon starts with an annotation.
+// Field rules WHATWG HTML It's...Server-sent events Section (one space removed after the colon; no data (b) The incident is not sent; id, retry It's not about here, it's not about here.
+// "Replace the non-response timer for every piece of byte received" (article 4) to the caller: every time it push Reset yourself before.
 
 export type SseItem =
-  | { readonly kind: 'event'; readonly event: string; readonly data: string }   // 没写 event: 时 event 为 ''
-  | { readonly kind: 'comment'; readonly text: string };                       // 冒号之后的原文（如 ' keep-alive'）
+  | { readonly kind: 'event'; readonly event: string; readonly data: string }   // I didn't write it.event: Time event"for'"
+  | { readonly kind: 'comment'; readonly text: string };                       // Quoted after the colon (e.g. ')keep-alive')
 
 export type SsePush =
   | { readonly ok: true; readonly items: readonly SseItem[] }
-  | { readonly ok: false; readonly reason: 'event_too_large' };                 // 03 第 4.2 节第 3 条：按 protocol 失败
+  | { readonly ok: false; readonly reason: 'event_too_large' };                 // 03 Section 4.2 3 protocol Failed
 
 const DEFAULT_MAX_EVENT_BYTES = 8 * 1024 * 1024;
-const UTF8_MAX_BYTES_PER_UNIT = 3;   // 一个 UTF-16 码元最多 3 个 UTF-8 字节，先用它粗估，接近上限时再精算
+const UTF8_MAX_BYTES_PER_UNIT = 3;   // One.UTF-16 3 at most UTF-8 Bytes, use it to estimate rough, close to the upper limit before actuarial.
 
 export class SseReader {
   readonly maxEventBytes: number;
   private readonly decoder = new TextDecoder('utf-8', { ignoreBOM: false });
-  private partial = '';          // 还没遇到换行的半行
-  private skipLf = false;        // 上一块以 \r 结尾：下一块开头的 \n 与它是同一个换行
+  private partial = '';          // I haven't seen a change of line yet.
+  private skipLf = false;        // \ Previous piece to r End: \\ beginning of the next piece n The same line with it.
   private eventName = '';
   private dataLines: string[] = [];
-  private eventBytes = 0;        // 当前事件已收的完整行的字节数
+  private eventBytes = 0;        // Number of bytes of complete line received by current event
   private broken = false;
 
   constructor(options: { maxEventBytes?: number } = {}) {
@@ -42,7 +42,7 @@ export class SseReader {
     return { ok: true, items };
   }
 
-  /** 连接关闭时调；没以空行收尾的半截事件按 SSE 的规则丢掉。 */
+  /** Connect to close-up tunes; half-event that did not end with empty lines by SSE The rules are gone.*/
   end(): { droppedPartial: boolean } {
     const tail = this.decoder.decode();
     const droppedPartial = this.partial.length > 0 || tail.length > 0 || this.dataLines.length > 0 || this.eventName !== '';
@@ -67,7 +67,7 @@ export class SseReader {
     this.eventBytes = 0;
   }
 
-  // 返回 false 表示事件超过上限。
+  // Back false The incident is above the ceiling.
   private takeLine(line: string, items: SseItem[]): boolean {
     if (line === '') {
       if (this.dataLines.length > 0) items.push({ kind: 'event', event: this.eventName, data: this.dataLines.join('\n') });

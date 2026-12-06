@@ -1,4 +1,4 @@
-// 场景 1-5 端到端：越界写先问；快进一小时仍在等、任务不失败、没有开始执行；拒绝后 tool.call_rejected，文件夹外没有写入。
+// scene 1-5 end-to-end: cross-border pre-writing; one hour waiting, mission not failing, not starting; no post-rejection tool.call_rejected, not written outside the folder.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import { isEvent, Scenario, USER } from '../../scenarios/harness.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const HOUR = 3_600_000;
-/** 有序关服务的上限（真实时间）：正常一两秒；卡住时测试自己失败，不拖到整套检查的上限。 */
+/** The maximum number of orderly turn-off services (real time): normal one or two seconds; test failure when stuck, without dragging to the maximum of the full set of checks.*/
 const STOP_LIMIT_MS = 60_000;
 
 test('[1-5] 越界写入先问；没人回答快进一小时仍在等，任务不失败；拒绝后 tool.call_rejected，工作文件夹外没有写入', async () => {

@@ -1,5 +1,5 @@
-// 进程号会被重用。旧的 facts-test-<进程号>-N 还在 out/tmp/ 里时，下一次测试再按同样的名字建目录，
-// 会走进旧目录；reader 再 mkdir journal 就 EEXIST（整套检查里只读读取器三例因此偶发失败）。
+// Process numbers will be reused. Old ones.facts-test-Process number--N Still there.out/tmp/And then the next test is to build a directory by the same name.
+// (a) Enters an old directory; reader Again.mkdir journal Just...EEXIST Three readings in the whole package have failed.
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { makeTempDir } from './support.js';
 
-// 编译后在 packages/plugins/journal/dist/test/，往上五层是仓库根。
+// ♪ And when they're compiled ♪packages/plugins/journal/dist/test/Five floors up to the warehouse.
 const repoRoot = fileURLToPath(new URL('../../../../../', import.meta.url));
 
 test('进程号被重用、旧目录还在时，新建的临时目录是空的，里面可以再建 journal', () => {

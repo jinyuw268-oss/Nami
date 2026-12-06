@@ -1,11 +1,11 @@
-// 主密钥来源（03 第 9.2 节方案丁、第 9.3 节 MasterKeySource）：local_file、key_file、env 三种；os_keychain 对外分发前做（9.6）。
-// 形状照 MasterKeySource（kind、load、create），契约合并后直接声明实现它。
+// Main key source (03 Section 9.2 Programd D, Section 9.3 MasterKeySource): local_file, key_file, env Three; os_keychain Before external distribution (9.6.
+// Shape MasterKeySource (kind, load, create The contract is consolidated and directly declares its realization.
 import fs from 'node:fs';
 import path from 'node:path';
 import { MASTER_KEY_BYTES } from './seal.js';
 import { atomicWrite, ensurePrivateDir } from './vault-file.js';
 
-/** 安全随机字节的来源，由装配处注入（CR-08）。 */
+/** Safe random byte source injected by assembly (CR-08). */
 export type RandomBytes = (length: number) => Uint8Array;
 
 export type KeyLoad = Uint8Array | { unavailable: string };
@@ -16,7 +16,7 @@ export interface KeySource {
   create(): Promise<Uint8Array>;
 }
 
-/** 文件里就是 32 个原始字节。 */
+/** It's 32 original bytes in the file.*/
 function readKeyFile(file: string): KeyLoad {
   if (!fs.existsSync(file)) return { unavailable: '主密钥文件不存在' };
   const bytes = fs.readFileSync(file);
@@ -38,19 +38,19 @@ function fileSource(kind: 'local_file' | 'key_file', file: string, randomBytes: 
   };
 }
 
-/** 首版：<数据目录>/secrets/master.key。 */
+/** First edition: <Data Catalogue>/secrets/master.key. */
 export function localFileSource(secretsDir: string, randomBytes: RandomBytes): KeySource {
   return fileSource('local_file', path.join(secretsDir, 'master.key'), randomBytes);
 }
 
-/** 单独运行或服务器：启动参数指定的数据目录以外的文件。 */
+/** Run alone or server: files other than the data directory specified by the start parameter.*/
 export function keyFileSource(file: string, randomBytes: RandomBytes): KeySource {
   return fileSource('key_file', file, randomBytes);
 }
 
 /**
- * 只建议服务器部署用（9.2 第 3 条）。值是 32 字节的 base64。读完照 9.4 节从传入的环境（装配时是本机服务的 process.env）
- * 里删掉，之后启动的子进程不再继承；这挡不住沙箱外的同用户程序读进程启动时的原始环境（X0-03 追加实验第 2 项），不算保护。
+ * Only the server is recommended for deployment (Article 3 of 9.2). Value is 32 bytes base64...reading the photo, Section 9.4 from the environment (when assembled, it is service).process.env)
+ * Deleted, the subsequent subprocess is no longer inherited; this does not prevent the original environment in which the same user program reading process outside the sandbox was initiated (see box).X0-03 Add Item 2 of the Experiment, not protection.
  */
 export function envSource(env: Record<string, string | undefined>, name: string): KeySource {
   let loaded: KeyLoad | undefined;

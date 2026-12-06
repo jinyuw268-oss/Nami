@@ -1,4 +1,4 @@
-// 当前根任务团队里的 Agent（07 第 5.1、10 节）。没有根任务时列出全部在职 Agent。按标识排（还没有工位号）。
+// From the current root task team Agent (07 Section 5.1, 10). All incumbency is shown when no mandate exists Agent...insignation row (no workspace).
 import type { AgentId, TaskId, TextField } from '@product/protocol';
 import type { WorldState } from '@product/projection';
 

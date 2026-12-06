@@ -1,5 +1,5 @@
-// npm run setup 的入口（11 第 1.2 节 setup 一行；分工计划 13.1）：按文件名顺序跑同目录下除 index 以外的每个模块，
-// 以后别的线加一步只加一个文件，不改这里。每个模块导出 setupStep；全部跑完再汇总，一步失败不拦别的步骤。
+// npm run setup Access 11 Section 1.2 setup Line 1; division of labour plan 13.1: Run and divide the list by file name index Every module outside,
+// Next step adds only one file, without changing here. Each module exports setupStep; run all and aggregate, one step fails and no other steps are stopped.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -76,7 +76,7 @@ export function parseSetupArgs(argv: readonly string[]): { ok: true; downloadDir
   return { ok: true, downloadDir };
 }
 
-// 退出码：0 全部成功，1 有步骤失败，2 命令行或环境不对。
+// Quit code: 0 all successful, 1 step failed, 2 command line or environment not right.
 async function main(argv: readonly string[]): Promise<0 | 1 | 2> {
   const args = parseSetupArgs(argv);
   if (!args.ok) {

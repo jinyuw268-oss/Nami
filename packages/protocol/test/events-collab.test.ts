@@ -1,5 +1,5 @@
-// 协作六个领域的目录说明（01 第 3.4 节；04b 第 2、16 节）：27 种类型的说明整体比对，再查必填关联、关联号、来源性质三条目录规则。
-// 说明整体比对：EventTypeSpec 有 modelText 字段，check:modeltext 会把读它当成读模型文字，这里不单独取它。
+// Catalogue description of six areas of collaboration (01 Section 3.4; 04b Section 2, 16: 27 Descriptions of the various types, cross-references, re-checks required, association numbers, three catalogue rules of origin.
+// The overall comparison is: EventTypeSpec Yes.modelText fields, check:modeltext It's not meant to be a model text.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -23,7 +23,7 @@ interface Rules {
   scope: ScopeKey[];
   corr: 'required' | 'optional';
   blobs: 'none' | 'optional';
-  textPaths?: string[];                // 说明里 modelText 一栏的期望
+  textPaths?: string[];                // In the notes.modelText The one in the column.
   producers?: string[];
   provenance?: string[];
 }

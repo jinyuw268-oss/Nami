@@ -1,7 +1,7 @@
-// I-20 模型输入可追溯（01 第 10 节；04 第 4.3 节；11 第 6.2、6.3 节）：每条 model.call_started 的 includes 列出这次纳入的指示、消息、结果回传，
-// 列的都真有（指示的序号指向 intervention.instruction_added，或带附言的 approval.resolved；在本条之前）；
-// 指示到了之后，目标委派（或任务）的调用里要有一次列了它。好记录：三次调用，第一次纳入指示、消息、结果回传，第二次纳入审批附言，第三次纳入又一条指示。
-// 变异（mutations/I-20.ts）各只让 I-20 报出，序号准确。
+// I-20 Model input is retroactive (01 § 10;04 § 4.3;11 § 6.2, 6.3): each article model.call_started It's...includes The results are sent back.
+// All the columns are real.intervention.instruction_added Or with a note.approval.resolved (a) Before this article);
+// Once the instructions have been received, they are listed once in the call for the target assignment (or assignment). Good record: three calls, the first inclusion of instructions, news, the results are sent back, the second inclusion of approval attachments, and the third incorporation of another instruction.
+// Variable (%1)mutations/I-20.ts♪ I'm just gonna let you go ♪I-20 Report, the serial number is correct.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
@@ -61,7 +61,7 @@ function call(n: number, includes: Partial<Includes>): Item {
   return callStarted(n, includes, blobOf(`manifest-${n}`, 'application/json'));
 }
 
-/** 1 消息 2 结果回传 3 指示 4 调用一 5 审批附言 6 调用二 7 指示 8 调用三。 */
+/** Message 2 and results back 3 Direction 4 Call 1 5 Approving Annex 6 Call 2 7 Direction 8 Call 3.*/
 function goodEvents(): EventEnvelope[] {
   return sequence([
     message(), report(), instruction('先看 README'),
@@ -140,8 +140,8 @@ test('[I-20] 部分导出：序号在范围之前的指示、范围里缺的消�
   assert.deepEqual(await violationSeqs(wrong), [1]);
 });
 
-// 与推算状态的 includedIn 是同一件事的两面：I-20 核 includes.instructions 的每个序号都指向一条指示、纳入的指示都列了
-// projection 的 WorldState.instructions 把同一份序号记成 includedIn。两边对同一份记录要得出同样的结论。
+// With a extrapolation status includedIn It's two sides of the same thing: I-20 Nuclear includes.instructions Each serial number points to a single instruction, and the instructions for inclusion are listed.
+// projection It's...WorldState.instructions Take the same serial number.includedIn...and the same conclusion to be drawn between the same records.
 function tracedEvents(listFirst: boolean): EventEnvelope[] {
   const requested: Item = {
     plugin: 'builtin.policy', actor: { kind: 'system', module: 'policy' }, type: 'approval.requested', corr: APPROVAL,

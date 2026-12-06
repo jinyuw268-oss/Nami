@@ -32,7 +32,7 @@ test('判定拒绝：写 rejected（by policy），同批后面的写 skipped，
   assert.deepEqual(list.slice(2).map((e) => field(e, 'by')), ['policy', 'skipped']);
   assert.deepEqual(textOf(parts), ['判定：deny', '没有执行：前一个调用没有成功']);
   assert.equal(r.policy.inputs.length, 1);
-  // “一直失败”只算判定拒绝和用户拒绝，被跳过的不算（04 第 4.7 节，05:15 同意的暂定）。
+  // "Always fail" is only a determination of rejection and refusal by the user, and not a jump.
   assert.deepEqual(r.settled.map((s) => s.status), ['rejected', 'not_run']);
 });
 

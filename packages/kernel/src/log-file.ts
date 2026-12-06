@@ -1,6 +1,6 @@
-// 日志文件（11 第 2.4 节）：<数据目录>/logs/<进程>-<日期>-<序号>.log，进程名是 service、shell、plugin-<标识>。
-// 单个文件超过 maxBytes 或跨天换新文件；保留 keepDays 天、同一进程的文件合计不超过 maxTotalBytes，超了从最旧的删起。
-// 日期按 UTC，从注入的时钟算（CR-08 不许用 Date）。写是同步追加：日志行短，顺序与调用顺序一致。
+// Log file (11 Section 2.4): <Data Catalogue>/logs/Processes--dates--serial numbers.log The name of the process is service, shell, plugin-I'm sorry.
+// Overwrite single file maxBytes or change new documents over time; retaining keepDays Days, no more than the total number of documents in the same process maxTotalBytes It's too late to start with the old ones.
+// Date by UTC, from the infusion clock (CR-08 Don't use it.Date...writing is simultaneous addition: short log lines, same order as call.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Clock } from '@product/contracts';
@@ -20,7 +20,7 @@ export interface FileLogSinkOptions {
 
 const pad = (n: number, width: number): string => String(n).padStart(width, '0');
 
-/** 毫秒数 → UTC 的 YYYY-MM-DD（Howard Hinnant 的 civil_from_days）。 */
+/** msecs UTC It's...YYYY-MM-DD (Howard Hinnant It's...civil_from_days). */
 export function utcDate(ms: number): string {
   const z = Math.floor(ms / DAY_MS) + 719_468;
   const era = Math.floor(z / 146_097);

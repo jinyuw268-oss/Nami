@@ -1,8 +1,8 @@
-// 声明的产出逐项核对（04b 第 6.1 节第 2 条，deliver 按 6.2 第 2 条照做）：全部来自记录和文件系统，不采信模型的话。
-// 文件：规范化后在工作文件夹内；此刻存在、是普通文件、不超过 200 MB；本委派的工具调用里观察到对它的写入（effects），
-// effects 不完整时改按修改时间判（basis: 'mtime'）。50 MB 以内按原样复制一份进大块内容。文本：非空、不超过 1 MB。网址：http 或 https。
-// TODO(P1-18-5) “你批准过写入的绝对路径”要读 05 的授权，阶段 1 文件产出只认工作文件夹内的。
-// TODO(P1-18-6) 网址是否被浏览器打开过（visited）要浏览器（阶段 4），阶段 1 不填。
+// Individualized output of the statement (in thousands of United States dollars)04b Section 6.1, Article 2, deliver 6.2 Follow Article 2: All from the records and file system, without the model.
+// Documentation: Normalized in working folders; present, normal, no more than 200 MB;writes are observed in the caller(s) of this assignment (effects),
+// effects Recalculate the time of revision if incomplete (in thousands of United States dollars)basis: 'mtime').50 MB Copy a large piece of content in the same form. Text: non-empty, not exceeding 1 MB Website: http or https.
+// TODO (P1-18-5) "You approved the absolute path of writing" to read the 05. Stage 1 document output only recognizes the work folder.
+// TODO (P1-18-6 Whether the web site has been opened by the browser (visited) To Browser (Stage 4), Stage 1 not to fill.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -24,7 +24,7 @@ export interface OutputDeps {
 
 export interface Owner { assignmentId: AssignmentId; taskId: TaskId; workspace: string }
 
-/** 本委派的写入记录：路径（绝对）→ 写过它的调用，按序号先后；effects 不完整的调用和它们最早的开始时间。 */
+/** (a) Writing records of this assignment: the path (absolute) has been spelled out by its call number; effects Irrelate calls and their earliest start times.*/
 export interface Writes { byPath: Map<string, ToolCallId[]>; incomplete: ToolCallId[]; incompleteSince: number | undefined }
 
 export function writesOf(events: readonly EventEnvelope[], workspace: string): Writes {
@@ -50,8 +50,8 @@ export function writesOf(events: readonly EventEnvelope[], workspace: string): W
 }
 
 /**
- * 外部 / 非 builtin 提供者没有本产品工具 effects（04b 第 8 节 opaque）。
- * complete 核对时用 assignment.started 的时间作 mtime 下限，文件仍须在工作文件夹内且此刻存在。
+ * External/ non-builtin The provider does not have the product tool effects (04b Section 8 opaque).
+ * complete Use in checking assignment.started Timework mtime The lower limit, the file must still be in the working folder and at this time.
  */
 export function writesOfProvider(
   events: readonly EventEnvelope[],
@@ -70,7 +70,7 @@ export function writesOfProvider(
 
 export type Checked = { ok: true; artifacts: ArtifactRecordedData[] } | { ok: false; problems: string[] };
 
-/** 04b 第 6.1 节第 3、4 条：required 预期产出都有声明对应（按 key；没写 key 时同种类只有一个才按种类对应）；两个声明不能抢同一个 key。 */
+/** 04b Section 6.1 Article 3, 4 required Expected outputs are matched by statements (by key;not written key Only one of the same categories corresponds to the same type; the two statements cannot be the same key. */
 export function coverProblems(expected: readonly ExpectedOutput[], outputs: readonly DeclaredOutput[]): string[] {
   const problems: string[] = [];
   const seen = new Set<string>();
@@ -145,7 +145,7 @@ async function checkFile(
   try {
     stat = await fs.stat(target);
   } catch {
-    // 预期失败：文件不在或读不了，作为核对不过报给模型。
+    // Expected failure: documents are not available or readable as a check to report to the model.
     return `${declared} 不存在`;
   }
   if (!stat.isFile()) return `${declared} 不是普通文件`;

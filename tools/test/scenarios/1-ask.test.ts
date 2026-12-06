@@ -1,4 +1,4 @@
-// 场景 1-ask 端到端：真的编排、真的做事循环（createRuntimePlugin），问用户 → 用户回答 → 继续 → 交付。
+// Circumstances 1-ask End-to-end: really organized, really done.createRuntimePlugin Ask the user to answer the user, and continue the delivery.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,4 +1,4 @@
-// 超时与自动重试（03 第 6.2、6.3 节）：纯函数，不读时钟；随机数由调用方注入（CR-08），测试时确定。
+// Timeout and automatic retry (03 Section 6.2, 6.3): pure function, non-reading clock; random number injected by caller (0. ]CR-08- I'm sure.
 import type { Random } from '@product/contracts';
 import type { ModelFailureKind, ModelTimeouts } from '@product/protocol';
 
@@ -6,7 +6,7 @@ export const CLOUD_TIMEOUTS: ModelTimeouts = { connectMs: 15_000, noResponseMs: 
 export const LOCAL_TIMEOUTS: ModelTimeouts = { connectMs: 60_000, noResponseMs: 300_000, firstOutputMs: 600_000, totalMs: 3_600_000 };
 const RETRY_CONNECT_CAP_MS = 10_000;
 
-/** layers 从高到低：模型的设置、服务商的设置、目录里模型的默认、目录里服务商的默认；other 按云端（暂定）。 */
+/** layers From high to low: the setup of the model, the setup of the service provider, the default of the model in the directory, the default of the service provider in the directory; other By cloud (tentative).*/
 export function resolveTimeouts(kind: 'cloud' | 'local' | 'other', layers: readonly (Partial<ModelTimeouts> | undefined)[]): ModelTimeouts {
   const out: ModelTimeouts = { ...(kind === 'local' ? LOCAL_TIMEOUTS : CLOUD_TIMEOUTS) };
   for (const key of ['connectMs', 'noResponseMs', 'firstOutputMs', 'totalMs'] as const) {
@@ -33,7 +33,7 @@ export const DEFAULT_RETRY_POLICY: RetryPolicy = {
   maxServerWaitMs: 120_000,
 };
 
-/** 连接测试每项不重试（03 第 10.1 节）。 */
+/** Connect test does not retry each (03 Section 10.1).*/
 export const NO_RETRY_POLICY: RetryPolicy = {
   network: { max: 0, delaysMs: [] }, network_after_output: { max: 0, delaysMs: [] }, rate_limit: { max: 0, delaysMs: [] }, overloaded: { max: 0, delaysMs: [] },
   jitterPermille: 0, maxServerWaitMs: 0,
@@ -41,15 +41,15 @@ export const NO_RETRY_POLICY: RetryPolicy = {
 
 export interface RetryInput {
   kind: ModelFailureKind;
-  /** 这次调用已经重试过几次。 */
+  /** This call has been repeated several times.*/
   retriesSoFar: number;
   hadOutput: boolean;
-  /** timeout 里只有连接超时自动重试。 */
+  /** timeout Only connects automatically retry.*/
   connectTimeout: boolean;
   retryAfterMs?: number;
 }
 
-/** retryable：不自动重试时，这种失败过一会儿再试有没有用（暂定为 network、timeout、rate_limit、overloaded 四种）。 */
+/** retryable: Does this failure work in a few minutes when it is not automatically retrying (tentatively)network, timeout, rate_limit, overloaded Four.*/
 export type RetryDecision = { retry: true; delayMs: number } | { retry: false; retryable: boolean };
 
 const TRANSIENT: ReadonlySet<ModelFailureKind> = new Set(['network', 'timeout', 'rate_limit', 'overloaded']);

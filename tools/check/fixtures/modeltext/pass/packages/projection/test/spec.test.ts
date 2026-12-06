@@ -1,5 +1,5 @@
-// 误报样例：事件目录的登记项也有一个叫 modelText 的属性，但它是“哪些字段是模型文字”的路径清单（string[]），
-// 不是模型写的文字；测试里读它、拼它、遍历它都不报（11 第 3.2 节：认的是 ModelText，不是叫这个名字的属性）。
+// Misreporting of sample: one entry in the event catalogue is also called modelText, but it's a list of paths to "where fields are model text" (string[]),
+// Not the text of the model; read it in the test, spell it, and never report it.ModelText Not the attributes of the name.
 interface Spec { readonly type: string; readonly modelText: readonly string[] }
 interface Loose { modelText: number }
 

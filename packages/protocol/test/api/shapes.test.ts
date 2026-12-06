@@ -6,7 +6,7 @@ import {
   type Command, type CommandMap, type Query, type QueryMap, type Schema,
 } from '../../src/index.js';
 
-// 令牌和一次性码在运行时拼出，源码里不出现像令牌的字面量（CR-14）。
+// The tokens and the one-time code are spelled when running, and the source code does not contain a number of words like the tokens (in which the tokens are used).CR-14).
 const token = (prefix: string, fill = 'A'): string => `${prefix}_${fill.repeat(43)}`;
 const SESSION = 'ssn_01ARYZ6S41TSV4RRFFQ69G5FAV';
 const DEVICE = 'dev_01ARYZ6S41TSV4RRFFQ69G5FAV';
@@ -15,7 +15,7 @@ function accepts<T>(schema: Schema<T>, value: unknown): boolean {
   return schema.check(value).ok;
 }
 
-// 设置的取值里 ~ 的两种写法：只当字符串校验，不碰主目录；字面量登记在 tools/check/allow/tests.json。
+// Two ~ writings in the value set: Only when string checking, without touching the main directory; the font is registered in tools/check/allow/tests.json.
 const HOME_DIR = '~';
 const HOME_SOCKET = '~/.ssh/agent-socket';
 

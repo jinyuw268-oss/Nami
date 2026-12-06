@@ -1,45 +1,45 @@
-// 模型接入的回复与失败（03 第 2.2 节），以及发出清单 WireManifest（03 第 2.3 节）。
+// Response and failure of model access (Section 2.2 of 03), and dispatch list WireManifest (03 Section 2.3 )
 import type { BlobRef, CostEstimate, ModelCallId, ModelFailureKind, ModelRef, ParsedToolCall, ProtocolId, Seq, SentParams, StopReason, Usage } from '@product/protocol';
 import type { ContentPart, ModelMessage, SegmentLabel } from './request.js';
 
 export type ModelCallOutcome = { ok: true; response: ModelResponse } | { ok: false; failure: ModelFailure };
 
 export interface ModelResponse {
-  /** 成功的那一次尝试。 */
+  /** The one that worked.*/
   callId: ModelCallId; model: ModelRef;
-  /** role=assistant；部件按 part 序号排列（编号规则见 03 第 4.3 至 4.5 节）。 */
+  /** role=assistant;parts press part Serial numbering (see Sections 4.3 to 4.5 for the rules of serial numbering).*/
   message: ModelMessage;
   toolCalls: ParsedToolCall[]; stopReason: StopReason;
-  /** 03 第 11.1 节；没有价格时 cost 为 null（03 第 11.3 节）。 */
+  /** Section 11.1; when no price exists cost Yes null (03 Section 11.3)*/
   usage: Usage; cost: CostEstimate | null;
-  /** 含重试一共发了几次。 */
+  /** It's been retried a couple times.*/
   attempts: number;
-  /** model.call_finished 的序号，04 写 cause 用。 */
+  /** model.call_finished Serial number, 04.cause- Yes.*/
   finishedSeq: Seq;
 }
 
 /**
- * callId 为最后一次尝试；message 已去掉密钥（03 第 9.5 节）。
- * providerMessage：服务商在错误体或错误帧里写了话时，就是去掉密钥后的那句，给连接测试报告原话。
- * 没写 message 时本产品补的“服务返回 HTTP …”、超时、断网、准备阶段，都没有这一项。
+ * callId (a) For the last attempt; message Key removed (03 Section 9.5).
+ * providerMessage: When the service provider writes in the wrong body or frame, it removes the key and gives the link test report the original.
+ * I didn't write it.message The current product's service returns HTTP"For time, the net, the preparation, none of that.
 */
 export interface ModelFailure {
   callId: ModelCallId; kind: ModelFailureKind; stage: 'prepare' | 'connect' | 'stream'; status?: number;
   message: string; retryable: boolean; attempts: number; providerMessage?: string;
-  /** 前提检查不成立时没有任何事件，也就没有 failedSeq（03 第 5.3 节第 1 条）。 */
+  /** There's nothing going on when the pre-screening is not working.failedSeq (03 Section 5.3, Article 1). 13*/
   failedSeq?: Seq;
 }
 
 /**
- * 发出清单（03 第 2.3 节）：model.call_started.input.wire 指向它（大块内容）。
- * 记实际发出的消息、部件、参数和原始请求，部件是经 model_input 出口脱敏之后的。
+ * Issue list (Section 2.3): model.call_started.input.wire Point it.
+ * Record the actual message, the parts, the parameters and the original request, the parts are by the means of the model_input After the exit was dissensitized.
  */
 export interface WireManifest {
   v: 1; model: ModelRef; wireFormat: ProtocolId; system?: SegmentRef; tools?: SegmentRef;
   messages: { role: ModelMessage['role']; label?: SegmentLabel; parts: SegmentRef[] }[];
-  /** 03 第 5.2 节。 */
+  /** 03 Section 5.2.*/
   params: SentParams;
-  /** 只在兼容开关 recordRaw 打开时有（03 第 5.3 节第 8 条）。 */
+  /** Only compatible switches recordRaw Opened at (03 Section 5.3 Article 8).*/
   wireRequest?: BlobRef;
 }
 export interface SegmentRef { blob: BlobRef; kind: ContentPart['type'] | 'system' | 'tools'; estTokens: number }

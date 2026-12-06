@@ -1,4 +1,4 @@
-// ST-0.5 的测试共用的样本：一个临时“主目录”，里面有数据目录（在 Application Support 下）、Caches 和临时目录；值是假的（fakeSecret）。
+// ST-0.5 A temporary "home directory" with a data catalogue.Application Support The blogger adds: Caches and temporary directories; value is false (fakeSecret).
 import path from 'node:path';
 import { fakeSecret } from '@product/testkit';
 import type { Probe05Input } from '../../../security/st-0.5/probe.js';

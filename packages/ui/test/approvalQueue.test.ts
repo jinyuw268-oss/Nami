@@ -5,7 +5,7 @@ import type { ApprovalState } from '@product/projection';
 import { answerApproval, readDraft, writeDraft } from '../src/app/ApprovalQueue.js';
 import { started } from './support/storeHarness.js';
 
-// 07 第 3.3 节：回答发 approval.resolve，不做乐观更新；成功才丢掉卡片上没提交的选择。
+// 07 Section 3.3: Answer sent approval.resolve No optimistic updates; success is the loss of the options that were not submitted on the card.
 
 const APR: ApprovalRequest['approvalId'] = 'apr_0123456789ABCDEFGHJKMNPQRS';
 const MCP = 'mcp_0123456789ABCDEFGHJKMNPQRS';

@@ -1,6 +1,6 @@
-// I-18 大块内容引用有效（01 第 10、6.4 节；11 第 6.2、6.3 节）：事件的 blobs 列全部引用，每个引用写入时存在，之后只会因 blob.purged 消失。
-// 好记录：twoCalls()（每条 call_started 引用清单和请求两份大块内容，两次调用共用同一份请求），大块内容写成数据目录 blobs/ 下的真文件。
-// 变异（mutations/I-18.ts）各只让 I-18 报出，序号准确；清理（blob.purged）之后消失的不算违规。
+// I-18 Large-sized reference valid (01 §10, 6.4; 11 §6.2, 6.3): event blobs Columns all references, each reference exists when writing, and only then because blob.purged Disappear.
+// Good record: twoCalls (Each article)call_started Two large sections of reference list and request, two calls for the same request) and large sections of content into a data catalogue blobs/The real file.
+// Variable (%1)mutations/I-18.ts♪ I'm just gonna let you go ♪I-18 Reported, serial numbers accurate; clean-up (blob.purged It's not against the law to disappear after.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

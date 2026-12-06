@@ -1,4 +1,4 @@
-// tool、mcp、skill 三个领域的事件（01 第 3.6 节；04 第 5.7、8.4、9、11 节）：每种一份完整的合格样例、至少一份不合格的样例。
+// tool, mcp, skill Events in three areas (01 Section 3.6;04 Section 5.7, 8.4, 9, 11): Each complete qualifying sample, at least one unsatisfactory example.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
@@ -31,7 +31,7 @@ function blob(text: string, mime = 'application/json'): BlobRef {
 const ARGS = { path: 'notes.txt', content: '第一行' };
 const canonical = canonicalJson(ARGS);
 assert.ok(canonical.ok);
-// 04 第 5.7 节：过完出口的参数按 01 第 6.3 节规范化，取 UTF-8 字节的 SHA-256。
+// Section 5.7: Parameters for export after completion are regulated by 01 Section 6.3, taken UTF-8 Bytes SHA-256.
 const ARGS_HASH = sha256(canonical.value);
 
 const FACTS: ToolCallFacts = {
@@ -74,7 +74,7 @@ const TOOLS_LISTED: McpToolsListedData = {
 
 interface Sample { type: keyof ToolEventData & EventType; data: unknown; corr?: string; blobs?: BlobRef[] }
 
-// 每种类型一份完整的合格样例。
+// A complete sample of each type.
 const SAMPLES: readonly Sample[] = [
   { type: 'tool.call_requested', data: REQUESTED, corr: CALL },
   { type: 'tool.call_started', data: { toolCallId: CALL, computerSessionId: SESSION, summary: '写文件：notes.txt', leaseId: LEASE, sandbox: 'enforce' }, corr: CALL },
@@ -130,7 +130,7 @@ test('[CR-11] tool、mcp、skill：15 种都已登记，归 04，产生者照 01
   }
 });
 
-// 说明整体比对，不单读 spec.modelText（check:modeltext）。
+// It means the whole match. It's not a single reading.spec.modelText (check:modeltext).
 test('[CR-11] [CR-12] tool.call_requested 的说明：一次调用的事件用 toolCallId 作关联号，参数可存成大块内容，没有模型文字字段', () => {
   assert.deepEqual(coreEventCatalog.get('tool.call_requested'), {
     type: 'tool.call_requested', v: 1, owner: '04', producers: ['runtime'], provenance: ['observed'], scope: [], corr: 'required',

@@ -1,5 +1,5 @@
-// 改派对话框里上一任改过的文件（04b 第 10.2 节、07 第 6.4 节）。
-// 取这个任务上该 Agent 的 tool.call_finished.effects，按路径合并：同一路径后来的改动盖过前面的。
+// Previous reassigned files in the reassignment dialogue (in the previous reassign dialogue)04b Section 10.2, 07 Section 6.4.
+// Take this mission to the point.Agent It's...tool.call_finished.effects, merge by path: later changes to the same path cover the front.
 import { ApiError } from '@product/client';
 import type { EventEnvelope, EventsPage, FileEffect, Seq, TaskId } from '@product/protocol';
 
@@ -11,7 +11,7 @@ function isFinished(event: EventEnvelope): event is EventEnvelope<'tool.call_fin
   return event.type === 'tool.call_finished';
 }
 
-/** 按路径合并。移动记成删掉原路径、新建目标路径。结果按路径排序。 */
+/** Merge by path. Move to delete original path, create new target path. Results are sorted by path.*/
 export function mergeChangedFiles(batches: readonly (readonly FileEffect[])[]): ChangedFile[] {
   const byPath = new Map<string, ChangedFile['op']>();
   for (const effects of batches) {
@@ -25,7 +25,7 @@ export function mergeChangedFiles(batches: readonly (readonly FileEffect[])[]): 
   return [...byPath.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([path, op]) => ({ path, op }));
 }
 
-/** 翻完 tool.call_finished，只留这个任务上的。接口错误交回空表，不抛。 */
+/** Turn it over.tool.call_finished Leave it on this mission. The interface is wrong to return the empty watch.*/
 export async function loadChangedFiles(pageOf: (after: Seq | undefined) => Promise<EventsPage>, taskId: TaskId): Promise<ChangedFile[]> {
   const batches: FileEffect[][] = [];
   let cursor: Seq | undefined;
@@ -41,7 +41,7 @@ export async function loadChangedFiles(pageOf: (after: Seq | undefined) => Promi
       cursor = next;
     }
   } catch (error) {
-    // 预期失败：事件列表暂时读不了。对话框仍可改派，文件清单空着。
+    // Expected failure: the list of events cannot be read for the time being. The dialogue box can still be reassigned and the list of documents is empty.
     if (!(error instanceof ApiError)) throw error;
     return [];
   }

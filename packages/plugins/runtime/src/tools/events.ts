@@ -1,5 +1,5 @@
-// tool.* 与 secret.leak_blocked 的草稿（04 第 5.7 节；01 第 2.3 节：一次工具调用的事件 corr 都是 ToolCallId）。
-// 产生者是 runtime；actor 记这个 Agent，scope 带根任务、Agent、委派，按根任务读得到。
+// tool.:: With secret.leak_blocked Section 5.7; 01 Section 2.3: An event called by tool corr Both.ToolCallId).
+// The generator is...runtime; actor Remember this.Agent, scope The mission is a mission.Agent- It's a mission.
 import type { SecretHit } from '@product/contracts';
 import type {
   AgentId, AssignmentId, EpochMs, EventDraft, EventType, ModelCallId, Seq, SecretLeakBlockedData, TaskId, ToolCallFailedData,
@@ -26,7 +26,7 @@ export const failed = (s: CallScope, d: ToolCallFailedData): EventDraft => draft
 export const rejected = (s: CallScope, d: ToolCallRejectedData, cause?: Seq): EventDraft =>
   draft('tool.call_rejected', s, d.toolCallId, d, cause === undefined ? {} : { cause });
 
-/** 同一次调用里同一出口、同一种、同一密钥位的命中合成一条；“每分钟合并”跨调用的那一层归写入方（10 第 4.4 节）。 */
+/** Same exit, same hit-to-mix with the same key; "consolidated" cross-calling layer to the writing side (10 Section 4.4).*/
 export function leakBlocked(s: CallScope, toolCallId: ToolCallId, outlet: SecretLeakBlockedData['outlet'], hits: readonly SecretHit[], at: EpochMs,
   where: { eventType: EventType; fieldPath?: string }): EventDraft[] {
   const groups = new Map<string, { hit: SecretHit; count: number }>();

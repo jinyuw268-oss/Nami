@@ -1,6 +1,6 @@
-// 命令运行用的 PolicySource（command-run.ts 的接口）：每条进沙箱的命令启动前，向联网登记要一个代理端口，
-// 再按 4.2 的默认策略表和四个设置算出这条命令的策略；运行结束时登记由命令运行调 net.end()。
-// 路径在这里取成真实路径（平台清单里的 ${tmp} 等展开后、设置里的 ~ 展开后）；buildPolicy 本身不碰文件系统。
+// Command for running PolicySource (command-run.ts: Before the order to enter the sandbox is activated, a proxy port is required to register with the network.
+// Calculates the policy for this command by default policy sheet and four settings for 4.2; registration is run and adjusted by command at the end of operation net.end ().
+// Path to real path here (${in list of platforms)tmp} After expansion, after expansion in settings ~buildPolicy Do not touch the file system.
 import type { SandboxPolicy, SandboxSupport } from '@product/contracts';
 import type { PlatformManifest } from '@product/protocol';
 import type { PolicyRequest, PolicySource } from '../command-run.js';
@@ -15,16 +15,16 @@ import { buildPolicy, type ExecSettings, type PolicyInput } from './policy.js';
 export interface SandboxPolicySourceDeps {
   manifest: PlatformManifest;
   machine: { home: string; dataDir: string; appRoot: string };
-  /** 系统临时目录的真实路径。 */
+  /** The real path to the temporary directory of the system.*/
   tempRoot: string;
-  /** 取这一刻的四个设置（只对以后启动的运行生效，所以每条命令现取）。路径是用户写的原样，~ 在这里展开。 */
+  /** Take the four settings of this moment (actuary only for subsequent start-up, so each command is now available). The path is the original version of the user's writing, and spread here.*/
   settings(): ExecSettings;
-  /** 启动时 probe() 的结果。 */
+  /** On startup probe () Results. 11*/
   support: SandboxSupport;
   broker: NetBroker;
 }
 
-/** 命令和文件工作进程共用的策略输入：路径都取成真实路径（平台清单里的 ${tmp} 等展开后、设置里的 ~ 展开后）。 */
+/** Policy input for commands and file work processes shared: both path to real path (${in list of platforms)tmp♪ When it's expanded, when it's expanded ♪*/
 function commonInput(deps: Omit<SandboxPolicySourceDeps, 'broker'>, context: PolicyRequest['context'], scratch: PolicyRequest['scratch']): Omit<PolicyInput, 'subject' | 'net'> {
   const { manifest, machine, tempRoot, support } = deps;
   const settings = deps.settings();
@@ -52,7 +52,7 @@ export class SandboxPolicySource implements PolicySource {
     this.#deps = deps;
   }
 
-  /** 不联网的命令策略（启动时取登录 shell 的环境、拍快照用，06 第 3.4 节）：同默认档，net 为 none，不向联网登记要端口。 */
+  /** Command policy without connection (entry on startup)shell Environment, photo shoot, 06 Section 3.4: same as default slot, net Yes none, not register with the Internet.*/
   offlinePolicy(request: Pick<PolicyRequest, 'context' | 'scratch'>): SandboxPolicy {
     return buildPolicy({ subject: 'command', ...commonInput(this.#deps, request.context, request.scratch) });
   }
@@ -60,7 +60,7 @@ export class SandboxPolicySource implements PolicySource {
   async policyFor(request: PolicyRequest): ReturnType<PolicySource['policyFor']> {
     const { context, scratch, runId } = request;
     const common = commonInput(this.#deps, context, scratch);
-    // 启动沙箱进程之前登记：进程一连上代理就找得到它属于哪次运行；之后任何一步失败都要把登记收回
+    // Registration before starting the sandbox process: the process is linked to the agent to find which operation it belongs to; any subsequent failure takes back the registration
     const net = await this.#deps.broker.begin({ agentId: context.agentId, rootTaskId: context.rootTaskId, runId, toolCallId: context.toolCallId });
     try {
       const policy = buildPolicy({ subject: 'command', ...common, net: { proxyPort: net.proxyPort, denyPorts: net.denyPorts } });
@@ -72,7 +72,7 @@ export class SandboxPolicySource implements PolicySource {
   }
 }
 
-/** 文件工作进程的策略（06 第 4.2 节）：不联网、只能运行自己，所以不用联网登记；边界或设置一变，算出来的策略就跟着变（执行器据此换进程）。 */
+/** Strategy for the document process (06 Section 4.2): without networking, only running on your own, so you do not register online; the strategy is calculated as a change in boundaries or settings (the process is replaced by the implementer).*/
 export class SandboxFsWorkerPolicySource implements FsWorkerPolicySource {
   readonly #deps: Omit<SandboxPolicySourceDeps, 'broker'>;
 

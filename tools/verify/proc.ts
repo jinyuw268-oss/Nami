@@ -1,10 +1,10 @@
-// 跑子进程（参数数组，CR-02）并收齐输出；verify、check、test 共用。
+// Runs process (parameter array, CR-02) and collect output; verify, check, test Shared.
 import { spawn } from 'node:child_process';
 
 export interface ProcResult { code: number; output: string }
 
-// echo 为 true 时边跑边把输出转到本进程的标准输出（测试这种跑得久的步骤用）。
-// 去掉 NODE_TEST_CONTEXT：它在时，子进程里的 node --test 会当自己是别人的子测试，不按给的报告器输出。
+// echo Yes true The time runs and transfers the output to the standard output of the process (testing this long-run step).
+// Get rid of it.NODE_TEST_CONTEXT: In time, in the subprocess node --test They'll be someone else's subtests, not press the reporter.
 export function runProcess(command: string, args: readonly string[], options: { cwd: string; echo?: boolean }): Promise<ProcResult> {
   const env = { ...process.env };
   delete env['NODE_TEST_CONTEXT'];
@@ -22,7 +22,7 @@ export function runProcess(command: string, args: readonly string[], options: { 
   });
 }
 
-// 运行号：本地时间到毫秒，用在 out/reports/ 下的文件名里。
+// Run No.: Local time to millisecond, in out/reports/In the name of the document.
 export function makeRunId(now: Date = new Date()): string {
   const pad = (value: number, width = 2): string => String(value).padStart(width, '0');
   const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;

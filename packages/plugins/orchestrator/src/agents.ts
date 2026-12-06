@@ -1,5 +1,5 @@
-// Agent 管理命令（08 agent.update；04 第 2.2 节）：只你能改在职 Agent；写 agent.updated。
-// permissionCeiling 照样保存（可高于负责人）；压回由 05 在 agent.updated 后写 policy.ceiling_applied。
+// Agent Management command (08)agent.update 04 Section 2.2: you can only change to a job Agent;writing agent.updated.
+// permissionCeiling Save (over and above responsible); press back by 05 agent.updated Later.policy.ceiling_applied.
 import type { ActorRef, AgentId, AgentUpdatedData } from '@product/protocol';
 import { avatarFor, providerConfigs } from './default-agent.js';
 import { draft } from './drafts.js';
@@ -16,7 +16,7 @@ const alive = (agentId: AgentId): Check => (world) => {
     : undefined;
 };
 
-/** 改 modelRef 且未钉形象、请求里没带 avatarRef 时，按 04 第 2.2 节一并换默认形象。 */
+/** Change modelRef And I'm not sure I have a picture. I don't have a picture.avatarRef 04 Replace the default image with Section 2.2.*/
 async function withAvatar(ctx: Ctx, agentId: AgentId, changes: AgentChanges): Promise<AgentChanges> {
   if (!Object.hasOwn(changes, 'modelRef') || changes.avatarRef !== undefined) return changes;
   const spec = ctx.world().agents[agentId]?.spec.value;

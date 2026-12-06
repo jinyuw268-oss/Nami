@@ -1,8 +1,8 @@
-// I-17 的坏记录（11 第 6.3 节）：把已知的假密钥（testkit 的 fakeSecret()，导出在 secrets，测试和 verify 的 --secrets 用同一份）写进好记录，只破坏“密钥不进记录”这一条。
-// ① 整个写进一条消息的正文；② 拆在同一部件相邻两段模型输出之间；③ 拆在同一路相邻两段工具输出之间。
-// ②③ 都只换片段里的字符、不改长度，所以 offset、textLength 照样对得上（I-22 照样过）。
-// 11 列的另两种造法（写进 tool.call_finished.result、藏进发往模型服务的请求体）改的是大块内容和夹具服务器的记录，不在事件里：由 I-17 的测试直接造数据目录核。
-// 好记录里要有一条 message.sent、同一部件至少两段各 ≥ 20 个字符的模型输出、同一路至少两段各 ≥ 20 个字符的工具输出；没有就抛。
+// I-17 bad record (11 § 6.3): Put known false keys (testkit It's...fakeSecret ( ) Export in secrets,test and verify It's...secrets Use the same one to put it in the record and only to break the key.
+// 1 The whole text of the message; 2 to be split between two segments of the same component and the output of the model; 3 to be split between two sections of the same road and the output of the tool.
+// 23, all change the characters in the clip, not the length, so...offset, textLength Right as always (in the past)I-22- Yeah.
+// Two other methods of construction in row 11 tool.call_finished.result, hidden in the request for model services)I-17 The test is directly based on the data catalogue.
+// There's one in the good record.message.sent, a model output of at least two characters each for the same widget, a tool output of at least two characters each for the same widget; no drop.
 import { isPlainObject, type EventEnvelope } from '@product/protocol';
 import { fakeSecret } from '@product/testkit';
 import { reseal, type Mutation } from '../../mutate.js';
@@ -34,7 +34,7 @@ function replaceData(good: readonly EventEnvelope[], edits: ReadonlyMap<number, 
   return reseal(events, Math.min(...edits.keys()));
 }
 
-/** 一路输出里相邻的两段：同一个 key 的流（model.output_delta 按调用和部件，tool.output_delta 按工具调用和哪一路）。 */
+/** Two adjacent sections of the way: the same key Streams (%2)model.output_delta By call and widget, tool.output_delta- What do you call?*/
 interface Piece { index: number; text: string }
 
 function textOf(event: EventEnvelope): string | undefined {
@@ -63,7 +63,7 @@ function adjacentPair(good: readonly EventEnvelope[], type: string, need: number
   throw new Error(`好记录里没有同一路相邻的两段 ${type}（各至少 ${need} 个字符）`);
 }
 
-/** 前一段结尾换成密钥的前半，后一段开头换成后半；长度不变。 */
+/** The first half of the first paragraph is replaced by the first half of the key, the second half is replaced by the second half; the length is the same.*/
 function splitAcross(good: readonly EventEnvelope[], type: string): { events: EventEnvelope[]; at: number } {
   const key = secret();
   const half = Math.floor(key.length / 2);

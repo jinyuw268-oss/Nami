@@ -1,4 +1,4 @@
-// uploadAttachment（08 第 6.8 节）：原始字节、X-File-Name、自己的幂等键、120 秒。
+// uploadAttachment (08 Section 6.8): Original bytes, X-File-Name I'm gonna have to wait for my own key, 120 seconds.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { signIn, withClient } from './support/harness.js';

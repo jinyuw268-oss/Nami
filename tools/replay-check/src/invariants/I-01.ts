@@ -1,7 +1,7 @@
-// I-01 只追加（01 第 10 节；11 第 6.3 节）：逐条核序号连续与哈希链（01 第 6.3 节），数据目录核三个触发器在。
-// 导出按清单的 runs 逐段核（01 第 9.3 节）：段内序号连续，从该段的 prevHash 接着核链，最后一条的 hash 等于 lastHash
-// （尾部被截掉只有这里看得出）；各段按序号递增、不重叠。不按根任务筛选的导出只该有一段；筛选的，段与段之间不核。
-// 不从第 1 条开始、prevHash 却是空串的段报清单问题，再从该段第二条起核。段本身乱序或重叠时事件对不上段，只报清单。
+// I-01 Only add (01 §10;11 §6.3) the serial number by article and the Hash chain (01 § 6.3) and the three triggers for the data catalogue are in.
+// Export to List runs Paragraph by paragraph (01 Section 9.3): the numbering in the paragraph continues from the paragraph prevHash Then the nuclear chain, the last one.hash Equal lastHash
+// (The tail is cut off only here); the paragraphs are multiplied by serial number, without overlap.... Only one paragraph should be exported without the root task; the filter, the paragraph is unnullable between the paragraph and the paragraph.
+// Not starting with Article 1, prevHash It is a question of empty paragraph listings, and starting with article II of the paragraph, the paragraph itself is not consistent with events when it is inherently obfuscated or overlapping, and only a list is submitted.
 import type { EventEnvelope } from '@product/protocol';
 import { eventHash } from '@product/journal';
 import type { InvariantCheck } from '../../invariant.js';

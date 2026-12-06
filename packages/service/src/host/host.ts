@@ -1,5 +1,5 @@
-// 宿主方法（GatewayHost，08 第 6.6 节 ②）：按路由名分给各领域。领域位置由装配根按请求取（gateway 启动时装配根还没拿到内核），
-// 没接上的路由、或接上了但位置没有担任者的，回领域拒绝 service.not_wired，TODO(P1-13-1)：各领域的内置插件导出后逐条接上。
+// Host Method (%1)GatewayHost Section 6.6 2: Places of areas by route to field... are taken from assembly roots as requested (Section 2.6.gateway The government has not yet taken the core to launch the assembly.
+// No route, no position, no position, no field.service.not_wired, TODO (P1-13-1: The fields' in-house plugins are exported and then taken from one article to another.
 import type { CommandOutcome, GatewayHost, HostOutcome, Journal, ScratchAdmin, SlotImpls } from '@product/contracts';
 import type { WorkspaceCheck } from '@product/exec';
 import type { ComponentsReport, JsonValue } from '@product/protocol';
@@ -14,27 +14,27 @@ import { scratchCommands, scratchQueries } from './scratch-routes.js';
 import { worldQueries } from './world-routes.js';
 
 export interface HostWiring extends Pick<CoreRouteDeps, 'info' | 'stop'> {
-  /** 内核按实际装配算出的组件报告（02 第 9.2 节），hello 带出。 */
+  /** (b) the kernel ' s component report based on actual assembly (02 § 9.2), hello Bring it out.*/
   components(): ComponentsReport;
-  /** 没有担任者给 undefined。 */
+  /** No one's ever been appointed to undefined. */
   secrets(): HostSecrets | undefined;
   models(): SlotImpls['models'] | undefined;
   policy(): HostPolicy | undefined;
   orchestrator(): HostOrchestrator | undefined;
-  /** 内核的管理操作；内核起来之前是 undefined。 */
+  /** Management of the kernel; pre-kernel undefined. */
   admin(): HostAdmin | undefined;
-  /** 内核通道的选择框；通道在内核之前就有，单独运行时它回 unavailable。 */
+  /** The selection box for the kernel; the kernel is before the kernel, and it returns when it is running alone.unavailable. */
   dialogs(): HostDialogs;
-  /** 收下就回 202 的命令（provider.test）在后台做的事：不等它做完，失败只记下来，结果靠它自己写的事件。 */
+  /** Take the order back to 202.provider.test What happened backstage: until it was done, the failure was only recorded, and it was written by itself.*/
   background: Background;
-  /** 建任务时检查工作文件夹（06 第 3.1 节）：装配根拿执行的 checkWorkspacePath 和这一刻的本机位置拼；world 是执行记录的推算（设置在里面）。 */
+  /** Check the work folder on a task (06 Section 3.1): The assembly root is to be executed checkWorkspacePath The location of the machine at this point; world It's the calculation of the execution record.*/
   checkWorkspace(path: string, world: unknown): WorkspaceCheck;
-  /** 执行环境启动后交出的草稿区（06 第 4.2 节）；没起来是 undefined。 */
+  /** Implementation of draft areas handed over after environmental activation (06 Section 4.2); no appearance undefined. */
   scratch?(): ScratchAdmin | undefined;
 }
 
 interface Domain {
-  /** 位置此刻有担任者。 */
+  /** There's a man in position.*/
   readonly wired: () => boolean;
   readonly queries: QueryRoutes;
   readonly commands: CommandRoutes;

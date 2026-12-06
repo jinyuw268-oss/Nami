@@ -1,6 +1,6 @@
-// 模型夹具服务器（11 第 5.5 节“回放”、第 7.1 节）：把流夹具按记录的 t 间隔和分块原样吐出，给适配器走真实的 HTTP 与 SSE 路径。
-// 只听 127.0.0.1（10 的 SR-82）。等待只经注入的 Clock（CR-08）：虚拟时钟下毫秒内跑完，真实时钟下照原节奏；close() 取消还在等的回放。
-// 记下每个请求的原文，I-17 要全文搜发往模型服务的请求（11 第 6.2 节）。
+// Model kit server (11 Section 5.5 "Release", Section 7.1): Record flow kit t The space and the pieces are coming out. Let's get the adapter out of there.HTTP and SSE Path.
+// 127.0.0.1 for only SR-82 Waiting for only injections Clock (CR-08): Virtual clock runs in milliseconds, real clock follows the same rhythm; close () Cancel the still-waiting playback.
+// And write down the originals of each request.I-17 Request for full text search for model service (11 Section 6.2).
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Clock } from '@product/contracts';
@@ -10,7 +10,7 @@ import type { CaptureResponse } from './capture.js';
 markTestOnly('@@test-only@@/fixture-server');
 
 export interface FixtureServerOptions {
-  /** 第 n 个请求回第 n 份；用完的请求回 599，served 记 false。 */
+  /** I'm sorry.n I'm asking you back.n: Revert to 599 after the request, served Remember false. */
   readonly responses: readonly CaptureResponse[];
   readonly clock: Clock;
 }
@@ -24,7 +24,7 @@ export interface RecordedRequest {
 }
 
 export interface FixtureServer {
-  readonly url: string;            // http://127.0.0.1:<端口>，不带结尾斜杠
+  readonly url: string;            // http://127.0.0.1:< Port > without end slash
   readonly port: number;
   readonly requests: readonly RecordedRequest[];
   close(): Promise<void>;
@@ -50,7 +50,7 @@ function readBody(req: IncomingMessage): Promise<Buffer> {
 }
 
 async function play(res: ServerResponse, capture: CaptureResponse, sleep: (ms: number) => Promise<void>): Promise<void> {
-  res.sendDate = false;   // 回复的字节只由夹具决定，同一份夹具每次相同
+  res.sendDate = false;   // The bytes of the reply are determined only by the binder, which is the same as the one and the same clip.
   res.writeHead(capture.status, capture.headers);
   res.flushHeaders();
   let previous = 0;
@@ -69,7 +69,7 @@ export async function startFixtureServer(options: FixtureServerOptions): Promise
   const sleep = (ms: number): Promise<void> => options.clock.sleep(ms, stopping.signal);
   let next = 0;
   const server = createServer((req, res) => {
-    void (async () => {   // 不等：每个请求各自回放，失败就断开这条连接，让被测的客户端看到断流
+    void (async () => {   // Different: each request is recoiled, and the failure is to disconnect the connection so that the detected client can see the breakup.
       const body = await readBody(req);
       const capture = options.responses[next];
       next += 1;

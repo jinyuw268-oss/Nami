@@ -1,3 +1,3 @@
-// FakeHelper（06b 第 8 节的一致性用例格式）、FakeSandboxLauncher（06 第 4.5 节）。
+// FakeHelper (06b Section 8 Consistency in the model format), FakeSandboxLauncher (06 I'm sorry 4.5 Section).
 export { FAKE_SANDBOX_SUPPORT, FakeProcess, FakeSandboxLauncher, type FakeLauncherOptions, type FakeProcessScript } from './fake-launcher.js';
 export { ensureRealHelper } from './real-helper.js';

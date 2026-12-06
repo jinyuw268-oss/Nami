@@ -1,5 +1,5 @@
-// put(..., { copy: true })（01 第 6.4 节，10 第 4.4 节）：文件备份、文件副本、你给的附件按原样存，一个字节不改
-// 内容命中已保存的密钥时返回的 BlobRef 带 containsSecret: true，没命中不带这个字段；标记跟着 BlobRef 进事件。
+// put (..., { copy: true} § 6.4, 10, 4.4: Backup of documents, copy of documents, attachments you give to them are stored as they are, and one byte is unchanged
+// Returned when content hits saved keys BlobRef- Yeah.containsSecret: true, not field in action; tag followed BlobRef Incoming.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';

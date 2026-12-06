@@ -1,4 +1,4 @@
-// 写入前核对你给的附件（04b 第 2.6 节）：大块内容在库里、摘要和大小对得上，才定 ref 和 kind；不对就整条拒绝。
+// Check your attachments before writing (04b Section 2.6: Large blocks in the library, summary and size-to-size, to be determined ref and kind- No, no, no.
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

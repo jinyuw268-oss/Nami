@@ -1,5 +1,5 @@
-// SSE 的增量解析（08 第 8.2 节末条）：按字节流读，流式 TextDecoder 处理跨块的多字节字符；认 \n 和 \r\n；
-// 冒号开头的行是注释；多行 data 用 \n 拼接（服务端不发，但要容忍）；retry 与不认识的字段忽略。只交出带 data 的事件。
+// SSE Incremental resolution (08 at the end of section 8.2): Bytes read, flow TextDecoder processing multibytes in blocks; recognizing \\n and \r\n;
+// Lines starting with colons are notes; multiline data Use \n (b) Collapse (services are not issued but tolerated); retry Ignored with unknown fields. Hand over only the tape data The events.
 export interface SseEvent { event: string | undefined; id: string | undefined; data: string }
 
 export class SseParser {

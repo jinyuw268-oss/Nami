@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkWorkspacePath, isInside, resolveReal, sameLocation, toCompareForm } from '../src/paths.js';
 
-// 06 第 3.1 节：路径规范化与工作文件夹检查的纯规则。测试目录放在 out/tmp/ 下（CR-15）。
+// Section 3.1: Pure rules for path standardization and work folder check.out/tmp/Down (%1)CR-15).
 const TMP_ROOT = fileURLToPath(new URL('../../../../../out/tmp/', import.meta.url));
 fs.mkdirSync(TMP_ROOT, { recursive: true });
 const BASE = fs.realpathSync(fs.mkdtempSync(path.join(TMP_ROOT, 'exec-paths-')));

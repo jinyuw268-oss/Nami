@@ -1,5 +1,5 @@
-// replay-check diff-run（11 第 6.1 节）：比两次运行。strict 逐字节比每条信封的规范化 JSON；normalized 用场景架子的规范化和比较。
-// 有差别退出码 1，打印第一处差别的序号、事件类型、字段路径；没差别 0；参数不对、来源读不了 2。
+// replay-check diff-run (11) Section 6.1: Two times as opposed to the operation.strict Byte more regularized than each envelope JSON; normalized Use the frame of the scene to regularize and compare.
+// Discrepancies exit code 1, print first difference serial number, event type, field path; no difference 0; incorrect parameters, source not readable 2.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -28,12 +28,12 @@ function loaded(target: string): Extract<LoadedRun, { ok: true }> {
   return run;
 }
 
-/** 第 K 条的 data 多一个字段，后面照样重算 hash。 */
+/** I'm sorry.K The strip.data One more field, recalculate the back.hash. */
 function changedAtK(events: readonly EventEnvelope[]): EventEnvelope[] {
   return reseal(events.map((e) => (e.seq === K ? { ...e, data: { ...(e.data as Record<string, unknown>), zz: 1 } } as EventEnvelope : e)));
 }
 
-/** 只有时间不同（hash 跟着变）：normalized 下一样，strict 下不一样。 */
+/** Time is different only (hash Follow change: normalized The next one, like, strict It's different down there.*/
 function shiftedTs(events: readonly EventEnvelope[]): EventEnvelope[] {
   return reseal(events.map((e) => ({ ...e, ts: e.ts + 500 })));
 }

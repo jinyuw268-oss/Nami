@@ -1,4 +1,4 @@
-// I-02 的坏记录（11 第 6.3 节）：未知类型；不在名单里的产生者；缺必填关联。按目录挑能改的那条，目录加了领域也不用改。
+// I-02 Bad record.(11 I'm sorry 6.3 Section):Unknown type;The creators who are not on the list.;Fill in the missing link.Pick the one that can be changed by clicking on the directory.,The catalogue adds a field and doesn't have to change it..
 import { coreEventCatalog, PRODUCER_MODULES, type EventCatalog, type EventEnvelope } from '@product/protocol';
 import { reseal, type Mutation } from '../../mutate.js';
 import { assemblyModules, producerOf } from '../invariants/I-02.js';
@@ -55,5 +55,5 @@ export function mutationsFor(catalog: EventCatalog): readonly Mutation[] {
   ];
 }
 
-/** 核心目录现在没有带必填关联的类型，“缺必填关联”对现有的好记录造不出来，先不放进这一组（测试里用加了类型的目录核）。 */
+/** The core catalogue now does not contain the type of required connection, and the missing link cannot be created for the existing good record, but not for the group.*/
 export const mutations: readonly Mutation[] = mutationsFor(coreEventCatalog).filter((m) => m.name !== '缺必填关联');

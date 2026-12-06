@@ -1,11 +1,11 @@
-// 场景 2-fail（12 第 5.5 节 2-6；04b 第 6.5 节；11 第 7.2 节）：子 Agent 模型调用经 FaultProxy blackhole 失败后回传主管。
+// Scene 2-fail (12 Section 5.5 2-6; 04b Section 6.5;11 Section 7.2: a Agent Model Call FaultProxy blackhole Call the supervisor when you fail.
 import type { AgentId, EventEnvelope, PlanId, TaskId } from '@product/protocol';
 import { startAdhoc, stopRoot, waitProposed } from './2-plan.js';
 import { isEvent, USER, type Scenario } from './harness.js';
 
 export const FAIL_SCRIPT = '2-fail';
 export const FAIL_REQUEST = '写甲；子模型断网失败后要回传主管';
-/** 场景里 HTTP 服务商的超时设定；判定窗 = 超时 + 5 秒（从最终失败起算）。 */
+/** In the scene.HTTP Service timeout; award window = timeout + 5 seconds (calculated from ultimate failure).*/
 export const FAIL_TIMEOUT_MS = 2_000;
 export const FAIL_GRACE_MS = 5_000;
 export const FAIL_WINDOW_MS = FAIL_TIMEOUT_MS + FAIL_GRACE_MS;
@@ -40,7 +40,7 @@ function childAssignmentId(events: readonly EventEnvelope[], childId: TaskId): s
   return null;
 }
 
-/** 子任务失败且回传 outcome=failed。 */
+/** Submission failed and returned outcome=failed. */
 export function childFailedReported(events: readonly EventEnvelope[], childId: TaskId): boolean {
   const asgId = childAssignmentId(events, childId);
   if (asgId === null) return false;
@@ -51,8 +51,8 @@ export function childFailedReported(events: readonly EventEnvelope[], childId: T
 }
 
 /**
- * 2-6 journal：最终 model.call_failed（不再重试）之后，时限内 assignment.failed / task.failed /
- * assignment.reported（交回主管，outcome=failed）；子任务不算完成。
+ * 2-6 journal: Final model.call_failed (no further attempt)assignment.failed / task.failed /
+ * assignment.reported (Returning to the supervisor, outcome=failed) The submission is not completed.
  */
 export function judgeFail(
   events: readonly EventEnvelope[],

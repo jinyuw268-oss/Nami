@@ -1,10 +1,10 @@
-// 你的指示的推算规则（04 第 4.3 节；04b 第 15 节 InstructionState）：和消息一样进推算状态，键是那条事件的序号。
-// 两种来源：intervention.instruction_added（kind=instruction），带附言的 approval.resolved（kind=approval_note，附言当指示，04 第 4.3 节）。
-// 第一次被列进 model.call_started 的 input.includes.instructions 的那次模型调用记在 includedIn；没有就是 Agent 还没看到。
-// 做事循环两步之间取“发给这个 Agent、还没看到的”（unseenInstructions）；新分派（重试、改派、退回）取这个任务的全部（instructionsForTask）；
-// 界面按任务显示，并显示“看到了没有”。
-// TODO(P1-09-B4-1): 根任务结束以后要不要把它的指示从状态里清掉（状态会随历史越长越大）：先不清。
-// 与 I-20 是同一件事的两面：I-20 核 includes.instructions 里每个序号都指向一条存在的指示（intervention.instruction_added 或带附言的 approval.resolved），这里把同一份序号记成 includedIn。
+// The rule of extrapolation of your instructions (04 Section 4.3; 04b Section 15 InstructionState: The extrapolation state as the message. The key is the serial number of the event.
+// Two sources: intervention.instruction_added (kind=instruction I'm sorry, I'm sorry.approval.resolved (kind=approval_note 04 Section 4.3.
+// First time in the list.model.call_started It's...input.includes.instructions The model was called in includedIn;No, it's just that.Agent Not yet.
+// "To send this to you in between two steps of the cycle of doing."Agent"and I haven't seen it yet."unseenInstructions); new assignment (retest, reassignment, return) to take the full of the task (instructionsForTask);
+// The interface is task-driven and "seen or not".
+// TODO (P1-09-B4-1 If you want to clear the root from your state after the mission:
+// and I-20 It's two sides of the same thing: I-20 Nuclear includes.instructions Each serial number in the section points to a single instruction of existence (intervention.instruction_added Or with a note.approval.resolved Here, take the same serial number.includedIn.
 import { isPlainObject, type AgentId, type AssignmentId, type EpochMs, type EventEnvelope, type ModelCallId, type Seq, type TaskId, type UserAttachment } from '@product/protocol';
 import type { Projector } from '../projection.js';
 import type { ApprovalState, ApprovalStatus } from './approvals.js';
@@ -17,14 +17,14 @@ export type InstructionKind = 'instruction' | 'approval_note';
 export interface InstructionState {
   seq: Seq; ts: EpochMs; kind: InstructionKind;
   agentId: AgentId;
-  /** 取事件的 scope；scope 没写时从目标补（目标是任务就取它，是委派就取它所属的任务和根任务）。 */
+  /** Take Events scope; scope When you're not writing, you're going to get the target.*/
   taskId?: TaskId; rootTaskId?: TaskId;
-  /** 你写的原话（审批附言时是附言）：不是模型文字。带附件时可以是空的（04b 第 2.6 节）。 */
+  /** The original words you wrote (attached when approving the attachment): not the model text.04b Section 2.6.*/
   text: string;
-  /** “立即”：取 instruction_added 的 urgent；没写或不是布尔当 false，审批附言是 false（01 第 7.2 节）。 */
+  /** "At once": Take instruction_added It's...urgent;not written or not Brón false The approval adjunct is...false (01 Section 7.2 )*/
   urgent: boolean;
   userAttachments?: UserAttachment[];
-  /** 第一次把它列进 includes.instructions 的那次模型调用：callId 和 model.call_started 的序号。 */
+  /** First time I put it in.includes.instructions The model called: callId and model.call_started The serial number.*/
   includedIn?: { callId: ModelCallId; seq: Seq };
 }
 
@@ -33,7 +33,7 @@ interface Before { tasks: Record<string, TaskState>; assignments: Record<string,
 
 const OPEN: ReadonlySet<ApprovalStatus> = new Set(['reviewing', 'pending']);
 
-/** 任务和根任务：事件的 scope 优先，其次是目标或审批请求带的，最后从委派、任务查。 */
+/** Mandate and root mission: events scope Priority, followed by target or approval request, and finally from assignment, task check.*/
 function placement(
   before: Before, scope: EventEnvelope['scope'], hint: { taskId?: TaskId; rootTaskId?: TaskId; assignmentId?: AssignmentId },
 ): Pick<InstructionState, 'taskId' | 'rootTaskId'> {
@@ -43,7 +43,7 @@ function placement(
   return { ...(taskId === undefined ? {} : { taskId }), ...(rootTaskId === undefined ? {} : { rootTaskId }) };
 }
 
-/** includes.instructions；数据缺了这一块（格式不对是 I-02 的事）就当没列，推算不因此出错（I-04 要能推完整份记录）。 */
+/** includes.instructions; data missing this block (in incorrect format)I-02 It's not a matter of time. It's not a mistake to extrapolate.I-04 I'm gonna need a complete record.*/
 function listedInstructions(data: unknown): Seq[] {
   const input = isPlainObject(data) ? data['input'] : undefined;
   const includes = isPlainObject(input) ? input['includes'] : undefined;
@@ -97,7 +97,7 @@ export const instructions: Projector<Instructions, Before> = {
   apply: applyEvent,
 };
 
-// ---- 读法：做事循环（E）和界面（G2）用 ----
+// - reading: circular (in the form of a " `doing' " )E) and interface (G2) with -
 
 interface HasInstructions { readonly instructions: Instructions }
 
@@ -105,22 +105,22 @@ function inOrder(state: HasInstructions, keep: (item: InstructionState) => boole
   return sortedValues(state.instructions).filter(keep).sort((a, b) => a.seq - b.seq);
 }
 
-/** 发给这个 Agent、Agent 还没看到的（没有 includedIn）：做事循环两步之间放进 inbox 的就是它们，按序号排。 */
+/** Send this to me.Agent, Agent Not yet.includedIn: To go between two steps in the cycle of doing things inbox They're the ones. Order them in order.*/
 export function unseenInstructions(state: HasInstructions, agentId: AgentId): InstructionState[] {
   return inOrder(state, (item) => item.agentId === agentId && item.includedIn === undefined);
 }
 
-/** 发给这个 Agent 的全部，看到没看到的都在。 */
+/** Send this to me.Agent Everything, everything I see, everything I see.*/
 export function instructionsForAgent(state: HasInstructions, agentId: AgentId): InstructionState[] {
   return inOrder(state, (item) => item.agentId === agentId);
 }
 
-/** 对这个任务说过的全部：新分派（重试、改派、退回）带上它们（04 第 4.3 节）；界面按任务显示。 */
+/** Everything that has been said about this mission: new assignments (re-test, reassignment, return) are carried with them (04 Section 4.3); interfaces are shown by mission.*/
 export function instructionsForTask(state: HasInstructions, taskId: TaskId): InstructionState[] {
   return inOrder(state, (item) => item.taskId === taskId);
 }
 
-/** 这个根任务下的全部（含各子任务）。 */
+/** All of this mission.*/
 export function instructionsForRoot(state: HasInstructions, rootTaskId: TaskId): InstructionState[] {
   return inOrder(state, (item) => item.rootTaskId === rootTaskId);
 }

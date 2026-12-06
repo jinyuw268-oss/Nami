@@ -1,4 +1,4 @@
-// FakeReviewer（11 第 5.4 节）：按 answers 顺序第一个匹配给结论。
+// FakeReviewer (11 Section 5.4): Press answers The first one to match the conclusion.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ApprovalRequest } from '@product/protocol';

@@ -61,10 +61,10 @@ test('[ST-0.9] 命令行：--app 和 --node 要且只要一个；--shell-pid 要
   assert.equal(describe(judgeSt09({ control, guarded, shell: { outside: control, inside: guarded.map((item) => ({ ...item, sender: item.sender.replace('out/', 'in/') })) } })).at(-1), 'ST-0.9 PASS');
 });
 
-// ——— 真起进程（只有 Node，没有 Electron，没有窗口；被试的 Node 带 --inspect-port=0，不占 9229）———
+// --- Real start process (only)Node No, I don't.Electron, no windows; tried Node- Take--inspect-port= 0, not 9229) ---
 
 test('[ST-0.9] 真试一遍：对照组（不带 --disable-sigusr1）两种发法都开出端口；带 --disable-sigusr1 的两种都没开，进程还在；用完都按进程号结束', async () => {
-  const controlTrials = await runIdleTrials(process.execPath, false, 8000); // 机器忙时 lsof 慢，对照组多给些时间（一看到端口就结束等待）
+  const controlTrials = await runIdleTrials(process.execPath, false, 8000); // When the machine's busy.lsof Slow, let the control group give more time.
   assert.deepEqual(controlTrials.map((item) => [item.sender, item.delivered, item.newByTarget.length > 0, item.aliveAfter]), [['out/debugProcess', true, true, true], ['out/kill', true, true, true]]);
   const guardedTrials = await runIdleTrials(process.execPath, true, 4000);
   assert.deepEqual(guardedTrials.map((item) => [item.sender, item.delivered, item.newByTarget.length, item.aliveAfter]), [['out/debugProcess', true, 0, true], ['out/kill', true, 0, true]]);

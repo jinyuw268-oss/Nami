@@ -1,9 +1,9 @@
-// 审批卡片上系统写的固定文字（07 第 8.2 节）：范围、对象的覆盖面、目标、能否撤销。
-// 规则、类别、识别方式的中文名取 protocol 的名称表（05 第 3.3 节），这里不自己起名。
+// Authorize the fixed text on the card (07 Section 8.2): Scope, coverage of the object, target, revokability.
+// Rules, categories, identifications in Chinese protocol The name sheet (Section 3.3 05) is not named here.
 import type { ActionTarget, GrantMatcher, GrantScope, Recognition } from '@product/protocol';
 import { punycodeOf } from './chars.js';
 
-/** “本次任务内”一律对整个团队，没有“只对这个 Agent”。 */
+/** "In this mission, the whole team, no." That's all.Agent". */
 export const SCOPE_TEXT: Readonly<Record<GrantScope, string>> = Object.freeze({ once: '只这一次', task: '本次任务内（全队）', always: '以后都' });
 
 const OPS: Readonly<Record<'read' | 'write' | 'delete', string>> = { read: '读', write: '写', delete: '删' };
@@ -48,7 +48,7 @@ export function reversibleText(value: 'yes' | 'partly' | 'no' | 'unknown'): stri
   return { yes: '可以撤销', partly: '部分可以撤销', no: '不能撤销', unknown: '能否撤销不清楚' }[value];
 }
 
-/** 卡片上的固定文字（07 第 8.2 节），全是系统写的字。 */
+/** The fixed text on the card (07 Section 8.2) is all system-written.*/
 export const APPROVAL_TEXTS = Object.freeze({
   requests: '请求：',
   factsTitle: '事实（系统）',
@@ -87,14 +87,14 @@ export const APPROVAL_TEXTS = Object.freeze({
   externalFrom: (from: 'page' | 'app' | 'mcp'): string => `来自${{ page: '网页', app: '软件', mcp: 'MCP 服务器' }[from]}，未核实`,
 });
 
-/** 事实栏只留核实过的识别方式。signal、declared 是页面、软件或 Agent 自己的话，none 是认不出，都不进“事实（系统）”。 */
+/** The fact column only leaves a verified identification.signal, declared is the page, software or Agent I'm not sure if I'm going to be able to do this.none I don't recognize it. I don't know what it is.*/
 const VERIFIED_RECOGNITION: ReadonlySet<Recognition> = new Set(['boundary', 'fact', 'pattern']);
 
 export function verifiedFacts<T extends { readonly recognizedBy: Recognition }>(facts: readonly T[]): T[] {
   return facts.filter((fact) => VERIFIED_RECOGNITION.has(fact.recognizedBy));
 }
 
-/** 规则名和类别名一样时只写一次；不一样才写成“规则（类别）”。 */
+/** Rule name is written only once, and not "rule" until it's written.*/
 export function ruleShown(ruleName: string, categoryName: string): string {
   return ruleName === categoryName ? ruleName : `${ruleName}（${categoryName}）`;
 }

@@ -1,4 +1,4 @@
-// 内置子 Agent 提供者（04 第 10 节）：start 直接交给做事循环，过程全可见，能用全部三层。
+// Inner Agent Provider (04 § 10): start It's going to be a loop, it's all visible, it's all three floors.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AgentRun, AgentRuntime, AssignmentJob, SubAgentHost } from '@product/contracts';

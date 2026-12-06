@@ -1,5 +1,5 @@
-// 判定里与系统无关的路径事实（05 第 3.4、3.5 节）：命令参数怎么规范化，凭据文件和自动执行配置怎么认。
-// 路径都是 posix 写法；与系统有关的位置（钥匙串、系统保护位置、sensitiveReadDeny）由平台清单和 PolicyView.machine 给，不在这里。
+// Path fact not associated with the system in the determination (Section 3.4, 3.5): how command parameters are standardized, how are they recognized by the documented document and the auto-execution configuration.
+// All the paths.posix Writing; location related to the system (key string, system protected location, sensitiveReadDeny by the Platform List and PolicyView.machine Here, not here.
 import type { Word } from './command/lex.js';
 
 function normalize(path: string): string {
@@ -13,8 +13,8 @@ function normalize(path: string): string {
 }
 
 /**
- * 命令里一个字对应的绝对路径：相对路径按当前目录，开头的 ~ 按主目录（machine.home）展开。
- * 字不确定（变量、通配、命令替换）或写成 ~user 时为 undefined，由归类按不确定处理。
+ * Absolute path for a word in the command: relative path to the current directory, starting with ~ main directory ()machine.home It's a big deal.
+ * Uncertainty (variables, matching, command replacement) or writing in ~user Time undefined It's sorted by the group, and it's sorted by the uncertainty.
  */
 export function resolveWord(word: Word, cwd: string, home: string): string | undefined {
   if (!word.exact) return undefined;
@@ -26,15 +26,15 @@ export function resolveWord(word: Word, cwd: string, home: string): string | und
   return normalize(text.startsWith('/') ? text : `${cwd}/${text}`);
 }
 
-/** path 是 root 自己或在它下面；两个都要是规范化后的绝对路径。 */
+/** path Yes.root You're either yourself or below it; both are the absolute path after the norm.*/
 export function isWithin(path: string, root: string): boolean {
   return root === '/' || path === root || path.startsWith(`${root}/`);
 }
 
 const baseName = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
-// 05 第 3.4 节“凭据文件的模式”：.env、.env.*（下面三个后缀除外）、按扩展名、按文件名开头、按文件名、按结尾的两段。
-// 起读这些文件不再先问；写入目标命中时仍叠加 secrets（改密钥、改凭据文件先问），所以留着。
+// 05 Section 3.4 "Model of document-based documentation":.env,.env.* (except for the three suffixes below), by extension, beginning by file name, by file name, by two paragraphs at the end.
+// Start reading these files without first asking; writing to target hits is overloaded secrets (change key, change document first) So keep it.
 const ENV_EXCEPTIONS: ReadonlySet<string> = new Set(['.env.example', '.env.sample', '.env.template']);
 const CREDENTIAL_EXTENSIONS: readonly string[] = ['.pem', '.key', '.p12', '.pfx'];
 const CREDENTIAL_PREFIXES: readonly string[] = ['id_rsa', 'id_ed25519'];
@@ -50,9 +50,9 @@ export function isCredentialFile(path: string): boolean {
     || CREDENTIAL_SUFFIXES.some((suffix) => path.endsWith(suffix));
 }
 
-// 05 第 3.4 节 autoExecPaths（10 D-09）。.git/hooks/、.git/config 在工作文件夹里任何一层都算（嵌套的仓库）
-// .vscode/ 只算工作文件夹根上的。subtree 为真时这个文件夹自己和下面的都算，否则只算这一个文件。
-// .git、.vscode 文件夹本身不在这里：根上的 git init 由沙箱拦下、批准后出沙箱重跑（选择题 4 照两家定），判定层不另归类。
+// 05 Section 3.4 autoExecPaths (10 D-09)..git/hooks/,.git/config Counts any layer in the work folder (software)
+// .vscode/Only on the root of the work folder.subtree This folder counts itself and below for real, or this is the only file.
+// .git,.vscode The folder itself is not here: on root git init The sandbox is stopped and the sandbox is rerunable with approval (option 4 according to two). The decision layer is not classified separately.
 const AUTO_EXEC_PATHS: readonly { readonly path: string; readonly subtree: boolean; readonly anyDepth: boolean }[] = [
   { path: '.git/hooks', subtree: true, anyDepth: true },
   { path: '.git/config', subtree: false, anyDepth: true },

@@ -1,7 +1,7 @@
-// 模型接入的路由（08 第 6.3、6.4 节；03 第 3.1 节）：查询 models.list 设备可读；设置（ModelAdmin）和 catalog.providers 都只给桌面会话，
-// budget.set 设备也可（取值限制 gateway 已判）。
-// 返回 void 的设置方法拒绝时抛 ConfigRejected，按 name 认出转成 422（contracts 的约定），别的错误照抛。
-// prices.setManual 的请求体是 { entries: PriceEntry }，条目按 protocol 的 priceEntry 校验。
+// Paths to access by model (08 Section 6.3, 6.4; 03 Section 3.1): Query models.list devices readable; settings (ModelAdmin and catalog.providers The blog is a very popular blog.
+// budget.set Equipment can also (value-restriction)gateway I've been sentenced.
+// Back void Setup Method When Rejected ConfigRejected Press name Recognized transposed 422 contracts♪ I'm not gonna let you go ♪
+// prices.setManual Request body is {entries: PriceEntry}, click the entry protocol It's...priceEntry Verify.
 import type { ConfigRejected, HostOutcome, ModelAdmin, SlotImpls } from '@product/contracts';
 import { array, budgetInput, id, literal, modelRef, object, priceEntry, providerConfig, providerId, string, union } from '@product/protocol';
 import { asJson, done, ok, rejected, withParams, type CommandRoutes, type QueryRoutes } from './outcome.js';
@@ -23,16 +23,16 @@ async function applying(run: () => Promise<void>): Promise<HostOutcome<never> | 
     await run();
     return undefined;
   } catch (error) {
-    // 预期失败：设置不合格（03 第 8.7 节）。
+    // Expected failure: set-up unsatisfactory (03 § 8.7 )
     if (isConfigRejected(error)) return rejected('models.config_rejected', 'invalid', error.message, { errors: asJson(error.errors) });
     throw error;
   }
 }
 
-/** 收下就回 202 的命令在后台做的事（HostWiring.background）：signal 在本机服务开始停止时发出。 */
+/** Take the order back to 202 and do it backstage.HostWiring.background): signal Send it when the service starts to stop.*/
 export type Background = (label: string, run: (signal: AbortSignal) => Promise<unknown>) => void;
 
-/** 08 第 6.3 节 models.list：ModelGateway.models 原样给，设备可读；catalog.providers：内置目录里的服务商和配置模板。 */
+/** Section 6.3 models.list: ModelGateway.models (a) As is, equipment is readable; catalog.providers: Server and configuration template in built-in directory*/
 export function modelQueries(models: () => SlotImpls['models'] | undefined): QueryRoutes {
   const found = (): SlotImpls['models'] => {
     const gateway = models();
@@ -60,8 +60,8 @@ export function modelCommands(models: () => ModelAdmin | undefined, background: 
     'provider.remove': (params, actor) => withParams('models', byProvider, params, async (p) => {
       return await applying(() => admin().removeProvider(p.providerId, actor)) ?? done('applied');
     }),
-    // 08 第 6.4 节：收下就回 202，结果靠 provider.connection_tested。
-    // 停服务的信号交给 testConnection：取消了不写 provider.connection_tested（D 的）。
+    // Section 6.4: Take it back 202, and the results are on the order.provider.connection_tested.
+    // I'll give you the stop service signal.testConnection: Cancel not writing provider.connection_tested (D# I'm not sure I'm gonna be able to do this #
     'provider.test': (params, actor) => withParams('models', testParams, params, async (ref) => {
       const target = admin();
       background('连接测试', (signal) => target.testConnection(ref, actor, { signal }));

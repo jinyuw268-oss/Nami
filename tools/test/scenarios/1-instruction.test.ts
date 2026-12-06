@@ -1,5 +1,5 @@
-// 场景 1-instruction 端到端：真的编排、真的做事循环。做到一半时用户发的指示进下一次模型调用
-// 重试的新分派第一次调用带上这个任务之前的指示，之后的调用不再列；推算里的 includedIn 只记第一次。
+// Circumstances 1-instruction End-to-end: really organized, really done. Make sure the instructions sent by the user are halfway into the next model call.
+// The instructions before the first call to take the task are retried and the subsequent calls are no longer entered; the calculations are based on the actual assignment includedIn Just for the first time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

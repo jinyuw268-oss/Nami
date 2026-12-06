@@ -1,4 +1,4 @@
-// 内置协作工具（04 第 6 节）：谁在什么时候能用、参数核对、交给协作接口、结果写给模型看。
+// Internal collaboration tool (04 Section 6): Who can use it when, check the parameters, hand it over to the collaborative interface, and the results are written to the model.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CollabPort, CollabResult, Tool, ToolExecContext, ToolsetContext } from '@product/contracts';
@@ -16,7 +16,7 @@ async function tool(name: string): Promise<Tool> {
   return found;
 }
 
-/** 只记下调用、回给定结果的协作接口；别的方法被调到就是工具的错。 */
+/** Only call down, back to the collaborative interface for the results; other ways to be transferred are the fault of the tool.*/
 function port(result: CollabResult, seen: unknown[][]): CollabPort {
   const record = (name: string) => async (...args: unknown[]): Promise<CollabResult> => { seen.push([name, ...args]); return result; };
   const missing = async (): Promise<never> => { throw new Error('不该调到'); };

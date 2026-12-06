@@ -1,4 +1,4 @@
-// 开工后 lead 修订（04b 第 4.3 节；P2-03 切片 E）：统筹委派调 host.revisePlan，同批 plan.revised + plan.confirmed(by: lead) 并落地新增项。
+// After work.lead Revision (%2)04b Section 4.3; P2-03 Slice E: Coordinated reassignments host.revisePlan Same number plan.revised + plan.confirmed (by: lead) and add new items to the ground.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope, EventType, PlanId, PlanItemInput } from '@product/protocol';

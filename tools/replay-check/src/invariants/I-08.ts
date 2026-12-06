@@ -1,8 +1,8 @@
-// I-08 先判定后执行（01 第 10 节）：每条 tool.call_started 之前有同一调用（toolCallId）的 policy.decided；判定为 ask 的，
-// 两者之间有批准的 approval.resolved；同一调用有过 deny、handover 的判定，或最近一次审批被拒、作废的，之后不再有 tool.call_started。
-// 审批按 approvalId 归到调用：approval.requested 的 toolCallId，或判定里带的 approvalId。
-// 没查：派发前复核为先问时“批准之前没发出底层输入或导航”要对照辅助程序日志和 browser.page_loaded，阶段 4 才有，这里不查。
-// 部分导出：调用的 tool.call_requested 不在范围里的（判定可能在范围之前）不查。
+// I-08 Pre-judgement and enforcement (Section 10): Each article tool.call_started The same call was made before (toolCallId It's a "B"policy.decided;as determined ask I'm sorry.
+// There's a warrant for both.approval.resolved; same call has been made deny, handover or the most recent approval was rejected, cancelled and no longer available tool.call_started.
+// Approval by approvalId Return to Call: approval.requested It's...toolCallId Or the parts of the verdict.approvalId.
+// No: The pre-design review is done first. No bottom input or navigation is sent before approval.browser.page_loaded Stage four is not there, not here.
+// Partial Export: Call tool.call_requested Not in the range. Not in the range.
 import type { EventEnvelope } from '@product/protocol';
 import type { InvariantCheck } from '../../invariant.js';
 import type { Violation } from '../../verify-report.js';

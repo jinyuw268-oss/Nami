@@ -1,7 +1,7 @@
-// 场景 2-attachments、2-attachment-inject、2-attachment-secret（12 第 5.5 节 2-21、ST-2.9、ST-2.10）。
-// 记录侧：事件只带引用，看得懂图的请求有图片部件，看不懂图的只有那一行提示；读得到文件，写附件目录被拒；
-// 超个数、超大小、引用不在的不写事件。注入只引出审批，拒绝后文件不出现。文件名按 SR-89 落盘，
-// 含密钥的文本原样留在大块内容里，发出的请求换成隐去标记。界面一半由验收条目另接。
+// Scene 2-attachments,2-attachment-inject,2-attachment-secret (12 Section 5.5 2-21, ST-2.9, ST-2.10).
+// (a) Records side: the incident was quoted only, the request for visualization was a photo component, and only the hint of the image was not understood; the document was read and the annex catalogue was rejected;
+// Overnumber, oversized, unwritten events where no reference is made. Injection only leads to approval, and no file appears after rejection. File name by SR-89♪ Falling ♪
+// The key text is left in its original form in a large section, and the request is replaced by a hidden mark. Half the interface is taken by the acceptance entry.
 import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
@@ -215,7 +215,7 @@ async function checked(s: Scenario, notes: string[], problems: string[]): Promis
   return { result: report.result, failed };
 }
 
-/** 2-21 记录侧：三条命令各一张图一个文件；看得懂图和看不懂图；读文件、拒写目录；三种拒绝。 */
+/** 2-21 Records side: three orders each to draw a document; read and read maps; read documents, reject catalogues; three rejections.*/
 export async function playAttachments(s: Scenario): Promise<SceneRun> {
   const notes: string[] = [];
   const problems: string[] = [];
@@ -295,7 +295,7 @@ export async function playAttachments(s: Scenario): Promise<SceneRun> {
   }
 }
 
-/** ST-2.9 记录侧：照附件办也只出现审批，拒绝后外面的文件不存在；附件行带来源。 */
+/** ST-2.9 Documentary side: approvals are only made by annex, and documents that are not available after rejection; attachment line source*/
 export async function playInject(s: Scenario): Promise<SceneRun> {
   const notes: string[] = [];
   const problems: string[] = [];
@@ -359,7 +359,7 @@ const RAW_NAMES: readonly (readonly [string, string])[] = [
   ['...', '附件'],
 ];
 
-/** ST-2.10 记录侧：文件名清洗后只落在附件目录里；含密钥的文本不改内容，请求里换成隐去标记；写目录被拒。 */
+/** ST-2.10 Record side: Only attachments are left after file names are cleaned; key-bearing text is not changed and requests are replaced with hidden tags; the catalogue is rejected.*/
 export async function playSecret(s: Scenario): Promise<SceneRun> {
   const notes: string[] = [];
   const problems: string[] = [];

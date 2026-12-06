@@ -18,9 +18,9 @@ import { cmdId, flush, helloFrame, messageId, started, taskId } from './support/
 import { world } from './support/chatFixtures.js';
 import { TEMPLATE, offer, summary } from './support/modelFixtures.js';
 
-// 设置里最小的“模型”一页发的命令（07 第 11.1 节）：填密钥 secret.set（只写不读，没配过就接着 provider.save 原样交模板）
-// 选默认模型 models.setDefault、“测试连接” provider.test（回“已受理”，结果等之后的 provider.connection_tested）；不做乐观更新。
-// 没设默认模型、或默认模型用不了时，对话视图给去这一页的入口。
+// Command from the smallest "model" page of the settings (07 § 11.1): Filling key secret.set"Just write it and not read it.provider.save (as submitted)
+// Select Default Model models.setDefault"Tracing Connections."provider.test"Received," after the results.provider.connection_tested; no optimistic updates.
+// If no default model is set, or if the default model is not used, the dialogue view is given to the entry to this page.
 
 test('[E-01] 保存密钥：secret.set 写进目录给的密钥位（去掉首尾空白）；这家还没配过就接着 provider.save，请求体原样是模板；密钥不进本地状态', async () => {
   const h = await started();

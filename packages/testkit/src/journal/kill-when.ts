@@ -1,13 +1,13 @@
-// killWhen(match, target)（11 第 7.1、7.2 节“进程被杀”）：测试只读地盯着事实库（WAL 下可与本机服务并发读），看到匹配的事件就给
-// 目标进程发 SIGKILL 或 SIGTERM。testkit 不依赖 journal（架构师第四轮）：读取器由测试传进来，真跑时传 journal 的 openFactsReader；
-// 这里只要求事件有 seq 和 type。轮询经 Clock.sleep（CR-08），T3a 用 FakeClock 推进。
+// killWhen (match, target (11) Section 7.1, 7.2 "Processed Killed": Tests are read-only on the fact-based database (see also section 7.1, 7.2).WAL You can read it with your own service.
+// Target process development SIGKILL or SIGTERM.testkit No dependent journal (Stector round four): Readers are sent in from tests, real run time.journal It's...openFactsReader;
+// All we need is an incident.seq and type...the round of questioning.Clock.sleep (CR-08), T3a Use FakeClock Push.
 import type { Clock } from '@product/contracts';
 
 export interface WatchedEvent { readonly seq: number; readonly type: string }
 
 export type FactsRow<E> = { seq: number; event: { ok: true; value: E } | { ok: false; issues: readonly { path: string; message: string }[] } };
 
-/** journal 的 FactsReader 满足这个形状。 */
+/** journal It's...FactsReader Meet this shape.*/
 export interface FactsSource<E> {
   read(range: { afterSeq: number; limit: number }): readonly FactsRow<E>[];
   close(): void;
@@ -16,11 +16,11 @@ export interface FactsSource<E> {
 export interface KillTarget { kill(signal: NodeJS.Signals): boolean }
 
 export interface KillWhenOptions<E> {
-  /** 打开读取器；抛错（如事实文件还没建出来）就下一轮再试。 */
+  /** Turn on the reader; drop the error (if the fact file is not created) and try again in the next round.*/
   open(): FactsSource<E>;
   clock: Clock;
   signal?: 'SIGKILL' | 'SIGTERM';
-  /** 只看这个序号之后的事件，默认从头。 */
+  /** Just look at the events after this serial number, and then you're gonna start over.*/
   afterSeq?: number;
   intervalMs?: number;
   abort?: AbortSignal;
@@ -38,8 +38,8 @@ function tryOpen<E>(open: () => FactsSource<E>): FactsSource<E> | undefined {
 }
 
 /**
- * 读一批。还没读通过时抛错（事实文件在、表还没建好）当作没准备好：关掉读取器、交回 undefined，下一轮重开；
- * 读通过一次以后再抛就是真出错了，照抛。
+ * Read the batch. Throw it wrong when it's not read.undefined, the next round is reopened;
+ * It's a mistake to throw it once it's read.
  */
 function tryRead<E>(source: FactsSource<E>, after: number, ready: boolean): readonly FactsRow<E>[] | undefined {
   try {
@@ -51,7 +51,7 @@ function tryRead<E>(source: FactsSource<E>, after: number, ready: boolean): read
   }
 }
 
-/** 发出信号后交回匹配的那条事件；取消时以取消原因拒绝，不发信号。 */
+/** Turn back the match after sending the signal; refuse to send the signal for cancellation.*/
 export async function killWhen<E extends WatchedEvent>(match: string | ((event: E) => boolean), target: KillTarget, options: KillWhenOptions<E>): Promise<E> {
   const matches = typeof match === 'string' ? (event: E): boolean => event.type === match : match;
   const abort = options.abort ?? new AbortController().signal;

@@ -1,7 +1,7 @@
-// 从文档里取验收编号（check:trace 的单向核对）。只认两处，取最不容易误判的写法：
-//   立项文档（docs/01-立项文档.md）第 10 节：每个“### 10.x 阶段 N”小节里，“- **验收标准**：”下面缩进的“<序号>. ”列表，编号写成 N-序号；
-//   10 安全设计（docs/02-开发文档/10-安全设计.md）第 11 节：表格第一列恰好是 ST-N.M 的行。
-// 别处出现的编号（第 11 节表格的“对应”列、别的节里的表）都不算；解析出零个编号由调用方报，免得文档格式变了以后静默放过。
+// Take the acceptance number from the document (%)check:trace The only two places that are identified are the most difficult to miscalculate:
+//   Line Document (in docs/01-- The line document.md Section 10: Each "##10 x Phase N"In the section.,"- **Acceptance and inspection standards**:"Indented below"<Serial number>. "List,Numbering N-Serial number;
+//   10 Security Design (Presentation)docs/02-dev-docs/10-Security design.md Section 11: The first column of the table is ST-N.M Okay.
+// The numbering that appears elsewhere (the "corresponding" column of section 11 tables, the tables in other sections) is not counted; the zero numbers are dissected by the caller, so that the document format is not changed and silence is not allowed.
 export interface DocId { readonly id: string; readonly line: number }
 
 const SECTION = /^## (\d+)\. /;
@@ -21,7 +21,7 @@ function sectionLines(text: string, section: number): { line: number; text: stri
   return found;
 }
 
-/** 立项第 10 节的验收条目：N-序号。 */
+/** Entry for acceptance in subsection 10 of the entry: N-Serial number.*/
 export function proposalAcceptanceIds(text: string): DocId[] {
   const ids: DocId[] = [];
   let stage: string | undefined;
@@ -44,7 +44,7 @@ export function proposalAcceptanceIds(text: string): DocId[] {
   return ids;
 }
 
-/** 10 第 11 节安全测试清单的 ST 编号。 */
+/** Section 11 Security Test List ST Number.*/
 export function securityTestIds(text: string): DocId[] {
   const ids: DocId[] = [];
   for (const { line, text: value } of sectionLines(text, 11)) {

@@ -1,71 +1,71 @@
-// 沙箱策略、执行边界与沙箱启动器（06 第 4 节）：位置 sandbox（受保护，02 第 5.1 节）的 SandboxLauncher。
-// 策略由辅助程序的包装用法翻译成各系统的沙箱规则（06b 第 6、10 节）；数据目录由辅助程序强制不可读写，调用方去不掉。
+// Sandbox policy, execution of boundary and sandbox starter (06 Section 4): Location sandbox (Preserved, 02 Section 5.1)SandboxLauncher.
+// The strategy is translated into the sandbox rules of the systems by the packaging of the supporting program (see table 2).06b Section 6, 10: Data directories are forced by secondary programs not to read and write, and callers cannot be removed.
 import type { ActorRef, AgentId, ApprovalMode, EpochMs, PluginId, RunId, ToolCallId } from '@product/protocol';
 import type { SandboxSupport } from './wrapper.js';
 
 export interface SandboxPolicy {
   v: 1;
   read:
-    /** 默认：全部可读，只列不可读的位置（数据目录由辅助程序强制加，这里放 exec.denyRead）。 */
+    /** Default: All readable, only unreadable (data directories are forced by a secondary program, here you are playing)exec.denyRead). */
     | { mode: 'all_except'; deny: PathRule[] }
-    /** 只读这些，外加运行所需的系统位置；首版没有主体用它（插件不进沙箱），留给以后。 */
+    /** Read only these and add the system location required to run; the first version does not have the main object (not the plugin in the sandbox) and leaves it for later.*/
     | { mode: 'only'; allow: PathRule[] };
-  /** 只有这些可写，其余一律不可写。 */
+  /** Only that's possible, and the rest is not.*/
   write: PathRule[];
-  /** 可写范围里仍只读的子路径（06 第 4.2 节的自动执行配置、shell 设置快照）。 */
+  /** The subpaths in the writeable range that are still read-only (06 AE configuration of Section 4.2, shell Set up a snapshot.*/
   writeDeny?: PathRule[];
-  /** 同上，按路径模式写的（任何一层的.git/hooks、.git/config）。 */
+  /** Idem, by path mode.git/hooks,.git/config). */
   writeDenyPatterns?: PathPattern[];
-  /** proxy：只连得上自己的代理端口（06 第 4.3 节）；exec.netAllowAll 打开时也是这一种，放宽的是代理。 */
+  /** proxy: only their own proxy port (Section 4.3 of 06); exec.netAllowAll It's the same when it's opened. It's the agent who relaxes.*/
   net: { mode: 'none' } | { mode: 'proxy'; proxyPort: number; loopback: Loopback };
-  /** 放行连接的 Unix 套接字（设置 exec.allowUnixSockets）；默认一个也不放。 */
+  /** Release Connectiond Unix Socket (sets)exec.allowUnixSockets); defaulted on none.*/
   unixSockets?: PathRule[];
   exec: { mode: 'any' } | { mode: 'initial_only' } | { mode: 'allow'; paths: PathRule[] };
-  /** 尽力而为，见 06b 第 10 节。 */
+  /** Do your best, see.06b Section 10*/
   limits?: { wallSeconds?: number; processes?: number; memoryBytes?: number };
 }
 
 export type Loopback =
-  /** 默认：回环上只连得上自己的代理端口，不能监听。 */
+  /** Default: Only your proxy port is connected to the loop, not listening.*/
   | 'proxy_only'
-  /** 设置 exec.allowLocalBinding 打开：能监听、能连回环端口，只拒这几个（本产品的端口和别的 Agent 的代理端口）。 */
+  /** Settings exec.allowLocalBinding Open: Listen, connect to the loop port, only a few (port of this product and others) are rejected Agent. To the port of the agent.*/
   | { denyPorts: number[] };
 
-/** path 是规范化后的真实路径（06 第 3.1 节）。 */
+/** path It's the real path after the norm.*/
 export interface PathRule { path: string; subtree: boolean }
-/** root 是规范化后的真实路径，按字面认；pattern 是 root 下的相对模式，只认 `**`（任意层）和 `*`（一段里任意个字符）。 */
+/** root It is the true path after standardization, literally; pattern Yes.root The relative pattern below, only recognize `**`(Arbitrary level) and `*`(any character in a single paragraph)*/
 export interface PathPattern { root: string; pattern: string }
 
-/** 执行边界（06 第 4.2 节）：由 05 的 PolicyEngine.boundaryFor 给出，决定用默认策略表的哪一行、额外可写哪些路径。 */
+/** Enforcement of the boundary (06 Section 4.2): by 05 PolicyEngine.boundaryFor Give, decide which line to use the default policy sheet, which additional path to write.*/
 export interface ExecBoundary {
-  /** 05 的类型；决定用表的哪一行。 */
+  /** 05 type; deciding which line to use the table*/
   mode: ApprovalMode;
-  /** none：完全放开档，或这次调用是批准过的沙箱外运行；文件工具调用恒为 enforce，完全放开档除外。 */
+  /** none: completely unsegregated or this call is run outside the approved sandbox; file tools are called consistently to enforce Except for the complete release.*/
   sandbox: 'enforce' | 'none';
-  /** 由授权（本次任务内、以后都）得到的额外可写路径；sandbox 为 none 时不用。 */
+  /** Additional written paths obtained by the mandate (both during this mandate and thereafter); sandbox Yes none Not now.*/
   extraWritable: PathRule[];
-  /** 只用于 exec.denyRead 的例外：批准过读你自己禁读的某个位置。 */
+  /** For only exec.denyRead Exception: Have you been allowed to read somewhere you're not allowed to read.*/
   extraReadable: PathRule[];
   /**
- * 文件工具获批“只这一次”的工作文件夹外写（fs_outside、auto_exec_config）多出来的可写位置，是用户批准的那个对象。
- * 只对 boundaryFor 带的那个 toolCallId 这一次调用有效：文件工具据此另起一次性的文件工作进程（可写 = 常驻的加上这几条），做完就退；
- * 常驻的文件工作进程边界不变、不重启（06 第 3.2 节）。没带 toolCallId、不是文件工具、没有这样的批准时没有这一项；sandbox 为 none 时也没有。
+ * The file tool was approved for "This Only" folder externals (in the working folder)fs_outside, auto_exec_config The extra writing position, the object that the user approved.
+ * Only boundaryFor The one with the...toolCallId This call is effective: the document tool then starts a one-time document work process (writeable = permanent plus) and then goes back;
+ * Permanent file working process boundary unchanged, not restarted (06 Section 3.2). Not tied toolCallId, not a document tool, without such approval; sandbox Yes none Not once.
 */
   onceWritable?: PathRule[];
-  /** 同上，读你自己禁读的位置（exec.denyRead）获批“只这一次”多出来的可读位置。 */
+  /** Idem, read your own banned place.exec.denyRead) was granted more reading places than this one.*/
   onceReadable?: PathRule[];
 }
 
-/** 草稿区的查看与清空（06 第 4.2 节）；08 的 scratch.status、scratch.clear 调它。 */
+/** View and clear the draft area (06 Section 4.2); scratch.status, scratch.clear-Turn it.*/
 export interface ScratchAdmin {
-  /** 每次现算，不缓存。 */
+  /** Every time it counts, no cache.*/
   status(agentId: AgentId): Promise<{ bytes: number; files: number }>;
-  /** 返回删掉的字节数；写 sandbox.scratch_cleared。 */
+  /** returns the bytes that have been deleted;writing sandbox.scratch_cleared. */
   clear(agentId: AgentId, actor: ActorRef): Promise<{ bytes: number }>;
 }
 
 export interface SandboxLauncher {
-  /** 本机支持哪些机制（06b 第 6.1 节）。 */
+  /** Which mechanisms are supported by this machine (in the form of a new system)06b I'm sorry 6.1 Section). */
   probe(): Promise<SandboxSupport>;
   launch(req: LaunchRequest): Promise<SandboxedProcess>;
 }
@@ -73,16 +73,16 @@ export interface SandboxLauncher {
 export interface LaunchRequest {
   runId: RunId;
   program: string; args: string[]; cwd: string;
-  /** none：不进系统沙箱，没有任何规则。 */
+  /** none No system sandbox, no rules.*/
   sandbox: 'enforce' | 'none';
-  /** sandbox 为 enforce 时必有，为 none 时不许有。 */
+  /** sandbox Yes enforce And the time will come, for none No time.*/
   policy?: SandboxPolicy;
-  /** 目标进程只看到这些变量（06 第 3.4 节）。 */
+  /** The target process sees only these variables (06 Section 3.4).*/
   env: Record<string, string>;
-  /** command：标准输入写完即关；channel：长期双向（文件工作进程、插件、MCP）。 */
+  /** command: Standard input is written off; channel- Long-term two-way (document work process, plugin, MCP). */
   stdio: 'command' | 'channel';
   stdin?: Uint8Array;
-  /** 停止时的宽限，默认 3000；在启动时定，交给包装进程（06b 第 6.2 节 LaunchSpec.graceMs），之后不能按次改。 */
+  /** grace limit at stop, default 3000; at startup, to the packaging process (06b Section 6.2 LaunchSpec.graceMs I can't change it again.*/
   graceMs?: number;
   subject:
     | { kind: 'tool_call'; toolCallId: ToolCallId; agentId: AgentId }
@@ -95,22 +95,22 @@ export interface SandboxedProcess {
   readonly runId: RunId;
   readonly stdout: AsyncIterable<Uint8Array>;
   readonly stderr: AsyncIterable<Uint8Array>;
-  /** 只有 channel。 */
+  /** Just...channel. */
   readonly stdin?: WritableStream<Uint8Array>;
-  /** 先请它退出，宽限到了再强杀；宽限在启动时由 LaunchRequest.graceMs 定，不能按次改（06 第 4.5 节）。 */
+  /** Call it out first, and then kill it.LaunchRequest.graceMs Freeze,We can't change it again.(06 I'm sorry 4.5 Section). */
   stop(): Promise<void>;
-  /** 永不拒绝：启动失败（包装进程报的 setupError、没留下结果文件）是正常结果里的一种，给出 setup_failed；没人等它也不会让进程因未处理的拒绝退出（06 第 4.5 节）。 */
+  /** Never refuse: Start failure (in package process)setupError) is one of the normal results, given setup_failed; no one will wait for it to get the process out of the process for unprocessed refusals (06 Section 4.5).*/
   readonly exited: Promise<RunExit>;
 }
 
-/** 进程怎么结束的（06 第 4.5 节）。launch 返回前就能发现的失败照旧直接拒绝，不走这里。 */
+/** How did the process end (06 Section 4.5.launch You can't go here without a letter.*/
 export type RunExit =
   | ({ kind: 'exited' } & RunResult)
   | { kind: 'setup_failed'; error: SandboxSetupError };
 
 export type SandboxSetupErrorCode = 'bad_spec' | 'unsupported_policy' | 'spawn_failed' | 'sandbox_failed';
 
-/** 包装进程的 setupError（06b 第 6.4 节），或包装进程没留下可用的结果文件（sandbox_failed）。contracts 只有类型，认的时候按 name 判断。 */
+/** Packaging process setupError (06b Section 6.4, or the packaging process leaves no available outcome document (Section 6.4)sandbox_failed).contracts Only type. Press when you recognize.name Judge.*/
 export interface SandboxSetupError extends Error {
   readonly name: 'SandboxSetupError';
   readonly code: SandboxSetupErrorCode;
@@ -122,13 +122,13 @@ export interface RunResult {
   durationMs: number;
   killed: 'no' | 'graceful' | 'forced';
   sandbox: 'enforce' | 'none';
-  /** 06 第 4.4 节第 2、3 档：兑现时已收到的；晚到的只写事件。 */
+  /** Section 4.4 2-3: Received at time of cash; late events only.*/
   denials: DenialRecord[];
-  /** 停止时按父子链查到、不在进程组里还活着的后代；只报告、不结束。 */
+  /** When they stopped, they were found by father and son, not by offspring who were alive in the process group; only report, not end.*/
   leftovers: { pid: number; command: string }[];
-  /** 主进程退出后组里还活着、被一并结束的进程个数（06 第 4.5 节第 3a 步）。 */
+  /** Number of processes that are still alive and that are terminated together after the main process has been withdrawn (06 Section 4.5 3a Step.*/
   reaped: number;
-  /** 目标起来过、包装进程中途没了，没有结果文件：目标可能已经运行，结果未知（06 第 4.5 节第 5 步）。 */
+  /** Targets are up, packing process is out, no outcome document: the target may have been operational and the results are unknown (06 Section 4.5 step 5).*/
   wrapperLost?: true;
 }
 

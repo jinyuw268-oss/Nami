@@ -1,5 +1,5 @@
-// npm run replay-check -- <命令> …（11 第 6.1 节）。现在有 verify、recompute、diff-run；export 留到阶段 9。
-// 退出码：0 通过，1 有不一致或违规，2 工具出错（参数不对、读不了来源）。--json 另写一份报告。
+// npm run replay-check- < Command > > (Section 6.1 )...now there is verify, recompute, diff-run; export 9.
+// Exit code: 0 passed, 1 inconsistent or irregular, 2 error in tool (incorrect parameters, no reading source). --json Write another report.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +29,7 @@ async function verifyCommand(rest: readonly string[]): Promise<number> {
   return exitCodeOf(report);
 }
 
-/** 不给 --out：标准输出只有状态那一行，总结写标准错误；给了：状态写文件，总结写标准输出。 */
+/** No, no, no, no, no.out: SET only has the status line, and summary is wrong; gave: status file, summary standard output.*/
 function recomputeCommand(rest: readonly string[]): number {
   const fail = (message: string): number => {
     process.stderr.write(`replay-check recompute: ${message}\n`);
@@ -54,7 +54,7 @@ function recomputeCommand(rest: readonly string[]): number {
   return 0;
 }
 
-/** 有差别：先打第一处差别（DIFF 序号 类型 路径，下面两行是两边的值），末行总结，退出码 1；没差别 0。 */
+/** Difference: First difference first (%)DIFF Serial number Type Paths, two rows below are two-side values) End-line summary, exit code 1; no difference of 0.*/
 async function diffRunCommand(rest: readonly string[]): Promise<number> {
   const fail = (message: string): number => {
     process.stderr.write(`replay-check diff-run: ${message}\n`);

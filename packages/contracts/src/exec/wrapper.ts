@@ -1,53 +1,53 @@
-// 辅助程序的包装用法（06b 第 6 节）：本机服务把 LaunchSpec 写成一行 JSON 送进包装进程的标准输入，
-// 包装进程把 WrapperResult 写进 <数据目录>/exec/runs/<runId>/result.json；违规记录由常驻的 sandbox-watch 收（6.5 节）。
+// Packaging for supporting procedures (06b Section 6: This aircraft service will be LaunchSpec Write a line JSON (a) Standard input for the packaging process,
+// Packaging process WrapperResult Write <Data Catalogue>/exec/runs/<runId>/result.json;violation records are permanent sandbox-watch Receipt (Section 6.5).
 import type { EpochMs, RunId } from '@product/protocol';
 import type { SandboxPolicy, SandboxSetupErrorCode } from './sandbox.js';
 
-/** probe() 的结果（06b 第 6.1 节）。 */
+/** probe () Results ()06b I'm sorry 6.1 Section). */
 export interface SandboxSupport {
-  /** 只用于显示和记录，例如 "sandbox-exec/base-v1"。 */
+  /** For display and recording only, for example "sandbox-exec/base-v1". */
   mechanism: string;
-  /** exec.netAllowAll 也走 proxy，放宽在代理里做。 */
+  /** exec.netAllowAll Let's go.proxy Relax, do it in the agent.*/
   netModes: ('none' | 'proxy')[];
-  /** 能否只放行到自己的代理端口。 */
+  /** Can you just let go to your own proxy port.*/
   proxyOnlyLoopback: boolean;
-  /** 能否放行回环、只拒绝指定的端口；不支持时 exec.allowLocalBinding 不能开。 */
+  /** Whether to move the loop, only the specified port is denied; when not supported exec.allowLocalBinding- No, you can't.*/
   loopbackDenyPorts: boolean;
-  /** 能否按路径放行 Unix 套接字（exec.allowUnixSockets）。 */
+  /** Can you let me go by path?Unix Socket (in %1)exec.allowUnixSockets). */
   unixSocketAllow: boolean;
-  /** 能否在可写目录里拒绝写子路径和路径模式（V-10-9）；不支持时 06 不下发 writeDeny、writeDenyPatterns。 */
+  /** Can you reject subpaths and path patterns in a writeable directory?V-10-9;without support 06 No distribution writeDeny, writeDenyPatterns. */
   writeDeny: boolean;
-  /** 是否支持 read.mode='only'。 */
+  /** Supported or not read.mode='only'. */
   readAllowList: boolean;
   execRestriction: boolean;
   detection: ('os_error' | 'os_log' | 'inferred')[];
   limits: ('wall' | 'processes' | 'memory')[];
-  /** 系统给本用户的临时目录的真实路径；并进可写的系统临时目录（06b 第 9 节 tempWritable）。 */
+  /** The true path of the system to the temporary directory given to the user; and enter a writeable temporary directory of the system (see box).06b Section 9 tempWritable). */
   userTempDir?: string;
 }
 
-/** 启动说明（06b 第 6.2 节）。 */
+/** Start Note (%1)06b Section 6.2.*/
 export interface LaunchSpec {
   v: 1;
   runId: RunId;
   program: string;
   args: string[];
   cwd: string;
-  /** none：不调系统沙箱、没有任何规则，只做进程组、监护、收尸和结果文件。 */
+  /** none No system sandboxes, no rules, just process groups, custody, collection and outcome documents.*/
   sandbox: 'enforce' | 'none';
-  /** 路径已规范化；sandbox 为 enforce 时必有，为 none 时不许有。 */
+  /** Paths have been standardized; sandbox Yes enforce And the time will come, for none No time.*/
   policy?: SandboxPolicy;
-  /** 目标进程只看到这些变量。 */
+  /** The target process sees only these variables.*/
   env: Record<string, string>;
-  /** enforce 时包装进程强制加上“不可读写”；两种都把结果写到 dataDir/exec/runs/<runId>/。 */
+  /** enforce The packaging process is forced to add "not readable"; both of them write the results to dataDir/exec/runs/<runId>/. */
   dataDir: string;
-  /** 监视它，它不在了就结束整棵树。 */
+  /** Watch it, it's over the whole tree when it's gone.*/
   servicePid: number;
-  /** 停止时的宽限，默认 3000。 */
+  /** grace on stop, default 3000.*/
   graceMs: number;
 }
 
-/** 结果文件（06b 第 6.4 节）。 */
+/** Outcome document (in thousands of United States dollars)06b Section 6.4.*/
 export interface WrapperResult {
   v: 1;
   runId: RunId;
@@ -60,40 +60,40 @@ export interface WrapperResult {
   killed: 'no' | 'graceful' | 'forced';
   trigger?: 'stop' | 'parent_gone' | 'wall_limit';
   sandbox: 'enforce' | 'none';
-  /** 停止时查到的、不在进程组里还活着的后代；只报告。 */
+  /** Not the offspring who were alive in the process group, but the report.*/
   leftovers: { pid: number; command: string }[];
-  /** 主进程退出后组里还活着、被一并结束的进程个数；没有为 0。 */
+  /** Number of processes that are still alive and that are terminated together after the main process has been withdrawn; no.*/
   reaped: number;
-  /** enforce 时如 "sandbox-exec/base-v1"，none 时 "none"。 */
+  /** enforce"sandbox-exec/base-v1", none Time "none". */
   mechanism: string;
 }
 
 /**
- * “已启动”标记 <数据目录>/exec/runs/<runId>/started.json（06b 第 6.4 节）：包装进程起目标的那一刻写下。
- * 结果文件不见了时：没有标记是没起来（setup_failed）；有标记是起来过、包装进程中途没了（RunResult.wrapperLost）。
+ * "Activating" tag <Data Catalogue>/exec/runs/<runId>/started.json (06b Section 6.4: The packaging process is written at the moment when the target is achieved.
+ * When the outcome document is missing: no markings are not up (see para.setup_failed); marked up, and the packing process is gone (RunResult.wrapperLost).
 */
 export interface StartedMarker {
   v: 1;
   runId: RunId;
-  /** 目标的主进程号，也是它的进程组号；enforce 时是 sandbox-exec 的进程号，它随后换成目标程序，进程号不变。 */
+  /** (a) The main process number of the target, which is also its process group number; enforce- It's time.sandbox-exec The process number, it was replaced by the target program, and the process number was unchanged.*/
   pid: number;
-  /** 包装进程启动目标之前取的墙钟时间；结果文件里的 startedAt 是同一个值。 */
+  /** Wall clock time before the packaging process starts target; in the outcome document startedAt It's the same value.*/
   startedAt: EpochMs;
 }
 
-/** sandbox-watch 交来的一条违规记录（06b 第 6.5 节）。 */
+/** sandbox-watch A record of violations was handed over (see below).06b Section 6.5.*/
 export interface WatchedDenial {
-  /** 规则里的运行标记；认不出标记的记录丢弃。 */
+  /** Run tags in the rules; record unrecognized for tags dropped.*/
   runId: RunId;
-  /** forbidden-link-priv 算 write；signal、lsopen 记 exec，mach-lookup、sysctl 一类记 read（06 第 4.4 节）。 */
+  /** forbidden-link-priv Fine.write; signal, lsopen Remember exec, mach-lookup, sysctl First category read (06 Section 4.4)*/
   op: 'read' | 'write' | 'net' | 'exec';
-  /** 系统给的原始操作名，如 "file-write-create"、"mach-lookup"。 */
+  /** The system gives the original operating name, such as "file-write-create","mach-lookup". */
   operation: string;
-  /** 路径、服务名；对外连接只有端口，没有目标地址。 */
+  /** Path, service name; external connection only port, no target address.*/
   target: string;
   pid: number;
   at: EpochMs;
 }
 
-/** sandbox-watch 标准错误上的生命周期行（06b 第 6.5 节）；日志流不可用时它以退出码 69 退出。ms 是从起来到就绪的毫秒数。 */
+/** sandbox-watch Life cycle row on standard error (06b Section 6.5; it exits by exit code 69.ms It's the milliseconds from up to readiness.*/
 export type WatchLifecycle = { watch: 'ready'; logPid: number; ms: number } | { watch: 'error'; message: string };

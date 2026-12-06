@@ -1,12 +1,12 @@
-// 本机服务内部抛的错（05 第 12.3 节后“抛的错”）。contracts 只有类型，认的时候按 name 判断。
-// 两层的码分开：这里是内部的码，接口上回给界面的码以 08 第 2.3 节为准；前四个两层同名，08 原样回，policy.unknown_call 不原样回。
+// Errors thrown inside the service.contracts Only type. Press when you recognize.name Judge.
+// Two layers are separated: this is the internal code, the code that is returned to the interface is based on Section 2.3; the first four layers are also named, and the same name is returned.policy.unknown_call Not exactly.
 import type { GeneralErrorCode, JsonValue } from '@product/protocol';
 
 /**
- * approval.invalid_answer（422）、approval.already_resolved（409，details 带已生效的 resolution，8.2）。
- * answer_not_allowed_for_device（403）：details.reason 是 answer_kind 或 hardening（8.2）；insufficient_scope（403）：details.reason 是 value（setMode 到 full_access）。
- * policy.unknown_call：要处理的对象找不到。recheck、intercept 找不到调用是内部错误，不出本机服务、写日志，万一冒出来按 500 internal；
- * previewPlan 找不到方案版本时 details.missing 区分：'plan' 回 404 not_found，'revision' 回 409 plan.revision_mismatch。
+ * approval.invalid_answer (422), approval.already_resolved (409, details The one that is in force.resolution,8.2).
+ * answer_not_allowed_for_device (403): details.reason Yes.answer_kind or hardening (8.2); insufficient_scope (403): details.reason Yes.value (setMode Present.full_access).
+ * policy.unknown_call: The object to be handled cannot be found.recheck, intercept It's an internal error to find no call, not to serve, to write a log, and if you come out, press 500.internal;
+ * previewPlan Cannot find a version of the scheme details.missing Distinction:'plan"Returning 404 not_found,'revision"Returning 409 plan.revision_mismatch.
 */
 export type PolicyErrorCode =
   | 'approval.invalid_answer' | 'approval.already_resolved'
@@ -16,6 +16,6 @@ export type PolicyErrorCode =
 export interface PolicyError extends Error {
   readonly name: 'PolicyError';
   readonly code: PolicyErrorCode;
-  /** missing 只有 previewPlan 抛的 policy.unknown_call 带。 */
+  /** missing Just...previewPlan Throw it.policy.unknown_call- Yeah.*/
   readonly details?: (Readonly<Record<string, JsonValue>> & { readonly missing?: 'plan' | 'revision' }) | undefined;
 }

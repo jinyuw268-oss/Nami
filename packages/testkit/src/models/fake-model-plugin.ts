@@ -1,5 +1,5 @@
-// 替身模型接入的插件入口：FakeModelGateway 担任“模型接入”位置（插件标识 test.fake-model，03 第 14 节），K 列进替身清单。
-// 只给测试用（11 第 3.3 节第二道查法）：打包产物里不该出现这个文件。
+// Plugin portals for the double model: FakeModelGateway As Model Access (Plugin Identification)test.fake-model, 03 Section 14, K Put in the double list.
+// Only for testing (11 § 3.3 2nd track): This file should not be in the package.
 import type { BuiltinPlugin } from '@product/contracts';
 import type { ProviderId } from '@product/protocol';
 import { markTestOnly } from '../accept/test-only.js';
@@ -14,7 +14,7 @@ export interface FakeModelPluginOptions {
   missingCredentials?: readonly string[];
 }
 
-/** 与 builtin.models 一样要 journal、secrets（secrets 只当脱敏器用）；models 位置已被别的插件担任时不担任，记一行日志。 */
+/** and builtin.models Same thing.journal, secrets (secrets (a) For dissensitization purposes only; models If you have a different plugin to do it, you will not be in it.*/
 export function fakeModelPlugin(opts: FakeModelPluginOptions): BuiltinPlugin & { readonly gateway: () => FakeModelGateway | undefined } {
   let gateway: FakeModelGateway | undefined;
   return {

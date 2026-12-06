@@ -1,2 +1,2 @@
-// protocol 的测试要造信封测校验函数。
+// protocol The test is to be an envelope check function.
 export const sample = { seq: 1, hash: '00' };

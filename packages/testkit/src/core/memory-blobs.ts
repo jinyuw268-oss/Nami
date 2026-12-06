@@ -1,6 +1,6 @@
-// MemoryJournal 的大块内容（01 第 6.4 节；JournalStore 的分块存取见 01 第 6.7 节）：按 sha256 存在内存里，同样的内容自动去重。
-// stage() 给出 out/tmp/ 下的暂存文件（辅助程序、浏览器直接写文件的那条路），commit 时读回再存，discard 删掉不存。
-// opts.name 原样记进 BlobRef.name，不清洗。
+// MemoryJournal Large blocks (01 Section 6.4; JournalStore. 01 Section 6.7: Press sha256 It's in the memory, and the same content is automatically re-extended.
+// stage () Give out/tmp/The temporary file (auxiliary, the path to the document directly written by the browser), commit The blog is a blog that is used to help people in the country.discard Delete it.
+// opts.name As it is.BlobRef.name No, no, no, no, no.
 import { createHash } from 'node:crypto';
 import { readFile, rm } from 'node:fs/promises';
 import path from 'node:path';

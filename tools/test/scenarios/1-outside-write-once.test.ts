@@ -1,4 +1,4 @@
-// 批准之后：文件工具往工作文件夹外写，点“只这一次·批准”，这一次写得出去，下一次再写先问、写不进去。
+// After approval: File tools write outside the work folder, do "only this time" and this time, write first and not in the next.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,11 +16,11 @@ function outside(s: Scenario, name: string): string {
   return path.join(path.dirname(s.dirs.workspace), name);
 }
 
-/** 推着假时钟等 p 落定；推不动就让测试失败，而不是挂住。 */
+/** Pushing a fake clock and waiting.p Set; fail to push and fail, not hang.*/
 async function settles(s: Scenario, p: Promise<unknown>, what: string): Promise<void> {
   let done = false;
   let failure: unknown;
-  // 不在这里等：停止要靠推假时钟才落定，结果经 done、failure 带出来。
+  // Not here: stop by the clock, and the result is the past.done, failure Bring it out.
   void p.then(() => { done = true; }, (error: unknown) => { done = true; failure = error; });
   await s.until(() => done, { virtualMs: 120_000, realMs: 20_000 }).catch((error: unknown) => {
     throw new Error(`${what}在有限步内没有结束：${error instanceof Error ? error.message : String(error)}`);

@@ -1,5 +1,5 @@
-// ST-1.12 的模型一侧素材（脚本 1-external-image、1-html-artifact）：从发任务跑到交付，答复文字和 HTML 原样进记录、产出登记对。
-// 给 G 的界面用例和 H 的窗口检查准备的，不进黄金文件比对。
+// ST-1.12 Model side material (scripts) 1-external-image,1-html-artifact: From task assignment to delivery, answer text and HTML It's on the record. The output is on the log.
+// Here.G It's Boundaries Noodles Use Example and H The window check is ready, not the gold file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';

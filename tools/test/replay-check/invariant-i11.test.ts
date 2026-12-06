@@ -1,4 +1,4 @@
-// I-11（01 第 10 节）：好记录全过；每个变异只报 I-11；运行中允许没结束，重启恢复之前开始的必须已补齐。末尾一条把 B3 的各条与 I-01、I-03、I-21 合起来跑。
+// I-11 (01 Section 10): Good record is over; every variation is only reported I-11; running allows no end, and the beginning of the restart must be completed. The end of the line B3 and I-01, I-03, I-21 All right, let's go.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { reseal } from '../../replay-check/mutate.js';

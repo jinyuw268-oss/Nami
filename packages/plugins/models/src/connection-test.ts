@@ -1,5 +1,5 @@
-// 最小连接测试的三项（03 第 10.1 节）：流式文字、工具调用并回填结果、看图。每项是一次普通的模型调用（purpose=test），不重试；
-// 这里只组请求、判结果，调用由 ModelService 经自己的 call 发出。
+// Three of the minimum connection tests (03 Section 10.1): flow text, tool call and fill in the results, see. Each is a normal model call (purpose=test) without retrying;
+// Here's a group request.ModelService I'm going to be fine.call Send.
 import { crc32, deflateSync } from 'node:zlib';
 import type { ConnectionTestCancelled, ModelCallOutcome, ModelRequest } from '@product/contracts';
 import type { ActorRef, BlobRef, ConnectionTestReport, ModelRef, Usage } from '@product/protocol';
@@ -10,7 +10,7 @@ export interface TestDeps {
   call: TestCall;
   put: (bytes: Uint8Array, mime: string) => Promise<BlobRef>;
   redact: (text: string) => string;
-  /** 中止以后不再发下一项；call 自己也挂在它上面。 */
+  /** No further items will be issued after the suspension; call I hang myself on it.*/
   signal?: AbortSignal;
 }
 
@@ -25,7 +25,7 @@ const TOOL = {
 const IMAGE_EDGE = 64;
 const CIRCLE_RADIUS = 24;
 
-/** 随产品附带的测试图（03 第 10.1 节）：白底上一个红色圆形，64×64 的 PNG，现场生成，每次字节相同。 */
+/** Test diagram attached to product (03 Section 10.1): a red circle on white base, 64 x 64 PNG It's a live creation, the same bytes.*/
 export function testImagePng(): Uint8Array {
   const row = IMAGE_EDGE * 3 + 1;
   const raw = Buffer.alloc(row * IMAGE_EDGE, 255);
@@ -62,7 +62,7 @@ function observed(deps: TestDeps, text: string): Pick<Item, 'observed'> {
   return { observed: { modelText: clean.slice(0, OBSERVED_CHARS), ...(clean.length > OBSERVED_CHARS ? { truncated: true } : {}) } };
 }
 
-/** error 一项：服务商回了话就带上原话，已保存的密钥替换掉、截到 200 字。 */
+/** error One: the service provider answers and then takes the original words, replaces the saved key with 200 words.*/
 function failed(deps: TestDeps, o: Extract<ModelCallOutcome, { ok: false }>, before: Item['callIds'] = []): Item {
   const said = o.failure.providerMessage;
   return { outcome: 'error', callIds: [...before, o.failure.callId], failure: o.failure.kind, ...(said === undefined ? {} : { message: deps.redact(said).slice(0, MESSAGE_CHARS) }) };
@@ -70,12 +70,12 @@ function failed(deps: TestDeps, o: Extract<ModelCallOutcome, { ok: false }>, bef
 
 type Body = Omit<ModelRequest, 'model' | 'meta'>;
 
-/** 工具调用一项开着思考，输出上限要留出思考的量（暂定）。 */
+/** The tool calls for a thought-opening exercise, and the output ceiling leaves a margin for reflection (tentative).*/
 export const TOOLS_MAX_OUTPUT = 4_096;
 
 /**
- * 三项各自第一次调用的请求；工具第二步在工具一项上加模型的回复和工具结果。每次都限输出长度，真实接口测试按它估最坏花费。
- * 工具调用一项按模型平时的思考设置发，第二步才检验得到推理内容回传；DeepSeek 开着思考时 tool_choice 只能是 auto，靠提示让模型调用。
+ * Three requests for first call each; the second step of the tool adds the response and results of the tool in one of its models. Each time, the output is limited, the real interface test is the worst cost it can estimate.
+ * The tool calls for a normal thought setting for the model, and the second step tests the retransmission of the reasoning; DeepSeek When I was thinking.tool_choice It's just...auto And then, by hint, the model calls.
 */
 export function connectionTestRequests(image: BlobRef): { stream: Body; tools: Body; images: Body } {
   return {
@@ -134,7 +134,7 @@ export async function runConnectionTest(deps: TestDeps, model: ModelRef, actor: 
   return stopped() ? CANCELLED : { results: { stream, tools, images }, usages };
 }
 
-/** 报告里的用量是三项所有调用的合计；任何一次不是 reported，合计就降为 partial，一次都没有为 missing。 */
+/** The amount reported is the sum of three transfers; no one is used reported And then the sum down to partial Not once.missing. */
 export function sumUsage(usages: readonly Usage[]): Usage {
   const total: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, reasoning: 0, quality: usages.length === 0 ? 'missing' : 'reported' };
   for (const u of usages) {

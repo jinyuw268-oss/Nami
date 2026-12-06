@@ -1,4 +1,4 @@
-// 暂存要能丢弃（01 第 6.4 节）：discard 删掉暂存文件、不提交；库启动时清掉上次留下的未提交暂存目录。
+// Suspend to discard (01 sect. 6.4): discard Delete the suspense file, not submit; clear last unsubmitted suspense directory when the library is started.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { writeFile } from 'node:fs/promises';

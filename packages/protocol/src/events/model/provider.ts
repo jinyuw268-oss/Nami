@@ -1,5 +1,5 @@
-// 服务商配置（03 第 7.1、7.4、6.3、8.3 节）与连接测试报告（03 第 10.2 节）：provider.configured、provider.connection_tested 的数据。
-// 只由 ../model.ts 引用并转出。
+// Service provider configuration (Section 7.1, 7.4, 6.3, 8.3) and connection test report (Section 10.2): provider.configured, provider.connection_tested The data.
+// Only by../model.ts Quote and transfer.
 import { modelText, type EpochMs, type ModelText } from '../../envelope.js';
 import { id, type ModelCallId } from '../../ids.js';
 import {
@@ -13,11 +13,11 @@ import { costEstimate, usage, type CostEstimate, type Usage } from './usage.js';
 const count = integer({ min: 0 });
 const nonEmpty = string({ minLength: 1 });
 
-/** 模型能直接收的图片格式（03 第 2.1 节、7.1 节）；能力里没写 imageTypes 时只算 PNG、JPEG。 */
+/** Photo format for which the model can receive directly (03 Section 2.1, Section 7.1); not included in the capability imageTypes Time only PNG, JPEG. */
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const;
 export type ImageType = (typeof IMAGE_TYPES)[number];
 
-/** 能力声明（03 第 7.1 节）：null 表示未知。 */
+/** Statement of capability (Section 7.1): null It's not known.*/
 export interface ModelCapabilities {
   contextWindow: number | null;
   maxInputTokens?: number | null;
@@ -36,7 +36,7 @@ export interface ModelCapabilities {
 }
 
 const flag = nullable(boolean());
-// 配置里的各层能力都是 Partial<ModelCapabilities>（03 第 8.3 节）。
+// The capabilities in the configuration are all layers.Partial<ModelCapabilities> (Section 8.3 of 03)
 const capabilityFields = {
   contextWindow: optional(nullable(count)), maxInputTokens: optional(nullable(count)), maxOutputTokens: optional(nullable(count)),
   input: optional(object({
@@ -54,7 +54,7 @@ const capabilityFields = {
 };
 const partialCapabilities: Schema<Partial<ModelCapabilities>> = object(capabilityFields);
 
-/** 兼容性开关（03 第 7.4 节）。 */
+/** Compatibility switches (03 Section 7.4.)*/
 export interface CompatFlags {
   authHeader: 'bearer' | 'x-api-key' | { custom: string };
   systemRole: 'system' | 'developer'; maxTokensField: 'max_tokens' | 'max_completion_tokens';
@@ -67,7 +67,7 @@ export interface CompatFlags {
   extraBody: Record<string, JsonValue>;
   recordRaw: boolean;
 }
-// 配置里只存与目录默认不同的项（03 第 8.3 节 Partial<CompatFlags>）。
+// Only entries in the configuration are stored different from the directory default (03 § 8.3)Partial<CompatFlags>).
 const partialCompat: Schema<Partial<CompatFlags>> = object({
   authHeader: optional(union(oneOf(['bearer', 'x-api-key']), object({ custom: nonEmpty }))),
   systemRole: optional(oneOf(['system', 'developer'])), maxTokensField: optional(oneOf(['max_tokens', 'max_completion_tokens'])),
@@ -77,7 +77,7 @@ const partialCompat: Schema<Partial<CompatFlags>> = object({
   extraHeaders: optional(record(string())), extraBody: optional(record(json())), recordRaw: optional(boolean()),
 });
 
-/** 自动重试的表（03 第 6.3 节）。 */
+/** Table for automatic re-testing (03 Section 6.3).*/
 export type RetryPolicy =
   Record<'network' | 'network_after_output' | 'rate_limit' | 'overloaded', { max: number; delaysMs: number[] }>
   & { jitterPermille: number; maxServerWaitMs: number };
@@ -87,7 +87,7 @@ const partialRetry: Schema<Partial<RetryPolicy>> = object({
   jitterPermille: optional(count), maxServerWaitMs: optional(count),
 });
 
-/** 服务商配置（03 第 8.3 节）。defaultAvatar 是 09 的 PackId；自定义接口的 brand 为 'other'、defaultAvatar 为 null。 */
+/** Service provider configuration (Section 8.3.03).defaultAvatar It's 09.PackId; custom interfaces brand- Yes.other', defaultAvatar Yes null. */
 export interface ProviderConfig {
   providerId: ProviderId; displayName: string; kind: 'cloud' | 'local' | 'other'; enabled: boolean;
   origin: { catalog: ProviderId; catalogVersion: string } | 'custom';
@@ -105,7 +105,7 @@ export interface ProviderConfig {
 const providerConfigFields = {
   providerId, displayName: string(), kind: oneOf(['cloud', 'local', 'other']), enabled: boolean(),
   origin: union(object({ catalog: providerId, catalogVersion: nonEmpty }), literal('custom')),
-  // defaultAvatar 是 09 的 PackId（shared.ts）。
+  // defaultAvatar It's 09.PackId (shared.ts).
   brand: string(), defaultAvatar: nullable(packId),
   wireFormat: protocolId, baseUrl: nonEmpty,
   auth: union(object({ scheme: literal('none') }), object({ scheme: literal('api_key'), secretSlot }), object({ scheme: literal('oauth') })),
@@ -120,14 +120,14 @@ const providerConfigFields = {
 };
 export const providerConfig: Schema<ProviderConfig> = named('ProviderConfig', object(providerConfigFields));
 
-/** provider.configured 的数据：完整的配置加 configHash（03 第 8.3 节），每次保存一条完整快照。 */
+/** provider.configured Data: Full configuration plus configHash (03 Section 8.3) A complete snapshot is kept each time.*/
 export interface ProviderConfiguredData extends ProviderConfig { configHash: string }
-// 暂定：configHash 是“规范化后的摘要”（03 第 8.3 节），写法照 01 第 2.1 节 的 SHA-256 小写十六进制；connectionTestReport 同。
+// Provisional: configHash"As a result of the normative summary" (03 § 8.3 )SHA-256 (a) Lowercase hexadecimal; connectionTestReport- Yeah.
 export const providerConfiguredData: Schema<ProviderConfiguredData> = object({ ...providerConfigFields, configHash: sha256Hex });
 
 /**
- * 连接测试报告（03 第 10.2 节）：provider.connection_tested 的数据就是它。observed 是模型实际回的话，截到 200 字。
- * message 只在 error 时、服务商在错误体或错误帧里写了话才有：原话，已保存的密钥替换掉，截到 200 字。
+ * Connection test report (03 Section 10.2): provider.connection_tested The data is it.observed If the model actually returns, intercept 200 words.
+ * message Only error, the service provider writes in the wrong body or frame: the original words, the saved key is replaced, and the key is intercepted to 200 words.
 */
 export interface ConnectionTestReport {
   providerId: ProviderId; modelId: string; configHash: string; at: EpochMs; usage: Usage; cost: CostEstimate | null;
@@ -137,7 +137,7 @@ export interface ConnectionTestReport {
   }>;
 }
 
-// 暂定：03 第 10.2 节把 observed 写成 string，但它是“模型实际回了什么”，按 01 第 2.2 节模型写的文字用 ModelText。
+// tentatively: 03 Section 10.2 will read observed Written string But it's "What the Model actually returns," and it's written in 01 Section 2.2.ModelText.
 const testResult = object({
   outcome: oneOf(['pass', 'fail', 'error', 'skipped']), callIds: array(id('mdl')), failure: optional(modelFailureKind),
   observed: optional(modelText), hint: optional(string()), message: optional(string()),

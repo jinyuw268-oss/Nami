@@ -1,5 +1,5 @@
-// processRegistry（11 第 4.2 节）：测试启动的进程都登记在这里，测试结束时必须都已退出，否则测试失败。
-// 用法：spawn 之后 processRegistry.add(child, '名字')；测试末尾（或 afterEach 里）processRegistry.assertAllExited()。
+// processRegistry (11) Section 4.2: The process initiated by the test is registered here and must be terminated at the end of the test, otherwise the test fails.
+// Usage: spawn After processRegistry.add (child, 'name'); end of test (or afterEach- I'm sorry.processRegistry.assertAllExited ().
 import type { ChildProcess } from 'node:child_process';
 
 interface Entry { readonly label: string; readonly child: ChildProcess }
@@ -16,7 +16,7 @@ class ProcessRegistry {
     };
     this.#entries.push(entry);
     child.once('exit', forget);
-    // 没启动起来（没有进程号）的不算还在跑。
+    // The ones who didn't start up don't count as running.
     child.once('error', () => {
       if (child.pid === undefined) forget();
     });
@@ -27,7 +27,7 @@ class ProcessRegistry {
     return this.#entries.filter((entry) => !exited(entry.child)).map((entry) => ({ label: entry.label, pid: entry.child.pid }));
   }
 
-  /** 还有没退出的：先 SIGKILL 收掉，再抛错列出名字和进程号。 */
+  /** And the ones that didn't quit: first.SIGKILL Take it off and throw the wrong name and process number.*/
   assertAllExited(): void {
     const left = this.#entries.filter((entry) => !exited(entry.child));
     if (left.length === 0) return;

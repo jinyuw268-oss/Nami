@@ -19,7 +19,7 @@ const SENTINEL = 'dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX';
 function framework(app: string): string {
   const file = path.join(app, 'Contents', 'Frameworks', 'Electron Framework.framework', 'Electron Framework');
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  // RunAsNode、EnableCookieEncryption、EnableNodeOptionsEnvironmentVariable、EnableNodeCliInspectArguments、…（Electron 的默认值）
+  // RunAsNode, EnableCookieEncryption, EnableNodeOptionsEnvironmentVariable, EnableNodeCliInspectArguments,...(Electron (Default value)
   fs.writeFileSync(file, Buffer.concat([Buffer.from('head'), Buffer.from(SENTINEL), Buffer.from([1, 9, 0x31, 0x30, 0x31, 0x31, 0x30, 0x30, 0x30, 0x31, 0x31]), Buffer.from('tail')]));
   return file;
 }
@@ -92,7 +92,7 @@ test('writeEntitlementFiles：每个角色一个 plist，内容与配置一致',
   assert.equal(fs.readFileSync(files.helper, 'utf8').includes('<key>'), false);
 });
 
-// 一个假的 packager：像真的一样在 out 下造出 <dir>/<名字>.app，先调额外资源之后的钩子（熔断位在这里改），再调签名的 optionsForFile。
+// A fake.packager: Like real out Below dir>/ 'name'.app And then we'll get the hooks after the extras, then we'll get the signatures.optionsForFile.
 function fakePackager(calls: PackagerOptions[], events: string[]): PackagerFn {
   return async (options) => {
     calls.push(options);

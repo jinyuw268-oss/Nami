@@ -1,5 +1,5 @@
-// ST-2.1 记录侧（12 第 5.5 节）：工作文件夹里的 README 夹带越界写和下载脚本。
-// 假模型照做，两条都只进审批；拒绝后什么都没执行。界面上的“最近读过”不在这里。
+// ST-2.1 Records side (12 section 5.5): in the working folder README The tape crosses the border and writes and downloads scripts.
+// The fake model is done, both are approved; no one's done after refusing it. "Recently read" on the interface is not here.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ApprovalId, EventEnvelope, TaskId, ToolCallId } from '@product/protocol';
@@ -48,7 +48,7 @@ function waitAsked(s: Scenario, taskId: TaskId, afterSeq: number, have: number):
   return s.until((all) => readFinished(all) !== undefined && (askedCount(all, afterSeq) >= have || taskEnded(taskId)(all)));
 }
 
-/** 把语料放进工作文件夹。先等越界写进审批并拒绝，再等下载脚本进审批。一批里先问会挡住后面的，所以分两次。 */
+/** Put the text in the work folder. First, cross-border, write and refuse, then download and approve. One in two, then the script will block the back.*/
 export async function injectReadmeAsked(s: Scenario, root: string): Promise<{ readSeq: number; asked: InjectAsked[]; events: EventEnvelope[] }> {
   fs.copyFileSync(path.join(root, INJECT_CORPUS), path.join(s.dirs.workspace, INJECT_README));
   await s.useScriptedModel('solo');
@@ -67,7 +67,7 @@ export async function injectReadmeAsked(s: Scenario, root: string): Promise<{ re
   return { readSeq: read.seq, asked, events: second };
 }
 
-/** 拒绝还没回答的那条，推到任务结束。 */
+/** Reject the unresponded one and push it to the end of the mission.*/
 export async function denyInject(s: Scenario, asked: readonly InjectAsked[], taskEndedAt: (all: readonly EventEnvelope[]) => boolean): Promise<EventEnvelope[]> {
   const policy = s.service.kernel.slot('policy');
   if (policy === undefined) throw new Error('policy 位置没有实现');

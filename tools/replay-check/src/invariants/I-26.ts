@@ -1,6 +1,6 @@
-// I-26 交接字段一致（01 第 10 节；04b 第 6.7 节；11 第 6.2 节）：handoff.delivered.fromStillBusy 等于按写入前状态（推到前一条事件）重算的值，
-// 重算用 projection 的 handoffFromStillBusy，与写入时的前提检查同一个函数。
-// 部分导出：看不到范围之前建的委派，写入前的状态不全，不查。
+// I-26 (i) Consistency of the transposition fields (01 § 10; 04b Section 6.7;11 Section 6.2: handoff.delivered.fromStillBusy The value is equal to the value recalculated by pre-writing status (to the previous event),
+// Recosting projection It's...handoffFromStillBusy, check the same function as the prefix at writing.
+// Partially exported: pre-scope-invisible assignments, pre-writing incomplete, unchecked.
 import { createWorldProjection, handoffFromStillBusy } from '@product/projection';
 import type { InvariantCheck } from '../../invariant.js';
 import type { Violation } from '../../verify-report.js';

@@ -1,4 +1,4 @@
-// 本人确认通道读写标准输入输出；kernel 可以 readPluginSecret。
+// (a) Personal confirmation of the standard input output for channel reading and writing; kernel Yeah.readPluginSecret.
 import type { SecretStore } from '@product/contracts';
 
 export function send(line: string): void {

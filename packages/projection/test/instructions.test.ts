@@ -1,5 +1,5 @@
-// 你的指示进推算状态（04 第 4.3 节；04b 第 15 节 InstructionState）：键是那条事件的序号，开着 I-04 依据检查推。
-// intervention.instruction_added 和带附言的 approval.resolved 各建一条；第一次被列进 model.call_started 的 includes.instructions 就记 includedIn。
+// Your instructions are extrapolated (04 Section 4.3; 04b Section 15 InstructionState The key is the serial number of the event. It's open.I-04 Based on the tests.
+// intervention.instruction_added And with a note.approval.resolved One each; first time in the list model.call_started It's...includes.instructions Just remember.includedIn.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AgentId, EventEnvelope, EventType, JsonValue } from '@product/protocol';

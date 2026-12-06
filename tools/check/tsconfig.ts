@@ -1,8 +1,8 @@
-// check:tsconfig（11 第 3.2 节，CR-01）：每个工作区包直接 extends 根 tsconfig.base.json；11 第 2.1 节的选项在 base 里取值正确、
-// 各包不覆盖、strict 一族不放宽；module 与 moduleResolution 的实际取值（ui 用 esnext 加 bundler，其余 nodenext）；
-// 四个共用包的 lib、types；包的 references 与 package.json 里对工作区包的依赖一致；根 tsconfig.json 引用全部工作区包。没有豁免。
-// 共用包与 ui（types 是 []）的 test/ 是独立工程 <包>/test/tsconfig.json：带 node 类型、引用 src 工程、产物仍落在 <包>/dist/test/，
-// 包自己的 tsconfig.json 不再 include test；有这个工程的包，根 tsconfig.json 也要引用它，npm test 脚本要先 tsc -b test。
+// check:tsconfig (11) Section 3.2, CR-01: Each area pack is direct extends Root tsconfig.base.json;11 Section 2.1 options are in base The value of the in-line is correct.
+// The bags are not covered.strict The community is not relaxed; module and moduleResolution Actual value (%2)ui Use esnext Add bundler The rest nodenext);
+// Four bags.lib, types;packed references and package.json Reliance on workspace packages is consistent; root tsconfig.json Quote all work area packages. No immunity.
+// Share of packages and ui (types Yes, it is.test/It's a stand-alone project.test/tsconfig.json: with node Type, Reference src Project, products still fall in < package > /dist/test/,
+// Pack your own.tsconfig.json Not anymore.include test;with this project package, root tsconfig.json I'm not sure I'm going to be able to do that.npm test Scripts first.tsc -b test.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isRecord, parseJsonObject, type JsonDoc, type JsonRecord } from './lib/json.js';
@@ -68,7 +68,7 @@ function checkBase(base: JsonDoc, found: Findings): void {
   }
 }
 
-// references 的每一项解析到工作区包的目录；不是工作区包的给出 undefined。
+// references; not the delivery of the workspace package undefined.
 function referencedDirs(ctx: CheckContext, doc: JsonDoc, fromDir: string, dirs: ReadonlySet<string>): (string | undefined)[] {
   const refs = doc.value['references'];
   return (Array.isArray(refs) ? refs : []).map((ref: unknown) => {
@@ -100,7 +100,7 @@ function expectedLib(pkg: WorkspacePackage, packageOptions: JsonRecord): readonl
   return Array.isArray(lib) ? lib.map(String) : undefined;
 }
 
-// <包>/test/tsconfig.json：测试是独立工程，不让 node 类型漏进 src 工程。
+// - I'm not gonna do this.test/tsconfig.json: Test is independent, not allowed node Type Insight src Engineering
 function checkTestProject(ctx: CheckContext, pkg: WorkspacePackage, packageOptions: JsonRecord, baseOptions: JsonRecord, byDir: ReadonlyMap<string, string>, found: Findings): void {
   const file = `${pkg.dir}/${TEST_PROJECT}`;
   const testDir = `${pkg.dir}/test`;

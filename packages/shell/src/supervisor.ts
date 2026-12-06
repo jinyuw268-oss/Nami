@@ -1,5 +1,5 @@
-// 监护：启动本机服务、意外退出时按退避重启、写入失败时停下、正常退出时发 stop（00 第 3.3 节第 5 步；08 第 9.5 节）。
-// 每次重启都是新进程、新口令、新端口。窗口、对话框不在这里：Supervisor 只管进程，状态和消息经 SupervisorEvents 交出去。
+// Guardianship: Start the service, restart it by retreating when the exit is unexpected, stop when writing fails, and start when the exit is normal stop (00 Section 3.3, step 5; 08 Section 9.5)
+// Every time you restart it, it's a new process, new password, new port. Window, the dialogue box is not here: Supervisor Just process, status and text.SupervisorEvents Give it to me.
 import type { ComponentsReport, OwnerConfirmRequest, PipeStopReason, ShellToService } from '@product/protocol';
 import type { Clock, ShellLog, TimerId, Timers, ServiceLauncher, LaunchSpec, SecureRandom } from './deps.js';
 import { describeExitCode } from './exit-codes.js';
@@ -17,14 +17,14 @@ export type ShellState =
   | { kind: 'stopped' };
 
 /**
- * 重启的节奏。00 第 3.3 节只写“按退避间隔”，没有数值，下面是暂定：
- * 间隔 1、2、4、8、16、30 秒封顶；一次运行撑过 stableMs 就算稳定，连续失败的计数清零；
- * 连续 maxConsecutiveFailures 次起不来或很快又退出，就停下来等用户点“重新启动”，免得无限地起、无限地失败。
+ * Re-starting rhythm.00 Section 3.3 reads "Pressing the distance" without a value, and is provisional as follows:
+ * Interval: 1, 2, 4, 8, 16, 30 seconds to top; one run through stableMs Even if it is stable, the successive failures are zero;
+ * Continuous maxConsecutiveFailures Once again, you stop and wait for the user point to "react" before you can rise and fail indefinitely.
  */
 export interface RestartPolicy { backoffMs: readonly number[]; stableMs: number; maxConsecutiveFailures: number }
 export const DEFAULT_RESTART_POLICY: RestartPolicy = Object.freeze({ backoffMs: [1000, 2000, 4000, 8000, 16000, 30000], stableMs: 60_000, maxConsecutiveFailures: 5 });
 
-/** 对“当前这一次运行”的操作；运行结束后 send 返回 false、mintLoginCode 拒绝。 */
+/** Operation on "Current run"; after operation send Back false, mintLoginCode Reject.*/
 export interface ServiceHandle {
   send(message: ShellToService): boolean;
   mintLoginCode(holder?: 'window' | 'shell', ttlSec?: number): Promise<LoginCodeGrant>;
@@ -42,7 +42,7 @@ export interface SupervisorDeps {
   launcher: ServiceLauncher;
   random: SecureRandom;
   log: ShellLog;
-  /** 每次启动现取（环境可能变）。 */
+  /** Each start is now available (environment may change).*/
   launchSpec(): LaunchSpec;
   events: SupervisorEvents;
   policy?: RestartPolicy;
@@ -65,12 +65,12 @@ export class Supervisor {
 
   get state(): ShellState { return this.#state; }
 
-  /** 第一次启动；已经在跑、在等重启时什么也不做。 */
+  /** First start; already running, nothing until we restart.*/
   start(): void {
     if (this.#state.kind === 'idle' || this.#state.kind === 'stopped') this.#launch();
   }
 
-  /** 用户点“重新启动”：写入失败或反复失败停下之后，或想手动重来。失败计数清零。 */
+  /** User point "Relaunch": Write down failed or repeatedly failed and stop or try to re-start manually. Failure is zero.*/
   async restart(): Promise<void> {
     if (this.#stopping !== undefined) return;
     this.#clearTimer();
@@ -83,7 +83,7 @@ export class Supervisor {
     this.#launch();
   }
 
-  /** 正常退出：发 stop，等宽限期；返回时进程已经没了。 */
+  /** Normal exit: stop Wait for grace period; the process was gone by the time of return.*/
   stop(reason: PipeStopReason): Promise<void> {
     this.#stopping ??= this.#stop(reason);
     return this.#stopping;
@@ -112,7 +112,7 @@ export class Supervisor {
     this.#attempt += 1;
     this.#setState({ kind: 'starting', attempt: this.#attempt });
     const { events } = this.#deps;
-    // 只有“当前这一次运行”的事件才往外交；上一次运行结束前还在写的东西不再理会。
+    // Only the "current run" event goes to diplomacy; what was written before the last run is gone.
     const current = (): boolean => this.#current === run;
     const run: ServiceRun = new ServiceRun(
       { clock: this.#deps.clock, timers: this.#deps.timers, launcher: this.#deps.launcher, log: this.#deps.log },

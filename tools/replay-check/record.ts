@@ -1,7 +1,7 @@
-// 读 verify 的来源（11 第 6.1 节）：导出目录（01 第 9.3 节：events.jsonl、manifest.json 的五个键
-// runs 每段的 prevHash 是这一段第一条之前那条的 hash，从第 1 条开始的为空串），
-// 或数据目录（经 @product/journal 的只读读取器，WAL 下可与运行中的服务同时读）。读不了是工具出错（退出码 2），
-// 信封里违反不变量的内容照样读进来交给各条检查：cause 不在前面是 I-03 的事，所以信封的 cause 先拿出来再按格式校验。
+// Read it.verify Source (11 Section 6.1): Export Directory (01 Section 9.3: events.jsonl, manifest.json Five keys.
+// runs Every part of it.prevHash It's before this one.hash, the blank string starting with Article 1)
+// or a directory of data (through @product/journal The only reader, WAL Read it at the same time as the service in operation.
+// The contents of the envelope that violate the non-variables are read and sent to the following entries: cause Not in front.I-03 The envelope.cause Take it out and check it by format.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,16 +26,16 @@ export interface VerifyRecord {
   source: { kind: 'export' | 'data_dir'; path: string };
   mode: 'final' | 'live';
   events: readonly EventEnvelope[];
-  /** 逐段核的各段（01 第 9.3 节）；数据目录来源当作一段。 */
+  /** Paragraph by paragraph (01 Section 9.3); source of data catalogue as paragraph...*/
   runs: RecordRun[];
   manifest?: Manifest;
-  /** 只有数据目录来源有：各分段缺的触发器。 */
+  /** Only the source of the data catalogue is: the triggers for the missing subparagraphs.*/
   missingTriggers?: { segment: string; triggers: string[] }[];
-  /** --secrets 给的已知假密钥（I-17）；没给就没有，I-17 记 not_checked。 */
+  /** --secrets Known false keys given (%2)I-17@Ambassah: #Gaza #Gaza #Gaza #Gaza #Gaza I-17 Remember not_checked. */
   secrets?: readonly string[];
 }
 
-/** start：这一段第一条之前那条的序号和 hash，从第 1 条开始是 { seq: 0, hash: '' }，不知道是 undefined；lastHash：数据目录没有。 */
+/** start: the number and number of the article before the first paragraph hash, from Article 1 {seq: 0, hash: I don't know.undefined; lastHash: Data catalogue not available.*/
 export interface RecordRun { seqRange: [Seq, Seq]; start: { seq: Seq; hash: string } | undefined; lastHash: string | undefined }
 
 function runOf(from: Seq, to: Seq, prevHash: string | undefined, lastHash: string | undefined): RecordRun {
@@ -58,7 +58,7 @@ function checkEnvelope(value: unknown): Checked<EventEnvelope> {
   return { ok: true, value: { ...checked.value, cause } };
 }
 
-/** seqRange：首段的起点到末段的终点（11 第 6.2 节）。 */
+/** seqRange: the beginning of the first paragraph to the end of the last paragraph (Section 6.2).*/
 function inputOf(record: VerifyRecord, manifestHash: string): VerifyInput {
   const first = record.runs[0]?.seqRange[0] ?? 0;
   const last = record.runs.at(-1)?.seqRange[1] ?? 0;
@@ -97,7 +97,7 @@ function loadDataDir(dir: string, mode: VerifyRecord['mode']): Loaded {
   try {
     reader = openFactsReader(dir);
   } catch (error) {
-    // 预期失败：目录里没有事实文件。报给人看，退出码 2。
+    // Expected failure: no factual documents in the catalogue. Report to people, exit code 2.
     if (!(error instanceof Error)) throw error;
     return { ok: false, message: error.message };
   }

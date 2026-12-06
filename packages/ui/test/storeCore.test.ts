@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ApiError } from '@product/client';
 import { toyEvent, toyProjection, toyStateAt } from './support/toyWorld.js';
 import { flush, harness, helloFrame, started } from './support/storeHarness.js';
-// 07 第 2.3、3.1、3.2、3.5 节：状态容器的主线——快照、推送、校时、连接状态、出错时的处理、空闲。
+// 07 Section 2.3, 3.1, 3.2, 3.5: Main line of the state container - snapshot, push, school, connecting state, handling of errors, idle.
 
 test('[E-01] 起点：还没有快照，世界是玩具模型的初始状态，连接是“连接中”，本地状态是默认值；什么都不排', () => {
   const { store, env, clock } = harness();

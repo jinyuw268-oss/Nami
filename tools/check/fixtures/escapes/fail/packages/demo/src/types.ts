@@ -1,4 +1,4 @@
-// 类型上的逃逸写法：any、非空断言、as unknown as、@ts- 指令注释
+// Type of escape: any It's not empty.as unknown as,@ts-Command Comment
 export function a(x: any): void { // expect: CR-02
   void x;
 }

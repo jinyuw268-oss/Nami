@@ -1,6 +1,6 @@
-// replay-check recompute（11 第 6.1 节；12 的 1-8）：用 projection 的推算（createWorldProjection，不另写一套）从第 1 条推起，
-// --at-seq 推到那一条为止（0 是初始状态），输出 protocol 的规范化 JSON。记录末条比 N 小是出错：推不到 N，不拿较短的状态冒充。
-// 重启只在后面追加，所以重启前后的记录推到同一个 N 应逐字节相同（1-8 比的就是它）。
+// replay-check recompute (11) Section 6.1; 1-8 for 12: Usage projection The extrapolation (in thousands of years)createWorldProjection, without a separate set) from Article 1,
+// --at-seq Push to that one. Output.protocol Regularization of the JSON...to record the end of the note N Little is wrong: I can't push N Don't take a short state.
+// Restart only added back, so the records before and after restart are pushed to the same N It should be the same bytes (1-8 against it).
 import { parseArgs } from 'node:util';
 import { createWorldProjection } from '@product/projection';
 import { canonicalJson, isPlainObject, type Checked, type EventEnvelope, type Seq } from '@product/protocol';
@@ -8,14 +8,14 @@ import type { Parsed } from './args.js';
 
 export type Recomputed = { ok: true; headSeq: Seq; text: string } | { ok: false; message: string };
 
-/** 可选字段推算成 undefined（如 failure.stage）时当作没有，同 derived.db 存快照的 JSON.stringify；别的写不进 JSON 的值仍报错。 */
+/** Option Fields Debited undefined (if failure.stage♪ I'm not doing it, same ♪derived.db I'm saving a snapshot.JSON.stringify;others are not written JSON The value is still misreported.*/
 function withoutUndefined(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(withoutUndefined);
   if (!isPlainObject(value)) return value;
   return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined).map(([k, v]) => [k, withoutUndefined(v)]));
 }
 
-/** 推算状态写成 recompute 输出的那种文字；运行中的服务的 view() 也用它写，才能和 recompute 的结果逐字节比。 */
+/** Debit status to recompute output of text; running services view () It's written to be used to make it recompute The result is bytes.*/
 export function stateText(state: unknown): Checked<string> {
   return canonicalJson(withoutUndefined(state));
 }
@@ -32,7 +32,7 @@ export function recompute(events: readonly EventEnvelope[], opts: { atSeq?: Seq 
       state = projection.apply(state, event);
     }
   } catch (error) {
-    // 预期失败：序号重复或乱序时推算框架抛错，记录有问题，作为工具出错报出。
+    // Expected failure: error in the calculation frame when serial numbers are duplicated or in an unsequencing manner, errors in recording, errors in reporting as a tool.
     if (!(error instanceof Error)) throw error;
     return { ok: false, message: error.message };
   }
@@ -48,7 +48,7 @@ export function parseRecomputeArgs(argv: readonly string[]): Parsed<RecomputeOpt
   try {
     parsed = parseArgs({ args: [...argv], allowPositionals: true, strict: true, options: { 'at-seq': { type: 'string' }, out: { type: 'string' } } });
   } catch (error) {
-    // 预期失败：node:util 对不认识的选项、缺值的选项抛 TypeError，转成参数错误。
+    // Expected failure: node:util Unknown options, missing options TypeError, turn to the parameter error.
     if (!(error instanceof TypeError)) throw error;
     return { ok: false, message: error.message };
   }

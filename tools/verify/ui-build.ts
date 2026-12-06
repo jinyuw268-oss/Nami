@@ -1,13 +1,13 @@
-// 界面构建是不是新的：build:ui 每次打完，把打进包里的源文件（esbuild 元数据的 inputs）连同构建脚本、锁文件的内容摘要记在 out/ui-build.json
-// verify 跑测试之前、accept 跑界面用例之前对一遍：记下的产物都在、记下的文件内容都没变才算新的，否则先 build:ui。
-// 按内容比，不按修改时间：合并、切分支会改时间而内容不变，也会改内容而时间看不出先后。只读文件、不打包，没变时只是把这些文件算一遍摘要。
+// The interface is not new: build:ui Every time you finish, you put the source file in the bag.esbuild Metadata inputs) and build scripts, lock the file in summary out/ui-build.json
+// verify Before running the test, accept The interface was used before the example: the products were in the records, the documents were not changed before they were new.build:ui.
+// By content, not by change: merging, cuttings change time, and the content changes time, and the time changes time, and the time does not see order. Read only, not wrap up, and keep them in summary.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isRecord, parseJsonObject } from '../check/lib/json.js';
 
 export const UI_BUILD_STAMP = 'out/ui-build.json';
-/** 不在 esbuild 的 inputs 里、改了也会让产物不同的文件。 */
+/** No, I'm not.esbuild It's...inputs Ree, changing it would also make different files.*/
 const ALSO_INPUTS = ['tools/build-ui.ts', 'package-lock.json'];
 
 export interface UiBuildOutput { readonly outDir: string; readonly js: string; readonly css: string; readonly inputs: readonly string[] }
@@ -19,7 +19,7 @@ function fileDigest(root: string, rel: string): string | undefined {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
 
-/** outDir、inputs 都相对 root；inputs 里不是文件的（esbuild 的虚拟模块）不记。 */
+/** outDir, inputs Both relative root; inputs Lee is not a file.esbuild I don't remember.*/
 export function writeUiBuildStamp(root: string, build: UiBuildOutput): void {
   const files: Record<string, string> = {};
   for (const rel of [...new Set([...build.inputs, ...ALSO_INPUTS])].sort()) {

@@ -4,8 +4,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { FullAccessConfirm, confirmKeyAction, isBackdropClick } from '../src/app/FullAccessConfirm.js';
 
-// 07 第 8.3 节：切到“完全放开”先弹本产品自己的确认框，在窗口里确认，不经系统对话框，没有等待态。
-// 取消是默认；点取消、按 Esc、点框外都不发命令；{n}、{k} 取自打开那一刻的世界状态；没有开着的定时任务就不出那一行。
+// Section 8.3: Cut to "Full Unlock" pre-products' own confirmation box, confirm in the window, without a system dialogue box, no waiting pattern.
+// Cancel is default; point cancels, press Esc, without a single order; {d}n},{k♪ Take it from the moment the world is in; don't go in that line without a time-bound mission. ♪
 
 const noop = (): void => undefined;
 const render = (queued: number, schedules: number): string =>

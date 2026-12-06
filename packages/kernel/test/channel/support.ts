@@ -1,11 +1,11 @@
-// 通道测试共用的假输入输出：把写出去的行解析回 ServiceToShell，处理方记下收到的请求。
+// Channel test common false input output: resolve the line that is written back ServiceToShell And the processing party will take note of the requests received.
 import assert from 'node:assert/strict';
 import { encodePipeLine, parseServiceToShellLine, type RunMode, type ServiceToShell, type ShellToService } from '@product/protocol';
 import { FakeClock } from '@product/testkit';
 import { Channel, type ChannelHandlers, type ChannelProblem } from '../../src/channel/channel.js';
 import type { ConfirmOutcome } from '../../src/channel/dialogs.js';
 
-// 假的口令和登录码：正文以 FAKE- 开头（提交钩子只放行这种写法）。
+// False passwords and login codes: text in FAKE-Start (only this way to submit hooks).
 export const BODY = `FAKE-${'D'.repeat(38)}`;
 export const BOOT_SECRET = `lgc_${BODY}`;
 export const CODE = `lgc_FAKE-${'E'.repeat(38)}`;
@@ -52,7 +52,7 @@ export const settle = async (): Promise<void> => {
 };
 
 
-/** 确认结果的形状：种类，加上有没有标识（本机服务自己编的标识每次不同，测试只问有没有）。 */
+/** Confirm the shape of the result: the type, plus the markings (the identification of the unit is different each time, the test only asks if there is any).*/
 export const shape = (outcome: ConfirmOutcome | undefined): { kind?: ConfirmOutcome['kind']; hasId: boolean } => ({
   ...(outcome === undefined ? {} : { kind: outcome.kind }), hasId: outcome?.confirmId !== undefined && outcome.confirmId.length > 0,
 });

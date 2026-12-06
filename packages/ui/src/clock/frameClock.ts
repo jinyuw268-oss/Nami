@@ -1,26 +1,26 @@
-// 画面时钟（07 第 3.4 节）：画面只在“有事”时才画。变化来了调 invalidate，同一刻的多次合并成一帧；
-// 有动画就接着请求下一帧；只有“某个时刻到了画面要变”的（倒计时、“已 8 秒”）设一个定时器，到点画一帧；
-// 空闲时不排帧也不留定时器；页面不可见不排帧，回到前台立即画一帧（CR-24；07b 第 9 节“空闲不排任何帧”）。
-// 本文件是 `packages/ui/src/` 里唯一允许碰帧与定时器的地方（check:uiclock）。真实的 requestAnimationFrame、
-// performance.now、setTimeout 在 ClockEnv 的浏览器实现里（clock/browserEnv.ts，要 check:injected 的豁免，见 P1-25 计划第 3 节），
-// 这里只对注入的 ClockEnv 说话，所以测试用手动推进的假环境。
+// Image clock (07 Section 3.4): The image is only painted when there is something. Change is coming.invalidate, multiple times at the same time, in a frame;
+// Animation is then requested to the next frame; only "sometimes the image is changing" (the countdown, "eight seconds") is set up to a frame;
+// Free frame and timer; page is not visible and a frame is drawn immediately back to the front desk (CR-24; 07b Section 9 "No frame left to free".
+// This is the document.`packages/ui/src/`The only place in the world where frames and timers are allowed to be touched.check:uiclock It's true.requestAnimationFrame,
+// performance.now, setTimeout Yes.ClockEnv Browser Inline (in)clock/browserEnv.ts Yes.check:injected of the Convention on the Elimination of All Forms of Discrimination against Women, see P1-25 The project is based on the following:
+// It's just infusion here.ClockEnv Talk, so test the artificially driven false environment.
 import type { EpochMs } from '@product/protocol';
 import type { ClientClock } from '@product/client';
 import type { ServerClock } from './serverTime.js';
 
 export interface ClockEnv {
-  /** 本页面的单调本地时间（浏览器里是 performance.timeOrigin + performance.now()）。 */
+  /** Single-telephone local time on this page (in browser)performance.timeOrigin + performance.now ()). */
   localNow(): EpochMs;
   requestFrame(fn: () => void): number;
   cancelFrame(handle: number): void;
   setTimer(fn: () => void, ms: number): number;
   clearTimer(handle: number): void;
   isVisible(): boolean;
-  /** 页面可见性变化时回调；返回退订函数。 */
+  /** Turn back when page visibility changes; return to the abort function.*/
   onVisibilityChange(fn: () => void): () => void;
 }
 
-/** 回调告诉画面时钟“下一次需要重画是什么时候”：一个服务器时间、'animating'（下一帧就要）或 null（暂时不用）。 */
+/** Back to the video clock, "When's the next time you need to redraw?": a server time, animating'(Next frame) or null Not for now.*/
 export interface FramePlan { readonly next: EpochMs | 'animating' | null }
 
 export type InvalidateReason = 'event' | 'local' | 'live' | 'resize' | 'asset';
@@ -32,20 +32,20 @@ export interface FrameClockStats {
 }
 
 export interface FrameClock {
-  /** 本帧的服务器时间：一帧里不变；还没有帧时是此刻的估计。 */
+  /** The server time on this frame: it's the same in the frame; the estimate is the moment.*/
   now(): EpochMs;
-  /** 此刻的服务器时间估计，不依赖有没有帧（命令的 sentAt 用）。 */
+  /** The server time estimate at this point is not dependent on frame or no frame.sentAt- I'll use it.*/
   peek(): EpochMs;
   invalidate(reason: InvalidateReason): void;
   onFrame(fn: (now: EpochMs) => FramePlan): () => void;
-  /** 给 client 用的时钟：now 是本地时间（超时、退避按本地时间，不随服务器时间停住），定时器走注入的环境。 */
+  /** Here.client Clock used: now It's local time (overtime, evasive time, not stopping with server time) and the timer walks into the environment.*/
   clientClock(): ClientClock;
   stats(): FrameClockStats;
-  /** 空闲 = 没有排着的帧、也没有在动画；数值边界的定时器不算（07 第 15.1 节 settled）。 */
+  /** Free = no frame or animation; timers for numerical boundaries are not counted (07 Section 15.1 settled). */
   isIdle(): boolean;
-  /** 下一次帧跑完而不再排帧时回调一次（只用一次）；返回退订函数。 */
+  /** Retrace once (only once) the next frame runs and no more frames; return the aborting function.*/
   onSettled(fn: () => void): () => void;
-  /** 停止响应页面可见性、取消已排的帧与定时器。 */
+  /** Stop responding to page visibility, cancel the queued frame and timer.*/
   dispose(): void;
 }
 
@@ -94,9 +94,9 @@ export function createFrameClock(env: ClockEnv, server: ServerClock): FrameClock
   }
 
   function scheduleBoundary(earliest: EpochMs | undefined): void {
-    // 帧回调里又有 invalidate：紧接着还有一帧，那一帧会重新问出边界，这里不设。
+    // There's more in the frame.invalidate There's a frame right next to it, and it's gonna ask the border again, and it's not gonna be here.
     if (frameHandle !== undefined || earliest === undefined) return;
-    // 服务器时间停住时数值边界永远不会到，不设定时器；解冻后由 invalidate('live') 重新问。
+    // Numerical boundary never reaches when server time is stopped, no timers set; by unfrozen invalidate ('live I'm gonna ask you again.
     if (server.frozen) return;
     const delay = Math.max(1, Math.ceil(earliest - peek()));
     timers += 1;

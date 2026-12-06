@@ -1,5 +1,5 @@
-// 每次打包一个私有临时目录：@electron/packager 默认在共用的 $TMPDIR/electron-packager/ 里拆 Electron，几个任务同时打包会互删对方的文件（X0-01 实测）。
-// 目录建在 <根>/out/tmp/ 下（CR-15），期间 TMPDIR 指向它，结束无论成败都删掉并还原 TMPDIR。
+// One private temporary directory per package: @electron/packager Default shared $TMPDIR/electron-packager/It's in there.Electron, several missions pack at the same time and delete each other's files (X0-01 I'm sure it's a good idea.
+// Directory is set at < root>/out/tmp/Down (%1)CR-15) Period TMPDIR Point it, and end it, and eliminate it and restore it.TMPDIR.
 import fs from 'node:fs';
 import path from 'node:path';
 

@@ -1,8 +1,8 @@
-// 内置插件 builtin.gateway（02 第 5.1 节；08 第 1.2 节）：经 @product/gateway 的 gatewayFromContext 装进 gateway 位置。
-// 不直接用 G 的 gatewayPlugin：宿主路由（./host/）要读执行记录（snapshot.get、events.list），执行记录只在插件上下文里拿得到。
-// 领域位置、服务信息、组件报告由装配根按请求给；页面目录是启动参数 --ui-dir（08 第 9.3 节）。
-// 密钥库交给本机接口：带用户自由文字的命令里含密钥就回 422 secret_in_text（ST-1.5）。
-// start 只建对象；开始监听由装配根在全部 ready 之后调 LocalApi.start，拿端口写 ready（02 第 7.2 节末步，08 第 9.1 节第 3 步）。
+// Inline Plugins builtin.gateway (02 Section 5.1; 08 Section 1.2): Pass @product/gateway It's...gatewayFromContext Load gateway Location.
+// It's not working.G It's...gatewayPlugin Host route(s) (./host/) To read the execution record (snapshot.get, events.list) The execution record is only available in the context of the plugin.
+// Field location, service information, component report is provided by assembly root as requested; the page directory is the start parameter --ui-dir (08 I'm sorry 9.3 Section).
+// Key library to this interface: key in command with user-free text back 422.secret_in_text (ST-1.5).
+// start Only create objects; start listening by assembly rooting in all ready Later.LocalApi.start Take the port.ready (02 Section 7.2, end of step 08 Section 9.1, step 3)
 import type { BuiltinPlugin } from '@product/contracts';
 import { gatewayFromContext } from '@product/gateway';
 import { createHost, type HostWiring } from './host/host.js';

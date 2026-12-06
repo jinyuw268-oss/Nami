@@ -1,4 +1,4 @@
-// Anthropic Messages 写法的请求（03 第 4.1 节）；流的解析在 anthropic-stream.ts。
+// Anthropic Messages Request for writing (03 Section 4.1); analysis of flow in anthropic-stream.ts.
 import type { ContentPart, HeaderMap, ModelMessage, ModelProvider, ModelRequest, ResolvedImages, ResolvedTarget, WireRequest } from '@product/contracts';
 import type { JsonValue, ModelFailureKind } from '@product/protocol';
 import { maxOutputTokensOf } from '../wire.js';
@@ -24,7 +24,7 @@ function contentOf(m: ModelMessage, target: ResolvedTarget, images: ResolvedImag
   return blocks;
 }
 
-// 返回字符串表示缺图（images 里没有这张），undefined 表示这个部件不发。
+// Returns string to missing figure (images I don't have this one in there.undefined Means this part is not going to go.
 function blockOf(p: ContentPart, replay: boolean, images: ResolvedImages): Block | string | undefined {
   switch (p.type) {
     case 'text': return { type: 'text', text: p.text };
@@ -60,7 +60,7 @@ function toolChoiceOf(req: ModelRequest, parallel: 'true' | 'false' | 'omit'): J
   return { ...(choice ?? { type: 'auto' }), disable_parallel_tool_use: true };
 }
 
-// 03 第 4.1 节：思考只开关加强度；Anthropic 官方 thinking 与 effort 的组合未核实，暂按 DeepSeek 的写法（enabled/disabled 加 output_config.effort）。
+// Section 4.1: Thinking only about the strengthening of switches; Anthropic Official thinking and effort The combination was not verified, so it was temporarily applied.DeepSeek The way in which the text is written (in English).enabled/disabled Add output_config.effort).
 function reasoningOf(req: ModelRequest): JsonObject {
   const r = req.reasoning;
   if (r === undefined) return {};
@@ -77,7 +77,7 @@ export function buildAnthropicRequest(req: ModelRequest, target: ResolvedTarget,
     if (content.length === 0) continue;
     const role = m.role === 'assistant' ? 'assistant' : 'user';
     const last = messages[messages.length - 1];
-    if (last?.role === role) last.content.push(...content);   // 2.1 规则 5：连续同角色合并（tool 结果并进 user）
+    if (last?.role === role) last.content.push(...content);   // 2.1 Rule 5: Consequence of roles tool Results go hand in hand user)
     else messages.push({ role, content });
   }
   const explicitCache = compat.cacheBreakpoints && caps.caching === 'explicit';
@@ -95,7 +95,7 @@ export function buildAnthropicRequest(req: ModelRequest, target: ResolvedTarget,
   const body: JsonObject = {
     ...compat.extraBody,
     model: target.modelId,
-    max_tokens: maxOutputTokensOf(req, caps),   // 4.1：这种写法必填
+    max_tokens: maxOutputTokensOf(req, caps),   // 4.1 This formulation must be completed
     ...system,
     messages,
     ...(tools.length > 0 ? { tools } : {}),

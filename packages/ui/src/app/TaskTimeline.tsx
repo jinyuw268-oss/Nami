@@ -1,4 +1,4 @@
-// 任务视图的时间线（07 第 6.4 节）。条的样子用已有颜色变量区分实心、空心和出错，不另起视觉。
+// The time line of the task view (07 Section 6.4). The shape of the bar distinguishes between the solid, empty and error, without seeing.
 import type { EventEnvelope } from '@product/protocol';
 import { useStore } from '../store/react.js';
 import { taskTimeline } from '../store/select/timeline.js';

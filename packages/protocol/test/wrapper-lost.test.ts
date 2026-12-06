@@ -1,4 +1,4 @@
-// 包装进程中途没了与迟到的拦截（01 第 3 节，04 第 5.5、5.7 节，06 第 4.4、4.5 节）：事件形状照文档。
+// The packaging process was not accompanied by late interception (01 § 3,04 § 5.5, 5.7, 06 § 4.4,4.5): event shapes were taken into the document.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sandboxDeniedData, toolCallFailedData } from '../src/index.js';

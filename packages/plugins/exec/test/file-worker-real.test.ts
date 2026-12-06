@@ -1,5 +1,5 @@
-// 文件工作进程对真沙箱：FileWorkerExecutor → SandboxFsWorkerPolicySource → HelperSandboxLauncher（channel）→ 真辅助程序 → 真的入口脚本。
-// 只做不弹系统授权框的事：目录都在 out/tmp/，不碰文稿、桌面、下载、钥匙串、别的应用（那些归现场实验）。
+// Document process for real sandbox: FileWorkerExecutor → SandboxFsWorkerPolicySource → HelperSandboxLauncher (channel♪ True-aided program ♪ Real-entry script. ♪
+// Do not play with system authorization: the directories are all here.out/tmp/No scripts, desktops, downloads, key strings, other applications.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

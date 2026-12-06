@@ -1,4 +1,4 @@
-// 做事循环测试共用的装置：替身模型接入、八步管线（假判定）、假协作接口，执行记录的推算只放循环要读的委派状态，由假协作接口改。
+// The device to be used to recycle the work: double-hatting, eight-step line (shambed test), false collaborative interface, performance of records only in circular status, modified from false collaborative interfaces.
 import type { AssignmentJob, CollabResult, SubAgentHost, Tool, ToolOutcome } from '@product/contracts';
 import type { EventEnvelope, JsonValue } from '@product/protocol';
 import { FakeClock, FakeModelGateway, MemoryJournal, SeededIds, type ScriptedAttempt, type ScriptedReply } from '@product/testkit';
@@ -15,7 +15,7 @@ export const JOB: AssignmentJob = {
 type Status = LoopWorld['assignments'][string]['status']['value'];
 type World = { assignments: Record<string, { status: { value: Status }; paused: boolean; takenOver: boolean }>; messages: LoopWorld['messages']; instructions: InboxInstructions };
 
-/** 假协作接口：complete、fail 改委派状态（真的由协作编排写事件），其余没用到。 */
+/** Hypothetical interface: complete, fail Re-assigning (seriously organized by collaborative events), the rest is useless.*/
 export class FakeHost {
   readonly world: World;
   readonly calls: string[] = [];
@@ -57,7 +57,7 @@ export interface LoopRig {
   runtime: BuiltinAgentRuntime; start(): ReturnType<BuiltinAgentRuntime['start']>;
 }
 
-/** 每个回合一个 reply（或几次失败的尝试）；pace 默认全是 0，不用推时钟。contextWindow 是替身模型的容量。 */
+/** One round each.reply (or several failed attempts); pace The default is zero, no clock push.contextWindow It's the size of the double.*/
 export function loopRig(
   replies: (ScriptedReply | { attempts: ScriptedAttempt[] })[], over: Partial<AgentLoopDeps> = {}, tools: Tool[] = [fakeTool('look')], contextWindow = 64_000,
 ): LoopRig {
@@ -95,7 +95,7 @@ export function loopRig(
   return { journal, clock, gateway, host, policy, deps, runtime, start: () => runtime.start(JOB, hostOf(host)) };
 }
 
-/** FakeHost 只实现了用到的方法；别的被调到就是循环的错。 */
+/** FakeHost Only the way we use it; the other is the cyclical fault.*/
 export function hostOf(host: FakeHost): SubAgentHost {
   const missing = (name: string) => async (): Promise<never> => { throw new Error(`测试没准备 ${name}`); };
   return {

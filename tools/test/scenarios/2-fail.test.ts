@@ -1,4 +1,4 @@
-// 2-6 T3a：场景 2-fail（12 第 5.5 节；04b 第 6.5 节）。FaultProxy blackhole → 失败回传主管；界面 T4 等 P2-13。
+// 2-6 T3a: scene 2-fail (12 Section 5.5; 04b Section 6.5.FaultProxy blackhole○ Failed to call back to supervisor; interface T4 Wait.P2-13.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

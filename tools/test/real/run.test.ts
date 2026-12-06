@@ -11,7 +11,7 @@ const enc = new TextEncoder();
 const frame = (body: unknown): string => `data: ${JSON.stringify(body)}\n\n`;
 const choice = (delta: unknown, finish: string | null = null): unknown => ({ choices: [{ index: 0, delta, finish_reason: finish }] });
 
-/** 一次 Chat 写法的流式回复：文字分几段，或一个工具调用；最后一块带用量。gap 是相邻两块的毫秒。 */
+/** Once.Chat Writing flow responses: text splits, or a tool calls; last piece with amount of use.gap It's two milliseconds next to each other.*/
 function chat(reply: { text?: string[]; tool?: { name: string; args: string } }, usage = { prompt: 20, completion: 5 }, gap = 1): CaptureResponse {
   const frames = [frame(choice({ role: 'assistant', content: '' }))];
   for (const piece of reply.text ?? []) frames.push(frame(choice({ content: piece })));
@@ -21,7 +21,7 @@ function chat(reply: { text?: string[]; tool?: { name: string; args: string } },
   return { status: 200, headers: { 'content-type': 'text/event-stream' }, chunks: frames.map((f, i) => ({ t: i * gap, bytes: enc.encode(f) })) };
 }
 
-/** Chat 写法跑完一遍要的九份回复，顺序同 cases.ts 的 plan()。 */
+/** Chat Write nine answers after all, in the same order.cases.ts It's...plan (). */
 function happy(over: Partial<Record<number, CaptureResponse>> = {}): CaptureResponse[] {
   const all = [
     chat({ text: ['OK'] }),

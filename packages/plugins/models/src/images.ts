@@ -1,10 +1,10 @@
-// 发出前的图片准备（03 第 2.1 节）：按 imageTypes / 长边 / 字节改图或换成文字。
-// 转换经注入的 ImageConverter；没有转换办法时，要改的图一律按「发不了」处理。原图大块内容不动。
+// Photo preparation before dispatch (03 Section 2.1): Press imageTypes/ Long Edge / Byte Chart or Text.
+// Converted by injection ImageConverter; when there is no conversion, all the changes are processed by "not issued." The original large blocks remain intact.
 import type { BlobStore, ContentPart, EffectiveCapabilities, ImagePart, ModelMessage, ModelRequest, TextPart } from '@product/contracts';
 import type { BlobRef, ImageType, SentParams } from '@product/protocol';
 
 const DEFAULT_TYPES: readonly ImageType[] = ['image/png', 'image/jpeg'];
-const TOTAL_BUDGET = 24 * 1024 * 1024; // 03 第 2.1 节第 7 条：改完之后、转 base64 之前合计 24 MB
+const TOTAL_BUDGET = 24 * 1024 * 1024; // Section 2.1 Article 7: After completion of the reformulation, base64 Previous total MB
 
 export type ImageConvertFormat = 'png' | 'jpeg';
 
@@ -54,7 +54,7 @@ function u32(bytes: Uint8Array, at: number): number {
   return ((bytes[at] ?? 0) << 24) | ((bytes[at + 1] ?? 0) << 16) | ((bytes[at + 2] ?? 0) << 8) | (bytes[at + 3] ?? 0);
 }
 
-/** 宽高只读文件头（03 第 2.1 节第 7 条）：不解码、不引入图像库。头不完整就当不知道尺寸。 */
+/** Open-only file header (03 Section 2.1 7): No decoding, no introduction of image libraries. The head is incomplete and size unknown.*/
 function imageSize(bytes: Uint8Array, mime: ImageType | undefined): { w: number; h: number } | undefined {
   if (mime === 'image/png') {
     if (bytes.length < 24 || bytes[12] !== 0x49 || bytes[13] !== 0x48 || bytes[14] !== 0x44 || bytes[15] !== 0x52) return undefined;
@@ -190,14 +190,14 @@ async function transformOne(
     return { part, converted: 0, resized: 0, replaced: 0, keptBytes: bytes.byteLength };
   }
   if (convert === undefined) {
-    // 要改格式、压字节或缩小长边，又没有转换办法 → 发不了（03 第 2.1 节第 7 条）
+    // No conversion method to change format, by byte or narrow the long edge (03 Section 2.1 Article 7)
     return { part: replaceText(part.image.hash), converted: 0, resized: 0, replaced: 1, keptBytes: 0 };
   }
 
   const formatMismatch = mime === undefined || !types.includes(mime);
   const overBytes = maxBytes !== undefined && bytes.byteLength > maxBytes;
 
-  // 格式可收但超字节：JPEG 质量 85 → 70 → 长边减半（03 第 2.1 节第 7 条）
+  // Format acceptable but superbytes: JPEG Quality 85 → 70 → Halve Long Edge (03 Section 2.1 Article 7)
   if (overBytes && !formatMismatch) {
     const shrunk = await shrink(convert, bytes, maxEdge, maxBytes);
     if (!shrunk.ok) {
@@ -207,7 +207,7 @@ async function transformOne(
     return { part: { ...part, image: ref }, converted: 0, resized: 1, replaced: 0, keptBytes: shrunk.bytes.byteLength };
   }
 
-  // 格式要转，或只核长边：先按目标格式转一版
+  // Format to be rotated or only long-range: first, re-version to target format
   const format: ImageConvertFormat = formatMismatch ? 'png' : (mime === 'image/jpeg' ? 'jpeg' : 'png');
   const first = await convert({
     bytes,
@@ -271,7 +271,7 @@ async function mapContent(
   return { content: out, converted, resized, replaced };
 }
 
-/** 03 第 2.1 节第 7 条：改请求里的图片部件；都是 0 时不写 fixes。 */
+/** 03 Section 2.1 Article 7: Image parts in request for change; both 0 do not write fixes. */
 export async function prepareImages(input: PrepareImagesInput): Promise<PrepareImagesOutput> {
   const budget = { left: TOTAL_BUDGET };
   let converted = 0;

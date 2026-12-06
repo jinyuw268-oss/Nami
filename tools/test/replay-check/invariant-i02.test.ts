@@ -1,5 +1,5 @@
-// I-02（01 第 10 节；11 第 6.3 节）：用事件目录对每条重新校验。目录现在只有 service/journal/blob 与 plugin 两组领域，
-// 好记录用这两组造；核心目录里还没有带必填关联的类型，“缺必填关联”先用测试里加的一种类型核，别的领域合并后照样适用。
+// I-02 (01 Section 10; 11 Section 6.3): Re-check each item with the catalogue of events. The catalogue is now available only service/journal/blob and plugin Two clusters,
+// The two sets of records are good; the core catalogue does not contain the type of link required, the "unfilled link" is first used in a type of kernel in Riga, and the other fields are combined and applied.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';

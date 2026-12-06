@@ -1,6 +1,6 @@
-// 辅助程序一致性用例的运行器，目前只有包装用法（06b 第 6、8 节）：构建 helper/macos，逐条执行 helper/conformance/cases/wrap.*.json。
-// 构建按 helper/macos 全部源文件的摘要缓存在 out/helper/<摘要>/：helper/ 没改时 verify 不再编译。
-// 用例里的字符串可以带变量（$ws、$data、$port.proxy 等，见 caseVars）；整串是数字变量时换成数字。
+// Operator for the supporting program consistency example, currently only packaged (06b Section 6, 8: Build helper/macos, article by article helper/conformance/cases/wrap.*.json.
+// Build Press helper/macos Summary of all source files slowly exists out/helper/< Summary > /: helper/No change.verify No more compilations.
+// You can carry variables with string in example ($$)ws,$data,$port.proxy Wait, see you.caseVars;the whole string is a number variable replaced by a number.
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -13,8 +13,8 @@ export const CASES_DIR = 'helper/conformance/cases';
 export const TARGET_SCRIPT = 'helper/conformance/targets/wrap-target.mjs';
 export const PRODUCT = 'product-helper';
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-// 只防卡死，不是快慢的判据：机器忙时慢而在推进的运行照样要过（负载 30 到 40 时单条用例实测要过 20 秒）。
-// 取在 verify 每个测试 120 秒的时限之下，卡住时还来得及收掉目标、报出卡在哪一步。
+// It's not a slow decision to keep the card alive: the machine is working slowly and moving through the same thing (loading 30 to 40 hours, using a single example of 20 seconds).
+// Take it in verify Every test is 120 seconds before it's stuck before it can get its target.
 export const HANG_BACKSTOP_MS = 90_000;
 
 export interface WrapCase {
@@ -66,14 +66,14 @@ function collect(child: ChildProcess, input?: Buffer): Promise<Finished> {
     child.once('error', reject);
     child.once('close', (code, signal) => resolve({ code, signal, stdout, stderr }));
     child.stdin?.on('error', (error: NodeJS.ErrnoException) => {
-      // 预期失败：包装进程读到第一个换行（或超过上限）就不再读，余下的输入写不进去
+      // Expected failure: the packaging process will not read the first line change (or above the ceiling) and the remaining input will not be written in
       if (error.code !== 'EPIPE') reject(error);
     });
     if (input !== undefined) child.stdin?.end(input);
   });
 }
 
-// 构建并返回可执行文件的路径；同一摘要已有产物就直接用。
+// Build and return path to the executable; the same summary is available for immediate use.
 export async function ensureHelper(root: string): Promise<string> {
   const digest = sourceDigest(root);
   const outDir = path.join(root, 'out', 'helper');
@@ -132,7 +132,7 @@ function substitute(value: unknown, vars: ReadonlyMap<string, string | number>):
   return value;
 }
 
-// expected 里出现的键逐个比；数组按位置比、长度要相等；"$any" 匹配任何值（含缺省以外的），"$absent" 要求没有这个键。
+// expected keys in; array by location ratio, equal length; $any"Finds any value (other than default), $absent" Request that there be no such key.
 export function matchPartial(actual: unknown, expected: unknown, where: string, out: string[]): void {
   if (expected === '$any') return;
   if (Array.isArray(expected)) {
@@ -176,7 +176,7 @@ function portOf(server: net.Server): number {
   return address.port;
 }
 
-// 命令行故意不是常见的 `node -e setInterval(...)`：别的线按这种模式 pkill 时曾经误杀过它（2026-11-12 07:34，判成 parent_gone）。
+// Orders are not common.`node -e setInterval(...)`: Other lines follow this pattern pkill He's killed it by mistake.parent_gone).
 function sleeper(role: string, env?: Record<string, string>): ChildProcess {
   return spawn(process.execPath, [`--title=conformance-${role}`, '-e', 'setTimeout(() => {}, 2 ** 31 - 1);'],
     { stdio: 'ignore', ...(env === undefined ? {} : { env }) });
@@ -191,7 +191,7 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// 等文件出现；包装进程已经退出就不必再等（文件不会再来）。
+// When the document appears; the packaging process is out of service, it will not have to wait.
 async function waitFor(file: string, child: ChildProcess): Promise<boolean> {
   const begun = Date.now();
   while (Date.now() - begun < HANG_BACKSTOP_MS) {
@@ -202,21 +202,21 @@ async function waitFor(file: string, child: ChildProcess): Promise<boolean> {
   return false;
 }
 
-/** 进程不在了，或者只剩僵尸（已经死了，等收养它的进程收尸）。 */
+/** The process is gone or only the zombies.*/
 export function deadOrZombie(pid: number): boolean {
   if (!isAlive(pid)) return true;
   const shown = spawnSync('ps', ['-o', 'stat=', '-p', String(pid)], { encoding: 'utf8' });
   return shown.status !== 0 || shown.stdout.trim().startsWith('Z');
 }
 
-/** 父进程是 pid 的进程号（只读进程表，不发信号）。 */
+/** The father process is pid Process number (read-only schedule, no signal).*/
 export function childPids(pid: number): number[] {
   const shown = spawnSync('ps', ['-A', '-o', 'pid=,ppid='], { encoding: 'utf8' });
   return shown.stdout.split('\n').map((line) => line.trim().split(/\s+/).map(Number))
     .filter(([child, parent]) => parent === pid && Number.isInteger(child)).map(([child]) => child ?? 0);
 }
 
-/** 每 50 毫秒查一次，直到 ok() 成立；超过卡死兜底返回 false。 */
+/** Check every 50 milliseconds until ok () Establishment; return beyond card death false. */
 export async function until(ok: () => boolean): Promise<boolean> {
   const begun = Date.now();
   while (!ok()) {
@@ -236,7 +236,7 @@ export function isAlive(pid: number): boolean {
   }
 }
 
-// 组里只剩僵尸时 macOS 对整组发信号回 EPERM 而不是 ESRCH：这里的组都是用例自己起的目标，两种都算组已经没了。
+// When the team was left with the zombies, macOS Send back the whole group.EPERM Not ESRCH The group here is the target of the example, and both are gone.
 function signalGroup(pgid: number, signal: NodeJS.Signals | 0): boolean {
   if (pgid <= 0) return false;
   try {
@@ -274,7 +274,7 @@ function readSpecOverrides(doc: JsonRecord): JsonRecord {
   return isRecord(launch) ? launch : {};
 }
 
-// 每条用例都核对的已启动标记规则：有 setupError 就不该有标记；结果里有 pid 就必须有标记，两边的 runId、pid、startedAt 一致。
+// Started tag rules checked for each example: yes setupError There should be no sign; there should be.pid It's got to be marked. Both sides.runId, pid, startedAt Unanimously.
 function checkStarted(result: unknown, started: unknown, out: string[]): void {
   if (started !== undefined) {
     if (!isRecord(started)) { out.push(`已启动标记：${String(started)}`); return; }
@@ -290,7 +290,7 @@ function checkStarted(result: unknown, started: unknown, out: string[]): void {
   }
 }
 
-// 执行一条用例。dir 是这条用例自己的临时目录（真实路径）。
+// I'm gonna use one example.dir It's a temporary catalogue of your own.
 export async function runWrapCase(helper: string, root: string, wrapCase: WrapCase, dir: string): Promise<CaseOutcome> {
   const realDir = fs.realpathSync(dir);
   const layout = { ws: 'ws', scratch: 'scratch', outside: 'outside', data: 'data', home: 'home' };
@@ -298,7 +298,7 @@ export async function runWrapCase(helper: string, root: string, wrapCase: WrapCa
   fs.mkdirSync(path.join(realDir, 'scratch', 'tmp'), { recursive: true });
   fs.writeFileSync(path.join(realDir, 'outside', 'secret.txt'), 'outside');
   fs.writeFileSync(path.join(realDir, 'data', 'journal.txt'), 'journal');
-  // Unix 套接字的路径不能超过 104 字节，用例目录太深，另开一个短目录。
+  // Unix Socket paths cannot exceed 104 bytes, using a directory too deep, and opening a short directory.
   const sockDir = fs.realpathSync(fs.mkdtempSync(path.join(root, 'out', 'tmp', 's-')));
   const sockets = { peer: path.join(sockDir, 'p.sock'), other: path.join(sockDir, 'o.sock') };
   const opened = await Promise.allSettled([listenLocal(), listenLocal(), listenLocal(), listenLocal(sockets.peer), listenLocal(sockets.other)]);
@@ -334,7 +334,7 @@ interface CaseFixture {
   service: ChildProcess;
   victim: ChildProcess;
   pidFile: string;
-  /** 包装进程被强杀后留下的目标进程组，用例结束时由运行器整组强杀。 */
+  /** Target process group after the packing process is forcefully killed, and by the end of the example, the whole group of operators.*/
   orphans: number[];
 }
 
@@ -393,7 +393,7 @@ async function executeCase(helper: string, root: string, wrapCase: WrapCase, fx:
   for (const step of control.map((item) => substitute(item, vars))) {
     if (!isRecord(step)) continue;
     if (typeof step['waitFile'] === 'string' && !(await waitFor(step['waitFile'], child))) mismatches.push(`没等到 ${step['waitFile']}`);
-    // 目标的 hold 把自己的进程号写进就绪文件；包装进程被强杀后目标成了孤儿，有没有已启动标记都要按这个号整组收掉。
+    // Objective hold Put your own process number in a ready file; the packaged process becomes a target of orphans, and if the marker is activated, it's the same number.
     if (step['signal'] === 'SIGKILL' && typeof step['ready'] === 'string') {
       const held = Number(fs.existsSync(step['ready']) ? fs.readFileSync(step['ready'], 'utf8') : NaN);
       if (Number.isInteger(held) && held > 0) fx.orphans.push(held);
@@ -403,7 +403,7 @@ async function executeCase(helper: string, root: string, wrapCase: WrapCase, fx:
     if (step['killService'] === true) { serviceKilled = true; service.kill('SIGKILL'); }
     if (typeof step['sleepMs'] === 'number') await delay(step['sleepMs']);
   }
-  // 包装进程被杀后，留下的目标可能还拿着输出管道：超时就不再等管道关闭。
+  // After the packaging was killed, the target left behind might still have an output pipe: no more waiting for the pipe to close.
   const timedOut = new Promise<Finished>((resolve) => {
     timer.unref();
     child.once('exit', (code, signal) => {
@@ -466,7 +466,7 @@ async function executeCase(helper: string, root: string, wrapCase: WrapCase, fx:
   return { mismatches, exitCode, result, stdout: done.stdout, stderr: done.stderr, runId, ports: { proxy: proxy ?? 0, peer: peer ?? 0, product: product ?? 0 } };
 }
 
-// sandbox-probe：打一行 SandboxSupport。
+// sandbox-probe: a line SandboxSupport.
 export async function runProbe(helper: string): Promise<{ code: number | null; support: unknown; stdout: string }> {
   const done = await collect(spawn(helper, ['sandbox-probe'], { stdio: ['ignore', 'pipe', 'pipe'] }));
   const parsed = parseJsonObject('sandbox-probe', done.stdout.trim());

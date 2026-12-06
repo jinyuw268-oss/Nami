@@ -1,5 +1,5 @@
-// 页面骨架（07 第 4 节）：顶栏、横幅层、主区、详情栏。主区显示什么视图由调用方给（renderView），
-// 骨架本身不含任何视图的内容（对话视图是例外：renderView 没给内容时，chat 画对话视图，07 第 5.2 节）；整页的几种静态说明按连接状态和 fault 切换（12.1）。
+// Page skeleton (07 Section 4): The top bar, banner layer, main sector, detailed column. The main area shows what view is given by the caller ()renderView),
+// The skeleton itself does not contain any view.renderView The blogger says that the government is not going to give the message.chat Draw dialogue view, 07 Section 5.2; several static statements for the entire page are by connect status and fault Switch (12.1).
 import { useMemo, type ReactNode } from 'react';
 import type { EpochMs } from '@product/protocol';
 import type { ViewKind } from '../store/local.js';
@@ -19,9 +19,9 @@ import { commandsFrozen } from './frozen.js';
 import { TopBar } from './TopBar.js';
 
 export interface AppProps {
-  /** 当前视图的内容；没给就是空的主区。 */
+  /** Content of current view; empty main area.*/
   readonly renderView?: (view: ViewKind) => ReactNode;
-  /** 绝对时间的写法（页面里用本机时区，测试里给 UTC）。 */
+  /** Absolute time (in the page, in the time zone, in the test)UTC). */
   readonly formatTime: (at: EpochMs) => string;
 }
 
@@ -38,7 +38,7 @@ export function App({ renderView, formatTime }: AppProps) {
   if (connection.kind === 'unauthorized') return <UnauthorizedPage reason={connection.reason} />;
   if (!ready && connection.kind === 'connecting') return <ConnectingPage />;
 
-  // 断开和重新同步时整屏变灰、命令按钮禁用（12.1）。各页的按钮自己再读一遍 commandsFrozen。
+  // Ash the screen when disconnected and resynchronized, the command button is disabled (12.1). Page buttons read them again commandsFrozen.
   const frozen = commandsFrozen(connection.kind);
   const full = mode === 'full_access';
   const appClass = `${frozen ? 'c-app c-app--grayed' : 'c-app'}${full ? ' c-app--full-access' : ''}`;

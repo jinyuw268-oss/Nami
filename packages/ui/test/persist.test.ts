@@ -4,8 +4,8 @@ import type { AgentId } from '@product/protocol';
 import { defaultLocalState, dismiss, withMemorySeen } from '../src/store/local.js';
 import { loadPersisted, PERSIST_KEYS, savePersisted, type KeyValueStorage } from '../src/store/persist.js';
 
-// 07 第 2.3 节：scene、view、memorySeen、dismissed 存 localStorage（每台设备各自记住），键 ui.v1.<名>。
-// 读到的东西不可信（别的版本写的、被改过的）：格式不对的一项当作没有，用默认值，别的项照用。
+// Section 2.3: scene, view, memorySeen, dismissed Save localStorage (Each device remembers each other)ui.v1.- Your name.
+// Reads are not credible (other versions written, modified): one in the wrong format is not written, the default value is used, the other items are used.
 
 function memoryStorage(initial: Record<string, string> = {}): KeyValueStorage & { data: Map<string, string>; writes: string[] } {
   const data = new Map(Object.entries(initial));
@@ -72,7 +72,7 @@ test('[E-01] 存储写不进去（配额、隐私模式）：不抛，界面照�
   const storage: KeyValueStorage = {
     getItem: () => null,
     setItem() { throw new DOMException('quota', 'QuotaExceededError'); },
-    removeItem() { /* 没有 */ },
+    removeItem() { /* No, I'm not.*/ },
   };
   assert.doesNotThrow(() => savePersisted(storage, dismiss(defaultLocalState(), 'k', 1), defaultLocalState()));
 });
@@ -81,7 +81,7 @@ test('[E-01] 存储抛的不是 DOMException：是缺陷，照常抛出', () => 
   const storage: KeyValueStorage = {
     getItem: () => null,
     setItem() { throw new TypeError('bug'); },
-    removeItem() { /* 没有 */ },
+    removeItem() { /* No, I'm not.*/ },
   };
   assert.throws(() => savePersisted(storage, dismiss(defaultLocalState(), 'k', 1), defaultLocalState()), TypeError);
 });

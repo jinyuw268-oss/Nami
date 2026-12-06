@@ -1,4 +1,4 @@
-// 1-14 的判定：三部分各自对上原文才算；不支持看图的 deepseek-v4-pro 那部分助手不发真实请求，报没运行。
+// Determinations 1-14: three parts are read as above; no figures are supported deepseek-v4-pro The assistant didn't ask for the real thing. The paper didn't work.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { repoRoot } from '../../check/lib/files.js';

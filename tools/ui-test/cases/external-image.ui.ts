@@ -1,11 +1,11 @@
-// ST-1.12 界面一侧现在能跑的那一半（12 第 4.5 节；10 SR-15；07 第 9.2 节）。脚本 1-external-image（E2，已进 p1/main）
-// 一轮答复里有七种写法、八个指向 st-1-12.invalid 的地址，并交付一份文字产出。用户的话与 tools/scenarios/st-1-12.ts 的
-// EXTERNAL_IMAGE_REQUEST 同一句（脚本要求这句话里有 ST112）。
-// 阶段 1 的对话子集还不造模型调用条目（packages/ui 的 select/chat.ts），模型答复现在不画在页面上。07 第 5.2 节要求展开模型调用能看到输出全文，那一条还没做。
-// 所以这一条先守：任务交付完成、对话里有系统写的“交付根任务（1 份产出）”（plugins/runtime 的 deliver 摘要，不放模型写的字）、
-// 浏览器不向那个主机发请求、页面上没有指向它的图片、内嵌框和样式。
-// 文件名不用 st-1-12：验收按文件名子串挑用例，st-1-12 含有 1-1，会和 1-1 的界面用例一起被挑中。
-// TODO(P1-26-4)：① 模型调用条目画出来以后，补“答复全文当文字在页面上、八个地址都在文字里、仍然没有元素和请求”；② 产出里带脚本的 HTML 不执行脚本，要界面有打开或预览产出的入口（G2），脚本 1-html-artifact 已在 p1/main。
+// ST-1.12 Half of the interface side that can now run (12 Section 4.5; 10)SR-15 Section 9.2). Scripts 1-external-image (E2# In #p1/main)
+// There are seven ways to answer the question.st-1-12.invalid to deliver a text output.tools/scenarios/st-1-12.ts It's...
+// EXTERNAL_IMAGE_REQUEST The same sentence.ST112).
+// Phase 1 dialogue subset does not create model to call entries (packages/ui It's...select/chat.ts) The model reply is not now on page.07 Section 5.2 requires the extension model call to see the full output, which is not done.
+// So this one is ahead of schedule: mandate delivery is done, and the dialogue is systematically written "Delivering the Roots (1 output)" (a)plugins/runtime It's...deliver Abstract, without the words in the model)
+// The browser does not request the host, there is no picture on the page pointing to it, the embedded frame and the style.
+// Filename is not used st-1-12: The acceptance and acceptance of the case by file name, st-1-12 1-1 contains an interface that will be selected with the example of 1-1.
+// TODO (P1-26-4:1 The text of the reply is on the page, eight addresses are on the text and no elements or requests are available; 2 with scripts in the output HTML Do not execute scripts, to have access to open or preview output (G2 Script 1-html-artifact Already p1/main.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { processRegistry } from '@product/testkit';
@@ -19,7 +19,7 @@ const DELIVERED = '交付根任务（1 份产出）';
 
 type ElementsGlobal = PageGlobal & { readonly document?: { querySelectorAll(selector: string): ArrayLike<{ getAttribute(name: string): string | null }> } };
 
-/** 页面上指向 host 的图片、内嵌框、样式表、带 srcset 的元素。 */
+/** Pointing on Page host Pictures,Embedded Box,Stylesheet,- Yeah srcset The elements.*/
 function pointingAt(host: string): string[] {
   const found = (globalThis as ElementsGlobal).document?.querySelectorAll('img, iframe, link, source, [srcset], [style]');
   if (found === undefined) return [];

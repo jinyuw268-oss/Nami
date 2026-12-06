@@ -1,10 +1,10 @@
-// 场景 1-restart（12 第 4.5 节 1-8；11 第 7.2 节“进程被杀”；01 第 9.1 节）：本机服务在子进程里跑脚本 1-restart，
-// 停在一个时点上，测试进程用 killWhen 盯着事实库，看到那一条就对这个子进程（只对它，按进程号）发 SIGKILL；
-// 然后在本进程里对同一个数据目录重启，交给测试核对补写的事件、“已中断”、继续之前没有新的调用，再选“继续”走完。
-// 杀的时点有抖动，记录不逐字节相同，不进黄金文件的比对，只断言性质。
-// 外壳被杀（标准输入关闭）不走下面的 restart-child：那个子进程不经产品入口的 runService。
-// 它另起 dev:service（--mode desktop --test-tools），卡在闸门上再关掉标准输入，本机服务自己退出。
-// 另有一个不杀进程的时点：有审批挂着时有序关服务，重启后的结论应当和被强杀一样。
+// Circumstances 1-restart (12 sections 4.5 - 8; 7.2 "Procedure killed"; 01 section 9.1: This machine service runs scripts in subprocesses 1 -restart,
+// Stop at a time. Test process is useful.killWhen Look at the database and see that one and it's going to go to this subprocess.SIGKILL;
+// Then reset the same data catalogue in this process, and give it to the test check-up event, "interrupted," no new calls before continuing, and then "continue" after.
+// The time of the killing is shaking, the records are not identical by by bytes, not in the gold document, but in the nature of the claim.
+// The shell was killed.restart-child: The subprocesses are not product-inbound runService.
+// It's different.dev:service (--mode desktop --test-tools The machine is off itself.
+// Another point in the non-kill process: when approval is hanging, the conclusion after re-launch should be the same as being killed.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,17 +24,17 @@ import { isEvent, scenarioDirs, Scenario, USER } from './harness.js';
 export const RESTART_SCRIPT = '1-restart';
 export const RESTART_REQUEST = '在工作文件夹里新建 notes.txt，写入三行今天的待办';
 
-/** 杀进程的时点：脚本里的哪个模型、子进程推到哪一条为止、测试见到哪一条就杀。 */
+/** Time to kill: Which model in the script, which subprocess to push to, and if you see it, kill.*/
 export const RESTART_POINTS = {
-  /** (a) 模型流式输出中。 */
+  /** (a) In the flow of models.*/
   stream: { model: 'stream', killOn: 'model.output_started' },
-  /** (b) 工具运行中：停在闸门前，tool.call_started 已落盘、tool.call_finished 之前。 */
+  /** (b The tool is running: stop in front of the gate, and the tool is running.tool.call_started The Queen of the West is a great man.tool.call_finished Before.*/
   gate: { model: 'gate', killOn: 'tool.call_started' },
-  /** (c) 审批等待中。 */
+  /** (c The approval is pending.*/
   approval: { model: 'approval', killOn: 'approval.requested' },
-  /** (e) Agent 问了用户、在等回答。 */
+  /** (e) Agent Ask the user. Wait for an answer.*/
   ask: { model: 'ask', killOn: 'agent.waiting_started' },
-  /** (f) 模型调用失败、排了重试还没开始：子进程不再拨钟，重试一直等着。 */
+  /** (f The model failed to be called, and retrying has not yet started: the subprocess is not ringing, retrying is waiting.*/
   retry: { model: 'retry', killOn: 'model.retry_scheduled' },
 } as const;
 export type RestartPoint = keyof typeof RESTART_POINTS;
@@ -47,20 +47,20 @@ const realClock: Clock = {
 const ENDED = new Set(['task.completed', 'task.failed', 'task.cancelled']);
 const taskOf = (e: EventEnvelope): unknown => (typeof e.data === 'object' && e.data !== null ? Reflect.get(e.data, 'taskId') : undefined);
 
-/** 防挂死的上限：按事件等，正常几秒内就到；机器忙时起子进程可以慢很多，放得很宽。 */
+/** The maximum for death-proofing: normal seconds, by events, etc.; start-ups can be much slower and wide-ranging when machines are busy.*/
 const CHILD_TIMEOUT_MS = 300_000;
 
 export interface KilledRun {
-  /** killWhen 见到的那一条（时点）。 */
+  /** killWhen The one you saw.*/
   killedAt: EventEnvelope;
-  /** 被杀之前事实库里最后一条：它和 killedAt 之间可能还有几条，杀的时机有抖动。 */
+  /** The last one in the database before he was killed: it was...killedAt There may be a few more. The timing of the killing is shaking.*/
   last: EventEnvelope;
-  /** 子进程里模型调用的次数（重启后脚本要跳过的轮次）。 */
+  /** Number of calls to the model in the subprocess (rounds to jump after restarting).*/
   usedTurns: number;
   base: string;
 }
 
-/** 起子进程跑到时点，杀掉它；返回时子进程已经退出。base 是场景的运行位置（out/tmp/ 下）。 */
+/** The crotch runs to the point, kills it; the crotch is out.base is the location of the scene running (in the case of the scene)out/tmp/Down.*/
 export async function runUntilKilled(root: string, point: RestartPoint, base: string): Promise<KilledRun> {
   const { model, killOn } = RESTART_POINTS[point];
   const entry = path.join(root, 'tools', 'dist', 'scenarios', 'restart-child.js');
@@ -88,7 +88,7 @@ export async function runUntilKilled(root: string, point: RestartPoint, base: st
   }
 }
 
-/** 服务没在跑时直接读数据目录里的记录。 */
+/** The service didn't read the records in the data catalogue when running.*/
 export function readRecord(dataDir: string): EventEnvelope[] {
   const reader = openFactsReader(dataDir);
   try {
@@ -105,7 +105,7 @@ export function readRecord(dataDir: string): EventEnvelope[] {
   }
 }
 
-/** 去掉脚本里这个模型已经用掉的轮次：子进程里的脚本游标随进程没了，重启后接着后半段。 */
+/** Remove the wheel that's already been used in the script: the script in the subprocess is gone with the process, restart and then the second half.*/
 export function skipTurns(model: string, used: number): (script: ModelScript) => ModelScript {
   return (script) => {
     const def = script.models[model];
@@ -114,7 +114,7 @@ export function skipTurns(model: string, used: number): (script: ModelScript) =>
   };
 }
 
-/** 对被杀留下的数据目录重启（本进程里，进程内的服务）。 */
+/** Re-launch the catalogue of data left behind (in this process, in services within the process).*/
 export async function restart(root: string, point: RestartPoint, killed: KilledRun): Promise<Scenario> {
   return Scenario.open({
     root, script: RESTART_SCRIPT, base: killed.base, providers: [new FakeToolProvider()],
@@ -122,15 +122,15 @@ export async function restart(root: string, point: RestartPoint, killed: KilledR
   });
 }
 
-/** 运行位置：out/tmp/ 下新建。 */
+/** Organisation out/tmp/New under.*/
 export const restartBase = (point: RestartPoint): string => tempDir(`scenario-1-restart-${point}`);
 
-/** 外壳被杀这一时点的运行位置。 */
+/** The location of the time when the shell was killed.*/
 export const shellBase = (): string => tempDir('scenario-1-restart-shell');
 
 /**
- * 关掉标准输入之后，本机服务先等 STDIN_CLOSED_EXIT_MS 再以 shell 为由停下（08 第 9.3 节）。
- * 下限留 100 毫秒给定时误差；上限是这段等待加上停服务的宽限，过了还没退出就是没自己退出。
+ * Turn off the standard input, and we'll have to wait for the service.STDIN_CLOSED_EXIT_MS And then...shell Stop for reasons of sex (Section 9.3).
+ * The floor is 100 milliseconds of time error; the ceiling is this waiting and stopping grace, and it's not done by itself.
  */
 export const SHELL_EXIT_MIN_MS = STDIN_CLOSED_EXIT_MS - 100;
 export const SHELL_EXIT_LIMIT_MS = STDIN_CLOSED_EXIT_MS + STOP_DEFAULT_GRACE_MS;
@@ -139,7 +139,7 @@ export interface ShellClosedRun extends KilledRun {
   readonly exitCode: number | null;
   readonly signal: string | null;
   readonly elapsedMs: number;
-  /** 管道上恰好一条 stopping 时的 reason；没有或不止一条就是 undefined。 */
+  /** It's just one of the pipes.stopping Time.reason; none or more is undefined. */
   readonly pipeReason: string | undefined;
 }
 
@@ -162,13 +162,13 @@ function listedEvents(body: unknown): ListedEvent[] {
   });
 }
 
-/** main 先到就取消计时；到点还没到就抛 message。计时被取消时的 AbortError 是预期的。 */
+/** main We'll cancel the clock first. We'll throw it before the point.message When the time was cancelled AbortError It's expected.*/
 async function within<T>(main: Promise<T>, ms: number, message: () => string): Promise<T> {
   const timer = new AbortController();
   const late = realClock.sleep(ms, timer.signal).then(
     () => Promise.reject(new Error(message())),
     (error: unknown) => {
-      // 预期失败：main 先完成，取消计时
+      // Expected failure: main Finish it first. Cancel the clock.
       if (!(error instanceof Error) || error.name !== 'AbortError') throw error;
       return undefined;
     },
@@ -183,9 +183,9 @@ async function within<T>(main: Promise<T>, ms: number, message: () => string): P
 }
 
 /**
- * 外壳被杀（11 第 7.2 节 (d)）：产品入口 dev:service，桌面模式，带测试闸门。
- * 工具调用卡在闸门上时关掉标准输入（外壳不在了）。返回时进程已经退出；调用方再对同一个数据目录重启。
- * 脚本模型是 gate，所以重启时 restart(root, 'gate', run) 能跳过已经用掉的轮次。
+ * Shell killed (11 § 7.2 (d): Product entry dev:service Desktop mode, with test gates.
+ * The tool to switch off standard input when the card is on the gate. Process is out when you return; caller restarts the same data directory.
+ * Script model is...gate, so when restarting restart (root, 'gate', run) can skip the already used wheel.
 */
 export async function runUntilShellClosed(root: string, base: string): Promise<ShellClosedRun> {
   const dirs = scenarioDirs(base);
@@ -202,7 +202,7 @@ export async function runUntilShellClosed(root: string, base: string): Promise<S
   let stderr = '';
   child.stderr.setEncoding('utf8');
   child.stderr.on('data', (chunk: string) => { stderr += chunk; });
-  // 预期失败：子进程先退出时再写标准输入会 EPIPE，退出原因由退出码和标准错误说明
+  // Expected failure: standard input will be written after the subprocess exit EPIPE, the reason for the exit is explained by the exit code and standard error
   child.stdin.on('error', (error: Error) => { stderr += `标准输入：${error.message}\n`; });
   const messages: ServiceToShell[] = [];
   let buffer = '';
@@ -299,7 +299,7 @@ export async function runUntilShellClosed(root: string, base: string): Promise<S
   }
 }
 
-/** 用脚本里的 model 交代 1-restart 的任务（子进程和本进程里的有序停止共用）。 */
+/** Use the script.model Submitted by: restart Tasks (subprocess and orderly cessation of sharing in this process)*/
 export async function startRestartTask(s: Scenario, model: string): Promise<TaskId> {
   await s.useScriptedModel(model);
   let agentId: AgentId | undefined;
@@ -310,13 +310,13 @@ export async function startRestartTask(s: Scenario, model: string): Promise<Task
   return taskId;
 }
 
-/** 有序关服务，最多等 limitMs 真实时间：卡住就当场抛，测试自己失败，不拖到整套检查的上限。 */
+/** Orderd closing services, maximum limitMs Real time: just throw it on the spot, test yourself to fail, not to drag to the maximum of the full set.*/
 export async function stopWithin(s: Scenario, limitMs: number): Promise<void> {
   const timer = new AbortController();
   const late = realClock.sleep(limitMs, timer.signal).then(
     () => Promise.reject(new Error(`关服务 ${limitMs / 1000} 秒还没返回`)),
     (error: unknown) => {
-      // 预期失败：关完了就取消计时，sleep 以 AbortError 收场
+      // The project is not going to be successful: it is not going to be possible to cancel the timing after closing the system.sleep Here.AbortError End of scene.
       if (!(error instanceof Error) || error.name !== 'AbortError') throw error;
     },
   );
@@ -327,7 +327,7 @@ export async function stopWithin(s: Scenario, limitMs: number): Promise<void> {
   }
 }
 
-/** 时点 (d)：本进程里跑到 approval.requested，限时有序关服务，再在同一个数据目录上起服务（脚本游标随进程还在）。 */
+/** Time ()d: Run to the process approval.requested, time-bound orderly closing and then starting on the same data directory (script tags are still in progress).*/
 export async function stopWhileAsking(root: string, limitMs: number): Promise<{ s: Scenario; asked: EventEnvelope }> {
   const s = await Scenario.open({ root, script: RESTART_SCRIPT, base: tempDir('scenario-1-restart-stop'), providers: [new FakeToolProvider()] });
   try {
@@ -343,7 +343,7 @@ export async function stopWhileAsking(root: string, limitMs: number): Promise<{ 
   }
 }
 
-/** 重启以后最后一次 service.started 的序号。 */
+/** Last time after restart service.started The serial number.*/
 export function lastStart(events: readonly EventEnvelope[]): number {
   return events.filter((e) => e.type === 'service.started').at(-1)?.seq ?? 0;
 }
@@ -354,8 +354,8 @@ export function rootTask(events: readonly EventEnvelope[]): TaskId {
 }
 
 /**
- * 重启后的推算状态与从头重放的是否一致：不一致就抛 AssertionError。重启时从 derived.db 的快照接着推（01 第 9.1 节），
- * 这里用 replay-check 的 recompute 从第一条重推，和运行中的 view 写成同一种规范化 JSON 逐字节比（B2）。
+ * Rebooting extrapolation status consistent with reset from the top: inconsistent or discarded AssertionError. On restart from derived.db The photo is then pushed (Section 9.1 of 01), and the photo is taken from the photo of the person who was killed.
+ * Here.replay-check It's...recompute Pushing from the first and running view It's written in the same way.JSON Bytes Ratio (bytes)B2).
 */
 export type SameAsReplay = (s: Scenario) => Promise<void>;
 
@@ -367,7 +367,7 @@ export const sameAsRecompute: SameAsReplay = async (s) => {
   assert.equal(live.value, replayed.text);
 };
 
-/** 从第一条起折叠出推算状态（场景的执行记录读出来是 unknown 状态，断言“已中断”用这一份，它与 view() 相同由上面那条核对）。 */
+/** From the first, fold the extrapolation state.unknown State, claim "brought" with this one, it's with view () Same check as above)*/
 export function replayWorld(events: readonly EventEnvelope[]): Projected<WorldState> {
   const projection = createWorldProjection();
   let state = projection.initial();
@@ -375,7 +375,7 @@ export function replayWorld(events: readonly EventEnvelope[]): Projected<WorldSt
   return state;
 }
 
-/** 用户选“继续”，推到根任务结束。 */
+/** User chooses "go on," push it to the end of the mission.*/
 export async function continueTask(s: Scenario, taskId: TaskId): Promise<EventEnvelope[]> {
   await s.orchestrator().resume(taskId, USER);
   return s.until((all) => all.some((e) => ENDED.has(e.type) && taskOf(e) === taskId));

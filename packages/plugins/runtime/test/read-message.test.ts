@@ -1,5 +1,5 @@
-// read_result 读 msg:<消息标识>（04 第 4.4 节）：被截短的长消息的全文，只能读送到自己这次分派里的消息
-// 读不到（没有、不是给它的、不是这次分派的）一律 result_not_found（同）；分段和字符边界照工具结果的写法。
+// read_result Read it.msg:<Inform Identification> (04 Section 4.4): The message of the short message can only be read in its entirety.
+// I can't read it.result_not_found (same); the text of the subparagraphs and the character boundary picture tool results.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ToolExecContext } from '@product/contracts';

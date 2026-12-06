@@ -5,13 +5,13 @@ import path from 'node:path';
 import { applyFuses, fuseMismatches, frameworkBinary, readFuseStates, type FuseStates } from '../../package/fuses.js';
 import { makeTempDir } from '../support.js';
 
-// Electron 官方文档里的熔断位标记（@electron/fuses 内部用，没有导出）。
+// Electron Melting-space tag in official documents (@)electron/fuses Internal, no export.
 const SENTINEL = 'dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX';
 const ON = 0x31;
 const OFF = 0x30;
 const REMOVED = 0x72;
 
-// 按 Electron 的格式合成一个“框架二进制”：前缀、sentinel、版本字节、位数、每个位 1 个字节、后缀。
+// Press Electron The format is a "frame binary": prefix, sentinel bytes, bits, 1 byte per bit, suffix.
 function synthetic(dir: string, wire: readonly number[], options: { version?: number; sentinels?: number } = {}): string {
   const block = Buffer.concat([Buffer.from(SENTINEL), Buffer.from([options.version ?? 1, wire.length]), Buffer.from(wire)]);
   const parts = [Buffer.from('PREFIX-bytes-'), block];
@@ -22,7 +22,7 @@ function synthetic(dir: string, wire: readonly number[], options: { version?: nu
   return file;
 }
 
-// 按 @electron/fuses 2.1.3 的顺序（FuseV1Options）：RunAsNode、EnableCookieEncryption、EnableNodeOptionsEnvironmentVariable、EnableNodeCliInspectArguments、
+// Press @electron/fuses 2.1.3 Order (in FuseV1Options): RunAsNode, EnableCookieEncryption, EnableNodeOptionsEnvironmentVariable, EnableNodeCliInspectArguments,
 // EnableEmbeddedAsarIntegrityValidation、OnlyLoadAppFromAsar、LoadBrowserProcessSpecificV8Snapshot、GrantFileProtocolExtraPrivileges、WasmTrapHandlers。
 const ELECTRON_DEFAULT = [ON, OFF, ON, ON, OFF, OFF, OFF, ON, ON];
 

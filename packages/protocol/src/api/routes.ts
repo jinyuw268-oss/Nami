@@ -1,9 +1,9 @@
-// 本机接口的路由表（08 第 6 节）：一条路由一行，照 6.2 至 6.4 节的表抄，顺序照表。
-// 路由表测试、routePermissions、路由匹配、client 拼请求都从它生成；请求体和响应体的格式在 shapes.ts。
-// 这个文件不导入别的模块：check:routes 把它单独转译了再加载。
+// The route of the interface (08 Section 6): a line followed by the following lines, followed by the following tables in sections 6.2 to 6.4, followed by the order.
+// The road map test, routePermissions♪ ♪ Roads match, ♪client The puzzles are generated from it; the format of the request and the responder is in shapes.ts.
+// This file does not import any other module: check:routes Translat it and load it.
 
-export type Permission = 'public' | 'device' | 'desktop';   // device = 设备令牌或桌面会话都行；desktop = 只有桌面会话
-export type ListenerKind = 'loopback' | 'lan_plain';         // 预留 'lan_tls' | 'remote'（08 第 11 节）
+export type Permission = 'public' | 'device' | 'desktop';   // device= Device token or desktop session; desktop= Desktop Sessions Only
+export type ListenerKind = 'loopback' | 'lan_plain';         // Stay.lan_tls' | 'remote'(08 § 11)
 export type RouteKind = 'static' | 'query' | 'command' | 'stream';
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export type OwnerChapter = '01' | '02' | '03' | '04' | '04b' | '05' | '06' | '08' | '09';
@@ -12,20 +12,20 @@ export interface RouteSpec {
   readonly name: string;
   readonly kind: RouteKind;
   readonly method: HttpMethod;
-  readonly path: string;                          // 不含 /api/v1；kind 为 static 的两条不在 /api/v1 下（urlPathOf）
+  readonly path: string;                          // Exclude /api/v1; kind Yes static Two are not here /api/v1 Down (%1)urlPathOf)
   readonly permission: Permission;
-  readonly listeners?: readonly ListenerKind[];   // 缺省：两个监听器都可
+  readonly listeners?: readonly ListenerKind[];   // Default: Both listening devices are available
   readonly owner: OwnerChapter;
-  readonly holdMs?: number;                       // 请求最长挂起多久；缺省不挂起（08 第 7.1 节）
-  readonly replayServer?: true;                   // 11 的回放服务器要实现的读取路由
+  readonly holdMs?: number;                       // Maximum duration of request; default (Section 7.1)
+  readonly replayServer?: true;                   // Read route to be achieved by 11 Replay Server
 }
 
 export const API_VERSION = 1;
 export const API_PREFIX = '/api/v1';
 
-const PAIRING_HOLD_MS = 60_000;          // 3.3：等电脑确认
-const PICK_FOLDER_HOLD_MS = 300_000;     // 6.4：等你选完；和 pipe 的 PICK_FOLDER_HOLD_MS 是同一个数（routes.test 核对）
-const OWNER_CONFIRM_HOLD_MS = 300_000;   // 7.5：需要本人确认的三种
+const PAIRING_HOLD_MS = 60_000;          // 3.3: Waiting for confirmation of computer
+const PICK_FOLDER_HOLD_MS = 300_000;     // 6.4: When you have chosen; and pipe It's...PICK_FOLDER_HOLD_MS is the same number (in thousands of years)routes.test Check
+const OWNER_CONFIRM_HOLD_MS = 300_000;   // 7.5: Three types of identification required
 
 interface Extra { listeners?: readonly ListenerKind[]; holdMs?: number; replayServer?: true }
 
@@ -46,7 +46,7 @@ function command(name: string, method: HttpMethod, path: string, permission: Per
 }
 
 export const ROUTES: readonly RouteSpec[] = Object.freeze([
-  // 6.2 公开入口、会话、设备、局域网。static.get 的 HEAD 由 gateway 当 GET 处理；/api/ 下不回退到它。
+  // 6.2 Open entrances, sessions, devices, local area networks.static.get It's...HEAD By gateway When?GET (a) Processing;/api/Don't back it up.
   route('static.get', 'static', 'GET', '/{path…}', 'public', '08', REPLAY),
   route('plugin.panelFile', 'static', 'GET', '/plugin-ui/{pluginId}/{version}/{path…}', 'public', '02', { listeners: LOOPBACK_ONLY }),
   command('session.exchange', 'POST', '/session', 'public', '08', { listeners: LOOPBACK_ONLY }),
@@ -61,12 +61,12 @@ export const ROUTES: readonly RouteSpec[] = Object.freeze([
   query('devices.list', '/devices', 'desktop', '08'),
   command('devices.rename', 'PATCH', '/devices/{deviceId}', 'desktop', '08'),
   command('devices.revoke', 'DELETE', '/devices/{deviceId}', 'desktop', '08'),
-  command('devices.unpairSelf', 'DELETE', '/devices/self', 'device', '08'),   // 只认设备令牌，由 gateway 判
+  command('devices.unpairSelf', 'DELETE', '/devices/self', 'device', '08'),   // Only device tokens recognized by gateway Judgement
   query('lan.get', '/lan', 'desktop', '08'),
   command('lan.set', 'PUT', '/lan', 'desktop', '08'),
   query('service.info', '/service/info', 'device', '08', REPLAY),
   command('service.stop', 'POST', '/service/stop', 'desktop', '08'),
-  // 6.3 查询与推送。stream.live 是写请求、返回 CommandResult，按命令处理。
+  // 6.3 Query and delivery. 6 stream.live It's a request. Go back.CommandResult- I'll do as you're told.
   query('snapshot.get', '/snapshot', 'device', '01', REPLAY),
   query('events.list', '/events', 'device', '01'),
   query('replay.get', '/replay/{rootTaskId}', 'device', '01'),
@@ -78,9 +78,9 @@ export const ROUTES: readonly RouteSpec[] = Object.freeze([
   query('scratch.status', '/agents/{agentId}/scratch', 'desktop', '06'),
   query('secrets.status', '/secrets', 'desktop', '03'),
   query('team.list', '/team-templates', 'device', '04b'),
-  query('catalog.providers', '/catalog/providers', 'desktop', '03'),   // 预置服务商和现成的配置模板
+  query('catalog.providers', '/catalog/providers', 'desktop', '03'),   // Pre-set service providers and ready-made configuration templates
   query('models.list', '/models', 'device', '03'),
-  query('plan.preview', '/plans/{planId}/preview', 'device', '05'),   // 05 previewPlan 的原样
+  query('plan.preview', '/plans/{planId}/preview', 'device', '05'),   // 05 previewPlan The way it is.
   query('workspace.listUsed', '/workspaces/used', 'device', '04b'),
   query('skill.list', '/skills', 'device', '04'),
   query('plugin.list', '/plugins', 'desktop', '02'),
@@ -88,16 +88,16 @@ export const ROUTES: readonly RouteSpec[] = Object.freeze([
   query('plugin.panelEvents', '/plugins/{pluginId}/panel/events', 'desktop', '02'),
   route('stream.open', 'stream', 'GET', '/stream', 'device', '08', REPLAY),
   route('stream.poll', 'stream', 'GET', '/poll', 'device', '08'),
-  route('stream.ws', 'stream', 'GET', '/ws', 'device', '08'),   // 只有引入 ws 依赖后才存在（08 第 8.6 节）
+  route('stream.ws', 'stream', 'GET', '/ws', 'device', '08'),   // Only in ws Dependency exists only after (Section 8.6)
   command('stream.live', 'PUT', '/streams/{streamId}/live', 'device', '08'),
-  // 6.4 命令。
+  // 6.4 Orders. 64
   command('task.create', 'POST', '/tasks', 'device', '04b'),
   command('plan.revise', 'POST', '/plans/{planId}/revise', 'device', '04b'),
   command('plan.confirm', 'POST', '/plans/{planId}/confirm', 'device', '04b'),
   command('plan.discard', 'POST', '/plans/{planId}/discard', 'device', '04b'),
   command('message.send', 'POST', '/messages', 'device', '04b'),
   command('agent.instruct', 'POST', '/agents/{agentId}/instructions', 'device', '04b'),
-  command('attachment.upload', 'POST', '/attachments', 'device', '08'),   // 请求体是文件字节（6.8）
+  command('attachment.upload', 'POST', '/attachments', 'device', '08'),   // Request in bytes (6.8)
   command('intervention.stop', 'POST', '/interventions/stop', 'device', '04b'),
   command('task.reassign', 'POST', '/tasks/{taskId}/reassign', 'device', '04b'),
   command('task.retry', 'POST', '/tasks/{taskId}/retry', 'device', '04b'),
@@ -149,7 +149,7 @@ export const ROUTES: readonly RouteSpec[] = Object.freeze([
   command('dialog.pickFolder', 'POST', '/dialogs/pick-folder', 'desktop', '08', { holdMs: PICK_FOLDER_HOLD_MS }),
   command('skill.install', 'POST', '/skills', 'desktop', '04'),
   command('skill.remove', 'DELETE', '/skills/{skillId}', 'desktop', '04'),
-  command('avatar.import', 'POST', '/avatars', 'desktop', '09'),   // 请求体是压缩包，查询参数 replace（6.4）
+  command('avatar.import', 'POST', '/avatars', 'desktop', '09'),   // Requester is a compressed package, query parameters replace (6.4)
   command('avatar.remove', 'DELETE', '/avatars/{packId}', 'desktop', '09'),
   command('settings.set', 'PUT', '/settings/{key}', 'desktop', '08'),
   command('scratch.clear', 'POST', '/agents/{agentId}/scratch/clear', 'desktop', '06'),
@@ -161,7 +161,7 @@ export const ROUTES: readonly RouteSpec[] = Object.freeze([
 
 const BY_NAME: ReadonlyMap<string, RouteSpec> = new Map(ROUTES.map((spec) => [spec.name, spec]));
 
-/** 命令名 → 要求的权限（08 第 6.1 节）；07 按它隐藏手机上不可用的入口。 */
+/** Command name → Request permission (08 Section 6.1); 07 Press it to hide unusable access to the mobile phone.*/
 export const routePermissions: Readonly<Record<string, Permission>> = Object.freeze(
   Object.fromEntries(ROUTES.map((spec) => [spec.name, spec.permission])),
 );
@@ -170,12 +170,12 @@ export function routeByName(name: string): RouteSpec | undefined {
   return BY_NAME.get(name);
 }
 
-/** 完整的路径模板：接口在 /api/v1 下，静态页面和面板文件不在（08 第 2.1、6.2 节）。 */
+/** Full path template: interface in /api/v1. The static page and panel file is not available (Section 2.1, 6.2).*/
 export function urlPathOf(spec: RouteSpec): string {
   return spec.kind === 'static' ? spec.path : `${API_PREFIX}${spec.path}`;
 }
 
-/** 写请求除两个公开的 POST（session.exchange、pairing.redeem）外都要带 Idempotency-Key（08 第 2.2 节）。 */
+/** Write requests except for two public ones.POST (session.exchange, pairing.redeem I'll take it with me.Idempotency-Key (08 Section 2.2)*/
 export function requiresIdempotencyKey(spec: RouteSpec): boolean {
   return spec.method !== 'GET' && spec.permission !== 'public';
 }

@@ -7,15 +7,15 @@ import { makeTempDir, writeFiles } from '../support.js';
 
 const REGISTRY = 'tools/check/trace-ids.json';
 
-// 每份登记表都带一个“阶段 99”，登记文档夹具里默认的两个编号（99-1、ST-99.1），让既有的几条测试不必各写一份文档。
+// Each registration form contains a "phase 99" with two default numbers in the document folder (99-1, ST-99.1 So that the existing tests don't have to write one document for each.
 function registry(workPackages: Record<string, string>, ids: Record<string, string[]>): string {
   return `${JSON.stringify({ workPackages: { ...workPackages, '阶段 99': 'pending' }, ids: { ...ids, '阶段 99': ['99-1', 'ST-99.1'] } }, null, 2)}\n`;
 }
 
 const PROPOSAL = 'docs/01-立项文档.md';
-const SECURITY = 'docs/02-开发文档/10-安全设计.md';
+const SECURITY = 'docs/02-dev-docs/10-安全设计.md';
 
-/** 立项第 10 节、10 第 11 节的最小夹具：每个阶段若干条验收、若干行 ST。 */
+/** Minimum packaging for section 11: several acceptances, several lines at each stage ST. */
 function proposalDoc(items: Record<number, number[]>, extra = ''): string {
   const stages = Object.entries(items).map(([stage, numbers]) => [
     `### 10.${Number(stage) + 3} 阶段 ${stage}：夹具（工作量：小）`, '', '- **做**：', '  1. 做的第一件事，不是验收条目', '- **验收标准**：',
@@ -88,7 +88,7 @@ test('[CR-18] check:trace：还没有测试报告时是脚本出错，提示先�
   assert.match(report.error ?? '', /test-\*\.ndjson/);
 });
 
-// ——文档里的验收编号都要登记：单向，文档有的登记里必须有，登记里多的不查。
+// - The receipt and inspection numbers in the document are registered: one-way, some of the documents must be registered, and more of the documents must not be checked.
 
 test('[CR-18] check:trace：立项第 10 节的验收条目（N-M）和 10 第 11 节的 ST 编号，文档里有、登记里没有的，都报，指到文档的行', async () => {
   const result = await findings({

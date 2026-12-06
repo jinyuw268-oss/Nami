@@ -1,5 +1,5 @@
-// 本机位置的拼法（06 第 3.1、4.2 节）：建任务时检查工作文件夹要的 MachineLocations（给 K）
-// 和拦截记录比对要的 exec.denyRead。目录都建在 out/tmp/ 下，主目录是假的（CR-15）。
+// Spelling of the current location (06 Section 3.1, 4.2): Check the work folders when you are on a mission MachineLocations Here.K)
+// And the intercept records.exec.denyRead The catalogue is all here.out/tmp/Down, home directory is fake (CR-15).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { checkWorkspacePath, denyReadEntries, denyReadEntryFor, expandHome, machineLocations } from '../src/index.js';
 import { demoManifest, tempDir } from './support/fixtures.js';
 
-// 设置里的“~”。主目录是 out/tmp 下的假目录，字面量登记在 tools/check/allow/tests.json。
+// The main directory in the setup is out/tmp The fake directory, the word count is registered in tools/check/allow/tests.json.
 const TILDE = '~';
 
 const scratch = tempDir('locations');

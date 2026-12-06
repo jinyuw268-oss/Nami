@@ -1,4 +1,4 @@
-// 开工后 lead 修订与拟方案期 host.revisePlan（04b 第 4.2、4.3 节；P2-03 切片 E）。
+// After work.lead Revision and duration of the proposed programme host.revisePlan (04b Section 4.2,4.3; P2-03 Slice E).
 import type { AssignmentJob, CollabResult, PlanChangeInput, StopReason } from '@product/contracts';
 import type { PlanState, TaskState } from '@product/projection';
 import type {
@@ -32,7 +32,7 @@ function phaseOf(task: TaskState | undefined): 'missing' | 'not_started' | 'in_p
   return 'missing';
 }
 
-/** 04b 第 4.3 表：本切片支持新增；删未开工与进行中；改标题/说明/产出/负责人（未完成）；改依赖/层（仅未开工）。 */
+/** 04b Table 4.3: This slice supports new; delete unworked and ongoing; change title/description/output/head (not completed); change dependency/layer (only not started).*/
 function activeChangeProblems(world: World, plan: PlanState, oldItems: readonly PlanItem[], changes: readonly PlanChange[]): string[] {
   const problems: string[] = [];
   for (const change of changes) {
@@ -98,7 +98,7 @@ async function revisePendingByLead(ctx: Ctx, job: AssignmentJob, changes: readon
   return { ok: true, text: `已提交方案修订 ${revision}，等用户确认；在此之前按原方案继续`, yield: { on: { kind: 'plan_confirmation', planId: plan.planId } } };
 }
 
-/** 开工后主管修订（04b 4.3 /）：同批 plan.revised + plan.confirmed(by: lead) + 落地。 */
+/** After starting work, the supervisor revises (04b 4.3 /: Same amount plan.revised + plan.confirmed (by: lead+ Landing.*/
 async function reviseActiveByLead(ctx: Ctx, job: AssignmentJob, changes: readonly PlanChangeInput[], reason: string): Promise<CollabResult> {
   if (job.purpose !== 'work' || job.role !== 'lead' || job.taskId !== job.rootTaskId) {
     return { ok: false, text: '只有统筹中的主管能在开工后改方案。' };
@@ -183,7 +183,7 @@ async function reviseActiveByLead(ctx: Ctx, job: AssignmentJob, changes: readonl
       .find((a) => a.taskId === taskId && a.purpose === 'work' && isOpen(a));
     const newAgent = item.assignee.kind === 'new'
       && ctx.world().agents[toAgentId] === undefined;
-    // 04b 4.3：还没开工且无委派只改 task.updated；有进行中委派或已在进行中则按改派（10.2）。
+    // 04b 4.3: Work not started and no change in assignment task.updated; reassignment on assignment in progress or already in progress (10.2).
     const viaReassign = open !== undefined || phaseOf(task) === 'in_progress';
     reassigns.push({
       taskId, fromAgentId, toAgentId, newAgent, viaReassign,
@@ -446,7 +446,7 @@ async function stopRun(ctx: Ctx, assignmentId: AssignmentId, reason: StopReason)
   await live?.run.stop(reason);
 }
 
-/** host.revisePlan：拟方案委派仍待确认；统筹委派开工后直接生效。 */
+/** host.revisePlan: Proposed programme assignment remains pending confirmation; the managed assignment is effective as soon as it begins.*/
 export async function hostRevisePlan(ctx: Ctx, job: AssignmentJob, changes: PlanChangeInput[], reason: string): Promise<CollabResult> {
   if (job.purpose === 'plan') return revisePendingByLead(ctx, job, changes, reason);
   return reviseActiveByLead(ctx, job, changes, reason);

@@ -1,6 +1,6 @@
-// 任务与介入的命令（08 第 6.2 节表；04b 第 14 节）：交给 orchestrator 位置的担任者（builtin.orchestrator）。
-// OrchestratorError 按 08 第 7.4 节映射：带 domain 的回这个码（409，details 带 current）；否则 not_found → 404、precondition_failed → 409、invalid → 422。
-// task.create 先用装配根给的检查看工作文件夹（06 第 3.1 节，只有执行的 checkWorkspacePath 一份），不合格回 422 task.invalid。
+// Mandates and orders for intervention (08 Section 6.2 Tables; 04b Section 14: Presented to orchestrator Positioner (Performer)builtin.orchestrator).
+// OrchestratorError Map by 08 Section 7.4: Belt domain The number of people who have been killed is about 409.details- Yeah.current)not_found → 404, precondition_failed → 409, invalid → 422.
+// task.create Check job folders first with root matching (06 Section 3.1, only executed)checkWorkspacePath One copy, not eligible for return 422.task.invalid.
 import type { CommandOutcome, HostOutcome, Orchestrator, OrchestratorError } from '@product/contracts';
 import type { WorkspaceCheck, WorkspaceRefusal } from '@product/exec';
 import {
@@ -32,7 +32,7 @@ function isOrchestratorError(error: unknown): error is OrchestratorError & Error
   return error instanceof Error && error.name === 'OrchestratorError' && typeof (error as { code?: unknown }).code === 'string';
 }
 
-/** forbidden 回错误码表里的 403（21:45 的裁决）；凭据范围不够的 insufficient_scope 不归这里。present 只给要带回结果的命令（plan.revise 的新版本号）。 */
+/** forbidden Reverting the error number of 403 (decision 21:45); insufficient evidence insufficient_scope Not here.present Only commands to bring back results (in the case of the case)plan.revise I'm not sure I'm gonna be able to do this.*/
 async function applying(domain: string, run: () => Promise<unknown>, present?: (value: unknown) => JsonValue): Promise<HostOutcome<CommandOutcome>> {
   try {
     const value = await run();
@@ -73,7 +73,7 @@ export function orchestratorCommands(orch: () => HostOrchestrator, checkWorkspac
       if (!checked.ok) return Promise.resolve(rejected('task.invalid', 'invalid', WORKSPACE_REFUSED[checked.reason], { reason: checked.reason }));
       return applying('task', () => orch().createRootTask(p, actor));
     }),
-    // 请求体 = AgentUpdatedData（04 第 2.1 节；08 §6.4 / 04b §14）。
+    // Request =AgentUpdatedData (04 Section 2.1; 08 § 6.4 /04b §14).
     'agent.update': (params, actor) => withParams('agent', agentUpdatedData, params, (p) => applying('agent', () => orch().updateAgent(p, actor))),
     'agent.instruct': (params, actor) => withParams('agent', agentInstructParams, params, (p) => applying('agent', () => orch().addInstruction(p, actor))),
     'message.send': (params, actor) => withParams('message', messageSendParams, params, (p) => applying('message', () => orch().answer(p, actor))),
@@ -83,7 +83,7 @@ export function orchestratorCommands(orch: () => HostOrchestrator, checkWorkspac
     'task.cancel': (params, actor) => withParams('task', taskParams, params, (p) => applying('task', () => orch().cancelTask(p.taskId, actor))),
     'task.retry': (params, actor) => withParams('task', retryParams, params, (p) => applying('task', () => orch().retry(p, actor))),
     'task.reassign': (params, actor) => withParams('task', reassignParams, params, (p) => applying('task', () => orch().reassign(p, actor))),
-    // 08 第 6.4 节：确认、修订、作废。plan.preview 还没进路由表。
+    // Section 6.4: Confirmation, amendment, null and void plan.preview Not yet on the router.
     'plan.confirm': (params, actor) => withParams('plan', confirmParams, params, (p) => applying('plan', () => orch().confirmPlan(p.planId, p.revision, actor))),
     'plan.revise': (params, actor) => withParams('plan', reviseParams, params, (p) => applying(
       'plan', () => orch().revisePlan(p.planId, p.baseRevision, p.changes, actor), revisedRevision,

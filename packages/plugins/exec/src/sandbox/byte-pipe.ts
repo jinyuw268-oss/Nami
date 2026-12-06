@@ -1,6 +1,6 @@
-// 一条能写入、能结束的字节流：包装进程的标准输出、标准错误从这里交给调用方。
-// 不直接交 Node 的可读流，因为包装进程结束后，逃出进程组的后代可能还攥着管道的另一头（leftovers），流永远不会自己结束；
-// 这里由启动器在“结果文件读到、再等一小会儿”之后主动收尾，调用方的 for await 干净地结束，不抛“提前关闭”。
+// A byte stream that can be written and ended: Standard output of the packaging process, standard error is handed over from here to the caller.
+// Not directly.Node The following is a list of the main components of the process: leftovers), the flow will never end by itself;
+// Here's the starter, reading in the outcome document, waiting for a little while, to close the case, to call the file.for await Clean end, no "off early".
 
 export class BytePipe implements AsyncIterable<Uint8Array> {
   readonly #queue: Uint8Array[] = [];

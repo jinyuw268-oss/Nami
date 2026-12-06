@@ -1,9 +1,9 @@
-// `ready` 之前把 Electron 自己的落盘位置挪进数据目录（11 第 9.6 节“浏览器存储”一行；X0-05 实测这三个调用在 ready 之前有效）：
-// 不挪的话 userData 在 ~/Library/Application Support/<应用名>/，沙箱里的命令读得到（ST-1.6）。
-// 位置是暂定：<数据目录>/shell/userData、<数据目录>/shell/crashDumps；日志目录就是 00 第 3.7 节的 <数据目录>/logs。
+// `ready`Before you put Electron (b) Move your own landing disk position into the data directory (11 section 9.6, line "Store of browsers"); X0-05 It's been measured that these three calls were made in ready Previously valid:
+// If you don't move, userData~ On ~Library/Application Support/<Applicable name> /, command in sandbox readable (ST-1.6).
+// _Other Organiser shell/userData, <Data Catalogue> /shell/crashDumps;the log catalogue is 00 <Data Catalogue>/logs.
 import path from 'node:path';
 
-/** Electron `app` 里用到的三个调用。 */
+/** Electron `app`Three calls in.*/
 export interface PathApp {
   setPath(name: 'userData' | 'crashDumps', value: string): void;
   setAppLogsPath(value: string): void;
@@ -19,7 +19,7 @@ export function shellPaths(dataDir: string): ShellPaths {
   };
 }
 
-/** 必须在 app 的 ready 之前调；dataDir 必须是绝对路径，否则拒绝（相对路径会落在不确定的位置）。 */
+/** It must be.app It's...ready (a) Prior transfers; dataDir It has to be absolute, otherwise it will be rejected (relative path will fall in uncertain position).*/
 export function configurePaths(app: PathApp, dataDir: string, makeDir: (dir: string) => void): ShellPaths {
   if (!path.isAbsolute(dataDir)) throw new Error('数据目录必须是绝对路径');
   const paths = shellPaths(dataDir);

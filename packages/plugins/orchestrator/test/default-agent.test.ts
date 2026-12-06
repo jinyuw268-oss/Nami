@@ -1,5 +1,5 @@
-// 默认 Agent：在职的 Agent 一个都没有时，就绪时写一条系统发起的 agent.created（origin default、modelRef null）
-// 建分派取 agent.modelRef ?? 默认模型，没设或不可用照 03 第 8.7 节拒绝且不写事件；跟随默认模型、没钉形象的随默认模型换形象。
+// Default Agent: Active Agent When none of them are ready, write a system to start.agent.created (origin default, modelRef null)
+// Build Assigned agent.modelRef♪ Default model, no or no action taken 03 Section 8.7 refuses and does not write events; follows default model, no nail image followed by default model for image change.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { OrchestratorError } from '@product/contracts';

@@ -19,12 +19,12 @@ function readAll(pieces: readonly (string | Uint8Array)[], options?: { maxEventB
   return items;
 }
 
-// 夹具里 data 分行的写法不同（sse-framing 故意把一个 JSON 拆成两行），比的是解析后的值（夹具 .meta.json 的 checks）。
+// In the trap.data The branch is written differently (sse-framing I'm gonna put one on purpose.JSON Split into two rows, compared to the decomposition value (package).meta.json It's...checks).
 function parsed(items: readonly SseItem[]): (SseItem | { kind: 'event'; event: string; value: JsonValue })[] {
   return items.map((item) => {
     if (item.kind !== 'event') return item;
     const value = parseJson(item.data, json());
-    return { kind: 'event', event: item.event, value: value.ok ? value.value : item.data };   // Chat 的 [DONE] 不是 JSON，按原文比
+    return { kind: 'event', event: item.event, value: value.ok ? value.value : item.data };   // Chat[ Chuckles ]DONE No, I'm not.JSON, by original
   });
 }
 

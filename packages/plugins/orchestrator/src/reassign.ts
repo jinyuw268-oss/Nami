@@ -1,6 +1,6 @@
-// 用户改派（04b 第 10、10.2 节）：同一批写 intervention.reassigned，有进行中的委派就取消并回传
-// 新 Agent 时写 agent.created（上限走 ceilingForNewAgent），任务进行中或已就绪时写 assignment.created。
-// 不写 task.updated，也不改方案项。负责人由推算从 intervention.reassigned 的 toAgentId 取。
+// User reassignment (%1)04b Section 10, 10.2: Same writing intervention.reassigned If you have an ongoing assignment, cancel and return it.
+// New Agent Time agent.created (Limitation limit)ceilingForNewAgent), missions are in progress or are ready assignment.created.
+// Do Not Write task.updated No changes to the programme.intervention.reassigned It's...toAgentId Take.
 import type { Orchestrator } from '@product/contracts';
 import type { AssignmentState } from '@product/projection';
 import type { ActorRef, AgentId, AssignmentId, EventDraft, Layer, ModelRef, PermissionCeiling, TaskId } from '@product/protocol';

@@ -1,2 +1,2 @@
-// @product/plugin-sdk：第三方插件进程里的运行时和给插件作者的类型（00 第 4.1 节；02）。
+// @product/plugin-sdk: Runtime and type of author given to the plugin in the third-party plugin process (00 Section 4.1; 02).
 export {};

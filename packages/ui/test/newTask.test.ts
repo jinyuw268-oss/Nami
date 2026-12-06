@@ -9,8 +9,8 @@ import type { NewTaskAgent } from '../src/store/select/newTaskAgents.js';
 import { NEW_TASK_CONTROL, newTaskGoesToModels, patchNewTaskDraft, readNewTaskDraft, submitNewTask, writeNewTaskDraft } from '../src/app/NewTaskPane.js';
 import { started } from './support/storeHarness.js';
 
-// 07 第 5.4 节：交代新任务——阶段 1 只有“交给某个 Agent”能用，默认选默认 Agent；临时组队、用团队模板显示但置灰
-// 工作文件夹、一句话、附件条；task.create；不做乐观更新。上面那一行“交代新任务：……”由对话视图画（chatView.test.ts）。
+// 07 Section 5.4: Give new assignment - Stage 1 "only to a certain Agent"Able, default selected default Agent;temporarily grouping, with team templates but ash
+// Working folders, one sentence, annex articles; task.create; no optimistic updates... the line above "to give new assignments:" by dialogue view ("and the new task")chatView.test.ts).
 
 const AGENT_A: AgentId = 'agt_0123456789ABCDEFGHJKMNPQRS';
 const AGENT_B: AgentId = 'agt_0123456789ABCDEFGHJKMNPQRT';

@@ -1,9 +1,9 @@
-// check:direction（11 第 3.2 节；规则 CR-04、E-01、E-08、E-16）：解析 packages/ 下每个文件的导入，映射到所属包，对照 00 第 7.2 节的图。
-// E-01 箭头方向（含内置插件互不引用、任何包不引 service 与 ui、产品包不引 tools/）；E-08 只有 shell 引 electron 与 @product/shell；
-// E-16 包间无环、package.json 声明的依赖与实际导入一致（导入的必须声明，声明的必须被导入，@types/* 除外）；
-// CR-04 不深层导入、不用相对路径越包、src/ 不引 testkit、四个共用包的 src/ 不引 node: 与浏览器那一侧的库。没有豁免。
-// tools/ 可以引产品包（产品包不能引 tools/）：它引用的产品包要用包名、不深层导入、不用相对路径钻进 packages/，
-// 并且在 tools/package.json 里声明（版本写 0.0.0）；声明了暂时没用到的不报，因为各条线的脚本是分头合进来的。tools/experiments/ 不查。
+// check:direction (11) Section 3.2; Rules CR-04, E-01, E-08, E-16: Parsing packages/Imports of each of the next files, maps to the package, contrasts 00 Section 7.2.
+// E-01 Arrow direction (includes that the inner plugins are not quoted from each other, and that no package is quoted)service and ui No product packs.tools/); E-08 Just...shell Reference electron With @product/shell;
+// E-16 The box is unconnected.package.json The declaration depends on the actual import (import must declare, declaration must be imported,@types/:: Except for the provision of the above-mentioned information;
+// CR-04 No deep import, no relative path overload, src/No quote testkit Four bags.src/No quote node: With the library on the other side of the browser... no immunity.
+// tools/- It's not a product package.tools/: the product package it refers to is by its name, not imported deep, without the relative path of drilling packages/,
+// And...tools/package.json The statement (version 0.0) stated that it was not available for the time being, because the scripts of the lines were separated.tools/experiments/No, no, no.
 import path from 'node:path';
 import { classifySpecifier, collectImports, type ImportRef } from './lib/imports.js';
 import { isRecord, readJsonFile, type JsonRecord } from './lib/json.js';
@@ -16,7 +16,7 @@ const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies'
 const SHARED_ROLES: ReadonlySet<string> = new Set(['protocol', 'contracts', 'projection', 'client']);
 const BROWSER_ONLY: ReadonlySet<string> = new Set(['react', 'react-dom', 'pixi.js']);
 
-// 00 第 7.2 节的图：每个包可以直接导入的包（箭头的传递闭包）。键是 00 第 7.1 节的目录名，plugin 代表 packages/plugins/ 下的 11 个内置插件。
+// Section 7.2 diagram: Each package can be imported directly (a pass-out of arrows). Key is 00 Section 7.1 ' s directory name, plugin Representative packages/plugins/11 built-in plugins.
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   protocol: [],
   contracts: ['protocol'],
@@ -50,7 +50,7 @@ function permitted(role: string, allowed: readonly string[]): string {
   return allowed.length === 0 ? `${roleName(role)} 不依赖任何包` : `${roleName(role)} 只能依赖 ${allowed.map(roleName).join('、')}`;
 }
 
-// 从 from 包导入 to 包（都是工作区包，不是同一个）有什么问题；没有问题返回 undefined。
+// From from Package Import to What's wrong with the bag (all workspace packages, not the same); no problem of returning undefined.
 function directionProblem(from: Pkg, to: Pkg, inSrc: boolean): Problem | undefined {
   const fromRole = from.role;
   if (fromRole === undefined || fromRole === 'tools') return undefined;
@@ -71,7 +71,7 @@ function directionProblem(from: Pkg, to: Pkg, inSrc: boolean): Problem | undefin
     : { rule: 'E-01', message: `${a} 不能导入 ${b}`, hint: `${permitted(fromRole, allowed)}（00 第 7.2 节的图）；要协作就经 contracts 里的接口` };
 }
 
-// Tarjan：每个互相可达的包组（成员不止一个）。
+// Tarjan: Each mutually accessible group (more than one member).
 function cycles(edges: ReadonlyMap<string, ReadonlySet<string>>): string[][] {
   const index = new Map<string, number>();
   const low = new Map<string, number>();

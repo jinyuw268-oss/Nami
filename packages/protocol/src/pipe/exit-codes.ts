@@ -1,24 +1,24 @@
-// 本机服务进程的退出码（08 第 9.5 节退出码表）。
-// 和 `JOURNAL_WRITE_FAILED`（74，在 handshake.ts）放在同一处：本机服务的入口（K）用它定退出，外壳（H）用它认退出，
-// 两边都从这里引，不各写一份数字。
+// The exit code for this machine service process (08 Section 9.5 exit list).
+// and `JOURNAL_WRITE_FAILED`(74, in handshake.ts) At the same location: the entrance to the service (K) with it, exit, shell ()H I'm not sure if I'm going to be able to do this.
+// Both sides are drawn from here, not a single number.
 import { JOURNAL_WRITE_FAILED, type FailedCode } from './handshake.js';
 
 /**
- * 本机服务只用这四个退出码：
- * ok 0：正常退出（收到 stop、SIGTERM，或单独运行时输入 stop）；
- * failed 1：其他启动失败（握手失败、内核拒绝启动；管道上 failed 的码是 internal 或 bad_arguments 以外的握手失败码）；
- * badArguments 2：启动参数不对（bad_arguments）；
- * writeFailed 74：执行记录写入失败（journal_write_failed，借用 sysexits 的 EX_IOERR）。
+ * This service only uses these four exit codes:
+ * ok 0: Normal exit (received)stop, SIGTERM, or enter when running alone stop);
+ * failed 1: Other startup failure (handshake failure, kernel refusal to start; pipeline failure)failed The code is...internal or bad_arguments (ii) Unattended handshake failure code;
+ * badArguments 2: Wrong start-up parameter (bad_arguments);
+ * writeFailed 74: Implementation record failed to be written (in English)journal_write_failed- I'll borrow it.sysexits It's...EX_IOERR).
  */
 export const SERVICE_EXIT = Object.freeze({ ok: 0, failed: 1, badArguments: 2, writeFailed: JOURNAL_WRITE_FAILED.exitCode } as const);
 
 /**
- * 外壳按退出码分的四种（08 第 9.5 节）：
- * normal（0）：不重启；
- * start_failed（1、2）：按一次启动失败计数，照退避重启，连续 5 次后弹“重新启动 / 退出”；
- * write_failed（74）：不按退避重启，直接弹“重新启动 / 退出”；
- * unexpected：其余的码，以及被信号结束没有退出码（null），按意外退出，照退避重启。
- * 0 在外壳没发 stop 时算不算意外，是外壳自己的判断，这里只回答“退出码属于哪一种”。
+ * Four types of shell divided by exit code (08 Section 9.5):
+ * normal (0): No restart;
+ * start_failed (1,2): Counting for one start failure, avoiding restart and replaying five consecutive times, after "restarting/ exiting";
+ * write_failed (74): "Renewed/ Quit" without avoiding re-entry;
+ * unexpected: the rest of the code, and the signal's ending without exit code (null)..and then exit by accident and avoid restarting.
+ * - It's not in the shell.stop It's not surprising, it's the shell's own judgment. It's just the "exit code belongs to."
  */
 export type ServiceExitKind = 'normal' | 'start_failed' | 'write_failed' | 'unexpected';
 
@@ -32,7 +32,7 @@ export function classifyServiceExit(code: number | null): ServiceExitKind {
   }
 }
 
-/** 管道上 `failed` 的码对应的退出码：bad_arguments 是 2，journal_write_failed 是 74，其余都是 1（08 第 9.5 节）。 */
+/** On the pipe.`failed`, and the number corresponding to the exit code: bad_arguments Yes, two.journal_write_failed Yes, 74, the rest is 1 (08 Section 9.5).*/
 export function serviceExitCodeFor(code: FailedCode): number {
   switch (code) {
     case 'bad_arguments': return SERVICE_EXIT.badArguments;

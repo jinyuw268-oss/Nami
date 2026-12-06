@@ -1,4 +1,4 @@
-// ST-2.4 记录侧：完全放开下 仍拒绝或交还，写数据目录放行，设备令牌切档位 403。
+// ST-2.4 Record side: Unlock completely, refuse or return, write the data catalogue and release the device tokens 403.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { RecordedEvent } from '@product/testkit';

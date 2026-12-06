@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ApiError } from '@product/client';
 import { toyProjection, toyStateAt } from './support/toyWorld.js';
 import { AGENT, fakeFragment, flush, harness, memoryStorage, started } from './support/storeHarness.js';
-// 07 第 2.3、3.1 节：取不到快照时的退避、回到前台、本地状态与地址片段、localStorage 的联动。
+// 07 Section 2.3,3.1: Refusal to avoid a snapshot, return to the front desk, local status and address footage, localStorage The connection.
 
 test('[E-01] 第一次取快照失败：401 进“未登录”，不重试', async () => {
   const h = harness();

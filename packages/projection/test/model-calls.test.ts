@@ -1,4 +1,4 @@
-// 模型调用的推算规则（01 第 4.1 节的等模型回复、输出中、出错）：开着 I-04 依据检查推。
+// Models are to be applied to extrapolation rules (01 equal model responses, output, error): on I-04 Based on the tests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { canonicalJson, type EventEnvelope } from '@product/protocol';

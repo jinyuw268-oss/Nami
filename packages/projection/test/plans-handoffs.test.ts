@@ -1,4 +1,4 @@
-// 方案与交接的推算（04b 第 3.1、3.2、6.7、13、15 节；01 第 7.2 节）。开着 I-04。
+// The extrapolation of the scheme to the interface (in the case of the 04b Sections 3.1, 3.2, 6.7, 13, 15; 01 Section 7.2. Open I-04.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AssignmentId, EventEnvelope, EventType, JsonValue, Snapshot } from '@product/protocol';

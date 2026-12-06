@@ -1,34 +1,34 @@
-// sandbox-watch 交来的记录怎么变成 DenialRecord（06 第 4.4 节第 2 档；06b 第 6.5 节）。纯函数，不碰进程、不碰文件。
-// 做三件事：① 丢掉打底规则必然产生的噪声（mach-lookup com.apple.diagnosticd）
-// ② 建硬链接一类的记录，target 里是链接和目标两个路径，拆开，任一路径落在受保护的位置就按受保护的判，拆不清按最保守的判
-// ③ 转成 DenialRecord（来源 os_log）。
-// 不做：判断要不要转成审批请求（05 的事）；“没收到记录”不是“没被拦”，这里只处理收到的。
+// sandbox-watch How did the records come to be?DenialRecord (06) Section 4.4, 2nd tranche; 06b Section 6.5. Pure function, without process, without file.
+// Do three things: throw away the noise that rule-setting is bound to generate.mach-lookup com.apple.diagnosticd)
+// 2 Recordings such as hard links, target It's a link and target two paths, open, and either path is protected, and it's undeserving.
+// 3 Conversion DenialRecord (Sources)os_log).
+// No: to decide whether to turn into a request for approval (05); "forfeit" is not "not stopped" and only to deal with receipt.
 import path from 'node:path';
 import type { DenialRecord, WatchedDenial } from '@product/contracts';
 import { isInside } from '../paths.js';
 
-/** 打底规则不放行、几乎每条命令都撞上一次的系统诊断服务。丢它不是放宽沙箱：规则不变，只是不把它当成命令要做的事报出去。 */
+/** The bottom line is not allowed, almost every order is run over the last systematic diagnostic service. Throwing it out is not a sandbox: the rules are the same, but it is not reported as an order.*/
 export const NOISE_MACH_SERVICE = 'com.apple.diagnosticd';
 
 export function isNoise(watched: Pick<WatchedDenial, 'operation' | 'target'>): boolean {
   return watched.operation === 'mach-lookup' && watched.target === NOISE_MACH_SERVICE;
 }
 
-/** 建硬链接一类的操作：系统在操作名后面写两个路径。 */
+/** A hard link-type operation: the system writes two paths behind the operating name.*/
 export function isLinkOperation(operation: string): boolean {
   return operation.startsWith('forbidden-link') || operation.startsWith('file-link');
 }
 
 export interface LinkContext {
-  /** 受保护的位置：数据目录、本产品的安装位置（05 第 9.1 节）。 */
+  /** Protected location: Data catalogue, location of installation of the product (Section 9.1 05).*/
   protectedRoots: readonly string[];
-  /** 这个路径在这次运行允许写的范围内吗；不给就不排序。 */
+  /** Is this path within the range allowed for this operation; not sorted.*/
   writable?(target: string): boolean;
 }
 
 const SEPARATOR = ' /';
 
-/** 把“<路径一> <路径二>”所有可能的切法列出来：第二个路径必须以 / 开头；路径里有空格时可能不止一种。 */
+/** List all possible cut methods for "Road I": the second path must start; there may be more than one slot in the path.*/
 export function splitCandidates(target: string): [string, string][] {
   const found: [string, string][] = [];
   if (!target.startsWith('/')) return found;
@@ -47,10 +47,10 @@ function protectedBy(roots: readonly string[], target: string): boolean {
 }
 
 /**
- * 硬链接记录的 target 变成一条或两条要报的目标。
- * - 任何一种切法里有路径落在受保护的位置：只报那个路径（按受保护的判，取判得最严的）；
- * - 只有一种切法（切得清）：两个路径都报，不在允许写范围里的排前面（交给判定的只有第一条）；
- * - 有不止一种切法（路径里有空格）又都不碰受保护的位置：整段原样报成一个目标，它不会落在任何允许写的范围里，按最保守的判。
+ * Hardlink Record target I'm going to be a target or two.
+ * - Any one of the cutting paths falls in the protected position: only that path is reported (the most severe of the sentences according to the protected judgement);
+ * - Only one cut (clarified): both paths are reported and not in front of the rows in the permitted range (only the first one is handed over to the decision);
+ * - There is more than one cut, and no protected position: the whole section is a target, and it will not fall into any permitted writing, according to the most conservative judgment.
  */
 export function linkTargets(target: string, context: LinkContext): string[] {
   const candidates = splitCandidates(target);
@@ -65,7 +65,7 @@ export function linkTargets(target: string, context: LinkContext): string[] {
   return writable === undefined ? [...only] : [...only].sort((left, right) => Number(writable(left)) - Number(writable(right)));
 }
 
-/** 一条 sandbox-watch 记录变成要进 RunResult.denials 的记录；噪声返回空数组。 */
+/** One.sandbox-watch The record is going to go in.RunResult.denials;noise returns empty arrays.*/
 export function recordsOf(watched: WatchedDenial, context: LinkContext): DenialRecord[] {
   if (isNoise(watched)) return [];
   const targets = isLinkOperation(watched.operation) ? linkTargets(watched.target, context) : [watched.target === '' ? 'unknown' : watched.target];

@@ -1,5 +1,5 @@
-// 授权匹配（05 第 6.2、6.3 节）：类别相同、对象匹配、授权有效（task 的根任务一致）、适用对象包含这个 Agent。
-// “动作在有效上限之内”在判定的上限一步先查过，这里不再比（4.2 第 2 步）。PolicyView.grants 只放有效的授权（第 13 节）。
+// Authorization matching (Section 6.2, 6.3): Same category, matching object, valid authorization (Section 6.2, 6.3)task The root of the mission is the same.Agent.
+// "The action is within the limit of validity" is checked first at the ceiling, and no longer compares here.PolicyView.grants Only valid authorization (Section 13).
 import type { AgentId, AppIdentity, Grant, GrantMatcher, TaskId } from '@product/protocol';
 import type { Found } from './classify/found.js';
 import { isWithin } from './paths.js';
@@ -43,12 +43,12 @@ export function sameApp(granted: AppIdentity, app: AppIdentity, signer: boolean)
   return granted.id === app.id && (!signer || granted.signer === undefined || granted.signer === app.signer);
 }
 
-/** 第一条匹配的有效授权，按 PolicyView.grants 的先后。 */
+/** Number 1 valid authorization, press PolicyView.grants The order of the day.*/
 export function findGrant<G extends Grant>(grants: readonly G[], found: Found, who: Who): G | undefined {
   return grants.find((g) => applies(g, who) && matches(g.matcher, found));
 }
 
-/** 授权过的软件（10.2）：有没有、存的严格程度。 */
+/** Authorized software (10.2): yes, no, level of rigour.*/
 export function appGrant<G extends Grant>(grants: readonly G[], app: AppIdentity, who: Who): G | undefined {
   return grants.find((g) => g.matcher.kind === 'app' && applies(g, who) && sameApp(g.matcher.app, app, g.matcher.matchSigner));
 }

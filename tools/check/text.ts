@@ -1,5 +1,5 @@
-// check:text（11 第 3.2 节）：全仓库文本文件的卫生——UTF-8 无 BOM、换行 LF、末尾有换行、行尾无空白，
-// 不得有零宽字符和双向控制字符（防隐藏内容）。二进制文件不查。没有豁免。
+// check:text (11) Section 3.2: Sanitation of warehouse-wide text files -UTF-8 None BOM Line Break LF There's a line change at the end, there's no blank at the end.
+// No zero width and two-way control characters (hidden content). Binary files are not checked. No exemption.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isBinary } from './lib/files.js';
@@ -9,7 +9,7 @@ import { main } from './lib/run.js';
 const RULE = 'check:text';
 const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\u061C\uFEFF]/g;
 
-// 第一个不合 UTF-8 的字节的位置；全部合规时为 -1。超长编码、代理区、超出 U+10FFFF 都不合规。
+// The first one doesn't match.UTF-8 bytes; -1. Super long code, proxy area, excess U+10FFFF It's not in line.
 function firstInvalidUtf8(bytes: Uint8Array): number {
   let i = 0;
   while (i < bytes.length) {

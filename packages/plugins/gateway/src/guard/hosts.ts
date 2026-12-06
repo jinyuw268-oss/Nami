@@ -1,11 +1,11 @@
-// Host 与 Origin（08 第 5.2 节）：只用来挡浏览器（域名重绑定、跨站），认证从不依赖它们（5.1 的 A-03）。
-// 局域网的名单另收 Bonjour 名（D-16）：平台清单的 lan.bonjourNameCommand 的输出加.local；清单没给的系统只有 os.hostname。
+// Host and Origin (08 Section 5.2): Only used to block browsers (domain name re-belt, cross-site), and authentication never depends on them (5.1)A-03).
+// LAN list is also received.Bonjour Name (%1)D-16: for the list of platforms lan.bonjourNameCommand The output plus...local;the system not on the list is only os.hostname.
 
 export function loopbackHosts(port: number): string[] {
   return [`127.0.0.1:${port}`, `localhost:${port}`];
 }
 
-/** addresses 是本机当前的私有地址（IPv4），hostname 是 os.hostname()，bonjourOutput 是 lan.bonjourNameCommand 的标准输出。 */
+/** addresses is the current private address of the machine (%2)IPv4), hostname Yes.os.hostname (), bonjourOutput Yes.lan.bonjourNameCommand Standard output.*/
 export function lanHosts(port: number, addresses: readonly string[], hostname: string, bonjourOutput?: string): string[] {
   const bonjour = bonjourOutput?.trim() ?? '';
   const names = [...addresses, hostname, ...(bonjour === '' ? [] : [`${bonjour}.local`])];
@@ -18,7 +18,7 @@ export function hostAllowed(host: string | undefined, allowed: readonly string[]
   return allowed.some((candidate) => candidate.toLowerCase() === wanted);
 }
 
-/** 不带 Origin 的请求放行（命令行工具、同源的 GET），它们仍然要凭据。 */
+/** No, I don't.Origin Request release (command line tool, co-source)GET They still have to be proven.*/
 export function originAllowed(origin: string | undefined, allowed: readonly string[]): boolean {
   if (origin === undefined) return true;
   if (!origin.startsWith('http://')) return false;

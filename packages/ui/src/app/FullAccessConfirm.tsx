@@ -1,25 +1,25 @@
-// 切到“完全放开”的确认框（07 第 8.3 节）：本产品自己的框，在窗口里确认，不经系统对话框，没有等待态。
-// 结构和文字已定，样式先给你看了再定（见 app.css 里 c-modal 一段，数值暂定）。
-// 取消是默认（初始焦点在“取消”）；点取消、按 Esc、点框外都只调 onCancel，不发命令；点“开启完全放开”才调 onConfirm，
-// 由调用方发 policy.setMode（{ mode: 'full_access' }）并按 3.3 显示“提交中”。排队数 n、开着的定时数 k 由调用方在打开那一刻从世界状态取。
+// Cut to the "full release" confirmation box (07 Section 8.3): This product owns the box, confirms in the window, without a system dialogue box, no waiting pattern.
+// Structure and text are fixed, and the style is shown to you before the final decision is made (see annex).app.css Lee.c-modal (a) A paragraph, the value is provisional)
+// Cancel is default (initial focus is "cancelled"); point cancel, press Esc♪ Just a little bit of a box ♪onCancel No orders; no "open it" until it's done.onConfirm,
+// By Caller policy.setMode ({ mode: 'full_access"}) and press 3.3 to show "Submitting".n The number of hours that are open.k The caller was taking it from the state of the world at the moment it opened.
 import { TEST_IDS } from '../text/testIds.js';
 import { TEXTS } from '../text/texts.js';
 
 export interface FullAccessConfirmProps {
-  /** 打开确认框那一刻排队等批的请求数。 */
+  /** Number of requests queuing at the moment when the confirmation box is open.*/
   readonly queued: number;
-  /** 打开确认框那一刻启用的定时任务数。 */
+  /** Timed tasks enabled at the moment when the confirmation box is opened.*/
   readonly schedules: number;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
 }
 
-/** 按键对应的动作：只有 Esc 取消。 */
+/** Key-to-action: Only Esc Cancel.*/
 export function confirmKeyAction(key: string): 'cancel' | undefined {
   return key === 'Escape' ? 'cancel' : undefined;
 }
 
-/** 点到的是不是背景本身（框里面的点击不算）。 */
+/** Is it the background itself?*/
 export function isBackdropClick(target: unknown, backdrop: unknown): boolean {
   return target === backdrop;
 }

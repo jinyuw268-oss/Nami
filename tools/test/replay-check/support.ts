@@ -1,4 +1,4 @@
-// replay-check 的测试用：造一份按哈希链盖好章的记录，写成导出目录或数据目录（都在 out/tmp/ 下，CR-15）。
+// replay-check Test: Make a record of the seals by the Hashi chain, and make it a catalogue of exported or data.out/tmp/I'm not sure if you're going to be able to do this.CR-15).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ export function draft(seq: number, extra: Partial<EventEnvelope> = {}): EventEnv
   };
 }
 
-/** 按顺序重算每条的 hash（第一条接 prev）。 */
+/** Recalculate every article in order hash (Article 1 )prev). */
 export function reseal(events: readonly EventEnvelope[], prev = ''): EventEnvelope[] {
   let last = prev;
   return events.map((event) => {
@@ -29,12 +29,12 @@ export function goodRecord(n = 5): EventEnvelope[] {
   return reseal(Array.from({ length: n }, (_, i) => draft(i + 1, i > 0 ? { cause: i } : {})));
 }
 
-/** 01 第 9.3 节 runs 的一项：这些事件连成的一段，prevHash 默认空串。 */
+/** 01 Section 9.3 runs One: a chain of events, prevHash Default empty string.*/
 export function runOf(events: readonly EventEnvelope[], prevHash = ''): { seqRange: [number, number]; prevHash: string; lastHash: string } {
   return { seqRange: [events[0]?.seq ?? 0, events.at(-1)?.seq ?? 0], prevHash, lastHash: events.at(-1)?.hash ?? '' };
 }
 
-/** manifest 照 01 第 9.3 节的五个键；默认全部事件算一段，manifest 里给的键整个替换默认值。 */
+/** manifest Follow the five keys of 01 Section 9.3; default all events count a period, manifest. The default value for the key given in the box is replaced by the default value.*/
 export function writeExport(events: readonly EventEnvelope[], manifest: Record<string, unknown> = {}): string {
   const dir = makeTempDir('export');
   const base = {

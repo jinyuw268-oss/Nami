@@ -1,4 +1,4 @@
-// @product/gateway：本机接口：路由、身份验证、配对、推送连接（00 第 4.1 节；08）。
+// @product/gateway: In-house interface: route, identification, pairing, push-up connection (00 Section 4.1; 08).
 export { newToken, tokenDigest, type SecureRandom, type TokenPrefix } from './auth/tokens.js';
 export { hostAllowed, lanHosts, loopbackHosts, originAllowed } from './guard/hosts.js';
 export { RATE_LIMITS, RateLimiter, type RateDecision, type RateSubject } from './guard/rate.js';

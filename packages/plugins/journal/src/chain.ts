@@ -1,12 +1,12 @@
-// 哈希链（01 第 6.3 节“哈希链的算法”）：hash = sha256(上一条 hash 的 32 个原始字节 ‖ 本条规范化 JSON 的 UTF-8 字节)。
-// 本条指去掉 hash 键的整个信封；第一条的“上一条”是零字节的空串。规范化 JSON 用 protocol 的那一份（RFC 8785）。
-// 只有事实表的列存原始字节，这里进出都是 64 位小写十六进制。
+// Hash chain (01 § 6.3 "Hash chain algorithm"): hash = sha256 (Purple Article)hash 32 original bytes of the article JSON It's...UTF-8 bytes)
+// This is the one that's gonna get rid of it.hash The whole envelope of the key; the first "Premix" is an empty string of zero bytes.JSON Use protocol♪ The one that's ♪RFC 8785).
+// Only the original bytes of the fact sheets are stored here, and the entry and exit are 64-bit lowercase hexadecimals.
 import { createHash } from 'node:crypto';
 import { canonicalJson, type Checked, type EventEnvelope, type Seq } from '@product/protocol';
 
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 
-/** 本条的 hash。prevHash 是上一条的十六进制 hash，第一条给 ''。 */
+/** This is the article.hash.prevHash It's the hexadecimal of the previous article.hash"The first one to 'em."*/
 export function eventHash(prevHash: string, event: EventEnvelope): Checked<string> {
   if (prevHash !== '' && !SHA256_HEX.test(prevHash)) {
     return { ok: false, issues: [{ path: 'prevHash', message: '上一条 hash 不是 64 位小写十六进制，按链断开处理' }] };
@@ -20,7 +20,7 @@ export function eventHash(prevHash: string, event: EventEnvelope): Checked<strin
 
 export type ChainCheck = { ok: true; tail: { seq: Seq; hash: string } } | { ok: false; seq: Seq; reason: string };
 
-/** 从 start（上一条的序号和 hash；整份记录的开头是 { seq: 0, hash: '' }）起逐条核对序号连续和 hash，报第一处断开。 */
+/** From start (Serial number of the preceding article)hash;the whole record begins with {)seq: 0, hash:"') Check the serial numbers from one to the next hash The first part of the paper is off.*/
 export function verifyChain(events: Iterable<EventEnvelope>, start: { seq: Seq; hash: string }): ChainCheck {
   let tail = start;
   for (const event of events) {

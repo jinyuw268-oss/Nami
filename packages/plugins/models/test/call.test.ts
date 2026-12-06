@@ -38,7 +38,7 @@ const CAPS = { contextWindow: 64_000, maxOutput: 4_000, tools: true, images: fal
 
 async function drive<T>(clock: FakeClock, p: Promise<T>, stepMs = 50, maxSteps = 5_000): Promise<T> {
   let settled = false;
-  void Promise.allSettled([p]).then(() => { settled = true; }); // 只用来停下面的推进循环，结果与错误由 return p 交出
+  void Promise.allSettled([p]).then(() => { settled = true; }); // It's only for the back-scraping cycle, the result and the error.return p Hand it over.
   for (let i = 0; i < maxSteps && !settled; i += 1) await clock.advance(stepMs);
   return p;
 }

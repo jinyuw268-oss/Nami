@@ -1,5 +1,5 @@
-// 先问时给你的选项（05 第 6.2、6.3、7.3、8.1 节）：每个要问的动作的默认对象和可放宽的对象，可选的范围，可选的回答。
-// 默认范围永远是第一个（“只这一次”）；secrets、system_config 不给“以后都”；权限申请只给“本次任务内”；every_action 的软件只给“只这一次”。
+// Options given to you first-in-time (Section 6.2, 6.3, 7.3, 8.1): Default and relaxed objects for each action to be asked, range of options, optional answers.
+// The default range is always the first ("only this time"); secrets, system_config Not "forever"; only "for this mission" is the request for authority; every_action The software is only for "one time."
 import type { AskOptions, GrantMatcher, GrantScope } from '@product/protocol';
 import { NO_ALWAYS } from './data.js';
 import type { Found } from './classify/found.js';
@@ -16,7 +16,7 @@ function parent(path: string): string {
   return cut <= 0 ? '/' : path.slice(0, cut);
 }
 
-// 权限申请批准后建的授权对象（7.3）：申请的那一项
+// Authorisation of a request for authorization (7.3): the item in question
 function permissionObject(found: Found): GrantMatcher | undefined {
   const { target } = found.action;
   switch (target.kind) {
@@ -28,7 +28,7 @@ function permissionObject(found: Found): GrantMatcher | undefined {
   }
 }
 
-/** 一个要问的动作：默认对象、可放宽的对象（6.2 的表）。 */
+/** An action to ask: Default object, relaxed object (table 6.2).*/
 export function objectsFor(found: Found, at: Place): { default: GrantMatcher; wider?: GrantMatcher } | undefined {
   const { category, target } = found.action;
   if (category === 'self_permission') {
@@ -63,14 +63,14 @@ export function objectsFor(found: Found, at: Place): { default: GrantMatcher; wi
   }
 }
 
-/** 一个要问的动作可选的范围。 */
+/** An option for action to ask.*/
 export function scopesFor(found: Found): GrantScope[] {
   if (found.action.category === 'self_permission') return ['task'];
   const base: GrantScope[] = NO_ALWAYS.has(found.action.category) ? ['once', 'task'] : ['once', 'task', 'always'];
   return found.scopes === undefined ? base : base.filter((s) => found.scopes?.includes(s));
 }
 
-/** 几个要问的动作合成一条请求的选项（4.2 第 3 步）：范围取交集，对象逐个列出。 */
+/** Several of the actions asked for synthesize the option for a request (4.2 Step 3: Range to cross-section, object to object.*/
 export function askFor(asked: readonly Found[], handover: boolean, at: Place): AskOptions {
   if (handover) return { answers: ['handover_done', 'handover_declined'], scopes: [], objects: [] };
   const scopeSets = asked.map(scopesFor);

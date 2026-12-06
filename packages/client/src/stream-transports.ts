@@ -1,5 +1,5 @@
-// 推送流的两种传输（08 第 8.5 节）：sse 是一条长连接，按 SSE 帧读；poll 是一串 GET /poll。两者交出同样的、校验过的 StreamFrame（CR-03）。
-// 传输只管把帧运过来；顺序、断开判定、重连在 stream.ts。ws 要等 H-13 的结论和 ws 依赖（08 第 8.6 节），这里没有。
+// Two transmissions pushed (08 Section 8.5): sse It's a long connection. Press.SSE Frame reading; poll It's a string.GET /poll Both hand over the same, verified.StreamFrame (CR-03).
+// The transmissions are just bringing the frames over; sequence, undecided, reconnected.stream.ts.ws Wait.H-13 Conclusions and recommendations ws Dependency (08 § 8.6), not here.
 import {
   API_PREFIX, id, liveChannelParam, parseJson, pollResponse, streamFrame, type LiveChannel, type Seq, type StreamFrame, type StreamId,
 } from '@product/protocol';
@@ -8,23 +8,23 @@ import { retryAfterMs, type HttpContext } from './http.js';
 import { SseParser } from './sse-parser.js';
 
 export type TransportEnd =
-  | { readonly kind: 'closed' }                                                              // 服务端关了连接、连不上、读的时候断了
-  | { readonly kind: 'rejected'; readonly error: ApiError; readonly retryAfterMs: number }   // 回应不是 2xx
-  | { readonly kind: 'malformed' };                                                          // 帧或回应体不合格
+  | { readonly kind: 'closed' }                                                              // The service has been shut down, it's not. It's broken.
+  | { readonly kind: 'rejected'; readonly error: ApiError; readonly retryAfterMs: number }   // No, it's not.2xx
+  | { readonly kind: 'malformed' };                                                          // Frame or Reaction Disqualification
 
 export interface TransportSink {
-  bytes(): void;                         // 收到了字节：回应头、每一块数据
-  frame(frame: StreamFrame): boolean;    // 交一帧；回 false 表示不要后面的了，传输就此停下、不再回调
+  bytes(): void;                         // Bytes received: Response head, each piece of data
+  frame(frame: StreamFrame): boolean;    // One frame; back false It means no more backs. The transmission stops. No more calls.
   streamId(streamId: StreamId): void;
-  end(end: TransportEnd): void;          // 传输自己结束时调一次
+  end(end: TransportEnd): void;          // The transmission ends with a transfer.
 }
 
-/** 传输每次连接时从状态机取：从哪个序号接着要、流标识、要订阅的临时频道。 */
+/** Transfer from the status machine every connection: from which serial number to which, flow identification, temporary channel to which to subscribe.*/
 export interface Cursor { after(): Seq; streamId(): StreamId | undefined; live(): readonly LiveChannel[] }
 
 export interface TransportRun { stop(): void }
 
-/** poll 的 wait（08 第 8.5 节：默认 1000，最大 1500）。 */
+/** poll It's...wait (08 Section 8.5: Default 1000, max 1500).*/
 export const POLL_WAIT_MS = 1000;
 
 const streamIdSchema = id('stm');
@@ -34,7 +34,7 @@ function headersFor(ctx: HttpContext, extra: Readonly<Record<string, string>>): 
   return token === null ? { ...extra } : { ...extra, Authorization: `Bearer ${token}` };
 }
 
-// 连接出错（fetch 与读流在规范里抛 TypeError）或被 stop 中止，都算“这条连接没了”；别的错误是缺陷，重新抛出。
+// Connection Error (%1)fetch And read the flow into the norms.TypeError) or by stop Abort, it's all "the connection's gone"; the other mistake is the defect, throw it back.
 function lost(error: unknown, signal: AbortSignal): boolean {
   if (signal.aborted || error instanceof TypeError) return true;
   throw error;
@@ -43,8 +43,8 @@ function lost(error: unknown, signal: AbortSignal): boolean {
 interface Control {
   readonly signal: AbortSignal;
   stopped(): boolean;
-  finish(end: TransportEnd): void;   // 传输自己结束：关连接，报给 sink.end
-  halt(): void;                      // sink 不要后面的帧了：关连接，不再回调
+  finish(end: TransportEnd): void;   // Transfer self-end: turn off the connection, report to sink.end
+  halt(): void;                      // sink No more frame behind: turn off the connection and don't retrace.
 }
 
 function start(body: (control: Control) => Promise<void>, sink: TransportSink): TransportRun {
@@ -64,7 +64,7 @@ function start(body: (control: Control) => Promise<void>, sink: TransportSink): 
     },
     halt,
   };
-  // void：结束经 sink.end 报告；body 里抛出的只会是缺陷，让它成为未处理的拒绝。
+  // void: End of period sink.end (a) Reporting; body It's just a flaw that's thrown in it and makes it an unprocessed rejection.
   void body(control);
   return { stop: halt };
 }
@@ -74,13 +74,13 @@ async function rejected(response: Response, signal: AbortSignal): Promise<Transp
   try {
     text = await response.text();
   } catch (error) {
-    // 预期失败：读错误回应体时连接没了，按空体处理（成 bad_response）。
+    // Expected failure: no connection when reading the wrong response, treated as empty (in bad_response).
     lost(error, signal);
   }
   return { kind: 'rejected', error: errorFromResponse(response.status, text, response.headers), retryAfterMs: retryAfterMs(response.headers) };
 }
 
-// 交一批帧；不合格就 malformed，sink 不要了就 halt。回 true 表示可以接着读。
+// Hand over a batch of frames; if you fail to qualify malformed, sink I'll just...halt Back.true It means you can read it.
 function deliver(texts: readonly string[] | readonly StreamFrame[], sink: TransportSink, control: Control): boolean {
   for (const item of texts) {
     let frame: StreamFrame;

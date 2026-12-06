@@ -1,4 +1,4 @@
-// 时间、等待、随机数只能经注入的接口：直接用全局或导入都报
+// Time, wait, random number only injected interface: report directly to the global or import level
 import { setTimeout as sleep } from 'node:timers/promises'; // expect: CR-08
 import { performance as perf } from 'node:perf_hooks'; // expect: CR-08
 import { randomUUID, randomBytes as bytes, createHash } from 'node:crypto'; // expect: CR-08, CR-08
@@ -24,7 +24,7 @@ export const l = Math['random'](); // expect: CR-08
 export const m = globalThis.Date.now(); // expect: CR-08
 export const n = globalThis.Math.random(); // expect: CR-08
 
-// 别名：拿到 Math、crypto、globalThis 再取随机函数，和直接取一样
+// Alias: Got Math, crypto, globalThis Take the random function again, as if it were a direct one.
 const M = Math;
 export const o = M.random(); // expect: CR-08
 const C = globalThis.crypto;

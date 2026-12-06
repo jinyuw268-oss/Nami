@@ -1,4 +1,4 @@
-// 读 system-programs.json：探针要调用的系统程序（lsof、zsh）和发信号时给子进程的最小 PATH。
+// Read it.system-programs.json System program to call for probes (lsof, zsh) and the smallest of the child-to-child processes when sending a signal PATH.
 import { repoRoot } from '../../check/lib/files.js';
 import { readJsonFile } from '../../check/lib/json.js';
 

@@ -1,6 +1,6 @@
 import Darwin
 
-// 停止时按父子链查一次这次运行的后代（06b 第 6.3 节第 4 步，Z-235）：只用公开的 sysctl 进程表，不轮询。
+// If you stop, check the offspring of this operation once in the chain of father and son (see also the table below).06b Section 6.3 step 4, Z-235: Only in public sysctl The schedule, no questions.
 
 public struct ProcInfo { public let pid: pid_t; public let ppid: pid_t; public let command: String }
 
@@ -21,7 +21,7 @@ func processTable() -> [ProcInfo] {
     }
 }
 
-/// root 的全部后代（不含 root 本身）。
+/// root All descendants of the root- In itself.
 func descendants(of root: pid_t) -> [ProcInfo] {
     let table = processTable()
     var children: [pid_t: [ProcInfo]] = [:]
@@ -38,7 +38,7 @@ func descendants(of root: pid_t) -> [ProcInfo] {
     return out
 }
 
-/// 进程组里还活着的进程个数（不算僵尸），主进程退出后记进 reaped（06b 第 6.3 节第 4 步，Z-289）。
+/// Number of processes in the process group that are still alive.reaped (06b Section 6.3 step 4, Z-289).
 func groupMemberCount(_ pgid: pid_t) -> Int {
     var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PGRP, pgid]
     var size = 0

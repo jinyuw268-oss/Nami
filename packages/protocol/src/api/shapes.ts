@@ -1,6 +1,6 @@
-// 路由的线上格式（08 第 6 节的请求与响应）：名字 → { params, result } 一对 Schema。CommandMap、QueryMap 由它推出（08 第 6.1 节），
-// client 用同一份校验响应。请求体不认识的字段算错（422），响应体的忽略（08 第 2.1 节）。
-// 08 自己定了格式的在这里；别章的命令与查询的字段在 domain-shapes.ts，随归属章的类型逐条补进。
+// Line format (08 Request and Response Section 6): Name {params, result- Yeah.Schema.CommandMap, QueryMap The government has also been able to provide information on the situation of the victims of the crime.
+// client The same check-up response. Errors in fields unknown to the request (422), negligence of the responseer (08 Section 2.1).
+// 08 The format is here; the commands and the query fields in the other chapter are in domain-shapes.ts- I'll add it to the article by article with the type of chapter.
 import type { EpochMs, Seq } from '../envelope.js';
 import { budgetInput } from '../events/model.js';
 import { siteRule } from '../events/policy.js';
@@ -23,7 +23,7 @@ const apiVersion = integer({ min: 1 });
 const nonEmpty = string({ minLength: 1 });
 const listenerKind: Schema<ListenerKind> = union(literal('loopback'), literal('lan_plain'));
 
-// 一次性码与令牌：前缀加 43 个 base64url 字符（08 第 3.1 节）。
+// One-time codes and tokens: prefix 43 base64url Character (08 Section 3.1).
 export const loginCode: Schema<string> = named('LoginCode', string({ pattern: /^lgc_[A-Za-z0-9_-]{43}$/ }));
 const sessionToken = string({ pattern: /^ses_[A-Za-z0-9_-]{43}$/ });
 const deviceToken = string({ pattern: /^dvt_[A-Za-z0-9_-]{43}$/ });
@@ -31,10 +31,10 @@ const deviceToken = string({ pattern: /^dvt_[A-Za-z0-9_-]{43}$/ });
 export type SessionHolder = 'window' | 'shell' | 'standalone';
 export const sessionHolder: Schema<SessionHolder> = named('SessionHolder', union(literal('window'), literal('shell'), literal('standalone')));
 
-/** 命令的统一返回（08 第 7.1 节）；D 是这条命令额外返回值的类型。 */
+/** (a) Order a unified return (Section 7.1 of 08); D It's the type of extra return value that this order is for.*/
 export interface CommandResult<D = unknown> {
   commandId: CommandId;
-  status: 'applied' | 'accepted';   // applied 回 200：事件已写入；accepted 回 202：结果以之后的事件为准
+  status: 'applied' | 'accepted';   // applied Back 200: Events are written; accepted The results are based on events that followed.
   seq?: Seq;
   events?: Seq[];
   replayed?: boolean;
@@ -58,7 +58,7 @@ export const whoami: Schema<Whoami> = named('Whoami', union(
 export interface ServiceInfo {
   version: string; apiVersion: number; mode: 'desktop' | 'standalone'; startedAt: EpochMs;
   projectionVersion: string; catalogVersion: string; headSeq: Seq;
-  transports: StreamTransport[];   // 服务端愿意提供的推送传输，按优先顺序（08 第 8.5 节）
+  transports: StreamTransport[];   // Service-level willing delivery, in order of priority (08 § 8.5)
 }
 
 export const serviceInfo: Schema<ServiceInfo> = named('ServiceInfo', object({
@@ -66,12 +66,12 @@ export const serviceInfo: Schema<ServiceInfo> = named('ServiceInfo', object({
   projectionVersion: nonEmpty, catalogVersion: nonEmpty, headSeq: seq, transports: array(streamTransport),
 }, IGNORE_UNKNOWN));
 
-/** 快照的外层（01 第 8.1 节写明由 protocol 给出）：state 是推算状态，对 client 不透明，只交给 projection。 */
+/** Scattered outer layer (01 Section 8.1 by protocol_Other Organiser state It's a extrapolation. Yeah.client Opacity. Only to the others.projection. */
 export interface Snapshot { atSeq: Seq; projectionVersion: string; state: unknown }
 
 export const snapshot: Schema<Snapshot> = named('Snapshot', object({ atSeq: seq, projectionVersion: nonEmpty, state: json() }, IGNORE_UNKNOWN));
 
-// 两个公开的 POST 不返回 CommandResult，由 client 的 login、pair 专门处理，不进 CommandMap。
+// Two public ones.POST Do Not Return CommandResult by client It's...login, pair Specialized, no.CommandMap.
 export const sessionExchangeRequest = named('SessionExchangeRequest', object({ loginCode }));
 export const sessionExchangeResponse = named('SessionExchangeResponse', object({
   sessionId: id('ssn'), token: sessionToken, holder: sessionHolder, apiVersion,
@@ -84,12 +84,12 @@ export type SessionExchangeResponse = Infer<typeof sessionExchangeResponse>;
 export type PairingRedeemResponse = Infer<typeof pairingRedeemResponse>;
 
 /**
- * exec.denyRead、exec.allowUnixSockets 的一项：以 / 开头，或者是 ~、以 ~ 开头；全局设置里的相对路径没有参照物。
- * 存的是你写的原样，~ 由执行这一侧拼沙箱配置时展开（denyReadEntry 要和原样对得上）。
+ * exec.denyRead, exec.allowUnixSockets One: start with / or ~, start with ~; there is no reference for the relative path in the global setting.
+ * Saves the original as you wrote, ~ started when executing this side-crusher configuration (denyReadEntry To match the original.
 */
 const settingPath = refine(nonEmpty, '以 / 开头，或者是 ~、以 ~/ 开头的路径', (path) => path.startsWith('/') || path === '~' || path.startsWith('~/'));
 
-/** 08 第 6.7 节的设置键与取值；exec.* 四个的语义归 06（第 4.2 节，只对以后启动的运行生效），budget.default 归 03。 */
+/** 08 The key and the value to be taken from section 6.7; exec.:: Four semantics of 06 (section 4.2, effective only for operations that are subsequently started), budget.default The rest of the group is now in the middle of the next phase.*/
 export const SETTINGS = Object.freeze({
   'lan.port': integer({ min: 1, max: 65535 }),
   'lan.allowRouted': boolean(),
@@ -126,7 +126,7 @@ function shape<P, R>(params: Schema<P>, result: Schema<R>): Shape<P, R> {
   return Object.freeze({ params, result });
 }
 
-/** 没有额外返回值的命令：CommandResult 里不带 data。 */
+/** No command for extra return value: CommandResult I don't want it in here.data. */
 function noData<P>(params: Schema<P>): NoData<P> {
   return Object.freeze({ params, result: undefined });
 }
@@ -139,7 +139,7 @@ const planPreview = named('PlanPreview', object({
   clipped: array(object({ itemId: nonEmpty, fields: array(oneOf(['maxMode', 'layers', 'apps', 'mcpServers'])) })),
 }, IGNORE_UNKNOWN));
 
-/** 路径模板里的名字从 params 取，其余字段 GET 时进查询串、写请求进 JSON 请求体（client 与 gateway 照同一规则拆合）。 */
+/** The name in the path template is from params Take, the rest of the fields GET Time-In-Query Thread, Write Request JSON Request (in)client and gateway♪ The same rules ♪*/
 export const QUERY_SHAPES = Object.freeze({
   whoami: shape(nothing, whoami),
   'service.info': shape(nothing, serviceInfo),
@@ -150,11 +150,11 @@ export const QUERY_SHAPES = Object.freeze({
   'catalog.providers': shape(nothing, array(catalogProviderOffer)),
   'secrets.status': shape(nothing, secretsStatus),
   'workspace.listUsed': shape(nothing, array(usedWorkspace)),
-  // 08 第 6.3 节：结果就是 05 previewPlan 的原样。
+  // Section 6.3: result is 05 previewPlan As it is.
   'plan.preview': shape(object({ planId: id('pln'), revision: integer({ min: 1 }) }), planPreview),
 });
 
-/** 查询串里是数组的参数：只有一项时也要拆回数组（client 把数组写成同名的几项，08 第 6.1 节）。 */
+/** Parameters for arrays in query string: also to remove arrays when only one item is involved (in case of a single item)client Number of arrays written in the same name, § 6.1.*/
 export const QUERY_LIST_PARAMS: Readonly<Partial<Record<keyof typeof QUERY_SHAPES, readonly string[]>>> = Object.freeze({
   'events.list': Object.freeze(['types', 'excludeTypes', 'seqs']),
 });
@@ -165,7 +165,7 @@ export const COMMAND_SHAPES = Object.freeze({
   'service.stop': noData(object({ reason: literal('user') })),
   'dialog.pickFolder': shape(
     object({ purpose: nonEmpty, multiple: optional(boolean()) }),
-    named('PickedFolders', object({ paths: union(array(nonEmpty), literal(null)) }, IGNORE_UNKNOWN)),   // null：你取消了
+    named('PickedFolders', object({ paths: union(array(nonEmpty), literal(null)) }, IGNORE_UNKNOWN)),   // null: You canceled.
   ),
   'settings.set': noData(settingsSetParams),
   'stream.live': noData(object({ streamId: id('stm'), channels: array(liveChannel) })),

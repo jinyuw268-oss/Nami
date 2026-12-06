@@ -1,4 +1,4 @@
-// 2-3 / 2-7 T3a：场景 2-parallel（12 第 5.5 节；04b 第 5.1–5.3 节）。甲乙重叠、丙晚于甲；每任务一条 initial；I-07。
+// 2-3 / 2-7 T3a: scene 2-parallel (12 Section 5.5; 04b Section 5.1-5.3. Overlapping of ab-a-b, C-a-a-c; one article per mandate initial; I-07.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

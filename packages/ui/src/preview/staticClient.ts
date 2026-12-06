@@ -1,7 +1,7 @@
-// 预览用的静态客户端（P1-25 的“带样例数据的预览”）：一份录好的快照和事件，不连任何服务。
-// 登录总是成功；bootstrap 交出快照，流上只有 hello 和 caught_up（没有新事件）；events.list 按序号从录好的事件里取；
-// models.list、catalog.providers 回注入的列表；任何命令、别的查询一律拒绝（“这是样例预览，不能操作”），界面照常把错误写出来。
-// 只被预览入口引用（preview/entry.ts），正式构建的入口（entry.ts）不经过它；它自己不含任何样例内容，内容来自注入的数据。
+// Static client for preview (P1-25"Preview with sample data": a recorded snapshot and event, without any service.
+// Login is always successful; bootstrap Give me the snapshot. It's all on the stream.hello and caught_up (No new incidents); events.list The video is a video of the events in the city of Zimbabwe.
+// models.list, catalog.providers Return injection list; any command, any other query is rejected ("This is a sample preview, not a working one"), and the interfaces write the bugs as usual.
+// Only referenced by preview entry (in English)preview/entry.ts), officially constructed entrance (entry.ts It doesn't pass it; it doesn't contain any examples, it comes from the injection data.
 import { ApiError } from '@product/client';
 import type { ApiClient, BootstrapStream, ConnectionState } from '@product/client';
 import type { EpochMs, EventEnvelope, ModelSummary, QueryMap, Snapshot, StreamFrame, Whoami } from '@product/protocol';
@@ -10,11 +10,11 @@ import { API_VERSION } from '@product/protocol';
 export interface StaticData {
   readonly snapshot: Snapshot;
   readonly events: readonly EventEnvelope[];
-  /** hello 里的服务器时间：界面从这个时刻起算“已等”。 */
+  /** hello Server time in: The interface is "waiting" from this moment on.*/
   readonly serverTime: EpochMs;
-  /** models.list 的回答（显示名）；没有就回空表。 */
+  /** models.list Answer (name); empty watch if not.*/
   readonly models?: readonly ModelSummary[];
-  /** catalog.providers 的回答（设置里“模型”一页的预置服务商）；没有就回空表。 */
+  /** catalog.providers Answers (preset service provider for the "model" page in the set); empty table if not.*/
   readonly providers?: QueryMap['catalog.providers']['result'];
 }
 
@@ -28,7 +28,7 @@ function createStream(data: StaticData): BootstrapStream {
   const greet = (): void => {
     if (greeted) return;
     greeted = true;
-    // 登记监听之后再发（让出一个微任务；不用定时器）。
+    // After recording the wiretapping, send it back.
     void Promise.resolve().then(() => {
       const hello: StreamFrame = {
         kind: 'hello', protocol: API_VERSION, serverTime: data.serverTime, headSeq: data.snapshot.atSeq, projectionVersion: data.snapshot.projectionVersion,

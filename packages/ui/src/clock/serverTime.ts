@@ -1,19 +1,19 @@
-// 服务器时间的估计（07 第 3.5 节）。界面里所有计时（“已 8 秒”“8 分钟后按拒绝处理”）都按服务器时间算：now = 本地时间 + 时差。
-// 时差取最近 30 秒内各个 hello、heartbeat 帧里“服务器时间 − 收到时的本地时间”的最大值（网络延迟只会让收到的服务器时间偏旧）；
-// 新估计与旧值相差不到 250 毫秒就不改，免得数字来回跳；now 永不倒退。断开时 now 停住（12.1），重新连上接着走。
-// 暂定（07 第 3.5 节的两句话在断开前那 3 秒里互相冲突）：停在“最后一帧的服务器时间”与“已经给出去的最大值”里较大的一个，不倒退优先。
-// 本文件不读任何时钟：本地时间由调用方传进来（CR-08）。倍速回放（hello.clock 为 replay_check）随阶段 3 的 P3-02，现在只做倍速 1。
+// The server time estimate (07 Section 3.5). All time count in the interface (" 8 seconds" and 8 minutes after the refusal to process) is based on the server time: now= Local time + time difference.
+// The time difference is the nearest 30 seconds.hello, heartbeat The maximum value of the frame "server time - local time at the time of receipt" (network delay only makes the time of receipt older);
+// The new estimate is less than 250 ms to avoid the number jumping back and forth; now Never backsliding. When it's broken, now Stop (12.1) and reconnect and go.
+// Qualified (07, two sentences of Section 3.5 clashed in three seconds before the break: one larger in the "last frame server time" and "the maximum value given out" priority.
+// This document does not read any clocks: local time is transmitted by the caller (CR-08)...hushback (hello.clock Yes replay_check) with phase 3 P3-02 Now it's only a double.
 import type { EpochMs } from '@product/protocol';
 
 export const OFFSET_WINDOW_MS = 30_000;
 export const OFFSET_HYSTERESIS_MS = 250;
 
 export interface ServerClock {
-  /** hello、heartbeat 帧到达时调：服务器在帧里写的时间，和收到它的那一刻的本地时间。 */
+  /** hello, heartbeat Frames arrive at the tone: the time the server writes in the frame, and the time the local time of receipt of it.*/
   observe(serverTime: EpochMs, localNow: EpochMs): void;
-  /** 估计的服务器时间；不倒退；断开时停住。 */
+  /** Estimated server time; no backsliding; stop when off.*/
   now(localNow: EpochMs): EpochMs;
-  /** 断开：lastFrameAt 是最后收到的一帧的服务器时间，没收到过就停在此刻的估计。已经停住时不改。 */
+  /** Disconnect: lastFrameAt Last time you received a frame of server time, you'd have to take it and stop at the moment.*/
   freeze(lastFrameAt: EpochMs | undefined, localNow: EpochMs): void;
   thaw(): void;
   readonly offsetMs: number;
@@ -39,8 +39,8 @@ export function createServerClock(): ServerClock {
     },
     now(localNow) {
       if (frozenAt !== undefined) return frozenAt;
-      // 还没收到过服务器时间：没有依据，先按本地时间给，不抬高“不倒退”的下限；
-      // 否则本地时间比服务器时间晚时，下限被抬在本地时间上，之后的估计永远追不上服务器（样例预览里“已等 1237 小时”就是这样来的）。
+      // (a) No server time has been received: no basis, no local time, no no no backsliding floor;
+      // Otherwise, local time is up late, the floor is up on local time, and then estimates never catch up with the server.
       if (offset === undefined) return localNow;
       floor = Math.max(floor, estimate(localNow));
       return floor;

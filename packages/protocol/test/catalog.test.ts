@@ -1,4 +1,4 @@
-// 事件目录的框架（01 第 2.5、5.3 节）：用一张玩具目录测，不依赖各领域的类型。
+// The framework of the catalogue of events (01 Section 2.5, 5.3): a catalogue of toys, not dependent on the type of field.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -54,7 +54,7 @@ test('[CR-11] defineEvents：键就是类型名，v 不写为 1，durable 不写
   assert.ok(Object.isFrozen(DEMO) && Object.isFrozen(note));
 });
 
-// 说明整体比对：EventTypeSpec 有 modelText 字段，check:modeltext 会把读它当成读模型文字（已报改动请求），这里只整体转交。
+// The overall comparison is: EventTypeSpec Yes.modelText fields, check:modeltext It's a model text reading. It's only a whole transfer.
 test('[CR-12] defineEvents：modelText 由校验规则推出，嵌套对象、数组元素、可选字段里的 ModelText 都列出', () => {
   assert.deepEqual(DEMO.find((spec) => spec.type === 'demo.note_taken'), {
     type: 'demo.note_taken', v: 1, owner: '04', producers: ['runtime'], provenance: ['observed'], scope: ['agentId'], corr: 'optional',

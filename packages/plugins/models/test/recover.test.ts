@@ -1,6 +1,6 @@
-// 重启恢复里归 models 的两行（01 第 9.1 节第 4 步）：被杀时开着的调用补 model.call_failed（interrupted）
-// 已排定、还没开始的重试补 model.retry_abandoned（service_restart）；cause 留给内核指向 service.started；补过的下次不再补。
-// 做法：第一个插件实例照常发调用、停在各自的时点上不收尾（等于被杀），再在同一份记录上起新实例、调 recover。
+// Restarting Retrieving models 2 lines (01 Section 9.1 4 Steps): call-up on the day of the killing model.call_failed (interrupted)
+// Scheduled, not yet started the re-test.model.retry_abandoned (service_restart); cause Leave the core to point.service.started; next time I'm done.
+// Practice: the first plugin example is routinely called, stopped at their respective points of time and not finished (equivalent to murder), and a new example is added to the same record, to be adjusted recover.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { BuiltinPlugin, Contributed, ImplOf, ModelProvider, ModelRequest, PluginContext, SecretRedactor, SecretStore } from '@product/contracts';
@@ -42,7 +42,7 @@ function rig(): Rig {
   return { journal, clock, ids, model: new ScriptedModel(SCRIPT) };
 }
 
-/** 一次启动：新的插件实例、新的上下文，记录、时钟、写法沿用。 */
+/** One start: a new plugin example, new context, record, clock, consistent.*/
 async function boot(r: Rig): Promise<{ plugin: BuiltinPlugin; ctx: PluginContext; service: ModelService }> {
   const sandbox: ImplOf<'sandbox'> = {
     probe: async () => { throw new Error('unused'); },
@@ -94,7 +94,7 @@ async function events(journal: MemoryJournal): Promise<EventEnvelope[]> {
   return out;
 }
 
-/** 等到记录里出现这一条；只让出事件循环，不推进假时钟。 */
+/** Wait till this is in the record; let's just let the cycle of events go, not push the fake clock.*/
 async function until(journal: MemoryJournal, what: string, pred: (e: EventEnvelope) => boolean): Promise<EventEnvelope> {
   for (let i = 0; i < 1_000; i += 1) {
     const found = (await events(journal)).find(pred);
@@ -106,7 +106,7 @@ async function until(journal: MemoryJournal, what: string, pred: (e: EventEnvelo
 
 const of = (agentId: AgentId) => (e: EventEnvelope): boolean => e.scope.agentId === agentId;
 
-/** 推到被杀的那一刻：一条重试已经跑完的、一条排着重试的、一条输出到一半的、一条连上没回话的。 */
+/** Pushed to the moment of death: one run, one set of focus, one half out, one unreconciled.*/
 async function killMidway(r: Rig): Promise<{ waiting: AgentId; streaming: AgentId; connecting: AgentId }> {
   const first = await boot(r);
   assert.ok((await first.service.saveProvider(scriptedConfig(SCRIPT), USER)).ok);
@@ -119,13 +119,13 @@ async function killMidway(r: Rig): Promise<{ waiting: AgentId; streaming: AgentI
   assert.ok((await done).ok);
 
   const waiting = await request(r, 'waiting');
-  void first.service.call(waiting.req, { signal: never }); // 被杀：重试一直排着
+  void first.service.call(waiting.req, { signal: never }); // Killed: retrying always waiting
   await until(r.journal, '排着的重试', (e) => of(waiting.agentId)(e) && e.type === 'model.retry_scheduled');
   const streaming = await request(r, 'streaming');
-  void first.service.call(streaming.req, { signal: never }); // 被杀：输出到一半
+  void first.service.call(streaming.req, { signal: never }); // Killed: Half out.
   await until(r.journal, '输出开始', (e) => of(streaming.agentId)(e) && e.type === 'model.output_started');
   const connecting = await request(r, 'connecting');
-  void first.service.call(connecting.req, { signal: never }); // 被杀：连上没回话
+  void first.service.call(connecting.req, { signal: never }); // Killed: I didn't answer the line.
   await until(r.journal, '调用开始', (e) => of(connecting.agentId)(e) && e.type === 'model.call_started');
   await first.plugin.stop?.('service_stopping');
   return { waiting: waiting.agentId, streaming: streaming.agentId, connecting: connecting.agentId };

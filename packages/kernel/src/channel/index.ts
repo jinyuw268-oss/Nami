@@ -1,4 +1,4 @@
-// 内核的通道模块：外壳与本机服务之间的管道（boot、握手、owner_confirm、pick_folder、start_helper 的转发、单独运行时终端里的 login、stop；08 第 9.2 节）。归 A2（分工计划第 13.6 节）。
+// kernel tunnel module: the conduit between the shell and the machine service (boot Shake hands.owner_confirm, pick_folder, start_helper _Other Organiser,From the run-time terminal alone login, stop (Section 9.2)A2 (Section 13.6 of the division of labour plan)
 export { BootGate, type BootFailureReason, type BootOutcome } from './boot.js';
 export { Channel, type ChannelHandlers, type ChannelOptions, type ChannelProblem } from './channel.js';
 export {

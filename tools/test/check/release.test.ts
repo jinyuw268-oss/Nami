@@ -11,7 +11,7 @@ import { makeReleaseCheck } from '../../check/release.js';
 import { makeTempDir, writeFiles } from '../support.js';
 import { options } from './lib/release-fixture.js';
 
-// 绝对路径一律建在 out/tmp/ 下（CR-15）。
+// The absolute path is set.out/tmp/Down (%1)CR-15).
 function makeAbs(): string {
   return makeTempDir('abs');
 }
@@ -93,7 +93,7 @@ test('[SR-82] 符号链接（框架里的 Versions/Current 之类）不跟、不
   assert.equal(report.summary?.['files'], 10);
 });
 
-// ——— 平台清单（打包时已拦过一次，这里对成品再核一次；只管三个相对应用根的字段）———
+// - Platform list (one stop at the time of packing, re-checking the finished product; only three fields with relative root) - -
 
 const PLATFORM_FILE = 'Contents/Resources/platform.json';
 
@@ -132,7 +132,7 @@ test('[Z-399] 平台清单：读不懂（不是 JSON、过不了 protocol 的校
   assert.deepEqual(where(invalid).filter((line) => line.startsWith('REL-PLATFORM')), [`REL-PLATFORM ${PLATFORM_FILE}`]);
 });
 
-// ——— test-only.json（D 的两个替身插件各登记一条；K 的控制通道到了再加）———
+// --- test-only.json (D One for each of the two doubles; K The control channel is in place and then added - -
 
 test('[Z-419] test-only.json 里登记了 fake-model、scripted-model 两个替身插件，各有顶层的 markTestOnly 调用', async () => {
   const f = fixture();
@@ -166,7 +166,7 @@ test('[Z-419] 这两个替身插件万一被打进安装包，标记会让第二
   }
 });
 
-// ——— 平台清单再核一次（11 第 3.3 节）：包里的 platform.json 过 protocol 的校验，三个指向应用包里面的字段没有绝对路径 ———
+// --- Platform list re-checked (11 section 3.3): in package platform.json Pass.protocol Check that three fields in the application package do not have absolute paths ---
 
 const PLATFORM = 'Contents/Resources/platform.json';
 

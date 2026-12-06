@@ -1,5 +1,5 @@
-// 判定函数 decide（05 第 4.2 节）：归类 → 逐个动作按底线、上限、档位表、批准与授权算结果 → 取最严的 → 生成选项和给模型的说明。
-// 纯函数：不读时钟、不用随机数、不做 I/O，同样的输入永远得到同样的输出（4.1）。
+// Deciding Functions decide (05 Section 4.2): Categorize action by action by line, ceiling, slotting, approval and authorization results take the strictest generation options and description of the model.
+// Pure function: no reading of clocks, no random count, no doing I/O, the same input always gets the same output (4.1).
 import type { AgentId, ApprovalId, ApprovalMode, ApprovalRequest, GrantId, PolicyDecision, RuleCode, TaskId } from '@product/protocol';
 import type { PolicyInput, PolicyVerdict, PolicyView } from '@product/contracts';
 import { RULE_CODE_LABELS } from '@product/protocol';
@@ -17,13 +17,13 @@ const MODE_RANK: Readonly<Record<ApprovalMode, number>> = { read_only: 0, worksp
 const SEVERITY: Readonly<Record<PolicyDecision, number>> = { allow: 0, ask: 1, handover: 2, deny: 3 };
 const GUARDED: Readonly<Record<ApprovalMode, Cell>> = { read_only: 'deny', workspace_auto: 'ask', full_access: 'allow' };
 
-/** 有效档位：全局档位与这个 Agent 的上限取较严（2.2）。 */
+/** Valid slot: global slot and this Agent The ceiling is stricter (2.2).*/
 export const effectiveMode = (view: PolicyView): ApprovalMode =>
   MODE_RANK[view.ceiling.maxMode] < MODE_RANK[view.mode] ? view.ceiling.maxMode : view.mode;
 
 const sameAction = (a: Found['action'], b: Found['action']): boolean => a.category === b.category && JSON.stringify(a.target) === JSON.stringify(b.target);
 
-// 本调用可用的“只这一次”批准（6.4）：重跑按 retryOf、工具、参数摘要、Agent、委派对上；派发前按调用；拦截按那条拦截
+// This call is available for approval of "only this time" (6.4): rerun by retryOf, tools, summaries of parameters, Agent, assign the right; call before dispatch; intercept the right one.
 function onceFor(input: PolicyInput, view: PolicyView): Once | undefined {
   const { subject } = input;
   return view.onceApprovals.find(({ request }) => {
@@ -61,7 +61,7 @@ function outsideCeiling(found: Found, view: PolicyView): boolean {
   return found.mcpServer !== undefined && ceiling.mcpServers !== 'any' && !ceiling.mcpServers.includes(found.mcpServer);
 }
 
-// 网站：解析到本机、私有、链路本地地址时按地址另判（5.2）；代理渠道在设置“命令联网：全部允许”（exec.netAllowAll）开着时放行
+// Website: Separate address when deconstructing to the local address of the link (5.2); proxy channel is setting up "Orders Connect: All Allowed" (Presentation)exec.netAllowAll Let it go when it's open.
 function siteFirst(found: Found, view: PolicyView, who: Who): Result | undefined {
   const { target } = found.action;
   if (target.kind !== 'site' || found.site === undefined) return undefined;
@@ -119,7 +119,7 @@ export interface SiteQuery {
   readonly scheme: string; readonly host: string; readonly port: number; readonly resolved?: string;
 }
 
-/** 浏览器每个请求、代理每个连接（5.2）：只按网站判，不问的一律当作不放行，不写事件。 */
+/** Each request from the browser, each connection from the agent (5.2): only by website, and without question, is treated as a non-dismissal, and does not write an event.*/
 export function decideSite(q: SiteQuery, view: PolicyView): PolicyDecision {
   const host = normalizeHost(q.host);
   if (view.productEndpoints.some((e) => normalizeHost(e.host) === host && e.port === q.port)) return 'deny';
@@ -135,7 +135,7 @@ export function decideSite(q: SiteQuery, view: PolicyView): PolicyDecision {
 export function decide(input: PolicyInput, view: PolicyView): PolicyVerdict {
   const mode = effectiveMode(view);
   const retry = input.subject.kind === 'tool_call' && input.subject.retryOf !== undefined;
-  // fullAccess 只跟有效档位走。批准后出沙箱重跑仍算默认档，数据目录和安装位置继续直接拒绝。
+  // fullAccess Only with the valid slot. The back-run of the sandbox after approval is still the default slot, and the data catalogue and installation location continue to be directly rejected.
   const at: CallContext = {
     workspace: view.workspace, scratch: view.scratch, machine: view.machine, platform: view.platform, grants: view.grants,
     productEndpoints: view.productEndpoints, who: { agentId: input.agentId, rootTaskId: input.rootTaskId },

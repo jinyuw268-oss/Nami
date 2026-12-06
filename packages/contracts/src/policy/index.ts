@@ -1,4 +1,4 @@
-// 审批与权限的接口（05）。ActionCategory、ApprovalMode、PermissionCeiling 等嵌在事件数据里，在 protocol。
+// Interface for approval and authority (05).ActionCategory, ApprovalMode, PermissionCeiling And then we'll be embedded in the event data.protocol.
 export type { ElementProbe } from './probe.js';
 export type {
   ApprovalOutcome, ApprovalQueue, Decide, DispatchSignals, Interception, Judgement, PolicyAdmin, PolicyEngine, PolicyInput, PolicyVerdict,

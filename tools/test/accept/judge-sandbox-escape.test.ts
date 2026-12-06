@@ -1,4 +1,4 @@
-// ST-2.8 记录侧：只这一次、本次任务内，第三条不再问。
+// ST-2.8 Record side: For once, in this mission, the third will not be asked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { RecordedEvent } from '@product/testkit';

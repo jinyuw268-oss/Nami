@@ -1,4 +1,4 @@
-// 真点原生框那几个测试共用的假驱动：find --app 按应用回窗口（照驱动 find 的输出形状），dialog-press、press 按脚本回。
+// The originals of the tests shared the false drive: find --app By Application Back Window (Drive)find the shape of the output)dialog-press, press Go back to the script.
 import type { DriverCall } from '../../shell-check/native.js';
 
 export interface FakeWindow {
@@ -6,11 +6,11 @@ export interface FakeWindow {
   readonly sheets?: number;
   readonly texts?: readonly string[];
   readonly buttons?: readonly string[];
-  /** 密码输入框的个数。 */
+  /** Number of password input boxes.*/
   readonly secure?: number;
 }
 
-/** 照驱动 find 的输出造一份：每个节点一条（进程号、窗口标题、节点）。 */
+/** Driven find. The output is made of one item per node (process number, window title, node).*/
 export function findReply(pid: number, windows: readonly FakeWindow[]): Record<string, unknown> {
   const matches = windows.flatMap((window) => {
     const at = (node: Record<string, unknown>): Record<string, unknown> => ({ pid, window: window.title ?? null, node });
@@ -30,8 +30,8 @@ export function promptWindow(text: string, buttons: readonly string[] = ['不允
 }
 
 /**
- * windowsOf(app, round)：第 round 次（从 0 数）find --app <app> 时它有哪些窗口；undefined 表示这个应用没在跑（照驱动回 app_not_running）。
- * 别的命令（dialog-press、press、status）照 presses 回。记下每次调用的参数。
+ * windowsOf (app, round: No.round Number of times (from 0)find --app <app Which windows it has at the time >; undefined Means this application is not running.app_not_running).
+ * Do not order (dialog-press, press, status Photo by @Ambassah presses Back. Write down the parameters for every call.
  */
 export function fakeDriver(
   windowsOf: (app: string, round: number) => readonly FakeWindow[] | undefined,

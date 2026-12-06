@@ -5,7 +5,7 @@ import type { MemoryJournal } from '@product/testkit';
 import { AGENT, fakeTool } from './tools-support.js';
 import { brief, events, field, rig, tcl, textOf, type Rig } from './tools-rig.js';
 
-/** 第一次运行时 06 写一条 sandbox.denied、命令以退出码 1 结束；之后的运行（新的 toolCallId）照常做完。 */
+/** Write one on first run-off 06 sandbox.denied, command ends with exit code 1; subsequent running (new)toolCallId♪ I'll do it as usual ♪*/
 function cmdTool(journal: () => MemoryJournal, runs: ToolExecContext['toolCallId'][]) {
   return fakeTool('cmd_run', {
     category: 'cmd', readOnly: false,
@@ -25,7 +25,7 @@ function cmdTool(journal: () => MemoryJournal, runs: ToolExecContext['toolCallId
 async function setup(): Promise<{ r: Rig; runs: ToolExecContext['toolCallId'][] }> {
   const runs: ToolExecContext['toolCallId'][] = [];
   let journal: MemoryJournal | undefined;
-  // sandbox.denied 的产生者是 exec，这里由测试代写，所以不经目录校验。
+  // sandbox.denied And the creator is exec It's written by a test, so it's not checked in the catalogue.
   const r = await rig([cmdTool(() => { assert.ok(journal !== undefined); return journal; }, runs)], {}, false);
   journal = r.journal;
   return { r, runs };

@@ -1,4 +1,4 @@
-// check:release 的两组查法（11 第 3.3 节；CR-14、SR-82）：密钥扫描、测试替身与测试入口。分出来是为了让 release.ts 只管规则的编排。
+// check:release (b) Two sets of checks (11 sections 3.3; CR-14, SR-82: Key scan, test double and test entrance. Separated to get release.ts Just the rules.
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -19,13 +19,13 @@ export const finding = (rule: string, file: string, message: string, hint: strin
 
 export interface Tree { files: string[]; dirs: string[] }
 
-// 列出包里所有文件与目录（相对 app，符号链接跳过）。
+// List all files and directories in the package (relative)app, sign link skips)
 export function walk(app: string): Tree {
   const tree: Tree = { files: [], dirs: [] };
   const visit = (rel: string): void => {
     for (const entry of fs.readdirSync(path.join(app, rel), { withFileTypes: true })) {
       const child = rel === '' ? entry.name : `${rel}/${entry.name}`;
-      // 符号链接（框架里的 Versions/Current 等）不跟、不读：它指向的东西在包里本来就按真实路径列过一次。
+      // Symbolic Link (in frame)Versions/Current No, no, no. It points to something that was listed once in the bag on the right path.
       if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
         tree.dirs.push(child);
@@ -67,7 +67,7 @@ export function scanSecrets(app: string, tree: Tree, config: BundleConfig): RawF
     const kind = secretFileKind(file);
     if (kind !== undefined) out.push(finding(SECRETS, file, `包里有${kind}`, '它不该进安装包；从暂存目录或拷贝配置里去掉，并检查它是怎么进来的。真的密钥不要复述内容，请用户处理'));
   }
-  // Electron 框架与附带的 Node 是第三方二进制，字面量误报多，不扫内容；扫的是我们放进去的东西。
+  // Electron Framework and accompanying Node It's a third-party binary, which is a wordy, not a sweep; it's what we put in it.
   const nodeDir = config.layout.node.split('/').slice(0, 3).join('/');
   const scanned = tree.files.filter((file) => (file.startsWith('Contents/Resources/') && !file.startsWith(`${nodeDir}/`)) || file.startsWith('Contents/Helpers/') || file === 'Contents/Info.plist');
   for (const file of scanned) {
@@ -97,7 +97,7 @@ function metafileInputs(dir: string): { ok: true; inputs: string[] } | { ok: fal
   return { ok: true, inputs: [...inputs].sort() };
 }
 
-// 顶层调用里带测试专用前缀的字面量：模块一加载就登记自己是测试专用的（11 第 3.3 节、SR-82）。
+// The font amount of the prefix in the top level call: the module is registered as being test specific as soon as it is loaded (11 Section 3.3, SR-82).
 function hasTopLevelMarker(text: string): boolean {
   const source = ts.createSourceFile('marker.ts', text, ts.ScriptTarget.Latest, true);
   return source.statements.some(
@@ -115,7 +115,7 @@ function testOnlyList(root: string): { ok: true; files: string[] } | { ok: false
     const listed = readJsonFile(root, TEST_ONLY_LIST).value['files'];
     return Array.isArray(listed) && listed.every((item) => typeof item === 'string') ? { ok: true, files: listed.map(String) } : { ok: false, reason: `${TEST_ONLY_LIST} 的 files 要是字符串数组` };
   } catch (error) {
-    // 预期失败：清单不是合法的 JSON，报成问题。
+    // Expected failure: list is not legal JSON It's a problem.
     return { ok: false, reason: `${TEST_ONLY_LIST} 读不了：${error instanceof Error ? error.message : String(error)}` };
   }
 }

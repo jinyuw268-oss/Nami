@@ -1,11 +1,11 @@
-// 本机服务和包装程序之间的格式（06b 第 6 节）：启动说明（写进 sandbox-run 的标准输入）、结果文件、sandbox-probe 的输出。
-// 结果文件和 probe 输出是别的进程写的，进来先过一遍校验，不合格当包装程序出了问题。
+// Format between the service and the packaging programme (in the case of the machine)06b Section 6: Start-up statement (input)sandbox-run and the outcome document, sandbox-probe The output.
+// Outcome document and probe The output was written by another process. We went in and checked it out. We had a problem with the packaging.
 import type { LaunchRequest, LaunchSpec, SandboxSupport, StartedMarker, WrapperResult } from '@product/contracts';
 import {
   array, boolean, integer, literal, object, oneOf, optional, string, union, id, type Schema,
 } from '@product/protocol';
 
-/** 启动说明里 graceMs 的默认值（06b 第 6.2 节）。 */
+/** In the startup note, graceMs Default value (%2)06b Section 6.2.*/
 export const DEFAULT_GRACE_MS = 3000;
 
 export interface SpecInput {
@@ -15,7 +15,7 @@ export interface SpecInput {
   graceMs: number;
 }
 
-/** LaunchRequest 到启动说明：policy 只在 enforce 时带（06b 第 6.2 节：none 时不许有）。 */
+/** LaunchRequest To start description: policy Only enforce Timeband (%2)06b Section 6.2: none No time for that.*/
 export function buildLaunchSpec(input: SpecInput): LaunchSpec {
   const { request } = input;
   return {
@@ -45,7 +45,7 @@ export const wrapperResultSchema: Schema<WrapperResult> = object({
   mechanism: string(),
 });
 
-/** “已启动”标记（06b 第 6.4 节）：包装进程起目标的那一刻写下；跟结果文件一样是别的进程写的，进来先校验。 */
+/** "Lived" tag (in the first place)06b Section 6.4: The packaging process is written at the moment when it is targeted; as in the outcome document, it is written by another process, which is verified first.*/
 export const startedMarkerSchema: Schema<StartedMarker> = object({
   v: literal(1), runId: id('run'), pid: integer({ min: 0 }), startedAt: integer({ min: 0 }),
 });

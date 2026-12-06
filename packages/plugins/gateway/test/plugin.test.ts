@@ -1,4 +1,4 @@
-// 内置插件 builtin.gateway（02 第 5.1 节；08 第 1.2、9.3 节）：担任 gateway 位置；会话事件写进执行记录；页面目录从选项来。
+// Inline Plugins builtin.gateway (02 Section 5.1;08 Section 1.2, 9.3): gateway location; session events written into the executive record; page directory from options.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

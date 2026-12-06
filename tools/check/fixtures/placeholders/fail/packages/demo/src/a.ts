@@ -1,9 +1,9 @@
-// TODO 写完 // expect: CR-22
-// FIXME 边界没处理 // expect: CR-22
-// XXX 这里不对 // expect: CR-22
-// HACK 先绕过去 // expect: CR-22
+// TODO Finish / /expect: CR-22
+// FIXME Border not processed / /expect: CR-22
+// XXX It's not right here /expect: CR-22
+// HACK Go around first / /expect: CR-22
 throw new Error('Not Implemented'); // expect: CR-22
-// 未实现的分支 // expect: CR-22
-// 这里先放个占位 // expect: CR-22
-// TODO 和 FIXME 在同一行 // expect: CR-22, CR-22
+// Unrealized branch / /expect: CR-22
+// Let's put a seat here.expect: CR-22
+// TODO and FIXME In the same line / /expect: CR-22, CR-22
 export {};

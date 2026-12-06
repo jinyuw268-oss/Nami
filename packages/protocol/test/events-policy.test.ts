@@ -1,4 +1,4 @@
-// policy、approval、grant 三个领域的事件（01 第 3.7 节；05 第 4.1、6.1、8.1、12.2、13.2、15 节）：每种一份完整的合格样例、至少一份不合格的样例。
+// policy, approval, grant Events in three areas (01 Section 3.7; 05 Section 4.1, 6.1, 8.1, 12.2, 13.2, 15): Each complete and one complete and qualified example, at least one unsatisfactory example.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
@@ -118,7 +118,7 @@ test('[CR-11] policy、approval、grant：9 种都已登记，归 05，产生者
   }
 });
 
-// 说明整体比对，不单读 spec.modelText（check:modeltext）。
+// It means the whole match. It's not a single reading.spec.modelText (check:modeltext).
 test('[CR-11] [CR-12] approval.requested、approval.resolved 的说明：模型文字只有 reason、reviewer.rationale', () => {
   assert.deepEqual(coreEventCatalog.get('approval.requested'), {
     type: 'approval.requested', v: 1, owner: '05', producers: ['policy'], provenance: ['observed'], scope: [], corr: 'required',
@@ -142,7 +142,7 @@ test('[I-08] policy.decided：判定只取四种，规则代码照 05 第 4.1 �
   assert.deepEqual(check('policy.decided', { ...DECIDED, rule: 'C-40.7' }), ['data.rule']);
   for (const rule of ['allow.net_all', 'design.sandbox_escape', 'design.local_address']) assert.deepEqual(check('policy.decided', { ...DECIDED, rule }), [], rule);
   for (const rule of ['design.sensitive_read', 'design.process_kill']) assert.deepEqual(check('policy.decided', { ...DECIDED, rule }), ['data.rule'], rule);
-  assert.deepEqual(check('policy.decided', { ...DECIDED, rule: 'budget' }), ['data']);   // 判定不会得出 budget
+  assert.deepEqual(check('policy.decided', { ...DECIDED, rule: 'budget' }), ['data']);   // The verdict is not.budget
   assert.deepEqual(check('policy.decided', { ...DECIDED, stage: 'post' }), ['data.stage']);
   assert.deepEqual(check('policy.decided', { ...DECIDED, subject: 'site' }), ['data.subject']);
   const { rulesVersion: _version, ...noVersion } = DECIDED;

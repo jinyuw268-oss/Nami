@@ -1,4 +1,4 @@
-// protocol 照抄的线上格式与 contracts 里的类型一致（protocol 不能依赖 contracts，只能在两边都依赖的包里核对）。编译通过即成立。
+// protocol Copying Online Formats and contracts The type in is consistent (protocol I can't rely on it.contracts It's only checked in a package on both sides.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CreateRootTaskInput, TeamTemplateEntry } from '@product/contracts';

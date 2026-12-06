@@ -16,7 +16,7 @@ import { createFakeEnv } from './support/fakeEnv.js';
 import { cmdId, flush, messageId, taskId } from './support/storeHarness.js';
 import { assignment, ids, question, task, tracked, world } from './support/chatFixtures.js';
 
-// 07 第 5.4 节：输入框上方始终写明这句话发给谁、作为什么；“交代新任务”是输入框的一种状态，对话仍在上面，不整屏替换。
+// Section 5.4: Always indicate to whom this sentence is sent, as to what; "Represent a new task" is a state of the input box where the dialogue is still on top and is not replaced by a full screen.
 
 const agent = (name: string, extra: Record<string, unknown>): AgentState => ({
   spec: tracked({ name, role: 'general', ...extra } as never, 1), archived: false, seat: tracked(null, 1), open: [], waits: {}, takeover: tracked(null, 1), memoryHead: tracked(null, 1), memoryChangeCount: 0,
@@ -44,7 +44,7 @@ async function page(withTask: boolean, compose: boolean, urgent = false): Promis
   store.start();
   await flush();
   if (compose) store.local((local) => withDraft(local, NEW_TASK_OPEN, '1'));
-  // 键与 ChatView 的 instructUrgentKey 一致：还没提交的“立即”，放在草稿里，不新开本地状态字段。
+  // Keys and ChatView It's...instructUrgentKey Unanimously: "Shortly" not submitted, in draft, no new local status field.
   if (urgent) store.local((local) => withDraft(local, `instruct-urgent:${ids.root}`, '1'));
   env.runFrame();
   const html = renderToStaticMarkup(createElement(StoreProvider, { store, children: createElement(App, { formatTime: (at: number) => `T${at}` }) }));
@@ -86,7 +86,7 @@ test('[E-01] 一个任务都没有：直接是新任务表单，没有“返回�
   assert.doesNotMatch(html, /newtask\.back/);
 });
 
-// 07 第 5.4 节：补充指示旁边的“立即”开关。打开会取消它正在进行的模型调用；关掉时不出现在命令里（04 第 4.3 节的 urgent）。
+// Section 5.4: "Surrender" switches next to the additional instructions. Opening will cancel its ongoing model call; when switched off, they will not appear in the command (04 Section 4.3)urgent).
 
 test('[E-01] 任务进行中：补充指示旁边有“立即”开关，默认关着', async () => {
   const html = await page(true, false);

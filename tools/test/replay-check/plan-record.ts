@@ -1,7 +1,7 @@
-// 阶段 2 不变量（I-06、I-14、I-19、I-25、I-26 等）共用的好记录：主管先拟方案，你改一版后确认；
-// 检索员先后做 p1、p3（做 p1 时 p3 在排队，交接时还有活），撰稿人做 p2 时被你停下；主管开工后加一项 p4（by: lead）；
-// 末尾主管自述状态（来源性质 model），读回传时调一次模型和工具。
-// 结果回传的 evidence 照协作编排的做法算：这个委派 scope 里、写回传那一批之前的事件交给 buildEvidence。
+// Stage 2 No Variables (I-06, I-14, I-19, I-25, I-26 (e) Good records shared: the supervisor first formulates the programme and you confirm it later;
+// The searcher will do it first.p1, p3 (Does it)p1 Time p3 In line, during hand-over, the writer does it.p2 You stop now; the supervisor starts work and adds one.p4 (by: lead);
+// End manager self-presentation (source nature)model), and then read back to the model and tool.
+// It's coming back.evidence Based on collaborative approach: this assignment scope Lee, write back the last of the events.buildEvidence.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +28,7 @@ type Plugin = 'orchestrator' | 'runtime' | 'policy' | 'models';
 interface Spec {
   type: `${string}.${string}`; plugin: Plugin; data: Record<string, unknown>;
   cause?: number; corr?: string; user?: boolean; by?: Agt; asg?: Asg; agent?: Agt; provenance?: Provenance;
-  /** 结果回传：evidence 由这个委派 scope 里、序号小于 batch 的事件算出。 */
+  /** And then, you know, you get it back: evidence By this assignment.scope"Serial number less than batch The event is calculated.*/
   evidence?: { assignmentId: string; batch: number };
 }
 
@@ -146,7 +146,7 @@ export async function verifyPlan(events: readonly EventEnvelope[], ids: readonly
   return runVerify({ source: { kind: 'export', path: writeExport(events, manifest) }, mode: 'final', selection: [...ids] }, checks);
 }
 
-/** 好记录上 ids 全是 pass；命令行跑同一份导出，退出码 0。 */
+/** Good note.ids All of them.pass; command line running the same export, exit code.*/
 export async function assertPlanPasses(ids: readonly string[]): Promise<void> {
   const report = await verifyPlan(planRecord(), ids);
   assert.deepEqual(report.invariants.map((i) => [i.id, i.status]), [...ids].sort().map((id) => [id, 'pass']));
@@ -154,7 +154,7 @@ export async function assertPlanPasses(ids: readonly string[]): Promise<void> {
   assert.equal(run.status, 0, run.stdout + run.stderr);
 }
 
-/** id 的每个变异只让它自己报出，序号是变异给的那条；退出码 1。 */
+/** id Each mutation is only self-reported, the serial number is the one given; exit code 1.*/
 export async function assertPlanMutationsCaught(id: string, ids: readonly string[]): Promise<void> {
   const { mutations } = (await import(new URL(`mutations/${id}.js`, SRC).href)) as { mutations: readonly Mutation[] };
   assert.ok(mutations.length > 0);
@@ -168,7 +168,7 @@ export async function assertPlanMutationsCaught(id: string, ids: readonly string
   }
 }
 
-/** 从第 from 条起的部分导出上，ids 一条违规也没有：范围之前看不到的不算违规。 */
+/** From the from The part of the article is exported.ids There is no violation: what was not seen before was not an offence.*/
 export async function assertPlanTailClean(from: number, ids: readonly string[]): Promise<void> {
   const events = planRecord();
   const tail = events.slice(from - 1);

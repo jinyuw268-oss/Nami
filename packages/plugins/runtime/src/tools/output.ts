@@ -1,5 +1,5 @@
-// 管线第 6 步的输出（04 第 5.3 节第 6 步，10 SR-53）：每个调用每一路输出一个 RedactStream（journal 出口），
-// 放出的部分写成 tool.output_delta（非持久，offset 按 UTF-16 码元），结束时 flush；命中已保存的密钥写 secret.leak_blocked。
+// Output of step 6 of the pipe (04 Section 5.3 Step 6, 10)SR-53: One for each call RedactStream (journal The government has been monitoring the situation.
+// The release part is written in tool.output_delta (Unsustainable, offset Press UTF-16 The code is closed.flush;keys saved from hits secret.leak_blocked.
 import type { Clock, Journal, Logger, RedactStream, SecretRedactor } from '@product/contracts';
 import type { ToolCallId } from '@product/protocol';
 import { leakBlocked, outputDelta, type CallScope } from './events.js';
@@ -8,7 +8,7 @@ export interface OutputDeps { journal: Pick<Journal, 'append'>; redactor: Secret
 
 type Stream = 'stdout' | 'stderr';
 
-/** 输出片段写不进去只记日志（不持久，结果以 tool.call_finished 为准）；secret.leak_blocked 照常写，写不进去和别的持久事件一样往上抛。 */
+/** Output clips cannot be written in logs only (not lasting, result is tool.call_finished (b) Applicable; secret.leak_blocked As usual, it's not going to go up like any other protracted event.*/
 export class OutputWriter {
   readonly #deps: OutputDeps;
   readonly #scope: CallScope;

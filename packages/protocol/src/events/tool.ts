@@ -1,5 +1,5 @@
-// tool、mcp、skill 三个领域的事件（01 第 3.6 节；完整数据归 04 第 5.2、5.7、8.2、8.4、9、11 节）。全部是 observed（04 第 5.7 节）。
-// 一次工具调用的事件 corr 用 toolCallId（01 第 2.3 节）。本文件单向引用 policy.ts 的 PermissionChange，policy.ts 不引用这里。
+// tool, mcp, skill Events in three areas (01 Section 3.6; complete data in 04 Section 5.2, 5.7, 8.2, 8.4, 9, 11)observed (04 Section 5.7)
+// An event called by a tool corr Use toolCallId (01 Section 2.3. Unidirectional references in this document)policy.ts It's...PermissionChange, policy.ts Not here.
 import { defineEvents } from '../catalog.js';
 import { blobRef, trustLevel, type BlobRef, type TrustLevel } from '../envelope.js';
 import {
@@ -13,10 +13,10 @@ import {
 } from './shared.js';
 
 const nonEmpty = string({ minLength: 1 });
-// 03 第 2.1 节第 4 条的工具名写法；MCP 与第三方插件工具的对外名映射成它（04 第 5.1、8.3 节）。
+// 03 In the spelling of Article 2.1, section 4; MCP The external name of the plugin tool with third parties is mapped to it (04 Section 5.1, 8.3).
 const exposedName = string({ pattern: /^[a-z][a-z0-9_]{0,63}$/ });
 
-/** 工具从参数算出的事实（04 第 5.2 节），交给 05 归类、判定。 */
+/** The facts calculated by the tool from the parameters (04 Section 5.2) are referred to the 05 classification, which determines.*/
 export interface ToolCallFacts {
   tool: string;
   category: ActionCategory;
@@ -31,7 +31,7 @@ export interface ToolCallFacts {
   input?: { newline: boolean; chords: string[] };
   destructive?: boolean;
   mcp?: { serverId: McpServerId; tool: string; readOnly: boolean };
-  plugin?: { providerId: string; tool: string };   // 第三方插件的工具：tool 是原名，只读按（providerId，tool）认
+  plugin?: { providerId: string; tool: string };   // Third-party plugin tools: tool is the original name, read-only (providerId, tool- Yes.
   summary: string;
 }
 export const toolCallFacts: Schema<ToolCallFacts> = named('ToolCallFacts', object({
@@ -52,9 +52,9 @@ export const toolCallFacts: Schema<ToolCallFacts> = named('ToolCallFacts', objec
   summary: string(),
 }));
 
-// ---- tool.*（04 第 5.7 节） ----
+// ---- tool.* (04 Section 5.7) -
 
-// 认不出的工具名（04 第 5.7 节）：照常写，providerId、providerTrust 都不写，category 为 unknown，facts 为空对象；tool 只要求非空（模型给的名字不一定合 03 的写法）。
+// The tool name is not recognized (04 Section 5.7): As usual, it is not a tool name.providerId, providerTrust I don't write.category Yes unknown, facts (a) is empty; tool Only non-empty (model given not necessarily in the #03 version).
 export interface ToolCallRequestedData {
   toolCallId: ToolCallId; agentId: AgentId; modelCallId: ModelCallId;
   tool: string; category: ActionCategory; args: unknown; summary: string;
@@ -64,7 +64,7 @@ export interface ToolCallRequestedData {
   facts: ToolCallFacts | Record<string, never>;
   argsHash: string;
   retryOf?: ToolCallId;
-  declaredEffect?: DeclaredEffect;     // 模型在参数里自报的作用，单列出来供派发判定对照（05 第 4.1 节）
+  declaredEffect?: DeclaredEffect;     // Models are self-reported in parameters, and are listed separately for distribution of decision comparisons (Section 4.1.05)
 }
 export const toolCallRequestedData: Schema<ToolCallRequestedData> = object({
   toolCallId: id('tcl'), agentId: id('agt'), modelCallId: id('mdl'),
@@ -78,7 +78,7 @@ export const toolCallRequestedData: Schema<ToolCallRequestedData> = object({
   declaredEffect: optional(declaredEffect),
 });
 
-/** sandbox：只有实现了 Tool.boundary 的工具（经执行环境起进程的命令和文件工具）才写，这次运行进没进系统沙箱（04 第 5.7 节）。 */
+/** sandbox: Only achieved Tool.boundary The tool (orders and document tools for the environmental start-up process) was written and this operation was not in the system sandbox (04 Section 5.7).*/
 export interface ToolCallStartedData {
   toolCallId: ToolCallId; computerSessionId?: ComputerSessionId; summary: string; leaseId?: LeaseId; sandbox?: SandboxMode;
 }
@@ -86,16 +86,16 @@ export const toolCallStartedData: Schema<ToolCallStartedData> = object({
   toolCallId: id('tcl'), computerSessionId: optional(id('cps')), summary: string(), leaseId: optional(id('lse')), sandbox: optional(sandboxMode),
 });
 
-// offset：这一路输出此前已收到的字符数，按 UTF-16 码元，从 0 起，同 model.output_delta（01 第 3.6 节）。
+// offset: this path output the number of characters received before, press UTF-16 Code, 0, same model.output_delta (01 Section 3.6)
 export interface ToolOutputDeltaData { toolCallId: ToolCallId; stream: 'stdout' | 'stderr'; offset: number; text: string }
 export const toolOutputDeltaData: Schema<ToolOutputDeltaData> = object({
   toolCallId: id('tcl'), stream: oneOf(['stdout', 'stderr']), offset: integer({ min: 0 }), text: string(),
 });
 
-/** 前台命令的残留进程（04 第 5.7 节）：只有经执行环境运行命令的工具写，reaped 为 0、leftovers 为空时不写；结束与失败两种事件写法相同。 */
+/** The process of the front-officed command (04 Section 5.7): only the tools used to execute the environmental operating order, reaped The #0 is #0, leftovers Do not write for empty time; close and fail in the same way.*/
 export interface ReapedLeftovers {
-  reaped?: number;                                  // 主进程退出后一并结束的残留进程个数（06 第 4.5 节第 3a 步）
-  leftovers?: { pid: number; command: string }[];   // 跑出进程组、只报告不结束的后代
+  reaped?: number;                                  // Number of residual processes that end after the main process exits (06 Section 4.5 3a Step)
+  leftovers?: { pid: number; command: string }[];   // Run out of process group, only report the offspring who don't end.
 }
 const reapedLeftovers = {
   reaped: optional(integer({ min: 0 })),
@@ -116,13 +116,13 @@ export const toolCallFinishedData: Schema<ToolCallFinishedData> = object({
   ...reapedLeftovers,
 });
 
-/** 管线自己的错误种类（04 第 5.7 节）。 */
+/** The type of fault in the pipe itself (04 § 5.7).*/
 export const PIPELINE_ERROR_KINDS = [
   'invalid_args', 'unknown_tool', 'timeout', 'cancelled', 'computer_unavailable', 'mcp_error', 'exception', 'policy_held', 'secret_in_args',
 ] as const;
 export type PipelineErrorKind = (typeof PIPELINE_ERROR_KINDS)[number];
 export const pipelineErrorKind: Schema<PipelineErrorKind> = named('PipelineErrorKind', oneOf(PIPELINE_ERROR_KINDS));
-/** 工具提供者声明的错误种类（04 第 5.7 节）：各工具提供者在自己的章列出取值，这里只要求非空。 */
+/** Type of error declared by the tool provider (04 Section 5.7): The tool provider lists the values in its own chapter, which is only required as non-empty.*/
 export type ToolErrorCode = string;
 export const toolErrorCode: Schema<ToolErrorCode> = named('ToolErrorCode', nonEmpty);
 
@@ -136,7 +136,7 @@ export interface ToolCallFailedData extends ReapedLeftovers {
   effects?: FileEffect[];
   effectsComplete?: boolean;
 }
-// 04 第 5.7 节：kind 为 policy_held 时 approvalId 必填、outcome 为 not_done。
+// 04 Section 5.7: kind Yes policy_held Time approvalId And will fill it with, outcome Yes not_done.
 export const toolCallFailedData: Schema<ToolCallFailedData> = refine(
   object({
     toolCallId: id('tcl'),
@@ -155,10 +155,10 @@ export const toolCallFailedData: Schema<ToolCallFailedData> = refine(
 
 export interface ToolCallRejectedData {
   toolCallId: ToolCallId;
-  by: 'policy' | 'user' | 'takeover' | 'stop' | 'skipped' | 'paused' | 'handover' | 'interrupted';   // 没有 timeout；interrupted：重启时已请求、还没开始的（含等批准的）
+  by: 'policy' | 'user' | 'takeover' | 'stop' | 'skipped' | 'paused' | 'handover' | 'interrupted';   // No, I'm not.timeout; interrupted: requested at restart, not started (including approval)
   approvalId?: ApprovalId; handover?: 'user_done' | 'user_declined';
 }
-// 04 第 5.3 节第 3 步：交给你本人的写明你做完了没有。
+// 04 Section 5.3 Step 3: The statement you gave yourself is finished.
 export const toolCallRejectedData: Schema<ToolCallRejectedData> = refine(
   object({
     toolCallId: id('tcl'),
@@ -172,20 +172,20 @@ export const toolCallRejectedData: Schema<ToolCallRejectedData> = refine(
 export interface ToolCallInterruptedData { toolCallId: ToolCallId; outcome: 'unknown' }
 export const toolCallInterruptedData: Schema<ToolCallInterruptedData> = object({ toolCallId: id('tcl'), outcome: literal('unknown') });
 
-// ---- mcp.*（04 第 8.2、8.4 节） ----
+// ---- mcp.* (04 § 8.2 8.4) -
 
-// 暂定：secretSlot 是 03 第 8 节的 SecretSlot，shared.ts 里还没有，这里只要求非空字符串。
+// Provisional: secretSlot Yes 03 Section 8 SecretSlot, shared.ts Not yet. All we need is a non-empty string.
 const secretRef = object({ secretSlot: nonEmpty });
 const valueOrSecret = union(string(), secretRef);
 
-/** MCP 服务器配置（04 第 8.2 节）：不含密钥值，只有密钥位；不进系统沙箱，没有 sandbox 一项，configHash 只算 transport。 */
+/** MCP Server configuration (04 Section 8.2): Keys are not included, only keys; no system sandbox, no sandbox One.configHash Just...transport. */
 export interface McpServerConfig {
   serverId: McpServerId;
   name: string;
   transport:
     | { kind: 'stdio'; command: string; args: string[]; cwd: 'workspace' | string; env: Record<string, string | { secretSlot: string }> }
     | { kind: 'http'; url: string; headers: Record<string, string | { secretSlot: string }> };
-  readOnlyTools: { tool: string }[];   // 按（这个服务器，工具原名）认，不绑工具描述（04 第 8.2 节）
+  readOnlyTools: { tool: string }[];   // Recognize (this server, original tool name) without tool description (04 Section 8.2)
   enabledFor: 'all' | AgentId[];
   configHash: string;
 }
@@ -235,9 +235,9 @@ export const mcpToolsListedData: Schema<McpToolsListedData> = object({
   added: array(nonEmpty), removed: array(nonEmpty),
 });
 
-// ---- skill.*（04 第 9 节） ----
+// ---- skill.* (04 § 9) -
 
-// 暂定：01 第 3.6 节只写了 source 这个字段名，04 第 9 节没定它的写法；先写成非空字符串（如来源 SkillSource 的 id：installed）。
+// tentatively: 01 Section 3.6 has been written only source This field name, 04 Section 9 does not specify how it should be written; first, it is written as a non-empty string (e. g. source)SkillSource It's...id: installed).
 export interface SkillInstalledData { skillId: SkillId; source: string }
 export const skillInstalledData: Schema<SkillInstalledData> = object({ skillId, source: nonEmpty });
 export interface SkillRemovedData { skillId: SkillId; source: string }
@@ -246,7 +246,7 @@ export const skillRemovedData: Schema<SkillRemovedData> = object({ skillId, sour
 export interface SkillUsedData { agentId: AgentId; skillId: SkillId; modelCallId: ModelCallId; via: 'use_skill' }
 export const skillUsedData: Schema<SkillUsedData> = object({ agentId: id('agt'), skillId, modelCallId: id('mdl'), via: literal('use_skill') });
 
-// ---- 目录 ----
+// Contents
 
 export interface ToolEventData {
   'tool.call_requested': ToolCallRequestedData;
@@ -266,8 +266,8 @@ export interface ToolEventData {
   'skill.used': SkillUsedData;
 }
 
-// 暂定：tool.*、skill.used 的必填关联 01、04 都没写（管线的上下文总有 Agent、委派、根任务，04 第 5.3 节），先不设；
-// mcp.*、skill.* 的关联号 01 第 2.3 节没列，写 optional。
+// Provisional: tool.*, skill.used I'm not gonna write it.Agent 04 No. 5.3;
+// mcp.*, skill.*Conjun No. 01 Section 2.3 is not listed, written optional.
 const tool = { owner: '04', producers: ['runtime'], scope: [], corr: 'required' } as const;
 const mcp = { owner: '04', producers: ['mcp'], scope: [], corr: 'optional' } as const;
 const skills = { owner: '04', producers: ['skills'], scope: [], corr: 'optional' } as const;

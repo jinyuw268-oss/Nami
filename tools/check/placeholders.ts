@@ -1,5 +1,5 @@
-// check:placeholders（11 第 3.2 节，CR-22）：packages/、tools/ 里的待办标记必须登记在 tools/check/open-items.json；
-// 登记了却已找不到的条目也算问题。条目 { id, file, match, reason, stage }：file 相同、那一行含 match 就算登记过。
+// check:placeholders (11) Section 3.2, CR-22): packages/, tools/To-do tags in the to-do must be registered in tools/check/open-items.json;
+// Registered entries that are not found are also problematic.id, file, match, reason, stage }: file Same, same line.match Even if it's registered.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isBinary, underAny } from './lib/files.js';
@@ -10,7 +10,7 @@ import { main } from './lib/run.js';
 const RULE = 'CR-22';
 export const OPEN_ITEMS = 'tools/check/open-items.json';
 const SCOPE = ['packages/', 'tools/'];
-// 11 第 3.2 节列的七种。字符类的写法让本文件自己的源码文字不命中这些规则。
+// 11 The seven character classes in Section 3.2 are written in such a way that the document's own source text does not hit the rules.
 const MARKERS: readonly RegExp[] = [/\bT[O]DO\b/g, /\bF[I]XME\b/g, /\bX[X]X\b/g, /\bH[A]CK\b/g, /not[ ]implemented/gi, /未[实]现/g, /占[位]/g];
 
 interface Occurrence { file: string; line: number; col: number; token: string; text: string }

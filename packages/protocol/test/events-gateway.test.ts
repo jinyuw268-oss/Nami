@@ -1,5 +1,5 @@
-// device、api、settings 三个领域的事件（01 第 3.9 节；08 第 14.1 节）：每种类型一份完整的合格样例、至少一份不合格的样例，
-// 用核心目录的 checkDraft 查；说明里的关联号规则、来源性质、产生者、归属章整体比对（不读 modelText 字段，CR-12）。
+// device, api, settings Events in three areas (01 Section 3.9;08 Section 14.1): a complete and, at least, one non-qualified sample for each type,
+// With a core directory.checkDraft; rules on the linkage number in the description, origin, generator, attribution to the chapter as a whole modelText fields, CR-12).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -33,7 +33,7 @@ interface Case {
   readonly type: EventType;
   readonly corr?: string;
   readonly good: unknown;
-  /** 不合格的样例：说明、数据、应报的问题路径。 */
+  /** Examples of non-conformity: description, data, reportable problem path.*/
   readonly bad: readonly (readonly [string, unknown, string])[];
 }
 
@@ -171,7 +171,7 @@ const CASES: readonly Case[] = [
   },
 ];
 
-// 说明里：关联号规则、产生者、归属章等整体比对（EventTypeSpec.modelText 不单独读，CR-12）。
+// Note: Relation number rules, generator, attribution, etc., across the board (in United States dollars)EventTypeSpec.modelText Not alone.CR-12).
 const CORR_RULES: ReadonlyMap<string, 'required' | 'optional' | 'none'> = new Map([
   ['device.pairing_started', 'required'], ['device.paired', 'required'], ['device.pairing_claimed', 'required'],
   ['device.pairing_failed', 'optional'],

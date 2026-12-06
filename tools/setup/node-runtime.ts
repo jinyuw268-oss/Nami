@@ -1,5 +1,5 @@
-// 附带进应用的 Node（11 第 9.3 节第 4 步，00 D-01）：按 packaging/node-runtime.json 取官方压缩包并核对 SHA-256，
-// 摘要不符即停；打包时只从压缩包里取 bin/node 与 LICENSE（extractMembers）。同一个模块既供 npm run setup（setupStep），也供打包流水线。
+// It's a side application.Node (11) Section 9.3 4 Step, 00 D-01: Press packaging/node-runtime.json Take the official compression package and check it out.SHA-256,
+// Summary does not match or stop; only compressed packages are taken when packed bin/node and LICENSE (extractMembers)...the same module is available for both npm run setup (setupStep And for the water line.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isRecord, readJsonFile, type JsonRecord } from '../check/lib/json.js';
@@ -19,7 +19,7 @@ export function resolveNodeRuntime(root: string, target: string = TARGET): Resol
   try {
     doc = readJsonFile(root, RUNTIME_FILE).value;
   } catch (error) {
-    // 预期失败：文件不在或不是合法的 JSON，把原因交给调用方。
+    // Expected failure: absence or non-lawful documentation JSON Give it to the caller.
     return { ok: false, reason: `读不了 ${RUNTIME_FILE}：${error instanceof Error ? error.message : String(error)}` };
   }
   const fail = (reason: string): ResolveNodeResult => ({ ok: false, reason: `${RUNTIME_FILE} 里${reason}` });
@@ -46,7 +46,7 @@ export async function ensureNodeArchive(options: { root: string; downloadDir: st
 
 export interface Extraction { member: string; dest: string }
 
-// 只从压缩包里取指定的成员：先解到 scratch（调用方给的私有目录），再各自改名到目标位置；scratch 无论成败都删掉。
+// Only the specified members from the compression package: first to scratch (Premote private directory) and rename each to its target location; scratch We'll take it out of the way.
 export async function extractMembers(options: { tar: string; archive: string; extractions: readonly Extraction[]; scratch: string }): Promise<{ ok: true } | { ok: false; reason: string }> {
   const { tar, archive, extractions, scratch } = options;
   fs.mkdirSync(scratch, { recursive: true });

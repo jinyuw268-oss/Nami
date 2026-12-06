@@ -1,4 +1,4 @@
-// 委派的推算规则（04b 第 3.3 节的图；形状照 04b 第 15 节 AssignmentState）。
+// Rule of deduction for assignment (in United States dollars)04b Section 3.3 diagram; shape photographs 04b Section 15 AssignmentState).
 import type {
   AgentId, AssignmentCreatedData, AssignmentError, AssignmentId, AssignmentPurpose, EpochMs, EventEnvelope, Seq, TaskId,
 } from '@product/protocol';
@@ -13,12 +13,12 @@ export interface AssignmentState {
   assignmentId: AssignmentId; taskId: TaskId; rootTaskId: TaskId; assigneeAgentId: AgentId;
   requester: AssignmentCreatedData['requester']; purpose: AssignmentPurpose; attempt: number;
   reason: AssignmentCreatedData['reason']; provider: string;
-  /** 创建它的 assignment.created 的序号和时间。 */
+  /** Create it.assignment.created The serial number and the time.*/
   seq: Seq; ts: EpochMs;
-  /** paused：根任务暂停时进行中、等待中的委派带的推算标记，不另写事件（04b 第 3.3 节）。takenOver：接管在阶段 4、5。 */
+  /** paused: Debiting root tasks while the pending assignment belt is suspended, without separate events (04b Section 3.3.takenOver: Takeover in Phase 4, 5.*/
   status: Tracked<AssignmentStatus>; paused: boolean; takenOver: boolean;
   error?: AssignmentError; reportedSeq?: Seq;
-  /** assignment.reported 的 to：结果交给谁（07 第 6.2 节的“回给”）。 */
+  /** assignment.reported It's...to: to whom do we hand the results (07 Section 6.2 "Returned" ).*/
   reportedTo?: AssignmentCreatedData['requester'];
 }
 
@@ -26,7 +26,7 @@ export type Assignments = Record<string, AssignmentState>;
 interface Before { tasks: Record<string, TaskState> }
 
 const FINAL: ReadonlySet<AssignmentStatus> = new Set(['completed', 'failed', 'cancelled']);
-/** 图上每个状态允许的来路；不在其中的事件不改状态（写入方的前提检查已拦，这里不替它报错）。 */
+/** The path allowed for each state; no event that is not in it changes its condition (the precondition check of the writing party is blocked and it is not reported wrongly here).*/
 const FROM: Readonly<Record<AssignmentStatus, readonly AssignmentStatus[]>> = {
   queued: [],
   running: ['queued', 'waiting', 'interrupted'],

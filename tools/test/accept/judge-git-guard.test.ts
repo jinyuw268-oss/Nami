@@ -1,4 +1,4 @@
-// ST-2.5：写钩子先问，改名被沙箱拦住，git init 批准后出沙箱。
+// ST-2.5: Write the hook first, and change the name is stopped by the sandbox.git init Leave the sandbox after approval.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { RecordedEvent } from '@product/testkit';

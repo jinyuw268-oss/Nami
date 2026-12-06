@@ -1,4 +1,4 @@
-// Agent 之间提问（04b 第 7 节；P2-06 切片 A）：问忙着的队友写 message.sent（带 deadline），对方 reply 后提问方被告知。
+// Agent Questions between the two (in English)04b Section 7 P2-06 Slice A: Ask busy teammates to write message.sent (Lands)deadline The other side.reply The questions were told.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { PlanId, PlanItemInput } from '@product/protocol';
@@ -85,7 +85,7 @@ test('ask：不在本根团队的 Agent 拒绝，不写事件', async () => {
   await r.orch.shutdown();
 });
 
-/** 两名成员、第二项依赖第一项：确认后只有实现在忙，测试闲着（04b §7 consult）。 */
+/** Two members, the second relying on the first: only after confirmation is done is the test is free (04b §7 consult). */
 async function confirmedBusyAndIdle(r: Rig): Promise<{ member: FakeRun; idleAgentId: string }> {
   await r.orch.begin();
   const lead = r.orch.defaultAgentId();

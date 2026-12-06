@@ -1,6 +1,6 @@
 import { app } from 'electron';
 import os from 'node:os';
-// 注释里写 /Users/alice 与 process.platform 不算。
+// In Comment /Users/alice and process.platform Not really.
 const platform = 'not the os';
 export const label = `platform=${platform}`;
 export const home = os.homedir();

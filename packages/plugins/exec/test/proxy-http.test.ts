@@ -6,7 +6,7 @@ import { harness, rawExchange, resolverOf } from './support/proxy-harness.js';
 import { waitFor } from './support/proxy-fakes.js';
 import { startHttp, viaProxy } from './support/proxy-http-support.js';
 
-// 06 第 4.3 节：绝对地址形式的明文 HTTP 经代理转发——判定和 CONNECT 同一套，转发时 Host 头按目标重写、逐跳头不转。
+// Section 4.3: Express in absolute address form HTTP* Reproduced as received, in the language of submission only.CONNECT Same set, when forwarded Host Head rewrite by target, and don't turn.
 
 const SITE = 'files.test';
 const resolve = resolverOf({ [SITE]: ['127.0.0.1'] });

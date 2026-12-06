@@ -1,11 +1,11 @@
-// 打包后应用的进程级冒烟（11 第 9.3 节第 9 步；12 的 P1-24“冒烟通过”）。分两半：
-//  · 不开窗口的一半（这里做完了）：用包里附带的 Node 起包里的本机服务（临时数据目录，只绑 127.0.0.1），照外壳的做法写 boot 行，
-//    等 ready 和 components，GET / 回 200 和包里 ui 的 index.html，再按 stop 退出（退出码 0），按进程号核对没有残留。
-//  · 要起外壳窗口的一半（窗口出现、service.info 可读、hello 帧的组件报告、退出后外壳和服务都没有残留）：留在 smokeShellWindow，
-//    要开真窗口、起 Electron，等“实验结束”的通知才做；现在调用只回 waiting，不起任何东西。
-// 输出里没有登录码、启动口令、窗口地址：ready 只记端口和进程号（SR-43）。
-// 用法：node tools/dist/smoke/packaged.js --app out/app/Product.app [--data-dir out/tmp/<运行号>] [--window]
-// 退出码：0 不开窗口的一半全过；1 有一步没过；2 参数不对；3 --window：要开窗口的一半还没做（等实验结束）。
+// Process stage smoke applied after packing (11 Section 9.3 9 steps; 12 P1-24"Smoking through." In two and a half:
+//  Half of the window is closed: with the stuff in the bag.Node The air service in the package (provisional data catalogue, tied to 127.0.0.1) as in the shell boot Okay.
+//    Wait.ready and components, GET/ Back 200 and in the bag ui It's...index.html Press again.stop Exit (exit code 0) check against process number.
+//  The window is half the size of the shell.service.info Readable, hello Frame components report no residue of the shell or service after exit: stay smokeShellWindow,
+//    Open the real window.Electron Wait till the test is over; now the call is back.waiting, don't pay anything.
+// No login code in the output. Start password. Window address: ready Only port and process numbers (in %2)SR-43).
+// Usage: node tools/dist/smoke/packaged.js --app out/app/Product.app [--data-dir out/tmp/[--]window]
+// Quit code: 0; half full without windows; 1 step never; 2 wrong parameters; 3-window: Half the window is open and not done.
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -18,17 +18,17 @@ export interface SmokeStep { readonly name: string; readonly ok: boolean; readon
 export interface SmokeResult { readonly ok: boolean; readonly steps: readonly SmokeStep[]; readonly port?: number; readonly pid?: number }
 
 export interface SmokeOptions {
-  /** 打好的 .app。 */
+  /** Good shot.app. */
   app: string;
-  /** 临时数据目录（要在 out/tmp/ 下，CR-15）；不存在会建。 */
+  /** Temporary Data Directory (to be completed)out/tmp/I'm not sure if you're going to be able to do this.CR-15; There is no constitution.*/
   dataDir: string;
-  /** 等 ready 的最长时间，默认 30 秒；超时就按进程号结束它。 */
+  /** Wait.ready The longest time, default 30 seconds; the timeout ends by the process number.*/
   readyTimeoutMs?: number;
-  /** 等 components 的最长时间，默认 10 秒。 */
+  /** Wait.components The longest time, default 10 seconds.*/
   componentsTimeoutMs?: number;
-  /** 发 stop 以后等退出的最长时间，默认 15 秒。 */
+  /** Let's go.stop The longest time you can wait to quit, default 15 seconds.*/
   stopTimeoutMs?: number;
-  /** 取本用户的 TCP 监听，测试里可换掉；默认用 lsof。 */
+  /** From the user TCP Listening, reable in the test; default lsof. */
   listListeners?: (pid: number) => Promise<ReadonlyArray<{ pid: number; name: string }>>;
 }
 
@@ -45,7 +45,7 @@ function alive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch {
-    // 预期失败：进程已经不在（ESRCH）；别的用户的进程也会失败，但被测进程是自己起的。
+    // Expected failure: no longer in place (ESRCH); other users' processes fail, but the process is self-measured.
     return false;
   }
 }
@@ -58,7 +58,7 @@ class Steps {
   }
 }
 
-/** 管道上读行：只留 protocol 认得的消息，认不得的整行丢掉，不记内容。 */
+/** Line reading line on conduit: only stay protocol I'll lose the message I can't remember.*/
 class PipeLines {
   readonly lines: ServiceToShell[] = [];
   bad = 0;
@@ -81,7 +81,7 @@ class PipeLines {
     for (const waiter of this.#waiters.splice(0)) waiter();
   }
 
-  /** 等到某一类消息出现，或到时间、或 done 返回真（进程已经结束）。 */
+  /** Waiting for a certain kind of news, or time, or done Return to the truth.*/
   async waitFor<T extends ServiceToShell['type']>(type: T, ms: number, done: () => boolean): Promise<Extract<ServiceToShell, { type: T }> | undefined> {
     const deadline = Date.now() + ms;
     for (;;) {
@@ -110,7 +110,7 @@ export async function smokeService(options: SmokeOptions): Promise<SmokeResult> 
   const app = path.resolve(options.app);
   const resources = path.join(app, RESOURCES);
 
-  // 1. 包里的平台清单、附带的 Node、本机服务、页面都在（路径都相对应用包，清单里不许是绝对路径，打包时已核对）。
+  // 1. List of platforms in the bag, attached Node This machine service, the pages are all here.
   const manifestPath = path.join(resources, 'platform.json');
   const uiDir = path.join(resources, 'ui');
   let nodePath = '';
@@ -121,7 +121,7 @@ export async function smokeService(options: SmokeOptions): Promise<SmokeResult> 
     nodePath = path.resolve(app, checked.value.runtime.node);
     servicePath = path.resolve(app, checked.value.runtime.service);
   } catch (error) {
-    // 预期失败：包里没有平台清单或读不了，下面按一步失败报告。
+    // Expected failure: no platform list or reading in the package, one-step failure report below.
     return stop('平台清单', `读不了 ${manifestPath}：${error instanceof Error ? error.message : String(error)}`);
   }
   const indexFile = path.join(uiDir, 'index.html');
@@ -129,8 +129,8 @@ export async function smokeService(options: SmokeOptions): Promise<SmokeResult> 
   if (!steps.add('包里的东西', missing.length === 0, missing.length === 0 ? '附带的 Node、本机服务、页面都在' : `不在：${missing.map((file) => path.relative(app, file)).join('、')}`)) return result();
   const expectedPage = fs.readFileSync(indexFile);
 
-  // 2. 用包里的 Node 起包里的本机服务，参数同外壳（08 第 9.3 节）；环境只带 PATH，不继承别的。
-  // HOME 指到数据目录里的空目录：本机服务启动时在沙箱里起登录 shell 取环境（06 第 3.4 节），不让它读你自己的 shell 配置。
+  // 2. Use of the bag Node The aircraft service in the package, with parameters and shell (08 § 9.3); the environment is only loaded PATH No, I don't have anything else to do.
+  // HOME Point to empty directories in the data directory: login in the sandbox when the machine service is activated shell Take the environment (06 Section 3.4) and not let it read your own.shell Configure.
   const home = path.join(options.dataDir, 'home');
   fs.mkdirSync(home, { recursive: true, mode: 0o700 });
   const child = spawn(nodePath, [...NODE_REQUIRED_ARGS, servicePath, '--data-dir', options.dataDir, '--mode', 'desktop', '--platform-manifest', manifestPath, '--ui-dir', uiDir], {
@@ -150,21 +150,21 @@ export async function smokeService(options: SmokeOptions): Promise<SmokeResult> 
     });
   });
   child.on('error', () => {
-    // 预期失败：起不来或杀不掉；结果由下面等不到 ready 来报告。
+    // Expected failure: failure to start or kill; result not to wait below ready Report.
     ended = true;
     pipe.wake();
   });
   child.stdout.setEncoding('utf8');
   child.stdout.on('data', (text: string) => pipe.push(text));
-  child.stderr.resume(); // 内容不读不记（里面可能有路径），只是不让管道塞满。
-  child.stdin.on('error', () => undefined); // 预期失败：进程先退出了，写入报 EPIPE；结果由别的步骤报告。
+  child.stderr.resume(); // It doesn't read, it just keeps the pipe from filling.
+  child.stdin.on('error', () => undefined); // Expected failure: Process exited, written in the paper EPIPE; results reported by other steps...
   const kill = async (): Promise<void> => {
     if (!ended) child.kill('SIGKILL');
     await exited;
   };
 
   let port: number | undefined;
-  // 收尾：不管前面怎么了，都按进程号结束它，再核对没有残留。
+  // End: Whatever happens in front, finish it by the process number and check it out.
   const settle = async (): Promise<SmokeResult> => {
     await kill();
     steps.add('没有残留', !alive(pid), alive(pid) ? `进程 ${pid} 还在` : `进程 ${pid} 已不在`);
@@ -186,27 +186,27 @@ export async function smokeService(options: SmokeOptions): Promise<SmokeResult> 
     const notBuiltin = components?.report.components.filter((component) => !component.builtin).length ?? -1;
     steps.add('握手：components', notBuiltin === 0, components === undefined ? '没收到 components' : notBuiltin === 0 ? `组件 ${components.report.components.length} 个，全是产品自带` : `有 ${notBuiltin} 个组件不是产品自带`);
 
-    // 3. 只绑 127.0.0.1：这个进程的全部 TCP 监听地址都以 127.0.0.1: 开头。
+    // 3. Tie only 127.0.0.1: The whole of the process TCP The listening addresses are all starting with 127.0.0.1:
     try {
       const found = (await (options.listListeners ?? (() => listeners()))(pid)).filter((listener) => listener.pid === pid);
       const outside = found.filter((listener) => !listener.name.startsWith('127.0.0.1:'));
       steps.add('只绑 127.0.0.1', found.length > 0 && outside.length === 0, found.length === 0 ? '没有取到这个进程的监听' : outside.length === 0 ? `监听 ${found.length} 个，都在 127.0.0.1` : `有监听不在 127.0.0.1：${outside.map((listener) => listener.name).join('、')}`);
     } catch (error) {
-      // 预期失败：lsof 取不到，按一步失败报告，不当成“没有监听”。
+      // Expected failure: lsof I can't get it. I'm not gonna report a failure.
       steps.add('只绑 127.0.0.1', false, `取不到监听：${error instanceof Error ? error.message : String(error)}`);
     }
 
-    // 4. GET / 回 200 和包里的页面。
+    // 4. GET/ Return 200 and the pages in the bag.
     try {
       const response = await fetch(`http://127.0.0.1:${ready.port}/`);
       const body = Buffer.from(await response.arrayBuffer());
       steps.add('GET /', response.status === 200 && body.equals(expectedPage), `状态 ${response.status}，${body.equals(expectedPage) ? '内容与包里的 index.html 一致' : `内容与包里的 index.html 不一致（${body.length} 字节）`}`);
     } catch (error) {
-      // 预期失败：连不上，按一步失败报告。
+      // Expected failure: failure to connect, one-step failure report.
       steps.add('GET /', false, `请求失败：${error instanceof Error ? error.message : String(error)}`);
     }
 
-    // 5. stop：退出码 0；不退就按进程号强杀并报失败。
+    // 5. stop: exit code 0; either you kill or you report failure by the process number.
     if (!ended) child.stdin.write(encodePipeLine({ type: 'stop', reason: 'user', graceMs: 5_000 }));
     await Promise.race([exited, delay(options.stopTimeoutMs ?? DEFAULT_STOP_MS)]);
     const stoppedInTime = ended;
@@ -214,7 +214,7 @@ export async function smokeService(options: SmokeOptions): Promise<SmokeResult> 
     steps.add('按 stop 退出', stoppedInTime && exitCode === 0, stoppedInTime ? `退出码 ${exitCode ?? 'null'}` : '超时没退出，已按进程号强杀');
     return await settle();
   } catch (error) {
-    // 预期失败之外的意外（比如写管道抛错）：记成一步失败，照样走收尾，保证不留进程。
+    // Accidents other than expected failures (e.g. writing the wrong pipe): fail one step, finish one step, and make sure that the process is not left behind.
     steps.add('冒烟过程', false, `意外：${error instanceof Error ? error.message : String(error)}`);
     return await settle();
   }
@@ -223,9 +223,9 @@ export async function smokeService(options: SmokeOptions): Promise<SmokeResult> 
 export interface WindowSmokeResult { readonly status: 'waiting'; readonly reason: string; readonly todo: readonly string[] }
 
 /**
- * 要起外壳窗口的一半。现在不做：要起 Electron、开真窗口，等“实验结束”的通知。
- * 做的时候：用 Playwright 的 Electron 接口（local 包）或进程级（release 包）起 .app，核对：窗口出现、本机服务握手完成、
- * service.info 可读、hello 帧里的组件报告全是产品自带、退出后外壳和本机服务都没有残留进程（11 第 9.3 节第 9 步）。
+ * Half of the shell window. Do not do it now: do it.Electron Open the real window and wait for the "experimental end" notice.
+ * Time to do it: use Playwright It's...Electron Interface (Performance)local Package or process level (release Pack it up.app Check: Window shows up, handsshake complete,
+ * service.info Readable, hello The frame components report all product belts, no residual process in the exfil and in the machine service.
  */
 export function smokeShellWindow(): WindowSmokeResult {
   return {

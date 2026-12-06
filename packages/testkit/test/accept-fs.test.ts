@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { diff, snapshot } from '../src/accept/fs.js';
 
 function tmp(label: string): string {
-  // 编译后本文件在 packages/testkit/dist/test/，往上四层是仓库根；临时目录只建在 out/tmp/ 下（CR-15）。
+  // This document is available at www.un.org/sc/un.htm.packages/testkit/dist/test/Four floors up are the base of the warehouse; the temporary catalogue is only on board out/tmp/Down (%1)CR-15).
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'out', 'tmp', `testkit-fs-${process.pid}-${label}`);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });

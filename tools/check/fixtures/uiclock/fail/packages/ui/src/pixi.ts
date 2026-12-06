@@ -1,4 +1,4 @@
-// PixiJS 自带的逐帧循环不许用：Ticker、AnimatedSprite、autoStart: true（07b 第 4 节、第 11.5 节）。
+// PixiJS The frame-by-frame cycle is not allowed: Ticker, AnimatedSprite, autoStart: true (07b Section 4, Section 11.5.
 import { Application, Ticker, AnimatedSprite as Sprite } from 'pixi.js'; // expect: E-02, E-02
 
 const ticker = new Ticker(); // expect: E-02

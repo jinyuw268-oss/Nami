@@ -1,5 +1,5 @@
-// plugin 领域的事件（01 第 3.2 节；完整数据归 02 第 14 节，记录里的装配见 02 第 7.4 节）。
-// 02 第 14 节：全部由内核产生，来源性质 observed，不关联根任务，要等落盘；关联号文档没写，一律 optional（暂定）。
+// plugin* The present document was not edited before being sent to the United Nations translation services.
+// Section 14: All produced by kernel, source nature observed, without the root task, wait for the drop; the link number document is not written, always optional (tentative)
 import { slotId, type SlotId } from '../api/index.js';
 import { defineEvents } from '../catalog.js';
 import { trustLevel, type EpochMs, type TrustLevel } from '../envelope.js';
@@ -12,14 +12,14 @@ import { confirmedVia, epochMs, modelRef, nullable, sha256Hex, type ConfirmedVia
 
 const nonEmpty = string({ minLength: 1 });
 
-/** 扩展点（02 第 5.2 节）。 */
+/** Extension point (02 § 5.2 ). 5*/
 export const POINT_IDS = [
   'model_provider', 'price_source', 'tool', 'computer', 'subagent_provider', 'skill_source', 'team_source', 'trigger_source', 'reviewer', 'ui_panel',
 ] as const;
 export type PointId = (typeof POINT_IDS)[number];
 export const pointId: Schema<PointId> = named('PointId', oneOf(POINT_IDS));
 
-/** 能力（02 第 3.2 节）。 */
+/** Capacity(02 I'm sorry 3.2 Section). */
 export type Capability =
   | { id: 'events.read'; domains: string[] }
   | { id: 'events.write' }
@@ -33,10 +33,10 @@ export const CAPABILITY_IDS: readonly CapabilityId[] = Object.freeze([
   'events.read', 'events.write', 'blobs.read', 'secrets.own', 'models.call', 'tasks.create', 'workspace.read', 'workspace.write',
 ]);
 export const capabilityId: Schema<CapabilityId> = named('CapabilityId', oneOf(CAPABILITY_IDS));
-/** 你同意之后记进装配清单的形式（02 第 3.2 节）。 */
+/** You agree to enter the assembly list in form (02 Section 3.2).*/
 export type GrantedCapability = Capability & { grantedAt: EpochMs };
 
-// 每种能力自己的字段；能力本身与“已同意的能力”共用，后者多 grantedAt。
+// Each capacity has its own field; the capacity itself is shared with the "consented capacity", which is many grantedAt.
 const CAPABILITY_FIELDS: readonly Fields[] = [
   { id: literal('events.read'), domains: array(nonEmpty) },
   { id: literal('events.write') },
@@ -52,7 +52,7 @@ type Loose = { readonly [key: string]: unknown };
 function currencyGiven(cap: Loose): boolean {
   return cap['id'] !== 'models.call' || cap['dailyLimitMicros'] === undefined || cap['dailyLimitCurrency'] !== undefined;
 }
-// 能力在文档里是 8 种写法的联合，校验按 id 分派；各写法的字段写成数据，能力与“已同意的能力”共用，最后标注成文档的类型。
+// Capability in the document is a combination of 8 writings, verify the press id Assign; fields in each writing are written as data, capabilities are shared with "consented abilities", and end up as document types.
 function capabilityUnion<T extends Loose>(extra: Fields): Schema<T> {
   const [first, ...rest] = CAPABILITY_FIELDS.map((fields) => object({ ...fields, ...extra }));
   if (first === undefined) throw new Error('能力的取值表不能为空');
@@ -61,7 +61,7 @@ function capabilityUnion<T extends Loose>(extra: Fields): Schema<T> {
 export const capability: Schema<Capability> = named('Capability', capabilityUnion<Capability>({}));
 export const grantedCapability: Schema<GrantedCapability> = named('GrantedCapability', capabilityUnion<GrantedCapability>({ grantedAt: epochMs }));
 
-/** 插件提供什么（02 第 2.2 节）；meta 的格式由该扩展点的归属章定。 */
+/** (b) What the plugin provides (Section 2.2 of 02); meta The format is determined by the attribution of the extension point.*/
 export type Contribution =
   | { kind: 'slot'; slot: SlotId; version: number }
   | { kind: 'point'; point: PointId; id: string; version: number; title: string; meta?: JsonValue };
@@ -70,7 +70,7 @@ export const contribution: Schema<Contribution> = named('Contribution', union(
   object({ kind: literal('point'), point: pointId, id: nonEmpty, version: integer({ min: 1 }), title: string(), meta: optional(json()) }),
 ));
 
-/** 02 第 14 节。assemblyHash 是装配清单的摘要（02 第 7.1 节）。 */
+/** * Section 14 assemblyHash Summary of assembly list (Section 7.1.*/
 export interface PluginRef { plugin: PluginId; version: string }
 export interface AssemblyStamp { assemblyRevision: number; assemblyHash: string }
 const refFields = { plugin: pluginId, version: nonEmpty };
@@ -78,7 +78,7 @@ const stampFields = { assemblyRevision: integer({ min: 0 }), assemblyHash: sha25
 export const pluginRef: Schema<PluginRef> = named('PluginRef', object(refFields));
 export const assemblyStamp: Schema<AssemblyStamp> = named('AssemblyStamp', object(stampFields));
 
-/** 记录里的装配（02 第 7.4 节）：只有第三方插件；slots 只列换过担任者的位置。 */
+/** (b) assembly in the record (02 Section 7.4): only third party plugins; slots Only the position of the incumbent has been changed.*/
 export interface RecordedAssembly {
   stamp: AssemblyStamp;
   plugins: Record<PluginId, { version: string; manifestHash: string; trust: 'third_party' | 'trusted'; granted: GrantedCapability[]; enabled: boolean }>;
@@ -92,7 +92,7 @@ export const recordedAssembly: Schema<RecordedAssembly> = named('RecordedAssembl
   slots: record(pluginId, { key: slotId }),
 }));
 
-/** 装配漂移里被扣留、认可时被放行的一项（02 第 14 节，held 与 accepted 同形）。 */
+/** One of the floats that was held in assembly and released upon approval (Section 14 of 02, held and accepted The same.*/
 export interface AssemblyDifference { plugin?: PluginId; slot?: SlotId; what: string }
 const assemblyDifference: Schema<AssemblyDifference> = object({ plugin: optional(pluginId), slot: optional(slotId), what: nonEmpty });
 
@@ -122,7 +122,7 @@ export type PluginCapabilityDeniedData = PluginRef & { capability: CapabilityId 
 export type PluginEnabledData = Toggle;
 export type PluginDisabledData = Toggle;
 export type PluginStoppedData = PluginRef & { reason: 'disabled' | 'uninstalled' | 'upgraded' | 'permissions_changed' | 'service_stopping' };
-/** 不含密钥（02 第 14 节）。 */
+/** Without key (02 Section 14).*/
 export type PluginSettingsChangedData = PluginRef & AssemblyStamp & { values: Record<string, JsonValue> };
 export interface PluginAssemblyDriftData {
   file: { revision: number; hash: string; source: 'data_dir' | 'cli' }; recorded: { revision: number; hash: string } | null; held: AssemblyDifference[];

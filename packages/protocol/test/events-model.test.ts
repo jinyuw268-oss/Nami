@@ -1,5 +1,5 @@
-// model、usage、provider、secret 四个领域的事件（01 第 3.3 节；03 第 5.2、8.3、8.7、9.3、10.2、11、12、15.2 节；10 第 4.4、13.2 节）。
-// 每种类型一份完整的合格样例、一份不合格的样例；必填关联、关联号、大块内容引用按说明核对。
+// model, usage, provider, secret Events in four areas (01 Section 3.3; 03 Section 5.2, 8.3, 8.3, 10.2, 11, 12, 15.2; 10 Section 4.4, 13.2)
+// A complete sample of eligibility for each type, an unqualified sample; required connection, connection number, large reference checked by description.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -323,7 +323,7 @@ test('[I-17] secret.set、secret.removed、secret.leak_blocked 的数据里没�
   assert.deepEqual(check(patch('secret.leak_blocked', { count: 0 })), ['data.count']);
 });
 
-// 说明整体比对：不单独读 spec.modelText（check:modeltext 会把它当成读模型文字）。
+// Description of overall comparison: not read alone spec.modelText (check:modeltext It's a model text reading.
 test('[I-22] model.output_delta：text 是模型文字；不等落盘', () => {
   assert.deepEqual(coreEventCatalog.get('model.output_delta'), {
     type: 'model.output_delta', v: 1, owner: '03', producers: ['models'], provenance: ['observed'], scope: [], corr: 'required',

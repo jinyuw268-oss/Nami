@@ -1,6 +1,6 @@
-// 启动阶段的写入关口（02 第 7.2 节）：执行记录和密钥库都有担任者之前，内核不写任何事件。各插件经绑定入口的写入
-// 先排队，密钥库 provide 时按先后写入；排空之前新来的也排在后面，所以顺序就是发生的先后。关口只开一次。
-// 启动失败时关上：排队的写入以同一个错误结束。在密钥库 provide 之前 await 自己的写入的插件会等不到结果，这是用法错误。
+// Writing at the start-up stage (02 Section 7.2): kernel does not write any event until both the execution record and the key library are in place. The plugins are bound to the entry for writing
+// Line up first, key library.provide Write it in order; the new ones are in the back before they are empty, so the sequence is the sequence that happens. The door is open only once.
+// Turn on when start failed: Queue writing ends with the same error. In the key library provide Before await The plugins that you write will not wait for the results. It's a mistake.
 
 interface Queued { write(): Promise<void>; fail(error: Error): void }
 
@@ -18,13 +18,13 @@ export class WriteGate {
     });
   }
 
-  /** 开始按先后写入排队的；返回排空时完成。重复调用拿到同一个。 */
+  /** Start writing queues in order; back to empty. Repeat call to get the same.*/
   open(): Promise<void> {
     this.#drained ??= this.#drain();
     return this.#drained;
   }
 
-  /** 关口从没开过时是 undefined。 */
+  /** The door never opens.undefined. */
   get drained(): Promise<void> | undefined {
     return this.#drained;
   }

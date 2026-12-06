@@ -4,7 +4,7 @@ import { DenialLog, targetOf } from '../src/proxy/events.js';
 import { ProxyRuns } from '../src/proxy/runs.js';
 import { deniedOf, eventsOf, fakeCore, must, resolvedOf } from './support/proxy-fakes.js';
 
-// 06 第 4.3、4.4 节：过滤代理写的两种事件。MemoryJournal 按核心事件目录校验草稿（产生者、关联、数据格式），写得不合格会被拒绝。
+// Section 4.3, 4.4: Two events written by filter agents.MemoryJournal Check the draft by core event catalogue (generator, association, data format), and the unqualified will be rejected.
 
 function setup(): ReturnType<typeof fakeCore> & { denials: DenialLog; owner: ReturnType<ProxyRuns['ownerOf']>; run: ReturnType<ProxyRuns['begin']> } {
   const core = fakeCore();

@@ -1,5 +1,5 @@
-// 子 Agent 提供者（04b 第 8 节，D-23）：扩展点“子 Agent 提供者”（00 第 4.2 节、02 第 5.1 节的 subagent_provider）。
-// 内置提供者（04 第 10 节）的 start 直接调 AgentRuntime.start；第三方提供者一律按 visibility: 'opaque' 对待（02 第 5.6 节）。
+// Son Agent Provider (%)04b Section 8, D-23: expand the point Agent"Propertors" (Section 4.2, 02 Section 5.1)subagent_provider).
+// of the internal provider (04 § 10)start Directly.AgentRuntime.start;third-party providers are always required visibility: 'opaque Treatment (Section 5.6.02).
 import type { AssignmentId, AssignmentPurpose, Layer, ModelRef, SubAgentProviderId, TaskId } from '@product/protocol';
 import type { AgentRun, AgentSpec } from '../runtime/index.js';
 import type { CollabPort } from './collab.js';
@@ -12,10 +12,10 @@ export interface SubAgentProvider {
 
 export interface SubAgentProviderInfo {
   displayName: string;
-  /** opaque：内部过程不可见。 */
+  /** opaque: Internal processes are invisible.*/
   visibility: 'full' | 'opaque';
   supports: { instructions: boolean; messages: boolean; stop: 'immediate' | 'best_effort'; takeover: boolean; resume: boolean };
-  /** 它能做哪几层。 */
+  /** How many floors can it make?*/
   layers: Layer[];
 }
 
@@ -29,19 +29,19 @@ export interface AssignmentJob {
   modelRef: ModelRef;
   layers: Layer[];
   workspace: string;
-  /** 方案项 itemId；子任务有，solo / 无方案项省略。 */
+  /** Programme itemId; submissions have solo/ No programme omitted.*/
   planItemId?: string;
-  /** 继续同一个委派时。 */
+  /** Keep on with the assignment.*/
   resume?: { after: 'interrupted' | 'paused' };
 }
 
-/** 提供者回调本产品的唯一入口：已绑定到这次委派，所有写记录的动作都经协作编排核对。 */
+/** The provider's only way back: bound to this assignment, all recorded actions are checked in a collaborative arrangement.*/
 export interface SubAgentHost extends CollabPort {
   /** → assignment.progress_reported（external）。 */
   progress(note: { text: string; stage?: string }): Promise<void>;
-  /** 停止、改派、取消时触发。 */
+  /** Stop, reassign, trigger when cancelled.*/
   readonly signal: AbortSignal;
 }
 
-/** 04 第 3.1 节。 */
+/** 04 Section 3.1.*/
 export type SubAgentRun = AgentRun;

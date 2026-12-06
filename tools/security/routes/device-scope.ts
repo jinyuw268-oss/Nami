@@ -1,8 +1,8 @@
-// ST-1.1 的第三种：设备会话调只限桌面的路由，全部 403。阶段 1 没有配对，造不出真的设备令牌，所以在进程内做：
-// 用 gateway 的真分发器（Dispatcher、DesktopAuth、限流、幂等表都是真的），宿主换成一个“被调到就记下来”的桩，
-// 设备令牌的核对表直接登记一台设备（不经配对）。不在本机服务里加任何造凭据的入口。
-// 带真令牌从外面打的那一遍是 ST-7.2 的第二组（阶段 7）。
-// 构造方式照 packages/plugins/gateway/test/fake-host.ts 的 dispatchHarness，只用 gateway、testkit 已导出的东西。
+// ST-1.1 Third: the device is only limited to the route of the desktop, all 403. Phase 1 is not paired and no real device tokens can be created, so it is done in the process:
+// Use gateway, and then the real distributioner (Dispatcher, DesktopAuth The ceiling, the schedule, is true. The host is replaced by a pillar called "Replace and Write down."
+// The equipment token checklist directly registers a device (without matching). No proof entry is added to this machine service.
+// The one with the real token from outside is...ST-7.2 Group II (Phase 7). 12
+// Construct how to take a picture packages/plugins/gateway/test/fake-host.ts It's...dispatchHarness Only for gateway, testkit Something that has been exported.
 import type { AuthFailure, ConnContext, GatewayHost, Principal } from '@product/contracts';
 import { DesktopAuth, Dispatcher, IdempotencyTable, loopbackHosts, newToken, RateLimiter, tokenDigest, type ApiRequest, type GatewayRecorder, type SecureRandom } from '@product/gateway';
 import { ROUTES, urlPathOf, type RouteSpec } from '@product/protocol';
@@ -14,12 +14,12 @@ const DEVICE_ID = 'dev_01ARYZ6S41TSV4RRFFQ69G5FAV';
 const COMMAND_KEY = 'cmd_01ARYZ6S41TSV4RRFFQ69G5FAV';
 const LOOPBACK: ConnContext = { listener: 'loopback', remoteAddr: '127.0.0.1', localAddr: '127.0.0.1', host: `127.0.0.1:${PORT}` };
 
-/** 只限桌面的路由（路由表里权限是 desktop 的，含推送流以外的全部）。 */
+/** The route to the desktop is restricted to the desktop.desktop- All except push-through.*/
 export function desktopOnlyRoutes(): readonly RouteSpec[] {
   return ROUTES.filter((spec) => spec.permission === 'desktop');
 }
 
-/** 宿主桩：分发器该在权限检查处就拒绝，不该走到宿主；走到了就记下来。 */
+/** Host: The distributor should have refused at the authority check, not come to the host; write down when you get there.*/
 class RecordingHost implements GatewayHost {
   readonly reached: string[] = [];
 
@@ -78,7 +78,7 @@ export interface DeviceScopeRun {
   readonly fullAccess: { readonly status: number; readonly code: string; readonly reason: string; readonly field: string };
 }
 
-/** 造一个设备会话，对每条只限桌面的路由各发一个请求，再发一条对照（whoami，设备也能用）。 */
+/** Make a device session, and send a request for each desktop-limited path and a comparison (see table).whoami- The equipment can work.*/
 export async function probeDeviceScope(): Promise<DeviceScopeRun> {
   const clock = new FakeClock();
   let next = 0;

@@ -1,4 +1,4 @@
-// P2-19 /sandbox 位置对 img.convert 走一次性子命令（06b 第 4.9 节形状），其它指令仍 unsupported。
+// P2-19 /sandbox Positions img.convert Go one-time command (Labour command)06b Section 4.9 shape), other instructions still unsupported.
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -1,4 +1,4 @@
-// 审批卡片的“最近读过”只读推算里这个 Agent 最近一次模型调用的 sources。
+// "Recently read" from the card approval.Agent Last Model Call sources.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';

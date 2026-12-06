@@ -1,5 +1,5 @@
-// 脚本化假模型的插件入口：ScriptedModel 登记在扩展点 model_provider 上（写法 test.scripted，03 第 14 节第 6 条），
-// 配 builtin.models 跑真的模型接入本体；K 列进替身清单。只给测试用（11 第 3.3 节第二道查法）：打包产物里不该出现这个文件。
+// Plugin entry for script-based false models: ScriptedModel Register at Extension model_provider Top (written)test.scripted Section 14 (Article 6),
+// Match builtin.models Run-act model access to the body; K List the doubles. Only for testing (11, Section 3.3, Second Track: This file should not be in the package.
 import type { BuiltinPlugin } from '@product/contracts';
 import { markTestOnly } from '../accept/test-only.js';
 import { ScriptedModel, type ModelScript } from './scripted.js';
@@ -8,7 +8,7 @@ markTestOnly('@@test-only@@/scripted-model');
 
 export const SCRIPTED_MODEL_PLUGIN = 'test.scripted-model';
 
-/** model() 交出这次登记的 ScriptedModel，测试读它的 violations。 */
+/** model () Hand over this registration ScriptedModel Test it.violations. */
 export function scriptedModelPlugin(script: ModelScript): BuiltinPlugin & { readonly model: () => ScriptedModel } {
   const model = new ScriptedModel(script);
   return {

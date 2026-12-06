@@ -1,6 +1,6 @@
-// 界面页面（08 第 6.2 节 static.get）：只读启动参数 --ui-dir 给的目录（9.3）。路径先规整，不出这个目录、不跟随符号链接；
-// 未知且无扩展名的路径回 index.html（页面内路由）；index.html 不缓存，带哈希的资源长期缓存；一律带下面的 CSP。
-// style-src 只有 'self'： 按 V-07-4 去掉 'unsafe-inline'。08 第 2.2 节原文还带着它，改那一节归架构师，这里不改回去。
+// Interface page (Section 6.2 of 08)static.get: Read-only start-up parameters --ui-dir The directory given (9.3). The path is pre-ordained, not available, and not followed by a symbol link;
+// Unknown and extended path return index.html (Inline route of page); index.html Uncut, bring Hashi's resources to long-term cache; always bring down.CSP.
+// style-src Just 'self': press V-07-4"and remove it."unsafe-inline'.08 Section 2.2 is still with it, and the section is assigned to the architect, and it is not returned here.
 import { readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { API_HEADERS, failure, type ApiResponse } from './respond.js';
@@ -8,7 +8,7 @@ import { API_HEADERS, failure, type ApiResponse } from './respond.js';
 export const PAGE_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; "
   + "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'";
 
-// 暂定：类型按扩展名给，表外的一律 404（08 只对面板文件写了白名单，界面构建产物用得到的照这张表）。
+// Provisional: Type by extension, all outside the surface 404 (08 white lists only for panel files, this table for interface construction products).
 const TYPES: Readonly<Record<string, string>> = Object.freeze({
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -35,13 +35,13 @@ export const PAGE_CACHE = Object.freeze({
   other: 'no-cache',
 });
 
-/** 构建工具给资源名加的内容哈希：assets/ 下、扩展名前一段至少 8 个字符（暂定，照常见构建工具的命名）。 */
+/** Build tool to add resource name to content Hashi: assets/, the extension preceding a paragraph with at least 8 characters (tentative, named after the common builder).*/
 const HASHED = /^assets\/(?:[^/]+\/)*[^/]+[.-][A-Za-z0-9_-]{8,}\.[a-z0-9]+$/;
 
 const INDEX = 'index.html';
 
 export interface PagesDeps {
-  /** 页面目录（--ui-dir）；启动参数那一层已查过它是目录。 */
+  /** Page Directory (--ui-dir) The first level of the trigger parameters has been checked.*/
   readonly dir: string;
 }
 
@@ -66,7 +66,7 @@ export class Pages {
     return notFound();
   }
 
-  /** 读不到（不存在、是目录、经过符号链接、类型不在表里）回 undefined。 */
+  /** Can not read (none, directory, symbolic link, type not in the table)undefined. */
   async #read(relative: string): Promise<Uint8Array | undefined> {
     if (TYPES[path.extname(relative)] === undefined) return undefined;
     this.#root ??= realpath(this.#dir);
@@ -76,7 +76,7 @@ export class Pages {
     try {
       real = await realpath(target);
     } catch (error) {
-      // 预期的失败只有“没有这个文件”和“路径中间有一段不是目录”；其余照抛，由监听器回 500。
+      // The only expected failure is "without this file" and "a non-directory in the middle of the path"; the rest is thrown back by a listening device of 500.
       if (isMissing(error)) return undefined;
       throw error;
     }
@@ -86,7 +86,7 @@ export class Pages {
   }
 }
 
-/** 逐段解码；. 和 ..、点开头的、含斜杠反斜杠或空字符的段、解不开的百分号编码都不认。 */
+/** Decoded by paragraph; and..., at the beginning of the dot, with an inverted slash or empty characters, the unsolved percentage number code is not recognized.*/
 function segmentsOf(pathname: string): string[] | undefined {
   const raw = pathname.split('/').slice(1);
   if (raw.length > 0 && raw[raw.length - 1] === '') raw.pop();
@@ -103,7 +103,7 @@ function decodeSegment(part: string): string | undefined {
   try {
     return decodeURIComponent(part);
   } catch (error) {
-    // 预期的失败只有不合法的百分号编码（URIError）。
+    // The expected failure is only an illegal percentage-coded code (in the past)URIError).
     if (error instanceof URIError) return undefined;
     throw error;
   }

@@ -1,11 +1,11 @@
-// 内置插件“协作编排”（02 第 5.1、5.4 节；04b）：担任位置 orchestrator。start 里登记，ready 后开始调度，
-// recover 补本领域的结束事件（01 第 9.1 节第 4 步），stop 停下进行中的循环并补写中断。
+// (b) The embedded plugin "Coordination" (02 Section 5.1, 5.4; 04b: Positions held orchestrator.start The blog is also available on Facebook.ready The government has been working on the issue of the police.
+// recover The end of the field (01 Section 9.1 step 4), stop Stop the loop and close the writing.
 import type { BuiltinPlugin, PluginContext } from '@product/contracts';
 import type { Provider } from './core.js';
 import { createOrchestrator, type SoloOrchestrator } from './orchestrator.js';
 
 export const ORCHESTRATOR_PLUGIN_ID = 'builtin.orchestrator';
-/** 内置子 Agent 提供者（04 第 10 节）的标识，与 agent.created.providerId 对应。 */
+/** Inner Agent (d) the identification of the provider (Section 10), and agent.created.providerId Counterpart.*/
 export const BUILTIN_PROVIDER = 'builtin';
 
 function providersOf(ctx: PluginContext): Record<string, Provider> {

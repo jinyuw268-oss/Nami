@@ -1,7 +1,7 @@
-// recompute、diff-run 的来源（11 第 6.1 节）：按路径认——有 journal/ 的目录是数据目录（经 verify 同一个读取入口，只读），
-// 普通文件是事件文件（一行一个完整信封，同导出目录里 events.jsonl 的行格式；场景架子 Scenario.events() 写出来就是它）。
-// 规范化后的黄金文件（fixtures/golden/*.events.jsonl）去掉了序号和 hash，推算不了，不是这里的来源。
-// 只读：不写来源，不读数据目录里的 secrets/。
+// recompute, diff-run Source (11 Section 6.1): Recognized by path - Yes journal/. The directory is the data directory (through verify The same reading portal, read-only,
+// Normal file is the event file (a full envelope in a row, in a co-export directory)events.jsonl line format;scene shelf Scenario.events (Charlie) Write it out.
+// A standardized gold document (in graphs)fixtures/golden/*.events.jsonl) Removed the serial number hash I can't figure it out. It's not the source.
+// Read-only: no source written, no data directories read secrets/.
 import fs from 'node:fs';
 import path from 'node:path';
 import { eventEnvelope, parseJson, type BlobRef, type EventEnvelope } from '@product/protocol';
@@ -29,7 +29,7 @@ function loadEventsFile(file: string): LoadedRun {
 export function loadRun(target: string): LoadedRun {
   if (!fs.existsSync(target)) return { ok: false, message: `${target} 不存在` };
   if (fs.statSync(target).isFile()) return loadEventsFile(target);
-  // TODO(P1-11-1): 导出目录（events.jsonl、blobs/、manifest.json）等阶段 9 有了 export 再接。
+  // TODO (P1-11-1: Export Directory ()events.jsonl, blobs/, manifest.json- What? - Phase 9.export Pick up.
   if (fs.existsSync(path.join(target, 'manifest.json'))) return { ok: false, message: `${target} 是导出目录：导出留到阶段 9（Z-444），现在只认数据目录和事件文件` };
   if (!fs.existsSync(path.join(target, 'journal'))) return { ok: false, message: `${target} 既不是数据目录（没有 journal/），也不是事件文件` };
   const loaded = loadRecord({ kind: 'data_dir', path: target }, 'live');
@@ -38,7 +38,7 @@ export function loadRun(target: string): LoadedRun {
 
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 
-/** 文字类大块内容（同场景架子：text/*、application/json）：数据目录直接读 blobs/sha256/ab/cd/<摘要>；事件文件没有大块内容，按原摘要比。 */
+/** Large text type content (same scene shelf: text/*, application/json: Read the data directory directly blobs/sha256/ab/cd/< Abstract>; event file does not contain large sections, compared to original summary.*/
 export function blobTextOf(source: RunSource): (ref: BlobRef) => Promise<string | undefined> {
   return async (ref) => {
     if (source.kind !== 'data_dir' || !/^(text\/|application\/json)/.test(ref.mime) || !SHA256_HEX.test(ref.hash)) return undefined;

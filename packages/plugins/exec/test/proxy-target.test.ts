@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseConnectTarget, parseForwardTarget } from '../src/proxy/target.js';
 
-// 过滤代理只认两种请求：CONNECT 的 host:port，和绝对地址形式的明文 HTTP（06 第 4.3 节）。
-// 交给 05 判的主机、实际去连的主机都从这里出：写法要唯一（小写、punycode、IP 取规范写法），含糊的一律拒绝。
+// The filter agent only accepts two requests: CONNECT It's...host:port, and the express form of the absolute address HTTP (06 Section 4.3 )
+// The host of the trial is given to the host of the 05, and the host of the actual host is given here: the only way to write is to write it in lowercase.punycode, IP"The law" is a vague, unsettled refusal.
 
 const connect = (text: string): unknown => parseConnectTarget(text);
 const forward = (text: string): unknown => parseForwardTarget(text);

@@ -6,7 +6,7 @@ import { apiErrorBody, parseJson } from '@product/protocol';
 import { previewResponse, startPreview, PREVIEW_CSP } from '../../dev-ui.js';
 import { makeTempDir, writeFiles } from '../support.js';
 
-// 11 第 9.1 节：dev:ui 先 build:ui；没有本机服务时 --preview 只在回环地址上提供页面，接口一律回 401，用来看登录页的外观。
+// Section 9.1: dev:ui First build:ui;when no service is available--preview Only page is available on the loop address, and the interface is always returned to 401, to see the look on the login page.
 
 function dist(): string {
   const dir = makeTempDir('dist-web');

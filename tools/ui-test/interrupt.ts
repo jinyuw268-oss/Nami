@@ -1,6 +1,6 @@
-// 1-8 的“进行中被打断”（07 第 12.2 节；01 第 9.1 节）：脚本 1-restart 的第一个模型慢慢输出（每 4 个字隔 1 秒），交代任务后等有 Agent 在工作，
-// 按进程号强杀本机服务，再在同一个目录上重开；重开后被中断的根任务在“等你处理”里（inbox.item[data-kind="interrupted"]），
-// 导出里那个 Agent 等你决定、原因 interrupted（G2 给的判法：display.on[0]）。cases/restart.ui.ts 和 cases/resume.ui.ts 共用。
+// 1-8 "Interrupted in progress" (07 § 12.2; 01 § 9.1): script 1-restart The first model is slowly output (1 second after every 4 words) and the task is given to Agent In the work,
+// Force the machine service by process number and re-open it on the same directory; the mission that was interrupted after re-opening is in "Wait for you to handle" (see table).inbox.item[data-kind="interrupted"]),
+// The one in the export.Agent When you decide, why.interrupted (G2 Sentencing: display.on[0]).cases/restart.ui.ts and cases/resume.ui.ts Shared.
 import type { Page } from 'playwright-core';
 import type { HeadlessBrowser } from './browser.js';
 import { hasTestId, openLoggedIn, testId, waitInPage, type ProbeFrameView, type ProbeGlobal } from './page.js';
@@ -8,7 +8,7 @@ import { startUiService, type UiService } from './service.js';
 
 export const NOTES_REQUEST = '在工作文件夹里新建 notes.txt，写入三行今天的待办';
 const WAIT_MS = 60_000;
-/** 显示状态导出里算“在工作”的活动（01 第 7.3 节 deriveDisplay 的几种）。 */
+/** Shows the activity "in work" in the state export (01 § 7.3 deriveDisplay- How many?*/
 const WORKING: readonly string[] = ['awaiting_model', 'streaming', 'running_tool', 'working', 'awaiting_approval'];
 
 async function firstWorking(arg: { readonly kinds: readonly string[]; readonly timeoutMs: number }): Promise<ProbeFrameView> {
@@ -26,12 +26,12 @@ function waitingOnInterrupt(): boolean {
   return agents.some((agent) => agent.display?.on?.[0]?.kind === 'user_decision' && agent.display.on[0].reason === 'interrupted');
 }
 
-/** “等你处理”里被中断的那一项。 */
+/** "Wait till you deal with the interrupted one."*/
 export function interruptedItem(page: Page) {
   return page.locator(`${testId('inbox.item')}[data-kind="interrupted"]`);
 }
 
-/** 起服务、交代任务、有 Agent 在工作时强杀，在同一个目录 dir 上重开；返回重开的服务和登录好的页面（“等你处理”里已经有被中断的那一项）。 */
+/** - Get in the service. Give me the job. - Yes.Agent Killed hard at work, in the same directory.dir Reopen; return to the restart service and login page (the one that has been interrupted in "Wait for your processing").*/
 export async function startInterrupted(label: string, dir: string, browser: HeadlessBrowser): Promise<{ service: UiService; page: Page }> {
   const first = await startUiService(`${label}-1`, { script: '1-restart', dir });
   try {
@@ -53,7 +53,7 @@ export async function startInterrupted(label: string, dir: string, browser: Head
     await page.waitForFunction(waitingOnInterrupt, undefined, { timeout: WAIT_MS, polling: 250 });
     return { service, page };
   } catch (error) {
-    // 预期失败：重开以后没看到被中断的那一项；收掉这次起的服务再报。
+    // Expected failure: no interruption after reopening; re-entry of the service.
     await service.stop();
     throw error;
   }

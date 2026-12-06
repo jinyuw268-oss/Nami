@@ -1,4 +1,4 @@
-// 工具调用的推算规则（04b 第 15 节 ToolCallState；04 第 5.3 节管线第 2、4、6 步；05 第 4.4 节派发前复核）：开着 I-04 依据检查推。
+// The extrapolation rule for the tool to be used (04b Section 15 ToolCallState 04 Steps 2,4,6 in the 5.3 line of control; 05 Section 4.4 pre-revisit: on I-04 Based on the tests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AgentId, AssignmentId, EventEnvelope, EventType, JsonValue, ToolCallId } from '@product/protocol';

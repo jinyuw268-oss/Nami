@@ -1,5 +1,5 @@
-// 用量状态（03 第 11.5 节 UsageState）：只由 usage.recorded 推算，开着 I-04 依据检查推（造事件的小件在 support/usage.ts）。
-// 推算不读价格表：费用已由写事件的一方按币种算好（cost.amountMicros）。预算（BudgetState）在 usage-budget.test.ts。
+// Usage status (03 § 11.5)UsageState: Only by usage.recorded- Let's see.I-04 Based on the inspection, push.support/usage.ts).
+// Debit the unread price sheet: the cost has been calculated by the author of the event in the currency (in the currency of the transaction)cost.amountMicros... budget ()BudgetState Here usage-budget.test.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorldProjection } from '../src/world.js';
@@ -93,10 +93,10 @@ test('以插件名义的调用（actor.kind=plugin）进 byPlugin：合计与按
 
 test('日期按公历算：闰日、年末、世纪年', () => {
   const plugin = { kind: 'plugin', pluginId: 'ext.helper' } as const;
-  // 2024-02-29T00:00Z、2024-12-31T23:59:59.999Z、2100-02-28T00:00Z、2100-03-01T00:00Z（2100 不是闰年）、2000-02-29T00:00Z（2000 是闰年）
+  // 2024-02-29T00: 00Z,2024-12-31T23:59:59.999Z,2100-02-28T00: 00Z,2100-03-01T00: 00Z (2100, not a year), 2000-02-29T00: 00Z (in 2000 is the year)
   const days = [1_709_164_800_000, 1_735_689_599_999, 4_107_456_000_000, 4_107_542_400_000, 951_782_400_000];
   const state = run(days.map((ts, i): Step => recorded({ n: i + 1, agentId: null }, { scope: {}, actor: plugin, ts })));
-  // 事件序号从 1 起、时间不单调也不要紧：推算只按每条事件自己的 ts 分日
+  // Event serial number starts at one, time is not the same or the same: extrapolation is based on each event's own ts Days
   assert.deepEqual(Object.keys(state.usage.byPlugin['ext.helper']?.byUtcDay ?? {}).sort(), ['2000-02-29', '2024-02-29', '2024-12-31', '2100-02-28', '2100-03-01']);
 });
 

@@ -1,5 +1,5 @@
-// img.convert 转换本体（06b 第 4.9 节，Z-368）：ImageIO 解码（动图首帧）、等比缩小、编码。
-// 本切片不接 CLI / HelperCommand（等 phase2-lanes 第 5 节第 5 条）；只交出可测的函数。
+// img.convert Convert Body(s)06b Section 4.9, Z-368): ImageIO Decoding, waiting to shrink, coding.
+// This slice is off the hook.CLI / HelperCommand (Waiting)phase2-lanes Section 5 5: Only detectable functions
 import CryptoKit
 import Foundation
 import ImageIO
@@ -23,7 +23,7 @@ public struct ImgConvertRequest: Sendable {
   public var format: ImgConvertFormat
   public var maxEdge: Int?
   public var quality: Int?
-  /// 默认 10_000（06b 第 4.9 节，同截图）。
+  /// Default 10_000 (06b Section 4.9, same screenshot). 4
   public var deadlineMs: Int?
 
   public init(
@@ -59,7 +59,7 @@ private func nowMs() -> Int64 {
 }
 
 private func checkDeadline(_ deadlineAt: Int64) throws {
-  // 到期当下就算超时（deadlineMs 为 0 时立即 deadline_exceeded）。
+  // Timeout on due date (in millions of years)deadlineMs is 0-0 at the moment deadline_exceeded).
   if nowMs() >= deadlineAt { throw ImgConvertError.deadlineExceeded }
 }
 
@@ -135,7 +135,7 @@ private func sha256Hex(_ data: Data) -> String {
   SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
 }
 
-/// 按 06b 第 4.9 节做转换；成功写出 `outPath` 并返回尺寸与摘要。
+/// Press 06b Section 4.9 converted; successfully written `outPath`And back to size and summary.
 public func convertImage(_ request: ImgConvertRequest) throws -> ImgConvertOutcome {
   if request.inPath.isEmpty || request.outPath.isEmpty {
     throw ImgConvertError.badRequest

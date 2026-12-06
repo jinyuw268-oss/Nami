@@ -1,6 +1,6 @@
-// 后台进程（06 第 3.3、3.4 节“后台进程”）：每个 Agent 最多 3 个同时在跑；输出在内存里只留最后 1 MB（完整的由命令运行存进大块内容）；
-// cmd_stop 只认这个 Agent 自己起的（别人的、认不出的一律 not_found，不泄露别人的进程是否存在）；委派结束时一并结束。
-// 开始和退出交给 ProcessReporter（装配处接到 computer.process_started / computer.process_exited，保证“停止后不再动”可以核对）。
+// Backstage process (06 Section 3.3,3.4 "backstage process"): Each Agent Up to 3 running simultaneously; output only 1 last in memory MB (full command-run to large pieces);
+// cmd_stop That's all.Agent I'm not sure I know who I am.not_found, without disclosing whether the process of another person exists; end at the end of the assignment.
+// Start and exit to hand over ProcessReporter (Consortment received)computer.process_started / computer.process_exited I'll check it out.
 import type { CommandRun, CommandSpec, FsContext, IdGenerator } from '@product/contracts';
 import type { AgentId, BlobRef, ProcessId, RunId, ToolCallId } from '@product/protocol';
 import { startCommand, type CommandRunDeps, type StartedCommand } from './command-run.js';
@@ -8,7 +8,7 @@ import { ExecToolError } from './errors.js';
 import { BACKGROUND_OUTPUT_BYTES, OutputWindow } from './output.js';
 
 export const MAX_BACKGROUND_PER_AGENT = 3;
-/** 已退出的进程每个 Agent 留最近几个，让 cmd_output 还能读到最后的输出和退出码。 */
+/** Process exited Agent Leave the nearest few, Jean.cmd_output And read the final output and exit code.*/
 const KEEP_EXITED_PER_AGENT = 10;
 
 export type ProcessExitReason = 'exited' | 'stopped' | 'assignment_ended' | 'service_restart';
@@ -44,7 +44,7 @@ export interface ProcessOutput {
 export interface StopOutcome {
   exitCode: number | null;
   signal: string | null;
-  /** 进程在调用前已自己退出时为 'no'；否则取包装进程报的 killed（CommandRun.result.killed）。 */
+  /** Process exited before call 'no';or if not, the packaging process killed (CommandRun.result.killed). */
   killed: 'no' | 'graceful' | 'forced';
   leftovers: { pid: number; command: string }[];
 }
@@ -54,7 +54,7 @@ export class BackgroundProcesses {
   readonly #reporter: ProcessReporter;
   readonly #ids: IdGenerator;
   readonly #entries = new Map<ProcessId, Entry>();
-  /** 正在启动、还没登记的个数：并发的两次 cmd_start 不能一起越过上限。 */
+  /** Launching, unregistered: two simultaneouss cmd_start We can't cross the ceiling together.*/
   readonly #starting = new Map<AgentId, number>();
 
   constructor(deps: CommandRunDeps, reporter: ProcessReporter, ids: IdGenerator) {
@@ -86,9 +86,9 @@ export class BackgroundProcesses {
     this.#reporter.started({
       processId, agentId: context.agentId, toolCallId: context.toolCallId, runId: started.run.runId, name, command: spec.command, sandbox: context.boundary.sandbox,
     });
-    // 不等：输出在后台一边到一边进窗口，读的人随时按偏移取
+    // Different: Output is on the backstage side to side, and the reader is always given a offset.
     void (async () => { for await (const part of started.run.output) entry.window.append(part.bytes); })();
-    // 不等：进程什么时候退出由它自己定，退出时登记结果、写 exited
+    // The process is to be decided by the process itself, the results registered at the time of withdrawal, and the written results exited
     void started.run.result.then((result) => {
       entry.ended = result;
       this.#reporter.exited({
@@ -97,7 +97,7 @@ export class BackgroundProcesses {
       });
       this.#trim(context.agentId);
     }, (error: unknown) => {
-      // 进程起来后才发现启动失败（沙箱规则没编译过）：没有退出码和输出引用，把原因写进窗口让 cmd_output 看得到，按“已退出”收尾
+      // Processes get up and start failed (the sandbox rule is not compiled): no exit code and output reference, and cause is written in the window to allow cmd_output I can see it. Press "out."
       entry.window.append(new TextEncoder().encode(`启动失败：${error instanceof Error ? error.message : String(error)}\n`));
       entry.ended = { exitCode: null, signal: null, leftovers: [] };
       if (error instanceof ExecToolError && error.output !== undefined) {
@@ -110,7 +110,7 @@ export class BackgroundProcesses {
     return { processId, runId: started.run.runId, run: started.run };
   }
 
-  /** 这个 Agent 自己的进程才读得到；别人的、认不出的返回 undefined（cmd_output 报 not_found）。 */
+  /** This.Agent You read your own process; others, you don't recognize it.undefined (cmd_output Report not_found). */
   read(agentId: AgentId, processId: ProcessId, sinceOffset: number): ProcessOutput | undefined {
     const entry = this.#own(agentId, processId);
     if (entry === undefined) return undefined;
@@ -119,7 +119,7 @@ export class BackgroundProcesses {
     return { ...part, running, exitCode: entry.ended?.exitCode, signal: entry.ended?.signal };
   }
 
-  /** 只停这个 Agent 自己起的进程；别人的、认不出的返回 undefined（cmd_stop 报 not_found）。 */
+  /** That's all.Agent The process you set up; the return of others, unrecognized.undefined (cmd_stop Report not_found). */
   async stop(agentId: AgentId, processId: ProcessId, reason: ProcessExitReason = 'stopped'): Promise<StopOutcome | undefined> {
     const entry = this.#own(agentId, processId);
     if (entry === undefined) return undefined;
@@ -129,7 +129,7 @@ export class BackgroundProcesses {
     } else {
       return { exitCode: entry.ended.exitCode, signal: entry.ended.signal, killed: 'no', leftovers: entry.ended.leftovers };
     }
-    // 停的过程中发现启动失败：没有退出码，当作自己退出了
+    // The stop was followed by a startup failure: no exit code, as self-exit
     let result: Awaited<CommandRun['result']>;
     try {
       result = await entry.run.result;
@@ -137,19 +137,19 @@ export class BackgroundProcesses {
       if (!(error instanceof ExecToolError)) throw error;
       return { exitCode: null, signal: null, killed: 'no', leftovers: [] };
     }
-    // 取包装进程报的 killed；契约里它是可选的，没有时才按信号推断
+    // From the packing process killed; in the contract it is optional, and sometimes it's based on a signal.
     const killed = result.killed ?? (result.signal === 'SIGKILL' ? 'forced' : 'graceful');
     return { exitCode: result.exitCode, signal: result.signal, killed, leftovers: result.leftovers };
   }
 
-  /** 委派结束、停止时：这个 Agent 还在跑的后台进程全部结束（06 第 3.4 节）。 */
+  /** Mandate terminated, stop: this Agent The running backstage process is over (06 Section 3.4).*/
   async endAll(agentId: AgentId, reason: ProcessExitReason = 'assignment_ended'): Promise<number> {
     const running = [...this.#entries.values()].filter((entry) => entry.agentId === agentId && entry.ended === undefined);
     await Promise.all(running.map((entry) => this.stop(agentId, entry.processId, reason)));
     return running.length;
   }
 
-  /** 服务停下时：所有 Agent 还在跑的后台进程全部结束；返回结束了几个。 */
+  /** Service stop: All Agent All the running backstage processes are over; a few returns are over.*/
   async endEverything(reason: ProcessExitReason = 'service_restart'): Promise<number> {
     const agents = new Set([...this.#entries.values()].filter((entry) => entry.ended === undefined).map((entry) => entry.agentId));
     let count = 0;

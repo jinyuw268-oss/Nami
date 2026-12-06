@@ -1,7 +1,7 @@
-// 设置里最小的“模型”一页接 store（07 第 11.1 节）：阶段 1 只有预置的 DeepSeek，步骤照：
-// 读 catalog.providers 和 models.list → 填密钥（secret.set，只写不读；这家还没配过就接着 provider.save，请求体原样是目录给的模板）
-// → 选默认模型（models.setDefault）→ “测试连接”（provider.test 回“已受理”，结果等之后写下的 provider.connection_tested，三项照实写）。
-// 密钥只放在这个组件自己的状态里，不进界面本地状态，保存成功就清掉。不做乐观更新。画法在 ModelSettingsView。
+// The smallest model in the settings is connected to the page.store (07 Section 11.1): Stage 1 only pre-set DeepSeek, steps taken:
+// Read it.catalog.providers and models.list→ Key Filling (secret.set I just can't read it; this one's not good enough to go on.provider.save, request the original is the template given to the directory)
+// → Select Default Model (models.setDefault) → "test connections" (provider.test"Received." The results are written after the end.provider.connection_tested Three of them.
+// The key is only in the component's own state, not in the local state of the interface, and it's cleared if it's saved successfully. No optimism updates.ModelSettingsView.
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@product/client';
 import type { WorldState } from '@product/projection';
@@ -22,7 +22,7 @@ export const DEFAULT_CONTROL = 'models.default';
 export const TEST_CONTROL = 'models.test';
 const CHOICE = 'models:choice';
 
-/** 保存密钥：secret.set；这家还没配过就接着 provider.save（模板原样交）；成功后重取模型列表。空的不发。 */
+/** Save key: secret.set I'm not ready to go on.provider.save (templates handed over as submitted); retake model list after success. empty.*/
 export async function saveProviderKey(store: UiStore<unknown>, offer: Offer, value: string): Promise<CommandOutcome | undefined> {
   const secret = value.trim();
   if (secret === '' || offer.secretSlot === null) return undefined;
@@ -36,18 +36,18 @@ export function setDefaultModel(store: UiStore<unknown>, providerId: string, mod
   return store.send('models.setDefault', { modelRef: { providerId, modelId } }, DEFAULT_CONTROL);
 }
 
-/** 这家服务商最近一次连接测试（记录里按时间排在最后的那份）。页面重开以后还显示它。 */
+/** The service provider's last connection test (the last one in the log). It was shown when the page was reopened.*/
 export function latestConnectionReport(reports: readonly ConnectionTestReport[], providerId: string): ConnectionTestReport | undefined {
   return reports.filter((item) => item.providerId === providerId).at(-1);
 }
 
-/** 测试连接：provider.test 回“已受理”，结果在之后写下的 provider.connection_tested 里，所以记下发出时的序号。 */
+/** Test connection: provider.test"Received." It was written later.provider.connection_tested Lee, so write down the serial number when it's sent.*/
 export async function startConnectionTest(store: UiStore<unknown>, providerId: string, modelId: string): Promise<{ outcome: CommandOutcome; afterSeq: Seq }> {
   const afterSeq = store.getSnapshot().headSeq;
   return { outcome: await store.send('provider.test', { providerId, modelId }, TEST_CONTROL), afterSeq };
 }
 
-/** 对话视图的入口（07 第 11.1 节）：没设默认模型，或默认模型现在用不了，写一句原因；能用时没有。 */
+/** Access to the dialogue view (07 Section 11.1): No default model, or default model, is not available, for a reason; no time is available.*/
 export function modelSetupHint(world: Pick<WorldState, 'defaultModel'>, models: readonly ModelSummary[]): string | undefined {
   const ref = world.defaultModel.value;
   if (ref === null) return T.noDefault;
@@ -60,7 +60,7 @@ export function openModelSettings(store: Pick<UiStore<unknown>, 'local'>): void 
   store.local((local) => ({ ...local, view: 'settings' }));
 }
 
-/** 打开时取预置服务商；等测试结果时每来新事件就按类型查一次连接测试报告。 */
+/** Take pre-set service providers when they open; check the connection test report by type for every new event that comes at the test.*/
 export function ModelSettings({ formatTime }: { readonly formatTime: (at: EpochMs) => string }) {
   const store = useStore();
   const world = useStoreSelector((snapshot) => (isWorldState(snapshot.world) ? snapshot.world : undefined));
@@ -76,12 +76,12 @@ export function ModelSettings({ formatTime }: { readonly formatTime: (at: EpochM
   const [report, setReport] = useState<ConnectionTestReport | undefined>(undefined);
   const frozen = useCommandsFrozen();
   const failed = useCallback((error: unknown): void => {
-    // 预期失败：本机服务拒绝或连不上（ApiError），写在这一页上；别的是缺陷，照常抛出。
+    // Expected failure: denial or failure of connection with the service (in ApiError It's written on this page; the other is the defect, as usual.
     if (!(error instanceof ApiError)) throw error;
     setLoadError(describeError(error).text);
   }, []);
   const reload = useCallback(() => {
-    // 不等：取到了才换上，失败写在页面上。
+    // It's not: it's not changed until it's taken, it's not written on the page.
     void store.catalogProviders().then((list) => { setOffers(list); setLoadError(undefined); }, failed);
   }, [store, failed]);
   useEffect(reload, [reload]);
@@ -89,7 +89,7 @@ export function ModelSettings({ formatTime }: { readonly formatTime: (at: EpochM
   useEffect(() => {
     if (offer === undefined) return undefined;
     let live = true;
-    // 不等：打开这一页就取记录里已有的测试结果；没测过就什么都不写。
+    // Different: open this page to take the results of the tests that are already in the record; write nothing without a test.
     void store.connectionTests(0).then((reports) => {
       const found = latestConnectionReport(reports, offer.providerId);
       if (!live || found === undefined) return;
@@ -100,7 +100,7 @@ export function ModelSettings({ formatTime }: { readonly formatTime: (at: EpochM
   useEffect(() => {
     if (testing === undefined || offer === undefined) return undefined;
     let live = true;
-    // 不等：结果到了才换上；没到就等下一次有新事件再查。
+    // The results are changed when they arrive; the next event is followed by another incident.
     void store.connectionTests(testing.afterSeq).then((reports) => {
       const found = reports.filter((item) => item.providerId === offer.providerId && item.modelId === testing.modelId).at(-1);
       if (!live || found === undefined) return;
@@ -128,16 +128,16 @@ export function ModelSettings({ formatTime }: { readonly formatTime: (at: EpochM
         testing={testing !== undefined} unfinished={unfinished} frozen={frozen} {...(report === undefined ? {} : { report })} formatTime={formatTime}
         onKey={setKeyValue}
         onSaveKey={() => {
-          // 不等：结果经 pending 显示在按钮旁；成功才清掉输入框、重取预置服务商（configured 变了）。
+          // Different: Results pending Show by button; only after success will the input box be cleared and preset service provider reset (configured Changed.
           void saveProviderKey(store, offer, keyValue).then((outcome) => { if (outcome?.ok === true) { setKeyValue(''); reload(); } });
         }}
         onChoose={(modelId) => { store.local((current) => withDraft(current, CHOICE, modelId)); }}
-        // 不等：命令的预期失败在 pending 里显示，抛出来的只会是缺陷。
+        // Different: The expected failure of the order is pending It shows that the throw is just a flaw.
         onSetDefault={() => { if (choice !== undefined) void setDefaultModel(store, offer.providerId, choice); }}
         onTest={() => {
           if (choice === undefined) return;
           setUnfinished(false);
-          // 不等：已受理以后开始等结果；被拒的写在按钮旁。
+          // Different: start waiting after acceptance; rejected by the button.
           void startConnectionTest(store, offer.providerId, choice).then(({ outcome, afterSeq }) => { if (outcome.ok) setTesting({ afterSeq, modelId: choice }); });
         }} />
     </>

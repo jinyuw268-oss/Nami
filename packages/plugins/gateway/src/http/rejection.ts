@@ -1,11 +1,11 @@
-// 宿主的领域拒绝怎么回给界面（08 第 2.3 节）：dispatch 和设备限制共用这一份。
-// 错误码表（protocol 的 API_ERRORS）里登记过的码一律放行，照表里的状态码和能否重试回；“领域.原因”按 kind 映射
-// 两样都不是的码是宿主的缺陷，按 500 回，码本身不给界面。
+// How does the host ' s domain refuse to be returned to the interface (08 Section 2.3): dispatch And the equipment is limited to sharing this.
+// Error Table (%2)protocol It's...API_ERRORS The number of the number registered is always released, the status code in the form and whether it can be retried; "areas. Reasons" by kind Map
+// Neither code is the host's fault. Press 500 back, the code itself is not an interface.
 import { alreadyResolvedDetails, API_ERRORS, domainErrorResponse, isDomainErrorCode, type GeneralErrorCode } from '@product/protocol';
 import type { DomainRejection } from '../host.js';
 import { failure, fromError, type ApiResponse } from './respond.js';
 
-/** 只在本机服务内部用的领域码，不原样回给界面：policy.unknown_call 是内部错误。 */
+/** The domain code used only within the service is not returned to the interface as it is: policy.unknown_call It's an internal error.*/
 const INTERNAL_ONLY: readonly string[] = Object.freeze(['policy.unknown_call']);
 
 function registered(code: string): code is GeneralErrorCode {

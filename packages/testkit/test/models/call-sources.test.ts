@@ -1,4 +1,4 @@
-// 脚本化假模型把 meta.sources 抄进 model.call_started；没有或空数组就省略。
+// Script-up model.meta.sources Copy model.call_started;almost omitted without or empty arrays.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { coreEventCatalog } from '@product/protocol';
@@ -10,7 +10,7 @@ import type { ModelScript } from '../../src/models/scripted.js';
 
 async function drive<T>(clock: FakeClock, pending: Promise<T>): Promise<T> {
   let settled = false;
-  void Promise.allSettled([pending]).then(() => { settled = true; }); // 只用来停下面的推进循环，结果与错误由 return pending 交出
+  void Promise.allSettled([pending]).then(() => { settled = true; }); // It's only for the back-scraping cycle, the result and the error.return pending Hand it over.
   for (let i = 0; i < 40 && !settled; i += 1) await clock.advance(clock.nextDue() ?? 50);
   return pending;
 }

@@ -1,2 +1,2 @@
-// protocol 的 test/ 不在放行范围里：只有 src/ 里的解析函数可以用
+// protocol It's...test/Not in the release range: only src/The resolution function in the file can be used
 export const a = JSON.parse('{}'); // expect: CR-03

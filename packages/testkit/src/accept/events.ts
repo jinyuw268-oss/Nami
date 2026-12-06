@@ -1,7 +1,7 @@
-// 验收的断言原语之一：对一份执行记录（事件数组）问问题（11 第 8.1 节第 4 点）。
-// 11 只给了名字：`events(journal).has(type, where)`、`.before(a, b)`、`.absentAfter(type, where, after)`、`.count(type, n)`、
-// `.overlap(spanA, spanB)`、`.pairs(startType, endType)`；参数和返回值的形状是 P1-12 暂定的，条目写多了以后再按需要改。
-// 输入只要求事件有序号、类型、可选的数据与 corr，所以任何一份 EventEnvelope[] 都能直接传进来，testkit 不必依赖 protocol。
+// One of the original language of the acceptance assertion: ask questions about an execution record (incident series) (11, section 8.1, point 4).
+// 11 gave only names:`events(journal).has(type, where)`,`.before(a, b)`,`.absentAfter(type, where, after)`,`.count(type, n)`,
+// `.overlap(spanA, spanB)`,`.pairs(startType, endType)`;parameters and returns value are shaped by P1-12 I'm gonna make it provisional. I'll get it changed as necessary.
+// Enter only the event serial number, type, optional data and corr♪ So any one of them ♪EventEnvelope[ Chuckles ] It's all coming in directly.testkit You don't have to rely on it.protocol.
 export interface RecordedEvent {
   readonly seq: number;
   readonly type: string;
@@ -9,25 +9,25 @@ export interface RecordedEvent {
   readonly corr?: string | undefined;
 }
 
-/** 对象：按事件数据里的字段做部分匹配（可嵌套，数组要长度相同再逐项部分匹配）；函数：由函数判断整条事件。 */
+/** Object: Partially matched by field in event data (setable, arrays are matched by same length and item by item); function: whole event judged by function.*/
 export type Where = Readonly<Record<string, unknown>> | ((event: RecordedEvent) => boolean);
 export interface Selector { readonly type: string; readonly where?: Where | undefined }
-/** 一段：从第一条符合 from 的事件，到它之后第一条符合 to 的事件（含两端，按序号）。 */
+/** Paragraph: Conformity from Article 1 from The event, after which the first match to Events (both ends, serial numbers).*/
 export interface Span { readonly from: Selector; readonly to: Selector }
 export interface PairReport { readonly pairs: number; readonly unmatchedStarts: readonly RecordedEvent[]; readonly unmatchedEnds: readonly RecordedEvent[]; readonly complete: boolean }
 
 export interface EventQuery {
   find(type: string, where?: Where): RecordedEvent[];
   has(type: string, where?: Where): boolean;
-  /** 符合的事件数正好是 n。 */
+  /** The number of events that match is exactly that.n. */
   count(type: string, n: number, where?: Where): boolean;
-  /** a、b 都发生过，且 a 第一次出现在 b 第一次出现之前。 */
+  /** a, b It's all happened, and...a First time in the world.b Before the first time.*/
   before(a: Selector, b: Selector): boolean;
-  /** after 发生过，且在它第一次出现之后没有再出现 type（加 where）的事件；after 没发生过就无从判断，给 false。 */
+  /** after It happened and it never happened again after it first appeared.type (plus)where (a) Events; after There's no way to judge without it. Here.false. */
   absentAfter(type: string, where: Where | undefined, after: Selector): boolean;
-  /** 两段的序号区间有交叠；任一段缺头或缺尾给 false。 */
+  /** The serial number of the two segments overlap; the head is missing or tail is missing false. */
   overlap(a: Span, b: Span): boolean;
-  /** 开始与结束配对：开始带 corr 的按 corr 配，不带的按先后配。 */
+  /** Start and End Match: Start tape corr Press corr Match, unsold.*/
   pairs(startType: string, endType: string): PairReport;
 }
 

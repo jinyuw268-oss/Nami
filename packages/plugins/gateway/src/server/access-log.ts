@@ -1,6 +1,6 @@
-// 访问日志（08 第 1.1 节）与 api.auth_rejected 的合并（5.4）。
-// 每个请求回应之后写一行：时间、监听器、凭据种类和设备标识、方法、路由名（表外记 unmatched）、不含查询串的路径、状态码、错误码、耗时。
-// 不记请求头、请求体、查询串和响应体（A-18，SR-79）。高频成功请求按路由每分钟一行带次数；第 2 至 7 步拒绝的按地址和错误码每分钟一行。
+// Visit log (Section 1.1 of 08) and api.auth_rejected the United Nations (5.4).
+// Write a line after each request has been responded to: time, listening devices, identification by type of document and equipment, method, route name (extra-spectra)unmatched) without a path to a query string, status code, error code, time-consuming.
+// Do not mind header, requesting body, query string and responder (A-18, SR-79. HF successful requests per line of route per minute; 2-7 steps rejected per address and error code per line of minute.
 import type { Logger, Principal } from '@product/contracts';
 import { AUTH_REJECTED_REASONS, type ApiAuthRejectedData, type EventDraft, type JsonValue, type ListenerKind } from '@product/protocol';
 import type { GatewayRecorder } from '../auth/desktop.js';
@@ -10,20 +10,20 @@ export interface AccessEntry {
   readonly listener: ListenerKind;
   readonly principal?: Principal;
   readonly method: string;
-  readonly route?: string;            // 没匹配上路由表时没有
-  readonly path: string;              // 不含查询串
+  readonly route?: string;            // I didn't match the router.
+  readonly path: string;              // Query Thread Not Contained
   readonly status: number;
-  readonly code?: string;             // 错误响应的码
-  readonly reason?: string;           // 401 的 details.reason
+  readonly code?: string;             // Code for Wrong Response
+  readonly reason?: string;           // 401 details.reason
   readonly ms: number;
   readonly addr: string;
 }
 
 export const ACCESS_LOG = Object.freeze({
   mergedRoutes: Object.freeze(['computer.input', 'blob.get', 'avatar.file', 'static.get', 'plugin.panelFile']),
-  /** 第 2 至 7 步（Host、Origin、凭据、权限、限流）拒绝时的码。 */
+  /** Steps 2 to 7 (in the case of the Host, Origin The number of the refusal.*/
   gateCodes: Object.freeze(['bad_host', 'bad_origin', 'unauthenticated', 'credential_not_allowed_here', 'insufficient_scope', 'rate_limited', 'locked_out']),
-  /** 5.4：api.auth_rejected 每分钟最多这么多条，超出的并入一条汇总。 */
+  /** 5.4: api.auth_rejected So many more per minute, the excess is combined in a summary.*/
   authRejectedPerMinute: 30,
 });
 
@@ -33,7 +33,7 @@ const UNAUTHENTICATED: Readonly<Record<string, AuthRejectedReason>> = Object.fre
   missing: 'missing_credential', invalid: 'invalid_credential', expired: 'expired', revoked: 'revoked', wrong_listener: 'wrong_listener', locked_out: 'rate_limited',
 });
 
-/** 哪些拒绝写 api.auth_rejected、写成哪个 reason（01 的取值表）；请求太频繁（凭据有效）不算认证被拒。 */
+/** Which ones refuse to write?api.auth_rejected Which one?reason (01 value-taking form); too often (valid) requests do not count as denial of authentication.*/
 export function authRejectedReason(entry: Pick<AccessEntry, 'code' | 'reason' | 'principal'>): AuthRejectedReason | undefined {
   switch (entry.code) {
     case 'bad_host': return 'bad_host';
@@ -88,7 +88,7 @@ export class AccessLog {
   }
 }
 
-/** 一分钟的 api.auth_rejected：前 30 个来源各一条，余下的并成一条不带地址的汇总（reason 与 route 取并入的第一条，暂定）。 */
+/** One minute.api.auth_rejected: one article each of the first 30 sources, and the rest of it is combined into a summary without an address (see table).reason and route (Consolidated in Article 1, provisional)*/
 export function emitAuthRejected(record: GatewayRecorder, entries: readonly { value: Omit<ApiAuthRejectedData, 'count'>; count: number }[]): void {
   const kept = entries.slice(0, ACCESS_LOG.authRejectedPerMinute);
   const rest = entries.slice(ACCESS_LOG.authRejectedPerMinute);

@@ -1,9 +1,9 @@
-// 打包用的平台清单只许相对路径（11 第 9.3 节第 5 步；12 的 P1-24）：拷平台清单进应用包之前先查，见到绝对路径就失败。
-// 开发清单（npm run dev:shell 用）才可以写工作树外的绝对路径，比如工具链里的 Node 26.13.0；它不能带进应用包，
-// 否则装在别人电脑上的应用会去找开发机上的路径。
-// 管的是 06b 第 9 节写明“相对应用根目录”的三个字段：runtime.node、runtime.service、helper.executable。
-// shell.program、launchCommand、sandbox 各清单里写的是系统自己的位置（/bin/zsh、/System），本来就是绝对路径，不在这一条里；
-// 哪些字段算“路径”写在这里，范围若要改（比如连 browser.executablePath 也查）由架构师定。
+// The list of platforms to be packed is only a relative path (11) Section 9.3 5 steps; 12 P1-24: The copying of the platform list fails to see the absolute path before it goes into the package.
+// Develop List (info-)npm run dev:shell It's a way to write the absolute path outside the work tree, like in the tool chain.Node 26.13.0; it cannot be brought into the application kit,
+// Otherwise, the application on someone else's computer will find a path on the developer.
+// What's the matter?06b Section 9 states three fields of the "Relative application root directory": runtime.node, runtime.service, helper.executable.
+// shell.program, launchCommand, sandbox The lists are for the system's own location (/bin/zsh,/System (a) It is an absolute path, not in this article;
+// Which fields are "paths" written here, and the scope is changed.browser.executablePath The project is being conducted by the architect.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseJson, platformManifest, type PlatformManifest } from '@product/protocol';
@@ -11,7 +11,7 @@ import type { BundleConfig } from './config.js';
 
 type Layout = BundleConfig['layout'];
 
-// 斜杠或反斜杠开头（含 UNC）、~ 开头、盘符、带协议的网址（file:// 之类）。
+// Start of slash or back slash (includes UNC) ~ Start, disc, protocol address (file://I'm not sure.
 const ABSOLUTE = /^(?:[\\/]|~|[A-Za-z]:[\\/]|[A-Za-z][A-Za-z0-9+.-]*:\/\/|file:)/;
 
 function isAbsolutePath(value: string): boolean {
@@ -22,7 +22,7 @@ function escapesApp(value: string): boolean {
   return value.split(/[\\/]/).includes('..');
 }
 
-/** 应用包里的程序位置：路径要相对应用包目录，并且与打包配置的布局（11 第 9.2 节）一致。 */
+/** Application of the program position in the package: Path to apply the package directory relative to the layout of the package configuration (11 Section 9.2).*/
 export function platformPathProblems(manifest: PlatformManifest, layout: Layout): string[] {
   const problems: string[] = [];
   const fields: ReadonlyArray<{ name: string; value: string; layoutValue: string; exact: boolean }> = [
@@ -50,8 +50,8 @@ export function platformPathProblems(manifest: PlatformManifest, layout: Layout)
 const RESOURCES = 'Contents/Resources/';
 
 /**
- * 拷贝项里平台清单的源文件：在就读、校验、查路径；不在不归这里管（拷贝时“必需的资源不在”会报），copies 里没有这一项也不报（布局检查会报）。
- * 清单读不出或过不了 protocol 的校验也算失败：一份读不懂的清单不该进应用包。
+ * Source document for the list of platforms in the copy: in the book, check, check the path; not in the non-location (when the copy is made, "the necessary resources are not available" will report), copies There's no one in there that's not going to report.
+ * I can't read the list or get past it.protocol The verification was a failure: a list that could not be read should not be in the application package.
  */
 export function checkPlatformManifest(root: string, config: BundleConfig): { ok: true } | { ok: false; reason: string } {
   const target = config.layout.platform.startsWith(RESOURCES) ? config.layout.platform.slice(RESOURCES.length) : undefined;
@@ -63,13 +63,13 @@ export function checkPlatformManifest(root: string, config: BundleConfig): { ok:
   try {
     text = fs.readFileSync(file, 'utf8');
   } catch (error) {
-    // 预期失败：文件在但读不了（权限一类）。
+    // Expected failure: documents are in sight but not readable (permission category).
     return { ok: false, reason: `读不了平台清单 ${item.from}：${error instanceof Error ? error.message : String(error)}` };
   }
   return checkPlatformText(text, config.layout, item.from);
 }
 
-/** 一份平台清单的文本：过 protocol 的校验、三个字段没有路径问题。`label` 写进说明（源文件的相对路径，或包里的位置）。check:release 对包里的那份再核一次（11 第 3.3 节）。 */
+/** Text of a platform list: past protocol The verification of the three fields has no path problems.`label`Write a description (relative path of the source file, or location in the package).check:release Re-approve the package.*/
 export function checkPlatformText(text: string, layout: Layout, label: string): { ok: true } | { ok: false; reason: string } {
   const parsed = parseJson(text, platformManifest);
   if (!parsed.ok) {

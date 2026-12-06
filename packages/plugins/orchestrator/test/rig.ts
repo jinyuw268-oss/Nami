@@ -1,4 +1,4 @@
-// 协作编排测试共用的装置：内存执行记录（B 的推算，开着依据检查）、假时钟、假的做事循环（记下每次 start 和交给它的 host）。
+// Co-programming of shared devices: memory execution records (Performance)B The calculation, the basis of the check, the fake clock, the false loop of things.start And give it to him.host).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,9 +58,9 @@ export class FakeRuntime implements AgentRuntime {
 export interface Rig {
   journal: WorldJournal; clock: FakeClock; ids: SeededIds; runtime: FakeRuntime; orch: SoloOrchestrator; workspace: string; agentId: AgentId;
   aborted: { sel: Record<string, string>; reason: string }[];
-  /** 模型接入的 models()：改它就改了“默认模型可不可用”。 */
+  /** Models are connected.models (:) Change it, change the "Default Model is not available".*/
   models: ModelSummary[];
-  /** 05 validateSites 的替身：测试里可改（04b 第 4.1 节网站检查）。 */
+  /** 05 validateSites The replacement: can be changed in the test.04b Section 4.1 website inspection)*/
   validateSites: (entries: readonly string[]) => { rules: { host: string; subdomains: boolean }[]; problems: string[] };
 }
 
@@ -68,7 +68,7 @@ export function summary(ref: ModelRef, ready = true): ModelSummary {
   return { ref, displayName: ref.modelId, providerName: ref.providerId, brand: 'other', kind: 'cloud', ready, problems: ready ? [] : ['no_credentials'], images: false };
 }
 
-/** 同一份执行记录上新起一个编排（模拟重启）。 */
+/** New setup (simulation restart) on the same execution record.*/
 export function orchestratorFor(
   journal: WorldJournal, clock: FakeClock, ids: SeededIds, runtime: FakeRuntime, aborted: Rig['aborted'] = [], models: ModelSummary[] = [summary(MODEL)],
   validateSites: Rig['validateSites'] = () => ({ rules: [], problems: [] }),
@@ -125,7 +125,7 @@ export function only<T extends EventType>(list: readonly EventEnvelope[], type: 
   return found[0] as EventEnvelope<T>;
 }
 
-/** 让排队的异步回调（调度、done 之后的收尾）跑完。 */
+/** The Queue is a different place to be in the world.done After that, run.*/
 export async function settle(): Promise<void> {
   for (let i = 0; i < 20; i += 1) await new Promise<void>((resolve) => { setImmediate(resolve); });
 }
@@ -137,7 +137,7 @@ export async function solo(r: Rig, request = '把 README 翻成英文'): Promise
   return { taskId, run: r.runtime.last() };
 }
 
-/** 做事循环替模型调一次工具：requested + started（deliver、fail 在调用进行中回调 host）。 */
+/** The business cycle model is a tool: requested + started (deliver, fail Reverting in call ongoing host). */
 export async function toolStarted(r: Rig, job: AssignmentJob, tool: string): Promise<ToolCallId> {
   const toolCallId = r.ids.next('tcl');
   const scope = { rootTaskId: job.rootTaskId, taskId: job.taskId, agentId: job.agent.agentId, assignmentId: job.assignmentId };
@@ -154,7 +154,7 @@ export async function toolStarted(r: Rig, job: AssignmentJob, tool: string): Pro
   return toolCallId;
 }
 
-/** 写一个文件并记下它的 tool.call_finished（effects 里有这个文件）。 */
+/** Write a file and write it down.tool.call_finished (effects It's got this file in it.*/
 export async function wrote(r: Rig, job: AssignmentJob, name: string, content: string): Promise<ToolCallId> {
   const id = await toolStarted(r, job, 'write_file');
   fs.writeFileSync(path.join(r.workspace, name), content);
@@ -167,7 +167,7 @@ export async function wrote(r: Rig, job: AssignmentJob, name: string, content: s
   return id;
 }
 
-/** 做事循环这一批调用结束后开始等（agent.waiting_started），委派变 waiting。 */
+/** Start waiting after the batch is done (in the end of the cycle)agent.waiting_started) ) ),Appendix waiting. */
 export async function waiting(r: Rig, job: AssignmentJob, on: WaitTarget): Promise<void> {
   const scope = { rootTaskId: job.rootTaskId, taskId: job.taskId, agentId: job.agent.agentId, assignmentId: job.assignmentId };
   await r.journal.appendAs(RUNTIME, [{

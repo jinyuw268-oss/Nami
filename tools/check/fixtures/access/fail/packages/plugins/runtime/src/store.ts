@@ -1,4 +1,4 @@
-// CR-10：事实库只归 plugins/journal；其他插件不碰 SQLite、不写事实表、不构造信封、不碰密钥库的受限方法。
+// CR-10: The fact-book is only returned plugins/journal;other plugins do not touch SQLite No fact sheets, no envelopes, no keys to the key library.
 import { DatabaseSync } from 'node:sqlite'; // expect: CR-10
 import type { SecretStore } from '@product/contracts';
 

@@ -1,5 +1,5 @@
-// Agent 的推算规则（04 第 2.3 节席位的表、第 2.5 节 AgentState）。spec 的形状就是 agent.created 的数据（04 第 2.1 节 AgentSpec）。
-// takeover 由接管事件推出，接管在阶段 4、5（04b 第 1 节），这里先恒为 null。
+// Agent and the rules of the United Nations (04 Section 2.3 table, 2.5 AgentState).spec The shape is...agent.created Data (04 Section 2.1)AgentSpec).
+// takeover Out of the takeover, in phase 4, 5 (of the current phase)04b Section 1)null.
 import type {
   AgentCreatedData, AssignmentId, BlobRef, ComputerSessionId, EpochMs, EventEnvelope, LoopRule, Seq, WaitId, WaitTarget,
 } from '@product/protocol';
@@ -25,7 +25,7 @@ export interface AgentState {
 export type Agents = Record<string, AgentState>;
 interface Before { assignments: Record<string, AssignmentState> }
 
-/** 04 第 2.3 节的表：等回答、排队等桌面不让出席位，其余让。 */
+/** 04 Table for Section 2.3: Wait for answer, the table is blocked, the rest of the table is blocked.*/
 const HOLDS_SEAT: ReadonlySet<WaitTarget['kind']> = new Set(['reply', 'desktop']);
 const RETAKES_SEAT: ReadonlySet<string> = new Set(['satisfied', 'instruction', 'woken']);
 

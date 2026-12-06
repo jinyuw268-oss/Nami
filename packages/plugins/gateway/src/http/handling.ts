@@ -1,6 +1,6 @@
-// 每条路由由谁处理（表驱动，路由表增删时这里不用动）：别章的路由一律交给宿主；08 自己的几条在 gateway 里做，
-// 少数要宿主做的（服务信息、停止服务、选文件夹）单列；推送的三条交给推送流；settings.set 由 gateway 写 settings.changed。
-// 以后阶段的（配对、设备、局域网、实时画面的订阅、插件面板文件）回 501 unsupported。
+// Who handles each road (table driven, route added or deleted without moving): the route of the other chapter is given to the host; 08 has its own number in gateway In doing,
+// A few separate columns (service information, stop service, folder selection) for the host; three pushes are given to the push stream; settings.set By gateway Write settings.changed.
+// Back to later stages (matching, devices, local area networks, subscription to real-time images, plugin files) 501 unsupported.
 import type { RouteSpec } from '@product/protocol';
 
 export type Handling = 'local' | 'host' | 'stream' | 'page' | 'settings' | 'unsupported' | 'absent';
@@ -21,12 +21,12 @@ const OVERRIDES: Readonly<Record<string, Handling>> = Object.freeze({
   'static.get': 'page',
   'stream.open': 'stream',
   'stream.poll': 'stream',
-  'stream.ws': 'absent',     // 只有引入 ws 依赖后才有（08 第 8.6 节）
+  'stream.ws': 'absent',     // Only in ws Only after reliance (Section 8.6 of 08)
   'settings.set': 'settings',
   ...Object.fromEntries(PHASE7.map((name) => [name, 'unsupported'])),
 });
 
-// TODO(P1-23-1) 'unsupported'：配对、设备、局域网和 6.7 表里阶段 7 的设置键（阶段 7 做）；实时画面的订阅、面板文件（02 的插件目录）随各自的阶段做。
+// TODO (P1-23-1) 'unsupported': Set-up keys for Pair pairing, Devices, LAN and Stage 7 in Table 6.7 (Step 7); subscription to real-time images, panel files (boxes of 02) to follow their respective stages.
 export function handlingOf(route: Pick<RouteSpec, 'name' | 'owner' | 'kind'>): Handling {
   const fixed = OVERRIDES[route.name];
   if (fixed !== undefined) return fixed;

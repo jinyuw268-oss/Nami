@@ -1,4 +1,4 @@
-// 几个领域共用的类型在各处按同一个规则校验（shared.ts 一份，api/ 的引 G 线那一份）：子任务各写一块时内联过的，合并后统一。
+// The types of areas shared are verified in each of the different locations by the same rule (see table 2).shared.ts One.api/, and then click the G Line: The sub-missions are linked to each other, merged and unified.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SETTINGS, SETTINGS_CHANGED_KEYS, coreEventCatalog, packId, type EventDraft, type EventType } from '../src/index.js';

@@ -1,4 +1,4 @@
-// @product/models：模型接入：三种写法、服务商目录、能力、连接测试、用量与费用（00 第 4.1 节；03）。
+// @product/models: Model access: three writings, catalogue of service providers, capabilities, connection testing, usage and cost (Section 4.1; 03).
 export { runCall, STALL_MS, type CallDeps, type CallRoute, type Transport } from './call.js';
 export { CLOUD_TIMEOUTS, DEFAULT_RETRY_POLICY, LOCAL_TIMEOUTS, decideRetry, resolveTimeouts, retryTimeouts, type RetryDecision, type RetryPolicy } from './policy.js';
 export { createModels, ConfigRejected, ModelService } from './admin.js';

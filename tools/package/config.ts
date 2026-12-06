@@ -1,13 +1,13 @@
-// packaging/macos/bundle.json 的读取与校验（11 第 9.2 至 9.4、9.6 节）。缺项、多项、写错类型都报问题，不靠默认值；
-// 以 $ 开头的键是注释。外部来的 JSON 先过这里的校验再用（CR-03）；读 JSON 用 TypeScript 自带的解析（tools/check/lib/json.ts）。
+// packaging/macos/bundle.json Read and verify (sections 9.2 to 9.4, 9.6). Missing items, multiple, error type reported problem, not default;
+// The key starts with a comment. It's from outside.JSON Check this out and use it.CR-03) Read JSON Use TypeScript Self-athrowing (in thousands of years)tools/check/lib/json.ts).
 import path from 'node:path';
 import { FuseV1Options } from '@electron/fuses';
 import { isRecord, readJsonFile, type JsonRecord } from '../check/lib/json.js';
 
 export const DEFAULT_CONFIG = 'packaging/macos/bundle.json';
-// 首版只出 Apple 芯片的包（11 第 1.1 节、D-13）；Electron 压缩包与 packaging/node-runtime.json 的 targets 都按这个名字取。
+// Only first editions Apple The chip package (11 § 1.1, D-13); Electron Compress package and packaging/node-runtime.json It's...targets That's the name.
 export const TARGET = 'darwin-arm64';
-// 10 的 D-17、11 第 9.6 节要显式写出取值的三个熔断位；别的位保持 Electron 默认。
+// 10 D-17 Section 9.6 to preface three melting bits of the value; other bits remain Electron Default.
 export const REQUIRED_FUSES: readonly string[] = ['RunAsNode', 'EnableNodeOptionsEnvironmentVariable', 'EnableNodeCliInspectArguments'];
 const FUSE_NAMES: readonly string[] = Object.keys(FuseV1Options).filter((key) => Number.isNaN(Number(key)));
 
@@ -37,7 +37,7 @@ const RELATIVE: Rule = { test: (value) => !value.startsWith('/') && !value.split
 const SHA256: Rule = { test: (value) => /^[0-9a-f]{64}$/.test(value), say: '要是 64 位小写十六进制' };
 const ENTITLEMENT: Rule = { test: (value) => /^com\.apple\.security\.[a-z0-9.-]+$/.test(value), say: '要以 com.apple.security. 开头' };
 
-// 读一层：值要是对象，键只能是 known 里的或以 $ 开头的注释。
+// Read one layer: If value is an object, the key can only be known. A comment that begins with $.
 function object(value: unknown, at: string, known: readonly string[], problems: string[]): JsonRecord {
   if (!isRecord(value)) {
     problems.push(`${at === '' ? '根' : at} 要是对象`);
@@ -126,8 +126,8 @@ function readPrebuild(root: JsonRecord, problems: string[]): PrebuildStep[] {
   });
 }
 
-// TODO(P1-24-1)：packaging/macos/bundle.json 的 app.name（Product）、app.bundleId（com.example.product）和 app.localNetworkUsage 的文案
-// 都是临时写法，产品名由用户在阶段 9 之前定；定名后全局替换，文案由用户在阶段 9 定稿（用户裁决，2026-11-12）。
+// TODO (P1-24-1): packaging/macos/bundle.json It's...app.name (Product), app.bundleId (com.example.product and app.localNetworkUsage The file.
+// Both are ad hoc, with the product name determined by the user before phase 9; the full text is replaced by the name given, and the text is finalized by the user at phase 9 (user decision, 2026-11-12).
 export function validateBundleConfig(value: unknown): ConfigResult {
   const problems: string[] = [];
   const root = object(value, '', ['schema', 'app', 'electron', 'tools', 'layout', 'entitlements', 'modes', 'fuses', 'prebuild', 'bundles', 'copies'], problems);
@@ -177,14 +177,14 @@ export function loadBundleConfig(root: string, file: string = DEFAULT_CONFIG): C
   try {
     return validateBundleConfig(readJsonFile(path.dirname(absolute), path.basename(absolute)).value);
   } catch (error) {
-    // 预期失败：文件不在或不是合法的 JSON，按问题返回，让调用方打印。
+    // Expected failure: absence or non-lawful documentation JSON, return to problem, let the caller print.
     return { ok: false, problems: [`${file}：${error instanceof Error ? error.message : String(error)}`] };
   }
 }
 
 export interface AppNames { name: string; bundleId: string; dotApp: string; suffix: string; variant: string | null }
 
-// 变体给测试构建另起应用名和标识：系统授权记录与 ~/Library/Preferences/<标识>.plist 都按标识区分，不和正式构建共用。
+// Variants to test build with a different application name and identifier: system authorization logs and ~/Library/Preferences/I'm sorry.plist They're marked, not shared with the official build.
 export function appNames(config: BundleConfig, variant?: string): { ok: true; names: AppNames } | { ok: false; reason: string } {
   const { name, bundleId } = config.app;
   if (variant === undefined) return { ok: true, names: { name, bundleId, dotApp: `${name}.app`, suffix: '', variant: null } };
@@ -192,7 +192,7 @@ export function appNames(config: BundleConfig, variant?: string): { ok: true; na
   return { ok: true, names: { name: `${name}-${variant}`, bundleId: `${bundleId}.${variant}`, dotApp: `${name}-${variant}.app`, suffix: `-${variant}`, variant } };
 }
 
-// 共用的下载目录：各条线、各个工作树共用一份，取过一次就不再取（每次仍核对摘要）。
+// Common download catalogue: one of the lines, one of the work trees, is taken once and not again (checking the summary each time).
 export function defaultDownloadDir(env: NodeJS.ProcessEnv): { ok: true; dir: string } | { ok: false; reason: string } {
   const home = env['HOME'];
   if (home === undefined || home === '') return { ok: false, reason: '环境变量 HOME 没有设置，不知道下载目录放哪；用 --download-dir 指定' };

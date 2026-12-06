@@ -1,4 +1,4 @@
-// 命令运行的测试装配：替身启动器、内存大块内容、假时钟，工作文件夹和系统临时目录都建在 out/tmp/ 下（CR-15）。
+// Test assembly for command running: double starter, memory large pieces, fake clocks, working folders and system temporary directories are all in place out/tmp/Down (%1)CR-15).
 import fs from 'node:fs';
 import path from 'node:path';
 import type { FsContext, SandboxPolicy } from '@product/contracts';
@@ -17,7 +17,7 @@ export interface RunEnv {
   workspace: string;
   tempRoot: string;
   policyRequests: PolicyRequest[];
-  /** 替身的联网登记：hosts 是 hosts() 给的主机，ended 是 end() 被调了几次。 */
+  /** Network registration of the double: hosts Yes.hosts () To the host, ended Yes.end ( ) A few times.*/
   network: { hosts: string[]; ended: number };
   context(change?: { sandbox?: 'enforce' | 'none'; boundary?: FsContext['boundary'] }): FsContext;
   cleanup(): void;

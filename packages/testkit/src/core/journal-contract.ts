@@ -1,5 +1,5 @@
-// Journal、JournalStore 的契约用例（11 第 4.4 节；01 第 6.5 至 6.7 节）：MemoryJournal 与内置执行记录（plugins/journal）跑同一组。
-// 实现要按 CONTRACT_CATALOG 校验、按 CONTRACT_PROJECTION 推算、按 CONTRACT_MODULES 认产生模块，make() 负责这样配好再交来。
+// Journal, JournalStore* The present document was not edited before being sent to the United Nations translation services.MemoryJournal With built-in execution records (plugins/journal Run for the same team.
+// To be achieved by CONTRACT_CATALOG Verify, press CONTRACT_PROJECTION Debit, press CONTRACT_MODULES The first time I saw the video was in the video.make ( ) Take care of this match and hand it over.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { access, writeFile } from 'node:fs/promises';
@@ -10,7 +10,7 @@ import {
 import { defineContract } from './contract.js';
 import { chainHash } from './hash-chain.js';
 
-/** 契约用的推算状态：按类型数条数，记最后一条 noted 的 n。 */
+/** Debiting status of the contract: number of entries by type, last one noted It's...n. */
 export interface ContractState { readonly headSeq: number; readonly counts: Readonly<Record<string, number>>; readonly lastN: number | null }
 
 export const CONTRACT_PROJECTION = {
@@ -29,7 +29,7 @@ const spec = (type: 'contract.noted' | 'contract.blobbed', blobs: EventTypeSpec[
   payload: type === 'contract.noted' ? object({ n: integer() }) : object({ note: string() }), modelText: [], blobs, durable: true,
 });
 
-/** 两种只给契约用的事件类型；产生模块是 orchestrator。 */
+/** Two types of events for contractual purposes only; the creation module is orchestrator. */
 export const CONTRACT_CATALOG: EventCatalog = createEventCatalog('contract-1', [spec('contract.noted', 'none'), spec('contract.blobbed', 'required')]);
 export const CONTRACT_SOURCE: SourceRef = { plugin: 'builtin.orchestrator', version: '0.1.0' };
 export const CONTRACT_MODULES: Readonly<Record<string, string>> = { 'builtin.orchestrator': 'orchestrator' };
@@ -48,14 +48,14 @@ async function rejection(promise: Promise<unknown>): Promise<{ name: string; rea
   try {
     await promise;
   } catch (error) {
-    // 预期失败：契约要求整批拒绝，这里取出错误核对它的形状。
+    // Expected failure: the contract requires a whole batch of rejections, and here it is wrongly checked out its shape.
     if (error instanceof Error) return { name: error.name, reason: 'reason' in error ? error.reason : undefined, message: error.message };
     throw error;
   }
   throw new assert.AssertionError({ message: '应当整批拒绝，却写进去了' });
 }
 
-/** 类型上不合格的草稿函数（写成 async、返回的不是数组）：类型挡得住 TypeScript 调用方，挡不住编译后的插件，运行时也要拒绝。 */
+/** Type of unqualified draft function (in writing)async, returns not arrays: type can block TypeScript Caller, unstoppable compiled plugins, and run with no.*/
 const untyped = (make: (firstSeq: number) => unknown): ((firstSeq: number) => EventDraft[]) => make as (firstSeq: number) => EventDraft[];
 
 export const journalContract = defineContract<Journal<ContractState>>({
@@ -303,8 +303,8 @@ const sealed = (producer: Journal<ContractState>, n: number): Promise<EventEnvel
   producer.append(Array.from({ length: n }, (_, i) => noted(i + 1)));
 
 /**
- * JournalStore（01 第 6.7 节；02 第 5.3 节 R1 至 R5）。store 是空的、被测的那份；producer 是另一份按同样配置的 Journal，
- * 只用来造出编号、盖章、算好哈希的事件。
+ * JournalStore (01 § 6.7; 02 § 5.3 R1 to R5).store Empty, the measured, producer It's another one with the same configuration.Journal,
+ * It's only for numbering, stamping, and it's a Hussey thing.
  */
 export const journalStoreContract = defineContract<{ store: JournalStore; producer: Journal<ContractState> }>({
   name: 'JournalStore',

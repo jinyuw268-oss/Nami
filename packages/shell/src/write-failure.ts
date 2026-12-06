@@ -1,6 +1,6 @@
-// 写入失败的约定（01 第 6.5 节末段；08 第 9.5 节 D-13）：本机服务写不进执行记录时以退出码 74 退出，
-// 管道消息 `failed` 的码是 journal_write_failed。两个值由 protocol 的管道模块定义（A2，JOURNAL_WRITE_FAILED），这里只拿来判断（退出码按 protocol 的 classifyServiceExit 分类）。
-// 外壳靠退出码认，`failed` 行写不出也无妨。
+// Writing failed agreements (01 Section 6.5, end;08 Section 9.5 D-13: This service exits by exit code 74 when it does not enter the execution record.
+// Pipe Message `failed`The code is...journal_write_failed...two values by protocol, and then click the A2, JOURNAL_WRITE_FAILED This is the only way to judge.protocol It's...classifyServiceExit Classification)
+// The shell is a withdrawal code.`failed`It's okay to write.
 import { classifyServiceExit, JOURNAL_WRITE_FAILED, type FailedCode } from '@product/protocol';
 
 export function isWriteFailure(exitCode: number | null, failedCode: FailedCode | undefined): boolean {

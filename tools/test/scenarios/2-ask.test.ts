@@ -1,4 +1,4 @@
-// 2-ask T3a：场景 2-ask（12 P2-06；04b 第 7 节）。Agent 之间提问/回答进记录且推算可得；held 通知根结束后 undelivered。
+// 2-ask T3a: scene 2-ask (12 P2-06; 04b Section 7 Agent (a) The questions/responses between them are recorded and extrapolated to be available; held After the notification is finished undelivered.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

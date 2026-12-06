@@ -1,4 +1,4 @@
-// SecretStore.use 只在 plugins/models。
+// SecretStore.use Only plugins/models.
 import type { SecretStore } from '@product/contracts';
 
 export async function key(store: SecretStore): Promise<string> {

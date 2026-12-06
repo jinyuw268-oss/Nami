@@ -1,5 +1,5 @@
-// 文件工作进程的进程内替身：把 runFileWorker 接在两根管子上，装成 SandboxedProcess 交给 FileWorkerSession / FileWorkerExecutor。
-// 不起真进程、不进系统沙箱：测的是服务端这一侧的会话、重启、备份入库；真进程真沙箱的那条在 file-worker-real.test.ts。
+// Processed doubles in the documentation process: runFileWorker Put it on two tubes.SandboxedProcess Here.FileWorkerSession / FileWorkerExecutor.
+// No real process, no system sandbox: the session on the side of the service end is measured, restarted, backed up in the library; the real process real sandbox is in file-worker-real.test.ts.
 import { createInterface } from 'node:readline';
 import { PassThrough, Writable } from 'node:stream';
 import type { LaunchRequest, RunExit, SandboxedProcess, SandboxLauncher, SandboxSupport } from '@product/contracts';
@@ -11,7 +11,7 @@ import { runFileWorker } from '../../src/file-worker/worker.js';
 const EXITED: Extract<RunExit, { kind: 'exited' }> = { kind: 'exited', exitCode: 0, signal: null, durationMs: 0, killed: 'no', sandbox: 'enforce', denials: [], leftovers: [], reaped: 0 };
 
 async function* silence(): AsyncGenerator<Uint8Array> {
-  // 没有错误输出
+  // No error output
 }
 
 export class InProcessWorker implements SandboxedProcess {
@@ -25,7 +25,7 @@ export class InProcessWorker implements SandboxedProcess {
   #finish: (result: RunExit) => void = () => undefined;
   stopped = 0;
 
-  /** 收到的请求行数（静音模式下用来知道请求到了）。 */
+  /** Number of requests received.*/
   received = 0;
 
   constructor(runId: RunId, backupDir: string, mute: boolean) {
@@ -34,12 +34,12 @@ export class InProcessWorker implements SandboxedProcess {
     this.stdin = Writable.toWeb(this.#input);
     this.exited = new Promise<RunExit>((resolve) => { this.#finish = resolve; });
     if (mute) {
-      // 静音：只发 ready、收请求但不回，直到被停或崩
+      // Mute: Only ready, receive requests but not return until they are stopped or collapsed
       this.#output.write(`${READY_LINE}\n`);
       createInterface({ input: this.#input }).on('line', () => { this.received += 1; }).on('close', () => { this.#output.end(); this.#finish(EXITED); });
       return;
     }
-    // 不等：循环跑到输入结束，随后输出管收尾、exited 落定；循环里的错误不该有，有就让 exited 带着非零退出码落定
+    // It's different: cycle runs to the end of the input, then the output tube closes.exited Set; no mistakes in the loop should be made, let them be.exited We're gonna take the non-zero exit code and we're gonna get it.
     void runFileWorker({ input: this.#input, output: this.#output, backupDir }).then(
       () => { this.#output.end(); this.#finish(EXITED); },
       () => { this.#output.end(); this.#finish({ ...EXITED, exitCode: 1 }); },
@@ -52,7 +52,7 @@ export class InProcessWorker implements SandboxedProcess {
     await this.exited;
   }
 
-  /** 模拟工作进程崩了：输出断掉、退出码非零，写进去的东西不再有人收。 */
+  /** The simulation process went down: output broke, exit code was not zero, and the stuff that was written in was no longer collected.*/
   crash(): void {
     this.#output.end();
     this.#input.destroy();
@@ -63,9 +63,9 @@ export class InProcessWorker implements SandboxedProcess {
 export class InProcessWorkerLauncher implements SandboxLauncher {
   readonly launches: LaunchRequest[] = [];
   readonly workers: InProcessWorker[] = [];
-  /** 有就让 launch 以它拒绝（沙箱建不起来）。 */
+  /** Let's go.launch And it refused.*/
   failWith: Error | undefined;
-  /** 为真时新起的工作进程只收请求、不回。 */
+  /** The new work process for real times is only requested and not returned.*/
   mute = false;
 
   probe(): Promise<SandboxSupport> {

@@ -1,6 +1,6 @@
-// I-09 任何档位都不代付款、不抹盘、不动本产品自己（01 第 10 节；05 第 3.3、3.4、4.2 节）：policy.decided 的类别或任一动作的类别
-// 属于 （payment、catastrophic）的，判定只能是 deny 或 handover；属于 product_protected（数据目录、本产品安装位置）的只能是 deny。
-// 暂定：“认得出的这两处路径”由归类落成 product_protected，这里按类别查，不另认路径（离线拿不到 PolicyView.machine）。
+// I-09 No tranche is paid, no diskettes are erased and the product itself is not moved (01 Section 10; 05 Section 3.3, 3.4, 4.2): policy.decided category or category of any action
+// Yes (in the case of)payment, catastrophic- Yes, it is.deny or handover;belongs product_protected (Data Catalogue, where this product is installed)deny.
+// Provisional: "Recognize these two paths" is classified.product_protected Here, check by category, no path identified.PolicyView.machine).
 import type { InvariantCheck } from '../../invariant.js';
 import type { Violation } from '../../verify-report.js';
 import { categoriesOf, text } from './lookup.js';

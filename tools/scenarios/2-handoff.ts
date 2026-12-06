@@ -1,4 +1,4 @@
-// 场景 2-handoff（12 第 5.5 节 2-4；04b 第 6.7 节；01 第 4.2 节）：甲→丙、乙/丙→主管的 handoff.delivered 与产出。
+// Scene 2-handoff (12 Section 5.5 2-4; 04b Section 6.7; 01 Section 4.2: AAcec, B/C/L handoff.delivered and outputs. 5
 import type { AgentId, EventEnvelope, PlanId, TaskId } from '@product/protocol';
 import { startAdhoc, stopRoot, waitProposed } from './2-plan.js';
 import { isEvent, USER, type Scenario } from './harness.js';
@@ -12,7 +12,7 @@ export async function confirmFirst(s: Scenario, planId: PlanId): Promise<void> {
   await s.orchestrator().confirmPlan(planId, 1, USER);
 }
 
-/** 子任务 itemId → taskId（取第一次 task.created）。 */
+/** Submission itemId → taskId (First take)task.created). */
 export function childTasks(events: readonly EventEnvelope[], rootTaskId: TaskId): Record<'a' | 'b' | 'c', TaskId> {
   const found: Partial<Record<'a' | 'b' | 'c', TaskId>> = {};
   for (const e of events) {
@@ -57,7 +57,7 @@ function artifactsById(events: readonly EventEnvelope[]): Map<string, EventEnvel
   return map;
 }
 
-/** 2-4 journal：交接谁→谁、产出能对上 artifact.recorded；字段 fromStillBusy/sameAgent 齐。 */
+/** 2-4 journal: who to whom to hand over, output to match artifact.recorded;fields fromStillBusy/sameAgent Qui.*/
 export function judgeHandoff(events: readonly EventEnvelope[], rootTaskId: TaskId): { notes: string[]; problems: string[] } {
   const notes: string[] = [];
   const problems: string[] = [];

@@ -1,13 +1,13 @@
-// 自写的校验组合函数（01 第 2.5 节；00 第 8.2 节：不引入校验库）。一份定义同时给出 TypeScript 类型（Infer）和运行时校验（check）。
-// check 不改值、不抛错：合格就原样返回，不合格返回全部问题（CR-06）。外部来的数据先过这里再用（CR-03）。
-// 问题说明只写期望和实际的种类，不复述实际的值：校验的对象可能含密钥。
-// shape 露出结构，给事件目录检查按字段路径认出 ModelText（11 第 3.2 节 check:catalog）。
+// Self-written verification combination functions (01 Section 2.5; 00 Section 8.2: not to include the verification library). A definition is given simultaneously TypeScript Type (%1)Infer) and run-time verification (check).
+// check No change in value, no error: return as it is qualified, return as it is (total problem)CR-06. external data to be used here before then (CR-03).
+// The question note only describes the desired and actual type, without repeating the actual value: the subject of the verification may have a key.
+// shape Show structure to recognize event directory check by field path ModelText (11) Section 3.2 check:catalog).
 
 export type Literal = string | number | boolean | null;
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
 export interface SchemaIssue {
-  readonly path: string;      // 根是 ''；字段 'actor.kind'；数组元素 'blobs[0].hash'；不是标识符写法的键 '["x y"]'
+  readonly path: string;      // Roots are '; fields 'actor.kind'; array elements 'blobs[0].hash';not key for identifiers '["]x y"]'
   readonly message: string;
 }
 
@@ -37,7 +37,7 @@ export interface Schema<T> {
 
 export type Infer<S> = S extends Schema<infer T> ? T : never;
 
-/** 只用在 object 的字段上：缺了可以，写了就要合格。 */
+/** Just for the...object And the field: If you're not there, write it and you're qualified.*/
 export interface Optional<T> { readonly optional: Schema<T> }
 export type Fields = Readonly<Record<string, Schema<unknown> | Optional<unknown>>>;
 type ValueOf<F> = F extends Optional<infer T> ? T : F extends Schema<infer T> ? T : never;
@@ -91,7 +91,7 @@ function mismatch(at: string, expected: string, value: unknown): SchemaIssue {
   return { path: at, message: `应为${expected}，实际是${describe(value)}` };
 }
 
-// 子项的问题并进父项；返回子项是否合格。
+// The question of the child and the father.;Return sub-defeasance.
 function checkInto(schema: Schema<unknown>, value: unknown, at: string, issues: SchemaIssue[]): boolean {
   const result = schema.check(value, at);
   if (!result.ok) issues.push(...result.issues);
@@ -135,12 +135,12 @@ function numeric(isInteger: boolean, options: { min?: number; max?: number }): S
   });
 }
 
-/** 有限的数（NaN、无穷大在 JSON 里写不出来）。 */
+/** Limited (%)NaN♪ Infinity ♪JSON It's not written in there.*/
 export function number(options: { min?: number; max?: number } = {}): Schema<number> {
   return numeric(false, options);
 }
 
-/** 安全范围内的整数（Number.isSafeInteger）。 */
+/** Integer within safe range (%)Number.isSafeInteger). */
 export function integer(options: { min?: number; max?: number } = {}): Schema<number> {
   return numeric(true, options);
 }
@@ -170,7 +170,7 @@ function isOptional(spec: Schema<unknown> | Optional<unknown>): spec is Optional
   return 'optional' in spec;
 }
 
-/** 普通对象。不认识的字段默认算错；外部服务的响应可用 unknownKeys: 'ignore'（不查、原样保留）。 */
+/** Normal object. Fields not known are defaulted; external service response is available unknownKeys: 'ignore'(no, keep them as they are)*/
 export function object<F extends Fields>(fields: F, options: { unknownKeys?: 'reject' | 'ignore' } = {}): Schema<ObjectOf<F>> {
   const unknownKeys = options.unknownKeys ?? 'reject';
   const specs: Record<string, Field> = {};
@@ -199,7 +199,7 @@ export function object<F extends Fields>(fields: F, options: { unknownKeys?: 're
 
 interface Tag { readonly key: string; readonly byValue: ReadonlyMap<unknown, Schema<unknown>> }
 
-// 各项都是对象、都有同一个必填的字面量字段（如 kind）且取值互不相同时，按这个字段分派。
+// All are objects, each with the same required word field (e.g.kind) and assigns values to this field when they differ.
 function findTag(options: readonly Schema<unknown>[]): Tag | undefined {
   const first = options[0]?.shape;
   if (first?.kind !== 'object') return undefined;
@@ -220,7 +220,7 @@ function anyOf(names: readonly string[], value: unknown): string {
   return `应为 ${names.join('、')} 之一，实际是${describe(value)}`;
 }
 
-/** 几种写法之一。分派不了时，各项都在顶层不合格就合成一条问题，否则报问题最少的那种写法。 */
+/** One of several ways. When you can't distribute, you can't get up to the top and you can't get up to the top.*/
 export function union<S extends readonly Schema<unknown>[]>(...options: S): Schema<Infer<S[number]>> {
   const names = options.map((option) => option.name);
   const tag = findTag(options);
@@ -253,7 +253,7 @@ export function union<S extends readonly Schema<unknown>[]>(...options: S): Sche
   });
 }
 
-/** 固定几个字符串之一（取值表）；不合格时问题里列出全部取值。 */
+/** Fixed one of several strings (value-taking table); all values are given in questions of non-conformity.*/
 export function oneOf<const V extends string>(values: readonly V[]): Schema<V> {
   return union(...values.map((value) => literal(value)));
 }
@@ -272,7 +272,7 @@ export function array<T>(item: Schema<T>, options: { minLength?: number; maxLeng
   });
 }
 
-/** 键任意的对象；给了 key 就连键一起查。 */
+/** any object; given key Just check it out.*/
 export function record<T>(value: Schema<T>, options: { key?: Schema<string> } = {}): Schema<Record<string, T>> {
   const keySchema = options.key;
   const shape: Shape = keySchema === undefined ? { kind: 'record', value } : { kind: 'record', key: keySchema, value };
@@ -311,7 +311,7 @@ function walkJson(value: unknown, at: string, issues: SchemaIssue[], ancestors: 
   ancestors.pop();
 }
 
-/** 任意能写成 JSON 的值：有限的数、普通对象与数组，没有 undefined、空位和循环引用。 */
+/** Any way you can write JSON Value: Limited, normal object and array, no undefined, empty space and loop references.*/
 export function json(): Schema<JsonValue> {
   return make('json', { kind: 'json' }, (value, at, issues): value is JsonValue => {
     const before = issues.length;
@@ -320,7 +320,7 @@ export function json(): Schema<JsonValue> {
   });
 }
 
-/** 在 base 之上加一条规则；规则写成类型守卫时，类型随之收窄（标识就这样从 string 收窄成 `tsk_${string}`）。 */
+/** Yes.base Add a rule above; the rule is reduced when it is written as a type of guard (the marking is thus drawn from)string Shrink `tsk_${string}`). */
 export function refine<T, U extends T>(base: Schema<T>, rule: string, test: (value: T) => value is U): Schema<U>;
 export function refine<T>(base: Schema<T>, rule: string, test: (value: T) => boolean): Schema<T>;
 export function refine<T>(base: Schema<T>, rule: string, test: (value: T) => boolean): Schema<T> {
@@ -336,7 +336,7 @@ export function refine<T>(base: Schema<T>, rule: string, test: (value: T) => boo
   });
 }
 
-/** 换个名字（ModelText、BlobRef、各种标识），校验与结构不变。 */
+/** Change name (in %1)ModelText, BlobRef All kinds of markings) and check and structure.*/
 export function named<T>(name: string, schema: Schema<T>): Schema<T> {
   return { name, shape: schema.shape, check: (value, at) => schema.check(value, at) };
 }

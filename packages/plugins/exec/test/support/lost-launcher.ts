@@ -1,9 +1,9 @@
-// 包装进程中途没了的启动器替身：有“已启动”标记、没有结果文件，exited 给出 wrapperLost。
+// The starter double that was lost in the packaging process: "Started" tag, no outcome document, exited Give wrapperLost.
 import type { LaunchRequest, RunExit, SandboxedProcess, SandboxLauncher, SandboxSupport } from '@product/contracts';
 import { FAKE_SANDBOX_SUPPORT } from '@product/testkit';
 
 export function lostLauncher(reaped: number, leftovers: { pid: number; command: string }[]): SandboxLauncher {
-  const empty = async function* (): AsyncGenerator<Uint8Array> { /* 没有输出 */ };
+  const empty = async function* (): AsyncGenerator<Uint8Array> { /* No output*/ };
   return {
     probe: (): Promise<SandboxSupport> => Promise.resolve(FAKE_SANDBOX_SUPPORT),
     launch: (request: LaunchRequest): Promise<SandboxedProcess> => {

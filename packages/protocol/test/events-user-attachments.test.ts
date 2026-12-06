@@ -1,5 +1,5 @@
-// 你给的附件（01 第 3.4 节末“你给的附件”、第 6.4 节；04b 第 2.5、2.6 节；04 第 4.2 节）。阶段 2 才写，字段都是可选的：
-// 阶段 1 的样例不带它们照样合格；带了就照 04b 的 UserAttachment 核对，方案项里只写 ref 串，信封 blobs 照常列出附件的 BlobRef。
+// Annex you gave (01 at the end of Section 3.4 "Attached to you", Section 6.4; 04b 2.5, 2.6; 04 4.2). Phase 2 is written only, and fields are optional:
+// The 1st stage model is not valid; it's taken with it.04b It's...UserAttachment Check. Only in the program.ref String, Envelope blobs List the annexes as usual BlobRef.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {

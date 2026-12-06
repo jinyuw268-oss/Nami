@@ -1,4 +1,4 @@
-// 08 第 6.2 节 static.get：只读 --ui-dir 给的目录；路径规整、不出目录、不跟随符号链接；无扩展名的未知路径回 index.html；带 2.2 的 CSP。
+// 08 Section 6.2 static.get: read-only --ui-dir to directory; path set, no directory, no symbol link; unknown path returned without extension index.html;with 2.2 CSP.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

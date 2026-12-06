@@ -1,4 +1,4 @@
-// 引擎测试共用的装置：内存执行记录、假时钟，判定视图取 05 第 14 节第 2 条用例的。
+// Engine testing shared devices: memory execution records, false clocks, determination view taking 05 Section 14, 2 examples.
 import assert from 'node:assert/strict';
 import { coreEventCatalog, type ActorRef, type ApprovalId, type EventEnvelope } from '@product/protocol';
 import type { ApprovalOutcome, PolicyEngine, PolicyInput, Reviewer } from '@product/contracts';
@@ -16,7 +16,7 @@ export type WorldJournal = MemoryJournal<WorldState>;
 
 export interface Rig { engine: PolicyEngine<ApprovalState>; journal: WorldJournal; clock: FakeClock; ids: SeededIds }
 
-/** 插件运行时拿到的执行记录带 B 的推算（01 第 3.2 节）；引擎从这里读审批、授权和档位。 */
+/** Execute tape obtained while the plugin is running B; engine reading and approval, authorization and slot.*/
 export function worldJournal(clock: FakeClock, seed: number): WorldJournal {
   return new MemoryJournal({
     clock, ids: new SeededIds({ seed, clock }), catalog: coreEventCatalog, source: { plugin: 'builtin.policy', version: '0.0.0' }, projection: createWorldProjection(),

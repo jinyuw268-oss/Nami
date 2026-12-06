@@ -9,7 +9,7 @@ import { StoreProvider } from '../src/store/react.js';
 import { toyEvent, toyStateAt } from './support/toyWorld.js';
 import { flush, harness, helloFrame, started } from './support/storeHarness.js';
 
-// 07 第 4、12.1 节：页面骨架。组件对 renderToStaticMarkup 出的字符串测（不加 DOM 实现）；点击、聚焦留给 P1-26 的 Playwright。
+// 07 Section 4,12.1: Page skeleton. Component pair renderToStaticMarkup Strings from (not available)DOM Achieved; click and focus left P1-26 It's...Playwright.
 
 const fmt = (at: number): string => `T${at}`;
 type Harness = ReturnType<typeof harness>;

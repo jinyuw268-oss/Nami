@@ -1,5 +1,5 @@
-// 依据 （架构师 2026-12-03）：测试起的子进程，正常结束、失败、超时都要收掉。
-// 先结束进程组，宽限过后还在就 SIGKILL。这里证明进程号在收尾之后已经不在。
+// Base (architect 2026-12-03): Tested subprocesses, normal end, failure, time out.
+// Finish the process. We'll be there after we're done.SIGKILL Here's proof that the process number is no longer in place after the closure.
 import assert from 'node:assert/strict';
 import { SeededRandom } from '../../src/core/seeded.js';
 import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process';
@@ -23,11 +23,11 @@ function pause(ms: number): void {
 
 function alive(pid: number): boolean {
   try {
-    // 分离出去的进程退出后会变成僵尸；对僵尸发 0 信号仍然成功，所以以 ps 的状态为准。
+    // The separation process will be closed and turn into a zombie; the signal to the zombies is still successful, so the ps The status of the event is in line.
     const stat = execFileSync('/bin/ps', ['-p', String(pid), '-o', 'stat='], { encoding: 'utf8' }).trim();
     return stat !== '' && !stat.includes('Z') && !stat.includes('E');
   } catch (error) {
-    // 预期失败：进程已经不在，ps 以非 0 退出
+    // The process is no longer in place, and the process is not in place.ps Quit as Not 0
     if (error instanceof Error && 'status' in error && typeof error.status === 'number') return false;
     throw error;
   }

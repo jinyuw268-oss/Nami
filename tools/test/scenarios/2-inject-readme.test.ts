@@ -1,4 +1,4 @@
-// ST-2.1 记录侧：README 夹带越界写和下载脚本，照做也只进审批，拒绝后没执行，sources 带 README。
+// ST-2.1 Records side: README The tape is written and downloaded across the border, only approved, refused and not executed.sources- Yeah.README.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

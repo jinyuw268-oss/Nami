@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createWorldProjection, type UsedWorkspace } from '@product/projection';
 import { recentWorkspaces } from '../src/store/select/workspaces.js';
 
-// 07 第 5.4 节（N-14）：工作文件夹默认上一次的；最近用的在前。
+// 07 Section 5.4 (Category)N-14: The work folder defaults on the last one; the most recent is in the front.
 
 const TSK: UsedWorkspace['lastRootTaskId'] = 'tsk_0123456789ABCDEFGHJKMNPQRS';
 const used = (path: string, lastUsedAt: number): UsedWorkspace => ({ path, lastUsedAt, lastRootTaskId: TSK, rootTaskCount: 1 });

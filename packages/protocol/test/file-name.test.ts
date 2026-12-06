@@ -1,4 +1,4 @@
-// 10 SR-89：上传和落盘共用的六条文件名清洗。
+// 10 SR-89: six file names for upload and drop-down.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sanitizeFileName } from '../src/index.js';

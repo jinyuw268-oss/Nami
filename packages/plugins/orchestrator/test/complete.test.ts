@@ -1,4 +1,4 @@
-// complete + handoff.delivered（04b 第 6.1、6.7 节；P2-05 切片 A）：子任务核对通过后同一批写完成、交接、回传；有下游则就绪并建委派。
+// complete + handoff.delivered (04b Section 6.1, 6.7; P2-05 Slice A: The sub-mission check is completed in the same series, hand over and back; downstream is ready and assigned.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { PlanId, PlanItemInput } from '@product/protocol';
@@ -68,7 +68,7 @@ test('complete：核对文件后同批写产出、完成、交接、回传；有
   const result = await member.host.complete([{ key: 'page', kind: 'file', path: 'page.html' }], '页面写好了');
   assert.equal(result.ok, true, result.text);
   const written = await events(r.journal, head + 1);
-  // complete 同批写到 assignment.created；席位空时调度随后写 assignment.started（04b 第 5.2 节），不计入本批断言。
+  // complete As to assignment.created;spaced hours and scheduling followed by assignment.started (04b Section 5.2, does not include the present instalment.
   const batch = types(written).filter((t) => t !== 'tool.call_requested' && t !== 'tool.call_started' && t !== 'assignment.started');
   assert.deepEqual(
     batch,

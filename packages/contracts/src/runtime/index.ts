@@ -1,4 +1,4 @@
-// Agent 运行时的接口（04 第 2、3、4、7、9 节）。AgentRole、TextField、SkillId 等嵌在事件数据里，在 protocol。
+// Agent Run-time interface (04 Sections 2, 3, 4, 7, 9).AgentRole, TextField, SkillId And then we'll be embedded in the event data.protocol.
 export type { AgentSpec } from './spec.js';
 export type { AgentRun, AgentRuntime, PauseReason, RunInput, StopOutcome, StopReason } from './agent.js';
 export type { ContextManifest, SegmentKind } from './context.js';

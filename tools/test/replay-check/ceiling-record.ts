@@ -1,4 +1,4 @@
-// I-15 专用好记录：勿改 plan-record 序号。子 Agent 存盘上限高于负责人，并带正确的 policy.ceiling_applied。
+// I-15 Special record: no change plan-record Serial number.Agent The maximum limit for the saver is higher than the person in charge and is correct policy.ceiling_applied.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +30,7 @@ function agentCreated(agentId: string, name: string, ceiling: PermissionCeiling,
   };
 }
 
-/** 好记录：负责人 → 根任务 → 超限子 Agent → 正确的压回事件。 */
+/** Good record: the head of the unit, the root mission, the limit.Agent→ Correctly pressurized.*/
 export function ceilingRecord(): EventEnvelope[] {
   const specs: Array<{
     type: `${string}.${string}`; plugin: 'orchestrator' | 'policy'; data: Record<string, unknown>;

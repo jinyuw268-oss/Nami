@@ -1,4 +1,4 @@
-// 第一层的工具提供者（04 第 5.1 节的 ToolProvider，id 'fs'）：十二个工具，取决于这次委派有没有声明 fs 层。
+// Tool providers at the first tier (04 Section 5.1.ToolProvider, id 'fs': Twelve tools, depending on whether the assignment is declared fs Layer.
 import type { Tool, ToolProvider, ToolsetContext } from '@product/contracts';
 import type { LocalFs } from './computer.js';
 import { commandTools } from './tools-cmd.js';
@@ -17,7 +17,7 @@ export class FsToolProvider implements ToolProvider {
     this.#fs = fs;
   }
 
-  /** 只用到声明的层和模型能不能看图，所以参数类型取这两样（ToolsetContext 满足它）。 */
+  /** Only the layers and models of the declaration can be used to see the map, so the parameter type takes both (in the case of the ToolsetContext Meet it.*/
   toolsFor(ctx: Pick<ToolsetContext, 'layers'> & { model: { input: Pick<ToolsetContext['model']['input'], 'images'> } }): Tool[] {
     if (!ctx.layers.includes('fs')) return [];
     return [...fileTools(this.#deps, this.#fs, { images: ctx.model.input.images === true }), ...commandTools(this.#deps, this.#fs)];

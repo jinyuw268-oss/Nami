@@ -1,6 +1,6 @@
-// 内置执行记录 builtin.journal 对其余插件的完整入口（01 第 6.5、6.7 节）：写入经 writer/ 的 JournalWriter，读、推算、快照、订阅在这里。
-// 第三方担任者只实现 JournalStore；这里的一切都不依赖它判断对错。
-// clearAll 现在只做队列里的那一次核对；开新分段、删旧分段要先有分段与检查点（01 第 6.6 节，P1-08-1）。
+// Internalised execution record builtin.journal Full access to the remaining plugins (Section 6.5, 6.7): written by writer/It's...JournalWriter Read, calculate, snapshot, subscribe here.
+// Third-party actors only JournalStore- Everything here is not based on it.
+// clearAll Now only one check in the queue; new subparagraphs, with the deletion of the old subparagraphs, should be preceded by subparagraphs and checkpoints (Section 6.6, section 61).P1-08-1).
 import type { AppendOptions, Clock, DraftBatch, IdGenerator, JournalCore, JournalStore, ReadQuery, SecretRedactor } from '@product/contracts';
 import type { ActorRef, ConfirmedVia, EventCatalog, EventEnvelope, Seq, Snapshot, SourceRef } from '@product/protocol';
 import { StoreBlobs } from '../writer/blobs.js';
@@ -18,26 +18,26 @@ export interface BuiltinJournalOptions<S> {
   clock: Clock;
   ids: IdGenerator;
   catalog: EventCatalog;
-  /** 插件标识 → 以哪个模块名写（01 第 2.5 节末条），由内核按装配给出。 */
+  /** Plugin identification → Written in the name of which module (01 § 2.5 at the end of section) given by kernel by assembly.*/
   modules?: Readonly<Record<string, string>>;
-  /** 服务端实时推算的规则（projection 包 createProjection 给出的对象）。 */
+  /** Rules for real-time calculation of service (projection Package createProjection- Give me the object.*/
   projection: WriterProjection<S>;
-  /** append() 盖的来源；各插件拿到的入口由内核各自绑定（02 第 5.4 节），内核自己用 appendAs。 */
+  /** append () Source of the cover; entry points for each plugin are bound by the core (02 Section 5.4) and the core is for its own use appendAs. */
   source: SourceRef;
-  /** 大块内容的暂存目录（数据目录的 blobs/staging/）。 */
+  /** Open-ended directory of large pieces (data directories)blobs/staging/). */
   stagingDir: string;
   maxGroup?: number;
-  /** 内存里留最近几条给订阅补发，默认 1000。 */
+  /** Saves the latest ones for subscriptions and supplements in memory, default 1000*/
   recentLimit?: number;
-  /** 推算快照存哪（derived.db）；不给就每次从头推算。 */
+  /** The QuickScreen is a good idea.derived.db- I'll start from scratch.*/
   snapshots?: SnapshotStore<S>;
-  /** 每多推多少条存一份快照，默认 1000。 */
+  /** One snapshot of every extra push, default 1000.*/
   snapshotEvery?: number;
-  /** 写不进去时调一次；本机服务在这里记日志、以 JOURNAL_WRITE_FAILED 退出（01 第 6.5 节）。 */
+  /** Make it once when you can't get in; this machine service is here to log in, so...JOURNAL_WRITE_FAILED Withdrawal (Section 6.5.01).*/
   onWriteFailed?: (error: Error) => void;
-  /** 密钥检查（01 第 6.5 节第 6 步）和文字类大块内容的 blob 出口（6.4）；返回 undefined 表示密钥库还没就绪，这时不受理。不给就不查。 */
+  /** Key check (01 Section 6.5 6 moves) and large block content of text class blob Exports (6.4); returns undefined It means the key library is not ready, and it's not admissible at this time.*/
   redactor?: () => SecretRedactor | undefined;
-  /** clearAll 用：这个状态下有没有进行中的根任务（01 第 6.7 节）。不给就不能清空全部历史。 */
+  /** clearAll Use: Is there an ongoing mission in this state?*/
   rootTasksRunning?: (state: Readonly<S>) => boolean;
 }
 
@@ -79,7 +79,7 @@ export class BuiltinJournal<S> implements JournalCore<S> {
     });
   }
 
-  /** at 不给就是末尾；从不超过 at 的已存快照（没有就从头）推到 at（01 第 7.5 节第 6 条）。 */
+  /** at Not giving is the end; never exceeding at The photo is already stored.at (01 Section 7.5 Article 6)*/
   async snapshot(at?: Seq): Promise<Snapshot> {
     const head = this.head();
     const atSeq = at ?? head;
@@ -89,19 +89,19 @@ export class BuiltinJournal<S> implements JournalCore<S> {
     return { atSeq, projectionVersion, state: (await stateAt(this.#store, this.#projection, this.#snapshots, atSeq)).state };
   }
 
-  /** 推到末尾的状态存进 derived.db。 */
+  /** Plugin to end status derived.db. */
   #save(state: S): void {
     const atSeq = this.head();
     this.#lastSaved = atSeq;
     this.#snapshots?.cache.saveSnapshot({ atSeq, projectionVersion: this.#projection.projectionVersion, state });
   }
 
-  /** 重启补齐后调：补齐时推过事件就在末尾存一份。 */
+  /** Restart the patch: save one at the end when the patch is completed.*/
   saveAfterCatchUp(replayed: number): void {
     if (replayed > 0) this.#save(this.view());
   }
 
-  /** 推送永远在落盘之后；返回的函数取消订阅。 */
+  /** Push always after the drop; returned function cancels subscription.*/
   subscribe(afterSeq: Seq, sink: (e: EventEnvelope) => void): () => void {
     return this.#subscriptions.subscribe(afterSeq, sink);
   }
@@ -114,7 +114,7 @@ export class BuiltinJournal<S> implements JournalCore<S> {
     return this.#writer.appendAs(source, drafts, opts);
   }
 
-  /** 在写入队列里按最新状态再核一次“没有进行中的根任务”（01 第 6.7 节）；不成立就什么都不做。 */
+  /** Re-check the "unin progress" in the writing line at the latest (01 sect. 6.7); do nothing if you are not in order.*/
   async clearAll(_req: { actor: ActorRef; confirmedVia: ConfirmedVia }): Promise<{ ok: true; removedSegments: number } | { ok: false; reason: 'root_tasks_running' }> {
     const running = this.#rootTasksRunning;
     if (running === undefined) throw new Error('没配“有没有进行中的根任务”的判法，不能清空全部历史');
@@ -124,7 +124,7 @@ export class BuiltinJournal<S> implements JournalCore<S> {
       if (error instanceof AppendError && error.reason === 'guard') return { ok: false, reason: 'root_tasks_running' };
       throw error;
     }
-    // TODO(P1-08-1) 开新分段（segment_opened、checkpoint）、删旧分段（segment_removed 带 confirmedVia）、清理不再引用的大块内容（01 第 6.6 节）。
+    // TODO (P1-08-1 New subparagraph ( )segment_opened, checkpoint) delete the old subparagraph (segment_removed- Yeah.confirmedVia), clean up large pieces not quoted (01 Section 6.6).
     throw new Error('清空全部历史要先有分段与检查点（01 第 6.6 节），阶段 9 之前随分段轮换实现');
   }
 

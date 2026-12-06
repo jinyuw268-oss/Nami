@@ -1,5 +1,5 @@
-// 启动时取登录 shell 的环境、拍 shell 设置快照用的 ProbeRunner（shell-environment.ts 只认这个接口）：
-// 经沙箱启动器按默认档策略运行、不联网、有超时（06 第 3.4 节）。登录 shell 会读你的 .zshrc 之类，里面什么都可能有，所以不在沙箱外跑。
+// Login on startup shell Environment, shoot.shell Set up the snapshot.ProbeRunner (shell-environment.ts Only this interface:
+// Run via sandbox starter as default slot policy, unconnected, timed out (06 Section 3.4). Login shell I'll read you.zshrc And so, there's nothing in it, so don't run out of the sandbox.
 import type { Clock, FsContext, IdGenerator, SandboxLauncher } from '@product/contracts';
 import { ensureScratch, scratchLayout } from '../scratch.js';
 import type { SandboxPolicySource } from '../sandbox/policy-source.js';
@@ -10,11 +10,11 @@ export interface LauncherProbeDeps {
   policy: Pick<SandboxPolicySource, 'offlinePolicy'>;
   ids: IdGenerator;
   clock: Clock;
-  /** 系统临时目录的真实路径；探测在它下面的一个专用草稿区里运行。 */
+  /** The real path of the temporary catalogue of systems; detection of a dedicated draft area below it.*/
   tempRoot: string;
 }
 
-/** 探测专用的草稿区名字（草稿区的目录名按 Agent 标识取，探测不属于任何 Agent，用一个不会和标识撞的名字）。 */
+/** The name of the draft area is the only one that is available for detection.Agent Marked, detected, not any.Agent With a name that won't hit the mark.*/
 const PROBE_SCRATCH = '_probe';
 
 export class LauncherProbeRunner implements ProbeRunner {
@@ -47,7 +47,7 @@ export class LauncherProbeRunner implements ProbeRunner {
       const reading = Promise.all([collect(child.stdout, true), collect(child.stderr, false)]);
       const abort = new AbortController();
       const timer = clock.sleep(request.timeoutMs, abort.signal).then(() => child.stop(), (cause: unknown) => {
-        // 预期失败：命令先结束，计时被取消；别的失败照常抛出
+        // Expected failure: orders terminated and timed; other failures dropped as usual
         if (!abort.signal.aborted) throw cause;
       });
       const ended = await child.exited;
@@ -59,7 +59,7 @@ export class LauncherProbeRunner implements ProbeRunner {
       for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
       return { ok: ended.kind === 'exited' && ended.exitCode === 0, stdout: bytes };
     } catch {
-      // 预期失败：启动失败（辅助程序、策略）不是错误，环境只用本机服务自己的（shell-environment.ts 的约定）
+      // Expected failure: failure to start (backer, strategy) is not an error, the environment is serving itself (in-house)shell-environment.ts of the Convention)
       return { ok: false, stdout: new Uint8Array(0) };
     }
   }

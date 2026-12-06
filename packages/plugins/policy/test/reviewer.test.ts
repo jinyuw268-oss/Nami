@@ -1,4 +1,4 @@
-// 模型代审（05 第 11 节、8.3）：60 秒内有结论才算，超时、出错按不执行；连续被拦 3 次、累计 20 次交回你；交回后一直等。
+// Model review (05 Section 11 8.3): 60 seconds before conclusion, time out, error or failure; three consecutive stops, 20 cumulative returns; waiting.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ApprovalResolvedData, EventEnvelope } from '@product/protocol';
@@ -8,7 +8,7 @@ import { DAY, DESKTOP, events, input, rig, type Rig } from './rig.js';
 type Verdict = Awaited<ReturnType<Reviewer['review']>>;
 type Seen = Parameters<Reviewer['review']>;
 
-/** 按脚本给结论；'hang' 不回，'throw' 出错。 */
+/** (a) Conclusions by script;'hang' I'm not going back.,'throw' Error.*/
 function scripted(script: (Verdict['decision'] | 'hang' | 'throw')[]): Reviewer & { seen: Seen[] } {
   const seen: Seen[] = [];
   return {

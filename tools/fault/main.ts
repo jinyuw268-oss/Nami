@@ -1,9 +1,9 @@
-// npm run fault（11 第 7.1 节）：故障注入里要命令行驱动的手段。现在只有 macOS 小磁盘（V-11-10），其他系统的驱动阶段 10、11 再写。
-//   npm run fault -- smalldisk mount   --dir <out/tmp/ 下的目录> [--size-mb 8]
-//   npm run fault -- smalldisk fill    --mount <挂载点>
-//   npm run fault -- smalldisk release --mount <挂载点> --bytes <字节数>
-//   npm run fault -- smalldisk unmount --mount <挂载点>
-// 退出码：0 成功，2 工具出错，3 环境不满足（不是 macOS）。结果以一行 JSON 打在标准输出上。
+// npm run fault (11) Section 7.1: Command-driven means of injection. There is only one macOS Disk Small (Pk)V-11-10) other systems drive phase 10, 11, rewritten.
+//   npm run fault -- smalldisk mount --dir <out/tmp/The list below > [--size-mb 8]
+//   npm run fault -- smalldisk fill --mount♪ Mount point ♪
+//   npm run fault -- smalldisk release --mount- [Stammers]bytes< Bytes >
+//   npm run fault -- smalldisk unmount --mount♪ Mount point ♪
+// Exit code: 0 Success, 2 Error in tool, 3 Environment not satisfactory (no)macOS)...The result is a line JSON Hit it on the standard output.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';

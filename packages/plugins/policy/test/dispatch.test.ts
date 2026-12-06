@@ -1,5 +1,5 @@
-// 派发前复核读推算里的 declaredEffect（04b 第 15 节）；previewPlan 找不到时分清方案和版本
-// 给模型的固定文字提到用户写“用户”（05 第 4.1、12.1 节）。
+// - I'm gonna go over the calculations before sending them.declaredEffect (04b Section 15; previewPlan Disaggregation of Programs and Versions When Not Found
+// The fixed text for the model refers to the user writing "user" (05 Section 4.1, 12.1).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PolicyInput } from '@product/contracts';

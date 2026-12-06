@@ -1,28 +1,28 @@
-;; 打底规则 v1（06b 第 10.1 节第 1、2、5、6 组和第 4 组的设备文件；Z-231）。版本号在 Profile.swift 的 baseProfileVersion，
-;; 改了这个文件就把它加一，WrapperResult.mechanism 随之变成 sandbox-exec/base-v<n>。
-;; 路径、端口、再启动程序这些随策略变的规则由包装进程拼在后面（后写的优先），不写在这里。
-;; {runTag} 由包装进程换成 (with message "<runId>")，sandbox-watch 据此把违规记录归到这次运行。
-;; 来由：X0-03 追加实验 5 的 v1 放行规则。整份对常用工具一组（git、npm、pip、python、xcrun 与 clang、swiftc、node 与 npx，
-;; zsh -c 与 zsh -l -c）够用，从 v0 起没有为哪个工具补过项；每一项具体是哪个工具要它没有逐项测过，下面只写用途。
-;; 加一项的流程和不得加的几条见 06b 第 10.1 节“允许清单怎么维护”；tools/test/conformance/helper.test.ts 核对不得加的几条。
+;; Bottom rule.v1 (06b Equipment documents for groups 1, 2, 5, 6 and 4 of section 10.1; Z-231)... version number in Profile.swift It's...baseProfileVersion,
+;; Change the file and add one.WrapperResult.mechanism And then it becomes...sandbox-exec/base-v<n>.
+;; Paths, ports, restarting the program, the policy-driven rules are written back by the packaging process (first in the post), not here.
+;; {runTag} Replace by the packaging process (with message "<runId>"), sandbox-watch And so we put the violation record in this operation.
+;; From: X0-03 Additional Experiment 5 v1 Release rules. The whole set of tools used (in the first instance)git, npm, pip, python, xcrun and clang, swiftc, node and npx,
+;; zsh -c and zsh -l -c♪ Enough from the v0 No item has been added to the tool from the beginning; each specific tool does not have to be itemized, but only for the purpose of writing below.
+;; I'll add a few more.06b Section 10.1 "How to allow the list to be maintained"; tools/test/conformance/helper.test.ts Checking out the few ones that are not allowed.
 
 (version 1)
 (deny default{runTag})
 
-;; 第 2 组 进程。process-exec 按 exec.mode 由包装进程另写。
-;; 两条防读环境之一（ST-0.6）：整条拒绝 process-info*，不带 target others，再只放行同一沙箱。
+;; Group 2 process. 5 process-exec Press exec.mode By the packaging process.
+;; One of two non-reading environments (in the case of the ST-0.6: The whole article rejects process-info* Not with target others And just one sandbox.
 (allow process-fork)
 (deny process-info*{runTag})
 (allow process-info* (target same-sandbox))
 (allow signal (target same-sandbox))
 
-;; 第 4 组的设备文件：空设备、终端、dtrace 探针注册。
+;; Equipment files for group 4: empty equipment, terminals, dtrace The probe is registered.
 (allow file-write* (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty") (literal "/dev/dtracehelper") (regex #"^/dev/ttys[0-9]+$"))
 (allow file-ioctl (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty") (literal "/dev/dtracehelper") (regex #"^/dev/ttys[0-9]+$"))
 (allow pseudo-tty)
 
-;; 第 5 组 系统接口。
-;; 两条防读环境之二：sysctl-read 只按名单放行，不放 kern.proc 前缀和 kern.procargs2；kern.proc.pid.、kern.proc.pgrp. 实测不放开它。
+;; Group 5 systems interface.
+;; Two non-reading environments two: sysctl-read Just follow the list.kern.proc Prefixes and kern.procargs2; kern.proc.pid., kern.proc.pgrp.It's not going to let go.
 (allow sysctl-read
   (sysctl-name-prefix "hw.") (sysctl-name-prefix "machdep.") (sysctl-name-prefix "vm.") (sysctl-name-prefix "sysctl.")
   (sysctl-name-prefix "security.mac.") (sysctl-name-prefix "net.routetable.") (sysctl-name-prefix "kern.sysv.")
@@ -32,21 +32,21 @@
   (sysctl-name "kern.ngroups") (sysctl-name "kern.usrstack64") (sysctl-name "kern.secure_kernel") (sysctl-name "kern.boottime")
   (sysctl-name "kern.willshutdown") (sysctl-name "kern.bootargs") (sysctl-name "kern.hv_vmm_present"))
 (allow sysctl-write (sysctl-name "kern.tcsm_enable") (sysctl-name "kern.grade_cputype"))
-(allow user-preference-read)          ; 读偏好设置
-(allow iokit-get-properties)          ; 读机型与硬件属性
-(allow ipc-posix-shm ipc-posix-sem)   ; POSIX 共享内存与信号量
+(allow user-preference-read)          ; Read preferences
+(allow iokit-get-properties)          ; Reader and Hardware Properties
+(allow ipc-posix-shm ipc-posix-sem)   ; POSIX Share memory and signal
 
-;; 第 6 组 系统服务，按名字逐个放行（v1 共 12 个）。
+;; Group 6 System service, by name (v1 12 in total)
 (allow mach-lookup
-  (global-name "com.apple.system.opendirectoryd.libinfo")      ; 查用户信息
-  (global-name "com.apple.system.opendirectoryd.membership")   ; 查用户组
-  (global-name "com.apple.system.logger")                      ; 日志
-  (global-name "com.apple.logd")                               ; 日志
-  (global-name "com.apple.system.notification_center")         ; 通知
-  (global-name "com.apple.bsd.dirhelper")                      ; 用户临时目录
-  (global-name "com.apple.cfprefsd.daemon")                    ; 偏好设置
-  (global-name "com.apple.cfprefsd.agent")                     ; 偏好设置
-  (global-name "com.apple.trustd")                             ; 证书校验
-  (global-name "com.apple.trustd.agent")                       ; 证书校验
+  (global-name "com.apple.system.opendirectoryd.libinfo")      ; Check User Information
+  (global-name "com.apple.system.opendirectoryd.membership")   ; Check user groups
+  (global-name "com.apple.system.logger")                      ; Log
+  (global-name "com.apple.logd")                               ; Log
+  (global-name "com.apple.system.notification_center")         ; Announcements
+  (global-name "com.apple.bsd.dirhelper")                      ; User Temporary Directory
+  (global-name "com.apple.cfprefsd.daemon")                    ; Preferences
+  (global-name "com.apple.cfprefsd.agent")                     ; Preferences
+  (global-name "com.apple.trustd")                             ; Certificate Validation
+  (global-name "com.apple.trustd.agent")                       ; Certificate Validation
   (global-name "com.apple.SecurityServer")                     ; securityd
   (global-name "com.apple.securityd.xpc"))                     ; securityd

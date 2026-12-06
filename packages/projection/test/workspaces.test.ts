@@ -1,4 +1,4 @@
-// 用过的工作文件夹（01 第 7.2 节 usedWorkspaces；形状照 04b 的 UsedWorkspace）。
+// Used task folders (01 Section 7.2)usedWorkspaces;share photographs 04b It's...UsedWorkspace).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventType, JsonValue } from '@product/protocol';

@@ -1,4 +1,4 @@
-// I-21 的坏记录（11 第 6.3 节）：ts 倒退。
+// I-21 and the bad record (11, section 6.3): ts Backwards.
 import { middleOf, reseal, type Mutation } from '../../mutate.js';
 
 export const mutations: readonly Mutation[] = [

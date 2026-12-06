@@ -1,6 +1,6 @@
-// 方案网站授权（05 第 5.1 节）：plan.confirmed 之后，把该版方案项里的网站写成
-// grant.created（kind: site，scope: task，对整个团队，origin: plan，cause 指向这次确认）。
-// 同一根任务里已经授过的主机不重写；写不合法的跳过（提出方案时 validateSites 本应拦住）。
+// Mandate for the programme website (Section 5.1): plan.confirmed Then we'll write the website in the program.
+// grant.created (kind: site, scope: task♪ TO THE WHOLE GROUP, origin: plan, cause Point this confirmation.
+// Hosts already given in the same task are not rewrited; invalid skipping (when a scheme is proposed)validateSites I should have stopped it.
 import type { EventEnvelope, Grant, PlanConfirmedData, SiteRule } from '@product/protocol';
 import { draft, isGuardRejection, SYSTEM, type Core } from './core.js';
 import { validateSites } from './pure/ceiling.js';
@@ -39,11 +39,11 @@ function isPlanConfirmed(event: EventEnvelope): event is EventEnvelope<'plan.con
   return event.type === 'plan.confirmed';
 }
 
-/** 订阅 plan.confirmed；授权写入进串行队列，和压回、任务结束撤权互不插队。 */
+/** Subscriptions plan.confirmed; authorises to enter a line line and to press back and leave the mission unbroken.*/
 export function watchPlanSites(core: Core): void {
   core.watchers.push((event: EventEnvelope) => {
     if (!isPlanConfirmed(event)) return;
-    // 不等：确认事件的推算已落定，授权写入进串行队列；写不进去只可能是别处先写了同一条
+    // Different: confirmation that the extrapolation of the event is set and authorization to enter the line line; failure to do so may be due to the fact that the same article was written elsewhere first
     void core.serial(() => writePlanSites(core, event)).catch((error: unknown) => {
       if (!isGuardRejection(error)) throw error;
     });

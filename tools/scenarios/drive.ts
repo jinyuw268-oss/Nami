@@ -1,6 +1,6 @@
-// 场景的推进：虚拟时间只在“手上没有正在做的真实 I/O”时前进，每次 1 毫秒，所以每个等待都在它到期的那一刻被放行，
-// 事件的 ts 与机器快慢无关（11 第 5.6 节第五件事：没有真实 I/O 时顺序只由虚拟时间和代码决定；有真实 I/O 就等它做完再走）。
-// “正在做的 I/O”用 async_hooks 数：文件读写的请求（回调式、promise 式、关闭文件）建出来到结束之间算在手上。
+// The move: Virtual time is only "no real thing is happening in hand."I/O"When it moves, every time a millisecond, so every wait is released at the moment it expires,
+// Events ts It's not about the machine's speed.I/O The sequence is determined only by virtual time and code; there is real I/O Just wait till it's done.
+// "What I'm doing.I/O"To use async_hooks Number:Requests for documents to read and write(Revert, promise It's between the end and the end.
 import { createHook } from 'node:async_hooks';
 import { setImmediate as nextTurn, setTimeout as realSleep } from 'node:timers/promises';
 import type { FakeClock } from '@product/testkit';
@@ -19,9 +19,9 @@ function track(): void {
 }
 
 export interface DriveLimits {
-  /** 虚拟时间最多走多久（毫秒）。 */
+  /** How long does virtual time last?*/
   virtualMs: number;
-  /** 真实时间最多等多久（毫秒），防挂死。 */
+  /** How long does the real time last?*/
   realMs: number;
 }
 
@@ -32,8 +32,8 @@ export class DriveTimeout extends Error {
 }
 
 /**
- * 手上没有真实 I/O，且 marker() 连着两轮没变，才算静下来。marker 给执行记录的最新序号之类，
- * 这样“I/O 刚做完、后续还在排”的那一下不会被当成静。
+ * There's no truth in the hand.I/O and marker ( ) Two rounds in a row, it's quiet.marker The latest serial numbers given to the execution record, etc.,
+ * Like this."I/O Just after, the line is still waiting.
  */
 export async function quiet(marker: () => unknown, deadline: number, now: () => number): Promise<void> {
   track();
@@ -54,7 +54,7 @@ export async function quiet(marker: () => unknown, deadline: number, now: () => 
   }
 }
 
-/** 推到 done() 为真；每一步先静下来再判、再拨钟。 */
+/** Push done () For real; every step of the way is quiet before the sentence is passed, then the clock is called.*/
 export async function driveUntil(clock: FakeClock, done: () => boolean | Promise<boolean>, marker: () => unknown, limits: DriveLimits = DEFAULT_LIMITS): Promise<void> {
   const deadline = Date.now() + limits.realMs;
   const until = clock.now() + limits.virtualMs;
@@ -68,8 +68,8 @@ export async function driveUntil(clock: FakeClock, done: () => boolean | Promise
 }
 
 /**
- * 快进 ms 毫秒：每步先静下来，再一步拨到下一个到期的等待（没有就拨到终点）。每个等待仍在它到期的那一刻放行，
- * 只是两次到期之间不再 1 毫秒地走；静下来时没有到期的等待，中间也就没有事会发生。
+ * Come on.ms ms: each step calms down and then one step goes to the next waiting period (without the end point). Every moment that waits for it to expire,
+ * It's just that between the two expiration dates, no more 1 milliseconds; no waiting days when the quiet falls, nothing happens between.
  */
 export async function fastForward(clock: FakeClock, ms: number, marker: () => unknown, limits: DriveLimits = DEFAULT_LIMITS): Promise<void> {
   const deadline = Date.now() + limits.realMs;

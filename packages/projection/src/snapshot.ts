@@ -1,6 +1,6 @@
-// 快照校验（01 第 7.5 节第 6 条、第 8.1 节；08 第 14.6 节）：Snapshot.state 对 client 不透明，界面和比对工具拿到后由这里认成推算状态。
-// 只查到领域字段为止：记录型的每一条是对象，列表型（如 handoffs）的每一项是对象，单个带依据的字段（如 mode）合 Tracked 的形状；
-// 是哪一种看这份推算的初值。条目里的字段由同一版本的推算规则写出，版本相同即形状相同。
+// Scratch check (01 Section 7.5 Section 6, Section 8.1;08 Section 14.6): Snapshot.state Yeah.client Opacity, interface and matching tools are recognized as extrapolation states here.
+// Only until field fields are found: each entry of the record type is an object, list type (e.g.handoffs) each object, individually and with the basis field (e. g.mode♪ And then ♪Tracked shape;
+// Which of the fields in the entry that look at the initial value of this extrapolation is written from the same version of the extrapolation rule, which is the same shape.
 import { isPlainObject, json, type Checked, type Schema, type SchemaIssue, type Snapshot } from '@product/protocol';
 import type { Projected, Projection } from './projection.js';
 import { isTracked } from './tracked.js';
@@ -48,8 +48,8 @@ export function readSnapshot<S>(projection: Projection<S>, snapshot: Snapshot): 
   return { ok: true, value: state as Projected<S> };
 }
 
-/** 只有 state、没有外层 Snapshot 时（执行记录从 derived.db 读快照）用的 Schema：atSeq 取 state 自己的 headSeq，
- *  推算规则版本取这份 projection 的；问题路径从 state 的根（check 的 at）算起。 */
+/** Just...state No outside.Snapshot Time (execution record from derived.db Read the snapshot.Schema: atSeq Remove state Your own.headSeq,
+ * The extrapolation of the rule to this.projection;the problem path from state root (of the check It's...at I'm not going to do it.*/
 export function stateSchema<S>(projection: Projection<S>, name: string): Schema<Projected<S>> {
   return {
     name,
@@ -72,10 +72,10 @@ function relocate(path: string, at: string): string {
 
 const world = createWorldProjection();
 
-/** 当前版本推算规则的整份世界状态（B2 读 derived.db 的快照用）。 */
+/** State of the whole world of the current version of the extrapolation rule (in thousands of US dollars)B2 Read it.derived.db- The snapshot.*/
 export const worldStateSchema: Schema<Projected<WorldState>> = stateSchema(world, 'WorldState');
 
-/** 界面引导和重新引导时用（08 第 10 节 bootstrap、onSnapshot）：不合格就当作没取到，重新取快照。 */
+/** Use interface for guidance and reorientation (08 § 10)bootstrap, onSnapshot If you fail, you can take the snapshot.*/
 export function readWorldSnapshot(snapshot: Snapshot): Checked<Projected<WorldState>> {
   return readSnapshot(world, snapshot);
 }

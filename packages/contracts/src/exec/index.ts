@@ -1,4 +1,4 @@
-// 执行环境的接口（06、06b）。ComputerId、SessionEndReason、ResolvedPath、HelperCommand、PermissionKind 等嵌在事件数据或平台清单里，在 protocol。
+// Implementation of environmental interfaces (06, 06b).ComputerId, SessionEndReason, ResolvedPath, HelperCommand, PermissionKind..and is embedded in the event data or platform list.protocol.
 export type {
   DenialRecord, ExecBoundary, LaunchRequest, Loopback, PathPattern, PathRule, RunExit, RunResult, SandboxedProcess, SandboxLauncher, SandboxPolicy,
   SandboxSetupError, SandboxSetupErrorCode, ScratchAdmin,

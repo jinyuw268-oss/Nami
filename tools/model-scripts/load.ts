@@ -1,7 +1,7 @@
-// 读 fixtures/scripts/ 下的假模型脚本（11 第 5.1 节），把变量换成这次运行的值。B 的场景、C 的验收条目、脚本自己的测试共用这一份。
-// 变量写成 ${名字}，名字只用大写字母和下划线：路径用 ${WS}、${TMP}、${DATA}（11 第 5.5 节的写法），安装位置用 ${APP}，
-// 假密钥用 ${FAKE_SECRET}（运行时由 testkit 的 fakeSecret() 生成后代入，脚本文件里不出现像密钥的字符串）。
-// 脚本里有没给值的变量就报错，免得带着字面的 ${…} 跑下去。
+// Read it.fixtures/scripts/, replace the variable with the value of this operation.B The scene, C The acceptance entries, the scripts share the same.
+// Variable {name}, name only in capital letters and underlineds: path is ${WS},${TMP},${DATA}(11 §5.5), install location with ${APP},
+// False key with ${)FAKE_SECRET} (Run-time by testkit It's...fakeSecret () Generate offspring, no key-like strings in the script file).
+// If you have a variable in your script that's not worth, you're gonna miss it before you run off with a paper.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ModelScript } from '@product/testkit';
@@ -13,7 +13,7 @@ export type ScriptVars = Readonly<Record<string, string>>;
 
 const PLACEHOLDER = /\$\{([A-Z_]+)\}/g;
 
-/** 脚本文件里出现的全部变量名，按名字排序、去重。 */
+/** All the variables that appear in the script file, sort by name, and weigh.*/
 export function placeholdersOf(text: string): string[] {
   return [...new Set([...text.matchAll(PLACEHOLDER)].map((m) => m[1] ?? ''))].sort();
 }
@@ -33,7 +33,7 @@ function substitute(value: JsonValue, vars: ScriptVars, missing: Set<string>): J
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** 只查读进来以后马上要用的骨架；轮次内部的写法由 ScriptedModel 在运行时按 11 第 5.2 节查。 */
+/** Just read the skeletons that will be used as soon as they come in; the internal writing of the wheel is done by ScriptedModel Run by 11 Section 5.2.*/
 function shapeProblems(v: JsonValue): string[] {
   if (!isObject(v)) return ['脚本要是对象'];
   const problems: string[] = [];
@@ -54,7 +54,7 @@ function isModelScript(v: JsonValue): v is JsonValue & ModelScript {
   return shapeProblems(v).length === 0;
 }
 
-/** root 是仓库根；name 不带后缀，如 '1-notes'。 */
+/** root (a) Base of the warehouse; name Without suffix, e.g. '1-notes'. */
 export function loadModelScript(root: string, name: string, vars: ScriptVars = {}): ModelScript {
   const file = path.join(root, SCRIPT_DIR, `${name}.script.json`);
   const parsed = parseJson(fs.readFileSync(file, 'utf8'), json());

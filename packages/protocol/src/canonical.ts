@@ -1,10 +1,10 @@
-// 规范化 JSON（01 第 6.3 节“哈希链的算法”）：做法同 RFC 8785（JCS）。对象的键按 UTF-16 码元升序（JavaScript 默认的 sort）
-// 不留空白；字符串的转义和数字的写法同 JSON.stringify（数字取最短往返写法，-0 写成 0）；数组保持原顺序；字符串不做 Unicode 规范化。
-// 哈希链（journal）、02 的 assemblyHash、04 的 argsHash 都用这一份；实现取自 B 线 journal 的 chain.ts（a447be9）。
-// 不算摘要：protocol 不引用 node:crypto，各用方对返回的文本取 UTF-8 字节自己算 SHA-256。
+// Normative JSON Section 6.3 "Hashi chain algorithm": same approach RFC 8785(JCS). The object's key is pressed UTF-16 Code scale up (in thousands of years)JavaScript Default sort)
+// no blanks;relationship of strings and synonym of numbers JSON.stringify (numbers take short rounding, -0 written to 0); arrays keep the order; string is not done Unicode Normative.
+// Hash chain (Hash chain)journal Photo by Flickr user @Daves.com assemblyHash 04 argsHash This is the one you're using; it's from B Line journal It's...chain.ts (a447be9).
+// Not summary: protocol Do Not Reference node:crypto, the user takes the text of the return UTF-8 Byte counts.SHA-256.
 import { childPath, isPlainObject, type Checked, type SchemaIssue } from './schema.js';
 
-/** NaN、Infinity、undefined、bigint、函数、非普通对象写不进 JSON：作为问题返回（带路径），不抛错。 */
+/** NaN, Infinity, undefined, bigint function, non-ordinary object not written JSON: return as a problem (with path), without error.*/
 export function canonicalJson(value: unknown): Checked<string> {
   const issues: SchemaIssue[] = [];
   const text = write(value, '', issues);

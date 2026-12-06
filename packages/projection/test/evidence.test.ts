@@ -1,4 +1,4 @@
-// 证据（04b 第 6.3 节）：buildEvidence 只从这个委派范围内的事件算，不经模型；同一份事件永远算出同一份证据。
+// Evidence (in thousands of euros)04b Section 6.3: buildEvidence Only from the events in this assignment, without a model; the same event always produces the same evidence.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { EventEnvelope, EventType, JsonValue } from '@product/protocol';

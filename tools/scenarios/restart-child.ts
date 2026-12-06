@@ -1,6 +1,6 @@
-// 场景 1-restart 的子进程：在这里起本机服务（进程内的真服务，脚本 1-restart，装上闸门工具），交代任务，推虚拟时间到出现 stopAt 那一条，
-// 然后不再拨钟，原地等着被测试进程杀掉（按进程号，SIGKILL）。标准输入关了（测试进程没了）就自己退出，不留孤儿进程。
-// 用法：node --disable-sigusr1 tools/dist/scenarios/restart-child.js <运行位置> <模型> <事件类型>
+// Circumstances 1-restart Subprocess: Start the machine service here (real service in process, scripts 1-restart We'll put the door on the door, we'll talk about the job, and we'll push the virtual time to show up.stopAt That one.
+// And then no more dialing, waiting to be killed by the test process.SIGKILL...and then the standard entry was closed and the test process was closed.
+// Usage: node --disable-sigusr1 tools/dist/scenarios/restart-child.js< Run position > < Model > < Event type >
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FakeToolProvider } from '@product/testkit';

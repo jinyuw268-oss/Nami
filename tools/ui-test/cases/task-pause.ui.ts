@@ -1,5 +1,5 @@
-// 2-20 界面那一半（12 第 5.5 节；01 第 7.3 节）：子模型调用进行中时在任务视图点暂停。
-// 显示活动变成等你决定、原因是 paused。审批卡片上的作废字样归审批卡片（P2-14），记录那一半已经核对作废。
+// 2-20 Half of interface (12 sections 5.5; 01 sections 7.3): Pause at task view point while submodels are in progress.
+// Showing the activity becomes a matter of waiting for your decision.paused...the use of the used words on the cards is to be submitted to the cards for approval.P2-14 The records are all closed.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Page } from 'playwright-core';

@@ -1,9 +1,9 @@
-// 写入队列（01 第 6.5、6.7 节）：内置适配层里唯一的写入者，串行处理各插件交来的批次，盖章后交给 JournalStore 落盘。
-// 打开时从 store.tail() 核对末尾（6.7：对不上就拒绝启动）。
-// 成组提交（6.5 第 7 步）：一组在落盘时到的批次攒着，下一次一起交，每组不超过 maxGroup 条（单批更大的自成一组）。
-// 不另设 10 毫秒的定时等待：等待要经 Clock.sleep（CR-08），而同一时刻只有一组在落盘，攒批的效果相同。
-// 密钥检查（6.5 第 6 步）：配了 redactor 才查；拦下的批次以 secret 拒绝，同一组里另以 self 的名义写 secret.leak_blocked。
-// 写入失败即停（6.5）：appendSealed 失败后，这一组和排队的批次都以 write_failed 拒绝，此后的写入立即拒绝；退出进程归调用方。
+// Writing queue (01 Section 6.5, 6.7): the only writer in the inner fitting layer, processing batches of the plugins, stamped and handed over to the JournalStore Set the wheel.
+// Open from store.tail () Check the end (6.7: Refusal to start if not matched).
+// Submission in group (6.5 Step 7): a group of batches arriving on the landing wheel is saved and next delivered together, not exceeding each group maxGroup Article (a single, larger group).
+// No additional 10 ms of scheduled waiting: waiting to pass Clock.sleep (CR-08 And at the same time, only one group is on the drop, and the savings are the same.
+// Key check (6.5 Step 6: Match redactor- I'm just checking it; the batch stopped by secret Refuse. In the same group, separate.self In the name of the secret.leak_blocked.
+// Writing failure stops (6.5): appendSealed After failure, this group and the queues are divided by write_failed Rejected, and subsequent writings refused immediately; the exit process reverted to the party that called it.
 import type { AppendOptions, Clock, DraftBatch, IdGenerator, JournalStore, SecretRedactor } from '@product/contracts';
 import type { EventCatalog, EventDraft, EventEnvelope, Seq, SourceRef } from '@product/protocol';
 import { AppendError, asError, SecretBlocked } from './errors.js';
@@ -14,19 +14,19 @@ export interface JournalWriterOptions<S> {
   clock: Clock;
   ids: IdGenerator;
   catalog: EventCatalog;
-  /** 插件标识 → 以哪个模块名写（01 第 2.5 节末条），由内核按装配给出。 */
+  /** Plugin identification → Written in the name of which module (01 § 2.5 at the end of section) given by kernel by assembly.*/
   modules?: Readonly<Record<string, string>>;
-  /** 服务端实时推算的规则；guard 靠它。 */
+  /** (a) Rules for real-time calculation of the service end; guard- Oh, shit.*/
   projection?: WriterProjection<S>;
-  /** 推到记录末尾那一条时的状态（读取一侧补齐后交来）；记录是空的可以不给。 */
+  /** The status of the one that was pushed to the end of the record (read the side and hand it over); the record is empty and can't be given.*/
   state?: S;
-  /** 一组最多几条，默认 200（01 第 6.5 节第 7 步）。 */
+  /** A group of up to a few, default 200 (01 Section 6.5 step 7)*/
   maxGroup?: number;
-  /** 写不进去时调一次；本机服务在这里记日志、以 JOURNAL_WRITE_FAILED 退出。 */
+  /** Make it once when you can't get in; this machine service is here to log in, so...JOURNAL_WRITE_FAILED Quit.*/
   onWriteFailed?: (error: Error) => void;
-  /** 密钥检查（01 第 6.5 节第 6 步）；返回 undefined 表示密钥库还没就绪。不给就不查。 */
+  /** Key check (01 Section 6.5 step 6); return undefined It means the key library is not ready. No.*/
   redactor?: () => SecretRedactor | undefined;
-  /** 执行记录自己写 secret.leak_blocked 时盖的来源；给了 redactor 就必须给。 */
+  /** Execute the record to write yourself secret.leak_blocked The source of the timecap; redactor You have to.*/
   self?: SourceRef;
 }
 
@@ -35,12 +35,12 @@ export type CommitListener<S> = (events: readonly EventEnvelope[], state: S | un
 interface Settle { resolve(events: EventEnvelope[]): void; reject(error: Error): void }
 interface Pending<S> extends Settle { readonly source: SourceRef; readonly input: DraftBatch; readonly opts: AppendOptions<S> | undefined }
 
-/** 函数批次调用之前不知道有几条，攒组时按 1 条算。 */
+/** The function calls in batches without knowing how many before they are called. Press 1 when you save them.*/
 const sizeOf = (input: DraftBatch): number => (typeof input === 'function' ? 1 : input.length);
 
 const DEFAULT_MAX_GROUP = 200;
 
-/** 回调自己出错不能卡住写入队列：异步抛出，让进程和测试照样看得到。 */
+/** Retrieve your own mistakes cannot hold up the writing queue: step out, so the process and the test can be seen.*/
 function rethrowLater(thrown: unknown): void {
   queueMicrotask(() => {
     throw asError(thrown);
@@ -87,19 +87,19 @@ export class JournalWriter<S = unknown> {
     return new JournalWriter(opts.store, deps, { seq: tail.seq, hash: tail.hash, ts, state }, opts);
   }
 
-  /** 已落盘的末尾。 */
+  /** End of the set.*/
   tail(): { seq: Seq; hash: string } {
     return { seq: this.#cursor.seq, hash: this.#cursor.hash };
   }
 
-  /** 推到已落盘末尾的状态；没配推算规则是 undefined。 */
+  /** Push to the bottom of the drop; no extrapolation rule is undefined. */
   state(): S | undefined {
     return this.#cursor.state;
   }
 
   /**
- * 一批全成或全不成。整批不写时以 JournalAppendError 拒绝（reason 见 contracts）。空批只为在队列里按最新状态跑一次 guard，不落盘。
- * drafts 是函数时，轮到它、同一组里前面的批次都已定下来（被拒的不占序号，因密钥被拒的另写的 secret.leak_blocked 占一个）再调。
+ * All or nothing.JournalAppendError Reject reason See contracts The empty batch runs only once in line for the latest status.guard No drop.
+ * drafts It's a function, and it's its turn, and the batches in front of the same group have been set.secret.leak_blocked One more.
 */
   appendAs(source: SourceRef, drafts: DraftBatch, opts?: AppendOptions<S>): Promise<EventEnvelope[]> {
     const failure = this.#failure;
@@ -108,7 +108,7 @@ export class JournalWriter<S = unknown> {
       this.#queue.push({ source, input: typeof drafts === 'function' ? drafts : [...drafts], opts, resolve, reject });
       if (!this.#draining) {
         this.#draining = true;
-        void this.#drain(); // 不等：队列自己往下跑，各批的结果经各自的 Promise 交回；#drain 不抛错。
+        void this.#drain(); // The results of the different batches are the same.Promise Return;#drain No mistake.
       }
     });
   }
@@ -157,8 +157,8 @@ export class JournalWriter<S = unknown> {
   }
 
   /**
-   * 每组落盘后同步调一次，在生产者的调用返回之前（01 第 6.5 节第 8 步：更新推算 → 推送订阅者 → 返回）。
-   * events 是这一组按序号排好的事件，state 是推到最后一条的状态；返回的函数取消。
+   * Synchronizes each group once before the producer's call returns (01 Section 6.5 8 Step: Update the extrapolation → Send the subscriber back).
+   * events The event was scheduled in order of serial number.state is pushed to the last state; returned function cancelled.
    */
   onCommitted(listener: CommitListener<S>): () => void {
     const entry = { listener };
@@ -178,7 +178,7 @@ export class JournalWriter<S = unknown> {
     }
   }
 
-  /** 拦下密钥后同一组里接着写 secret.leak_blocked（不含值）；它自己写不进目录是装配错了，异步抛出。 */
+  /** Then you stop the key and you write in the same group.secret.leak_blocked It's not worth it; it can't write in the directory itself. It's wrong. It's a walk.*/
   #leak(cursor: Cursor<S>, blocked: SecretBlocked, accepted: { batch: Settle; events: EventEnvelope[] }[]): Cursor<S> {
     const source = this.#self;
     if (source === undefined) return cursor;
@@ -217,7 +217,7 @@ export class JournalWriter<S = unknown> {
     }
   }
 
-  /** 草稿引用的大块内容里存储里有的那些（按 01 第 6.7 节的 blobRead 读零字节来认）。 */
+  /** The contents of the large sections quoted in the draft are stored in the storage (in § 6.7, 01).blobRead) Read the zero bytes.*/
   async #blobsExist(drafts: readonly EventDraft[]): Promise<Set<string>> {
     const found = new Set<string>();
     for (const ref of drafts.flatMap((draft) => draft.blobs ?? [])) {

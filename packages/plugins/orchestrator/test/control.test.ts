@@ -1,4 +1,4 @@
-// 介入与重启（04b 第 10、13 节）：停止、暂停与继续、重试、重启补写中断后继续。
+// Interference and restart (infragrance)04b Section 10, 13: Stop, suspend and continue, try again, resume completion after interruption.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { OrchestratorError } from '@product/contracts';

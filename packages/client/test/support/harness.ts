@@ -1,4 +1,4 @@
-// 各组测试共用：一个假本机接口、一个假时钟、内存里的 CredentialStore、接在它们上面的 ApiClient。
+// Common testing of groups: one false machine interface, one false clock, memory CredentialStore The one on top of them.ApiClient.
 import { after } from 'node:test';
 import { ApiError, createApiClient, type ApiClientOptions, type CredentialStore } from '../../src/index.js';
 import { FakeClock } from './fake-clock.js';
@@ -21,7 +21,7 @@ export function memoryCredentials(): CredentialStore {
   };
 }
 
-/** 命令编号按 1、2、3 递增（cmd_ 加 26 位），测试里看得出哪次是重试。 */
+/** Command number is increased by 1,2,3 (cmd_Add 26 bits.*/
 export function sequentialCommandIds(): () => `cmd_${string}` {
   let next = 0;
   return () => {

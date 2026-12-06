@@ -1,5 +1,5 @@
-// 审批与权限的引擎（05 第 4.1、8、9、12 节）：判定写 policy.decided，要问时同批写 approval.requested，返回等回答的 outcome。
-// 审批没有期限：只有你回答或作废才结束，引擎不设任何计时。
+// Engine of Approval and Permission (05 Section 4.1, 8, 9, 12): Decision writing policy.decided, to be asked in the same order approval.requested Back to the answer.outcome.
+// There is no time limit for approval: only if you answer or disable, the engine does not have any time.
 import type {
   AgentId, ApprovalRequest, EventDraft, GrantMatcher, Layer, PermissionCeiling, PlanId, Seq, SiteRule, TaskId, ToolCallId,
 } from '@product/protocol';
@@ -58,16 +58,16 @@ function recordCall(record: Interception): ToolCallId | undefined {
   }
 }
 
-/** 请求的正文（8.1）。 */
+/** Text of request (8.1).*/
 
-/** 调用参数里的完整网址：网站类的摘要写“访问 <完整网址>”。 */
+/** Call the full web site in the parameters: Summaries of the website type "access to the full web site".*/
 function urlsOf(input: PolicyInput): readonly string[] {
   const { subject } = input;
   const facts = subject.kind === 'tool_call' ? subject.facts : subject.kind === 'dispatch' ? subject.call.facts : undefined;
   return facts?.urls ?? [];
 }
 
-/** 派发前页面上系统读到的地址（按钮文字不算）：事实栏可以用来对上“完整网址”。 */
+/** Address read on the pre-send page (button text does not count): The fact bar can be used to match "full address".*/
 function observedUrls(input: PolicyInput): readonly string[] {
   const { subject } = input;
   if (subject.kind !== 'dispatch' || subject.signals.layer !== 'browser') return [];
@@ -75,7 +75,7 @@ function observedUrls(input: PolicyInput): readonly string[] {
   return form?.action === undefined ? [pageUrl] : [pageUrl, form.action];
 }
 
-/** 事实的名字是种类（完整命令、真实路径……），值只取核实过的。 */
+/** The name of the fact is a type (complete command, true path...), the value is verified only.*/
 function requestFor(core: Core, input: PolicyInput, verdict: PolicyVerdict, ask: NonNullable<PolicyVerdict['ask']>): ApprovalRequest {
   const chosen = verdict.actions.find((a) => a.category === verdict.category) ?? verdict.actions[0];
   const target = chosen?.target ?? { kind: 'none' };
@@ -96,7 +96,7 @@ function requestFor(core: Core, input: PolicyInput, verdict: PolicyVerdict, ask:
   };
 }
 
-/** 内置实现多出的两样：启动时从记录推回状态、重启时补写（01 第 9.1 节）；插件入口在 start、recover 里调。 */
+/** Internalize two additional features: to be pushed back from the record on startup and to be completed on restart (01 Section 9.1); plugin entry in start, recover- The middle.*/
 export interface BuiltinPolicyEngine extends PolicyEngine<ApprovalState> {
   restore(): Promise<void>;
   recover(startedSeq?: Seq): EventDraft[];
@@ -146,7 +146,7 @@ class Engine implements BuiltinPolicyEngine {
       if (verdict.decision === 'allow' && verdict.approvalId !== undefined && call?.toolCallId !== undefined) core.noteOnceUsed(verdict.approvalId, call.toolCallId);
       const asked = request === undefined ? undefined : core.approval(request.approvalId);
       if (asked?.status.value === 'reviewing') {
-        // 代审在后台跑，最多 60 秒；结论经 approval.resolved 交给 outcome，写不进去时 outcome 以这个错结束
+        // The trial is running backstage for up to 60 seconds; conclusion approval.resolved Here.outcome When I can't write it in.outcome End with this.
         void review(core, asked, recent).catch((error: unknown) => { core.fail(asked.approvalId, error); });
       }
       return {
@@ -184,13 +184,13 @@ class Engine implements BuiltinPolicyEngine {
 
   async restore(): Promise<void> {
     await this.#core.restore();
-    // 重启后若仍是完全放开且 H1 开着，按 mode.since 补上剩余计时（05 第 2.5 节）
+    // If you let go of the whole thing once you're restarted, H1 Open it. Press it.mode.since Fill in the remaining time (Section 2.5)
     this.#armH1();
   }
 
   /**
- * 还在等（含代审中）的审批按作废补写，不记成拒绝；Agent 再走到这一步会重新提出（05 第 8.3 节）。
- * 不给 startedSeq 时不写 cause，由内核补成 service.started 的序号（插件的 recover 走这条）。
+ * (b) The approval pending (including in the context of a trial) is not recorded as a rejection; Agent This is the next step that will be resubmitted.
+ * I'm not giving it to you.startedSeq Never.cause by the core service.started Serial number(s) for the Plugin recover This way.
 */
   recover(startedSeq?: Seq): EventDraft[] {
     return this.queue.list().map((a) => ({
@@ -211,7 +211,7 @@ class Engine implements BuiltinPolicyEngine {
     const call = q.toolCallId === undefined ? undefined : core.calls.get(q.toolCallId);
     const file = isFileTool(call);
     const retryOf = call?.subject.retryOf;
-    // 命令的“只这一次”整条出沙箱；文件工具留在 enforce，多出来的路径放 onceWritable / onceReadable。
+    // The whole sandbox of the "only this time" command; the file tools remain enforce♪ More paths ♪onceWritable / onceReadable.
     const outside = !file && retryOf !== undefined && core.approvals().some((a) => a.request.kind === 'sandbox_denied' && a.request.toolCallId === retryOf && a.status.value === 'approved');
     const once = file && q.toolCallId !== undefined ? oncePaths(onceMatchers(core, q, retryOf)) : { writable: [], readable: [] };
     return boundary(mode, view.grants, q, outside, once);
@@ -249,7 +249,7 @@ function isFileTool(call: ToolCallInput | undefined): boolean {
   return call.subject.facts.program === undefined && FILE_BASE.has(call.subject.baseCategory);
 }
 
-/** 这次文件工具调用用得上的“只这一次”：绑在它或它重跑的原调用上，还没被别的调用用掉；勾了“更宽”就用更宽的那条。 */
+/** This file tool calls "only this time": tied to it or to the original call it reruns, and not yet replaced by another call; the one that uses a wider "better" when it's ticked.*/
 function onceMatchers(core: Core, q: { agentId: AgentId; rootTaskId: TaskId; toolCallId?: ToolCallId }, retryOf: ToolCallId | undefined): GrantMatcher[] {
   const out: GrantMatcher[] = [];
   for (const approval of core.approvals()) {

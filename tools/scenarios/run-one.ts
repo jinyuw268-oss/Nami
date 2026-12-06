@@ -1,5 +1,5 @@
-// 确定性自测的子进程入口：跑一个场景，把最后一条的 hash、规范化序列、verify 结论写成 JSON。每次运行一个新进程（11 第 5.6 节）。
-// 用法：node tools/dist/scenarios/run-one.js <场景名> <运行位置> <输出文件>
+// The self-measured entry of the certainty subprocess: run a scene, put the last one on the hash- Regulating sequences, verify The conclusion is that JSON... anew process at a time (11 § 5.6)
+// Usage: node tools/dist/scenarios/run-one.js< Scene Name > < Run Location > < Output File >
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

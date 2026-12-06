@@ -1,5 +1,5 @@
-// 2-2 界面那一半（12 第 5.5 节；04b 第 4.2 节）：场景 2-plan 删一项、改派一项、换一项模型后确认，
-// 留下数据目录再开任务视图。卡片与修订后的方案一致：有写页面、写检查和检查员，没有被删的写说明。
+// 2-2 Half of the interface (12 § 5.5; 04b Section 4.2: scene 2-plan Delete one, reassign one, then confirm it.
+// Leave the data catalogue and open the task view. The card is consistent with the revised plan: there are pages, checkers and inspectors, no deleted instructions.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { processRegistry } from '@product/testkit';

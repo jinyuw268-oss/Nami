@@ -1,6 +1,6 @@
-// request_permission（04 第 6.1、6.2 节；05 第 7.3 节）：Agent 申请扩大自己的权限。
-// 类别 self_permission、不算只读；facts.permission 原样放 change；管线第 3 步一定先问
-// 批准前权限不变，批准后由 05 建本次任务内授权；本工具 execute 只在获批后回报模型。答疑委派不提供。
+// request_permission (04 Section 6.1, 6.2; 05 Section 7.3: Agent I'm going to ask you to expand my powers.
+// Category self_permission- Not just read; facts.permission Place as is change;line 3 must be first asked
+// The authority before approval remains unchanged and, when approved, the mandate is established in the current mandate 05; this tool execute Reward model only after approval. No assignment provided.
 import type { JsonSchemaObject, Tool, ToolProvider, ToolsetContext } from '@product/contracts';
 import { object, permissionChange, string, type PermissionChange, type Schema } from '@product/protocol';
 
@@ -66,7 +66,7 @@ function requestPermissionTool(): Tool<{ change: PermissionChange; reason: strin
   };
 }
 
-/** 工具提供者 permission（04 第 5.1、6.1 节）：答疑委派不提供。 */
+/** Tool provider permission (04 Section 5.1, 6.1): No assignment is available in response to queries*/
 export function requestPermissionProvider(): ToolProvider {
   const tool = requestPermissionTool();
   return {

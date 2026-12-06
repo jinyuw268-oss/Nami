@@ -1,4 +1,4 @@
-// 队列和管理接口抛的错，形状照契约（contracts 的 PolicyError，e55975c）；别的包按 name 认，details 只放 JSON 值。
+// Queue and manage error of the interface, shape by contract (contracts It's...PolicyError, e55975c;other packages press name Recognize, details Just play JSON Value
 import type { PolicyError as PolicyErrorShape, PolicyErrorCode } from '@product/contracts';
 import type { JsonValue } from '@product/protocol';
 

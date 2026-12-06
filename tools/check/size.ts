@@ -1,4 +1,4 @@
-// check:size（11 第 3.2 节，CR-20）：packages/、tools/ 下单个源文件不超过 600 行，测试不超过 800 行。没有豁免。
+// check:size (11) Section 3.2, CR-20): packages/, tools/The next single source file does not exceed 600 lines, the test does not exceed 800 lines. No exemption.
 import { underAny } from './lib/files.js';
 import type { CheckDefinition, RawFinding } from './lib/report.js';
 import { main } from './lib/run.js';

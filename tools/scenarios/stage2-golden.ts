@@ -1,6 +1,6 @@
-// 阶段 2 代表性场景的确定性跑法（11 第 5.6 节，P2-15）。run-one 已经开好服务，这里只把场景跑完，不 stop、不 close。
-// 记录里有工作文件夹路径，比的是规范化序列。暂停取等批准时点：暂停、审批作废、没开始的调用被拒，再继续做完。
-// 改派的闸门要在 open 时装上；run-one 每个进程只跑一个场景，所以闸门留在这个模块里。
+// Stage 2 The definitive running method of representative scenes (11 Section 5.6, P2-15).run-one It's already served. It's just a run-off. No.stop No, no.close.
+// The records contain a working folder path, compared to a regular sequence. Timelines for approval, such as pause, invalid approval, no initial call is denied and then done.
+// The re-assigned gate is in place.open (a) Fashion; run-one Each process runs only one scene, so the gate stays in this module.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SecretStore, ToolProvider } from '@product/contracts';
@@ -41,14 +41,14 @@ async function untilReady(
     try {
       return ready(all);
     } catch (err) {
-      // 预期失败：子任务还没全部落地时查找会抛；继续等即可。
+      // Expected failure: Searching will be lost when the sub-missions are not all on the ground; just wait.
       if (err instanceof Error && missing(err.message)) return false;
       throw err;
     }
   }, limits);
 }
 
-/** 甲乙重叠、丙晚于甲，然后停掉根任务。 */
+/** A-B overlay, C over a-c, then stop the mission.*/
 export async function playParallel(s: Scenario): Promise<void> {
   await s.useScriptedModel('lead');
   const rootTaskId = await startAdhoc(s, PARALLEL_REQUEST);
@@ -63,7 +63,7 @@ export async function playParallel(s: Scenario): Promise<void> {
   await stopRoot(s, rootTaskId);
 }
 
-/** 甲→丙、乙/丙→主管的交接做完，然后停掉根任务。 */
+/** The transfer of the chief of the AC, the B/C, is done and the mission is terminated.*/
 export async function playHandoff(s: Scenario): Promise<void> {
   await s.useScriptedModel('lead');
   const rootTaskId = await startAdhoc(s, HANDOFF_REQUEST);
@@ -78,7 +78,7 @@ export async function playHandoff(s: Scenario): Promise<void> {
   await stopRoot(s, rootTaskId);
 }
 
-/** 子模型经 FaultProxy blackhole 失败后回传主管。代理和脚本服务在返回前关掉。 */
+/** Submodels FaultProxy blackhole Call the supervisor back after failure. Agent and script service shut down before they return.*/
 export async function playFail(s: Scenario): Promise<void> {
   const script = loadModelScript(ROOT, FAIL_SCRIPT);
   const server = await startScriptedServer({ script, clock: s.clock });
@@ -118,14 +118,14 @@ export async function playFail(s: Scenario): Promise<void> {
 
 let reassignGates: Gates | undefined;
 
-/** open 之前装上闸门工具。和 playReassign 共用这一次的 Gates。 */
+/** open Before you load the gates, and...playReassign Share this one.Gates. */
 export function mountReassign(): { providers: readonly ToolProvider[] } {
   const gates = new Gates();
   reassignGates = gates;
   return { providers: [new FakeToolProvider({ gates })] };
 }
 
-/** 子任务卡在 test_gate 时改给新 Agent，再停掉根任务。 */
+/** The sub-mission is stuck.test_gate Change to new Agent Stop the mission.*/
 export async function playReassign(s: Scenario): Promise<void> {
   const gates = reassignGates;
   if (gates === undefined) throw new Error('改派要先装上闸门工具');
@@ -137,7 +137,7 @@ export async function playReassign(s: Scenario): Promise<void> {
   await s.until((all) => all.some((e) => isEvent(e, 'task.cancelled') && e.data.taskId === rootTaskId));
 }
 
-/** 等批准时暂停再继续，直到根任务做完。 */
+/** We'll hold until the finals are done.*/
 export async function playPause(s: Scenario): Promise<void> {
   const taskId = await reachPausePoint(s, 'approval');
   const { pausedAt } = await pauseRootNow(s, taskId, undefined);

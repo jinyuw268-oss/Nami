@@ -1,7 +1,7 @@
-// 模型写的文字的统一显示（07 第 9.2 节）：界面里唯一把 ModelText 的内容画到页面上的组件。
-// 一律纯文本：React 把文字当文字转义，不识别链接、不渲染 Markdown；只看类型认模型文字，不猜内容。
-// 行内：点状下划线加悬停提示；整段：左侧竖线、浅底的框，框上标“模型写的 · 未核实”，默认前 300 个字，可展开。
-// 超过 16 KB 被截断的（truncated）展开时全文要另取（fetchBytes），由使用方取到后用 fullText 传进来。
+// The uniform display of the text written by the model (07 Section 9.2): the only one in the interface ModelText The contents are painted on the page.
+// Plain text without distinction: React Translating text as text, unrecognized links, unrendered Markdown; only type-id model text, not guessing content.
+// Line: Point underline and suspend the hint; whole segment: left vertical line, shallow bottom box, box top "unverified model" and 300 words before default, to expand.
+// More than 16 KB Interrupted (in %2)truncated) is to be expanded by replacing the full text (fetchBytes) by the user to use later fullText Pass it in.
 import type { ModelText } from '@product/protocol';
 import { TEXTS } from './texts.js';
 import { TEST_IDS } from './testIds.js';
@@ -11,17 +11,17 @@ export const PREVIEW_CHARS = 300;
 export interface ModelTextViewProps {
   readonly text: ModelText;
   readonly variant: 'inline' | 'block';
-  /** 整段是否展开；状态由使用方保管（展开状态属于界面本地状态）。 */
+  /** Whether the whole segment is expanded; the status is held by the user (the expansion is in the local state of the interface).*/
   readonly expanded?: boolean;
   readonly onToggle?: () => void;
-  /** 被截断的文字的全文，取到之后传进来。 */
+  /** The full text of the cut-off text is taken and sent in later.*/
   readonly fullText?: string;
 }
 
-// 读 ModelText 内容的只有这一行（豁免条目按这一行的文字对）。
+// Read it.ModelText This line is the only one that contains the content (the exemption entry is text-based).
 const readText = (value: ModelText): { body: string; truncated: boolean } => ({ body: value.modelText, truncated: value.truncated === true });
 
-/** 前 n 个字符（按码位数，不劈开表情）；够短时原样返回。 */
+/** Front n Characters (in code digits, no split expression); returns as it is in shortness.*/
 function preview(body: string, n: number): { shown: string; cut: boolean } {
   const chars = Array.from(body);
   return chars.length <= n ? { shown: body, cut: false } : { shown: chars.slice(0, n).join(''), cut: true };

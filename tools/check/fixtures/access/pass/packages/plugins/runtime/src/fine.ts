@@ -1,4 +1,4 @@
-// 不是信封、不是事实库、不是密钥库的都不报。
+// Not the envelope, not the fact-book, not the key library.
 import { spawn } from 'node:child_process';
 
 export const exitCode = 'journal_write_failed';

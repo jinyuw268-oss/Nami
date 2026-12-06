@@ -1,5 +1,5 @@
-// tools 自己的测试用：在 out/tmp/ 下建一次性的 git 仓库（CR-15）。身份和配置全走环境变量，
-// 不读用户的全局配置、也不运行 git config（本机规则禁止），所以仓库里的钩子、签名、默认分支都不受本机设置影响。
+// tools For your own test: out/tmp/One-time down.git Warehouse (Charlie)CR-15 (i) Identity and configuration of all environmental variables,
+// Do not read user global configuration, do not run git config So the hooks in the warehouse, the signatures, the default branch are not affected by the machine.
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { makeTempDir, writeFiles } from './support.js';
@@ -21,7 +21,7 @@ export function git(dir: string, args: readonly string[], options: { input?: str
   return execFileSync('git', [...args], { cwd: dir, encoding: 'utf8', input: options.input ?? '', env: options.env ?? gitEnv(dir), stdio: ['pipe', 'pipe', 'pipe'] });
 }
 
-// 建仓库，把 files 做成初始提交。
+// Build a warehouse. Put it in.files Make it initial.
 export function makeRepo(label: string, files: FileMap = { 'README.md': 'x\n' }): string {
   const dir = makeTempDir(label);
   git(dir, ['init', '-q', '-b', 'main']);
@@ -31,7 +31,7 @@ export function makeRepo(label: string, files: FileMap = { 'README.md': 'x\n' })
   return dir;
 }
 
-// 暂存改动：字符串或字节是写入并 add，null 是删除并 add。
+// Suspended changes: String or bytes are written and add, null is deleted and add.
 export function stage(dir: string, changes: Readonly<Record<string, string | Uint8Array | null>>): void {
   for (const [file, content] of Object.entries(changes)) {
     if (content === null) {

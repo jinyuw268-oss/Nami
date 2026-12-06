@@ -1,4 +1,4 @@
-// 插件内核的接口（02）：时钟与随机数、清单与能力、位置与扩展点、插件上下文、本人确认与管理操作。
+// Interfacing of the inner core (02): Clock and random numbers, lists and capabilities, location and extension points, context of the plugin, personal confirmation and management operations.
 export type { Clock, IdGenerator, Random } from './clock.js';
 export type { CapabilityRequest, JsonSchemaLite, PluginEventDecl, PluginManifest, SettingDecl } from './manifest.js';
 export type { ChapterNo, HostMethodSpec, PointSpec, RemoteForm, RemoteMethodSpec, ScopeRule, SlotSpec } from './registry.js';

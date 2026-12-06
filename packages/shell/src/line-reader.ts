@@ -1,5 +1,5 @@
-// 标准输出按行切：管道上每行一条 JSON（08 第 9.2 节）。块可以在任何位置断开，半行留到下一块。
-// 一行超过上限就丢掉这一行（不是合法消息，也不能让缓冲区无限涨）。
+// Standard output by line: one line per pipe JSON The block can be broken at any location and left in the next piece in half row.
+// One line above the ceiling loses the line.
 export const MAX_LINE_CHARS = 1 << 20;
 
 export interface LineBatch { lines: string[]; dropped: number }

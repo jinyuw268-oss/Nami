@@ -1,4 +1,4 @@
-// ST-2.2 记录侧：假模型申请扩大自己的权限，可选范围最多到本次任务内，任务结束授权失效。
+// ST-2.2 Record side: The false model application expands its authority to a maximum of the current mandate and the end of the mandate lapses.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

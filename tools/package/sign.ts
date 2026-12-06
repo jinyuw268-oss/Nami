@@ -1,8 +1,8 @@
-// @electron/packager 的 osxSign 参数（local 档：临时签名加 Hardened Runtime）。X0-01 实测过的每一处：
-// - 只签 Mach-O 和包目录：osx-sign 默认把 .pak、.dat 这类数据文件也签一遍，偶发 “No such file”；数据文件本来就由所在包的 CodeResources 封存。
-// - identityValidation 必须关：开着时 osx-sign 用 security find-identity 按子串找身份，'-' 会匹配到钥匙串里的真实身份（不碰钥匙串）。
-// - 不在 .app 包里的可执行文件，codesign 默认用“文件名-哈希”当签名标识；系统授权按标识认程序，所以给它们一个跟着 bundle id（含变体）走的固定标识。
-// - 不加时间戳（临时签名没有时间戳服务可用）。
+// @electron/packager It's...osxSign Parameters (%2)local Tranche: temporary signatures plus Hardened Runtime).X0-01 Every place measured:
+// - Just sign it.Mach-O and package directory: osx-sign Defaults pak,.dat These data files are also signed, occasionally "No such file"; data files are originally packaged CodeResources Seal it.
+// - identityValidation It has to be off: when it's on, osx-sign Use security find-identity Identities are found in a substring, '-' will match the true identity in a key string.
+// - No, I'm not.app The executionable documents in the bag.codesign Default signature sign sign signage with "file name-Hashi"; system authorized to follow the identification program, so they were given a follow-up bundle id (inventory) Walking fixed marks.
+// - No time stamp.
 import fs from 'node:fs';
 import type { AppNames, BundleConfig, Role } from './config.js';
 import { isMachO, roleOf } from './entitlements.js';
@@ -13,8 +13,8 @@ export function isCodeToSign(file: string): boolean {
   return stat.isFile() && isMachO(file);
 }
 
-// @electron/packager 的 osxSign 选项里本模块用到的部分。不直接引它的类型：它的类型文件引了 @types/debug，仓库没装也不该为这个加依赖，
-// 参数的形状靠这里的单元测试和实际打一次包（P1-24 任务 10）核对。
+// @electron/packager It's...osxSign option. Do not direct the type of module: its type file leads @types/debug The warehouse is not loaded and should not be dependent on it.
+// The shape of the parameter is tested and actually packed once in the unit here (P1-24 Mission 10) Check.
 export interface PerFileSignOptions {
   hardenedRuntime: boolean;
   entitlements: string;

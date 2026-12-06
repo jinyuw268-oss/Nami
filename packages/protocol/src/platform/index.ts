@@ -1,5 +1,5 @@
-// 平台清单的类型与校验：PlatformManifest、PolicyPlatformData（06b 第 9 节、05 第 12.4 节）。
-// 取值表（ActionCategory、AppStrictness、PermissionKind）在 ../vocabulary.ts，从 protocol 的根转出，这里不再有自己的一份。
+// Type and verification of the Platform list: PlatformManifest, PolicyPlatformData (06b Section 9, 05 Section 12.4.
+// Table of values (%1)ActionCategory, AppStrictness, PermissionKind)Yes../vocabulary.ts From protocol The roots turn out, and there's no more one here.
 export { platformManifest, type PlatformManifest } from './manifest.js';
 export { policyPlatformData, type PolicyPlatformData } from './policy-data.js';
 export { PATH_VARIABLES, type PathVariable } from './template.js';

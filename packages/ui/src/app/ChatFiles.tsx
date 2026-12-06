@@ -1,5 +1,5 @@
-// 对话气泡下的附件（07 第 5.6 节）：名字是文本节点（防双向字符），图片用 blob.get 的字节做缩略图。
-// 含密钥的在名字旁标“含密钥”。取不到字节就只留名字。
+// Annex under dialogue bubble (07 Section 5.6): name is text node (bi-directional character), image blob.get- Bytes to thumbnails.
+// The key is marked by the name "the key". Only the name is left if you can't get the byte.
 import { useEffect, useState } from 'react';
 import type { UserAttachment } from '@product/protocol';
 import { escapeInvisible } from '../text/escape.js';
@@ -32,7 +32,7 @@ function Thumb({ item, load }: { readonly item: UserAttachment; readonly load: (
   useEffect(() => {
     let alive = true;
     let current: string | undefined;
-    // void：缩略图取不到就只留名字，不打断这条对话。
+    // void: Leave a name without a thumbnail, without interrupting this conversation.
     void load(item.blob.hash).then((bytes) => {
       if (!alive) return;
       const copy = new ArrayBuffer(bytes.byteLength);
@@ -40,7 +40,7 @@ function Thumb({ item, load }: { readonly item: UserAttachment; readonly load: (
       current = URL.createObjectURL(new Blob([copy], { type: item.blob.mime }));
       setUrl(current);
     }, (error: unknown) => {
-      // 预期失败：大块内容已清理或取不到，缩略图不显示，名字还在。
+      // Expected failure: large pieces of content cleared or unavailable, thumbnails not shown, names still in place.
       if (!alive) return;
       if (error instanceof Error) return;
       throw error;

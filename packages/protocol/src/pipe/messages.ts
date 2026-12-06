@@ -1,7 +1,7 @@
-// 外壳与本机服务之间的管道消息（08 第 9.2 节）：标准输入（外壳 → 服务）和标准输出（服务 → 外壳），每行一条 JSON。
-// 这是这条管道唯一的分帧定义；谁来读写由内核的通道模块管（10 SR-30），本文件只管消息长什么样、怎么校验。
-// 两个方向都只放这些消息，不认识的 type、多出的字段都算错：管道两端是同一个版本的产品，宽松只会放过错误。
-// 校验问题里不复述值：boot 的口令、ready 的登录地址、start_helper 的口令都是密钥。
+// Pipeline messages between the shell and the machine service (08 Section 9.2): standard input (shell poaching service) and standard output (service poaching shell), one in each line JSON.
+// This is the only frame definition of the conduit; who reads and writes the tunnel module of the core (10)SR-30 This paper only cares what the message looks like, how it's verified.
+// It's the only information in both directions. I don't know.type The extra fields are miscalculated: the pipe is the same product at both ends, and the easing only takes the wrongs.
+// Unrepeated values in validation questions: boot The password.ready The address of the login, start_helper The passwords are key.
 import type { ComponentsReport } from '../api/frames.js';
 import { componentsReport } from '../api/frames.js';
 import { loginCode } from '../api/shapes.js';
@@ -14,11 +14,11 @@ import {
 import { ownerConfirmRequest, ownerConfirmResult, type OwnerConfirmRequest, type OwnerConfirmResult } from './owner-confirm.js';
 
 export type ShellToService =
-  | { type: 'boot'; v: 1; bootSecret: string }                       // 必须是第一行；5 秒内没收到，服务以 boot_secret_missing 退出
-  | { type: 'mint_login_code'; id: number; holder?: LoginCodeHolder; ttlSec?: number }   // holder 缺省 window；ttlSec 默认 60 秒
+  | { type: 'boot'; v: 1; bootSecret: string }                       // Must be the first line; confiscated within 5 seconds, service boot_secret_missing Quit
+  | { type: 'mint_login_code'; id: number; holder?: LoginCodeHolder; ttlSec?: number }   // holder Default window; ttlSec Default 60 seconds
   | { type: 'stop'; reason: PipeStopReason; graceMs?: number }
   | OwnerConfirmResult
-  | { type: 'folder_picked'; id: number; paths: string[] | null }    // null：你取消了
+  | { type: 'folder_picked'; id: number; paths: string[] | null }    // null: You canceled.
   | { type: 'helper_started'; id: number; ok: boolean; pid?: number; error?: string };
 
 export type ServiceToShell =
@@ -32,7 +32,7 @@ export type ServiceToShell =
   | { type: 'pick_folder'; id: number; purpose: string; multiple: boolean }
   | { type: 'start_helper'; id: number; port: number; secret: string };
 
-const serial = integer({ min: 0 });             // 本机服务和外壳各自给的序号
+const serial = integer({ min: 0 });             // The serial numbers of the service and the shell, each.
 const epochMs = integer({ min: 0 });
 const port = integer({ min: 1, max: 65535 });
 const pid = integer({ min: 1 });
@@ -63,7 +63,7 @@ const serviceToShellUnion: Schema<ServiceToShell> = union(
   object({ type: literal('start_helper'), id: serial, port, secret: string({ minLength: 1 }) }),
 );
 
-// loginUrl 只在单独运行时出现（08 第 9.4 节），并且就是 http://127.0.0.1:<port>/#login=<码>，端口与 port 一致。
+// loginUrl Only occurs when running alone (08 Section 9.4), and is http://127.0.0.1:<port>/#login= < Code >, Port with port Unanimously.
 function readyIsConsistent(message: ServiceToShell): boolean {
   if (message.type !== 'ready' || message.loginUrl === undefined) return true;
   return message.mode === 'standalone' && message.loginUrl.startsWith(`http://127.0.0.1:${message.port}/#login=`);
@@ -74,17 +74,17 @@ export const serviceToShell: Schema<ServiceToShell> = named(
   refine(serviceToShellUnion, 'ready.loginUrl 只在 standalone 出现，且是回环地址加 ready.port（08 第 9.4 节）', readyIsConsistent),
 );
 
-/** 解析标准输入的一行（不含换行）。不是 JSON、不合格都作为问题返回，不抛错。 */
+/** Parsing a line of standard input (excluding line breaks).JSON All of them are returned as a problem, not to be mistaken.*/
 export function parseShellToServiceLine(line: string): Checked<ShellToService> {
   return parseJson(line, shellToService);
 }
 
-/** 解析标准输出的一行（不含换行）。 */
+/** Parsing a line of standard output (excluding line breaks).*/
 export function parseServiceToShellLine(line: string): Checked<ServiceToShell> {
   return parseJson(line, serviceToShell);
 }
 
-/** 编码成管道上的一行：一条 JSON 加换行。 */
+/** Encoding a line on a pipe: one JSON Add a new line.*/
 export function encodePipeLine(message: ShellToService | ServiceToShell): string {
   return `${JSON.stringify(message)}\n`;
 }

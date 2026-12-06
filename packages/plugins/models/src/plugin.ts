@@ -1,6 +1,6 @@
-// 内置插件 builtin.models（02 第 5.1、5.4 节）：担任“模型接入”位置，一个对象同时是 ModelGateway 和 ModelAdmin（03 第 3.1 节）。
-// 启动时要读执行记录、要用密钥库和 sandbox（img.convert），所以 requires journal、secrets、sandbox（装配顺序在它们之后，02 第 7.2 节）。
-// 写法和价格来源用时再从扩展点取。
+// Inline Plugins builtin.models (02 Section 5.1, 5.4): as a position of "model access" one object is simultaneously ModelGateway and ModelAdmin (03 Section 3.1)
+// Read the execution record on startup, use the key library and sandbox (img.convert) So, requires journal, secrets, sandbox (the sequence of assembly follows them,02 Section 7.2).
+// Write and price sources are taken from extension points when available.
 import { join } from 'node:path';
 import type { BuiltinPlugin } from '@product/contracts';
 import type { ProviderConfig } from '@product/protocol';
@@ -16,15 +16,15 @@ import type { ImageConverter } from './images.js';
 import { recoverDrafts } from './recover.js';
 
 export interface ModelsPluginOptions {
-  /** 不自带传输的写法经它发（P1-22）。 */
+  /** Unportable writing by it (in thousands of years)P1-22). */
   http?: HttpTransport;
-  /** 测试替身；产品入口用 sandbox 位置的 HelperClient.call('img.convert')。 */
+  /** Test double; product entry sandbox Location HelperClient.call ('img.convert'). */
   convert?: ImageConverter;
 }
 
 /**
- * 03 第 8.3 节末：test.scripted 的配置只在开发入口可用。PluginContext 里没有“开发入口”的标记，暂定按扩展点里有没有
- * test.scripted 写法判断：脚本化假模型只在测试模式下登记（03 第 14 节第 6 条），发布构建里没有它，也就存不进这种配置。
+ * 03 At the end of section 8.3: test.scripted The configuration is available only at the development portal.PluginContext There's no sign of the "development portal" in there.
+ * test.scripted Writing judgement: Script-based false models are only registered under test mode (03 Section 14 Article 6) and release structures without it cannot be stored in this configuration.
  */
 export function createModelsPlugin(opts: ModelsPluginOptions = {}): BuiltinPlugin {
   let stop: (() => void) | undefined;
@@ -70,7 +70,7 @@ export function createModelsPlugin(opts: ModelsPluginOptions = {}): BuiltinPlugi
       }
       serving = created.service;
     },
-    /** 01 第 9.1 节第 4 步：没担任 models 位置时不补，由担任的插件补。 */
+    /** 01 Section 9.1 Step 4: Not appointed models Positions are not filled, by the occupied plugin.*/
     async recover() {
       return serving === undefined ? [] : recoverDrafts(serving.book);
     },
@@ -85,8 +85,8 @@ export function createModelsPlugin(opts: ModelsPluginOptions = {}): BuiltinPlugi
 export const modelsPlugin: BuiltinPlugin = createModelsPlugin();
 
 /**
- * 两种内置写法（03 第 4 章）登记在扩展点 model_provider 上。暂定单独成一个内置插件：builtin.models 的清单只担任 models 位置，
- * 写法与它解耦，换写法、加写法不动模型接入本身；装配时放在 builtin.models 之前或之后都行（写法用时才取）。
+ * Two inner writings (03 Chapter 4) are registered at extension points model_provider Up. tentatively separate into one internal plugin: builtin.models The list of names is available only.models Location,
+ * Write to decorate it, replace it, add the model to the itself; put it when assembled builtin.models Before or after.
  */
 export const modelWiresPlugin: BuiltinPlugin = {
   manifest: {

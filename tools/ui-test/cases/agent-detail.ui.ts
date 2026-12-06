@@ -1,5 +1,5 @@
-// 验收 2-18（12 第 5.5 节；07 第 7 节）：选中默认 Agent，详情里的岗位、模型、状态、经手的任务和记录一致。
-// 无窗口 Chrome，不开桌面窗口。地址片段带上这个 Agent，详情从推算状态来。
+// Acceptance 2-18 (12 sections 5.5; 07 section 7): Select Default Agent The details, the model, the state, the tasks and the records.
+// No window Chrome, do not open the desktop window. Put this on the address clip.Agent The details are derived from the state of the calculations.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { processRegistry } from '@product/testkit';

@@ -1,4 +1,4 @@
-// 2-13 journal：场景 2-instruct（12 第 5.5 节；04b 第 10.1 节）。对话视图等 P2-14。
+// 2-13 journal: scene 2-instruct (12 Section 5.5; 04b Section 10.1. Dialogue view, etc.P2-14.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

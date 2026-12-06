@@ -1,7 +1,7 @@
-// I-19 来源性质受限（01 第 2.2 第 4 条、第 10 节；02 第 4.1 节 D-14）。
-// 第三方与写入时 seal 的 producerOf 同一认法：插件标识不是 builtin.、test. 开头（01 第 2.1 节、02 第 2.1 节）。
-// 例外只认最近一次合格的 service.started 组件报告：trust 为 trusted、protected、state 为 active（02 第 9.2 节）。
-// 没看到这份报告，就不知道是不是例外，按“看不到的不报”不查第三方这一条。model 只对目录里该类型允许的来源性质；类型没登记是 I-02 的事。
+// I-19 Limitation of origin (01 Art. 2.2 Art. 4, § 10; 02 Art. 4.1 D-14).
+// Third party and writing seal It's...producerOf Same recognition: Plugin identifier not builtin., test.(01 Section 2.1, 02 Section 2.1).
+// Exception only last qualified.service.started Component report: trust Yes trusted, protected, state Yes active (02 Section 9.2)
+// I don't know if it's an exception without seeing the report, but I don't want to check with third parties.model Only the nature of the permitted source for this type in the directory; the type is not registered I-02 About what.
 import { producerOf } from '@product/journal';
 import { coreEventCatalog, isPlainObject, pluginId, type EventEnvelope } from '@product/protocol';
 import type { InvariantCheck } from '../../invariant.js';

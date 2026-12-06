@@ -1,4 +1,4 @@
-// ScriptedModel、FakeModelGateway 及两者的插件入口、模型夹具服务器、FaultProxy（11 第 5、7 节）。
+// ScriptedModel, FakeModelGateway And the plug-in portals, the model-set servers, FaultProxy (11 Sections 5, 7)
 export * from './capture.js';
 export * from './fixture-server.js';
 export * from './fault-proxy.js';

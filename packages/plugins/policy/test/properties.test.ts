@@ -1,4 +1,4 @@
-// 05 第 14 节末的三组性质：同一输入两次判定结果相同；任何授权都不会把拒绝变成放行；4.3 的每个类别 × 每个档位， 两类都不是放行（I-09）。
+// 05 The three groups at the end of section 14 are: the same result of the same input; no authorization will turn a refusal into a release; each category x each slotting level of 4.3 is not released (see table 2).I-09).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ACTION_CATEGORIES, type ApprovalMode, type ClassifiedAction, type GrantMatcher } from '@product/protocol';
@@ -8,7 +8,7 @@ import { loadCases } from './cases.js';
 
 const MODES: readonly ApprovalMode[] = ['read_only', 'workspace_auto', 'full_access'];
 
-// 能对上这个动作的各种授权对象：同类别的命令键、路径、网站、软件、外部工具、对外去向，外加“任何网站”
+// The various authorized objects for this action: command keys for the same category, paths, websites, software, external tools, outward movement, plus "any website."
 function matchersFor(action: ClassifiedAction): GrantMatcher[] {
   const { category, target } = action;
   const out: GrantMatcher[] = [{ kind: 'any_site', channel: 'browser' }];

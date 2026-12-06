@@ -1,11 +1,11 @@
-// 流夹具的读法（11 第 5.5 节）：每行 {t, chunk, b64?}，旁边的 .meta.json 给状态码和响应头。夹具服务器与适配器的状态机测试共用。
+// Readers of flow traps (11 § 5.5): per row {t, chunk, b64♪ By the side ♪meta.json Share the status code and response header... with the adapter's status machine.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { integer, literal, object, optional, parseJson, record, string, type Checked, type SchemaIssue } from '@product/protocol';
 
 export interface CaptureChunk {
-  readonly t: number;          // 距响应头的毫秒
-  readonly bytes: Uint8Array;  // 原始字节；b64 的块已解码
+  readonly t: number;          // milliseconds from the response head
+  readonly bytes: Uint8Array;  // (a) Original bytes; b64_Other Organiser
 }
 
 export interface CaptureResponse {
@@ -16,14 +16,14 @@ export interface CaptureResponse {
 
 const lineSchema = object({ t: integer({ min: 0 }), chunk: string(), b64: optional(literal(true)) });
 
-// 只取回放要用的两项；其余键（写法、来源、说明键）由夹具自己的检查管，这里不重复校验。
+// Only two to take back; the rest of the key (written, source, description) is packed with its own check tube, which is not repeated here.
 const metaSchema = object({ status: integer({ min: 100, max: 599 }), headers: record(string()) }, { unknownKeys: 'ignore' });
 
 function prefixed(issues: readonly SchemaIssue[], where: string): SchemaIssue[] {
   return issues.map((issue) => ({ path: issue.path === '' ? where : `${where} ${issue.path}`, message: issue.message }));
 }
 
-/** 整份 .sse.jsonl 的文本；t 不许倒退。问题的 path 以“line N”开头。 */
+/** The whole thing.sse.jsonl the text of the article; t No backsliding. Problem.path"and..."line N"The beginning.*/
 export function parseCaptureLines(text: string): Checked<CaptureChunk[]> {
   const chunks: CaptureChunk[] = [];
   const issues: SchemaIssue[] = [];
@@ -45,7 +45,7 @@ export function parseCaptureLines(text: string): Checked<CaptureChunk[]> {
   return issues.length > 0 ? { ok: false, issues } : { ok: true, value: chunks };
 }
 
-/** 读 <dir>/<name>.sse.jsonl 与 <name>.meta.json。夹具不合格是测试数据的缺陷，直接抛错并写明哪一处。 */
+/** Read <dir>/<name>.sse.jsonl With <name>.meta.json...the failure of the package is a defect in the test data, and it is a direct error and a statement of which.*/
 export async function loadCapture(dir: string, name: string): Promise<CaptureResponse> {
   const fail = (file: string, issues: readonly SchemaIssue[]): never => {
     throw new Error(`流夹具 ${file} 不合格：${issues.map((issue) => `${issue.path} ${issue.message}`).join('；')}`);

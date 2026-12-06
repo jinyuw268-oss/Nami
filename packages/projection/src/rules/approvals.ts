@@ -1,6 +1,6 @@
-// 审批、授权、档位的推算规则（05 第 13.1 节 ApprovalState、GrantState，WorldState.mode）。
-// 请求：approval.requested 进 reviewing（交代审）或 pending；approval.escalated 从 reviewing 到 pending；approval.resolved 定下来，之后不再变。
-// 请求里的 deadline 不读：没人回答就一直等，A6 随后从数据里删去。
+// Approval, authorization, slotting rules (Section 13.1 of 05)ApprovalState, GrantState, WorldState.mode).
+// Requests: approval.requested In.reviewing (attendance) or pending; approval.escalated From reviewing Present.pending; approval.resolved Make it happen, and then it doesn't change.
+// - In the request.deadline No: No one answers and waits.A6 Then delete it from the data.
 import type {
   ActorRef, ApprovalMode, ApprovalRequest, ApprovalResolvedData, EpochMs, EventEnvelope, Grant, Seq,
 } from '@product/protocol';
@@ -12,7 +12,7 @@ export type ApprovalStatus = 'reviewing' | 'pending' | 'approved' | 'denied' | '
 
 export interface ApprovalState {
   approvalId: ApprovalRequest['approvalId']; request: ApprovalRequest; requestedSeq: Seq;
-  /** approval.requested 的 ts：“已等”和审批引擎从这里算（05 第 13.1 节随后写进）。 */
+  /** approval.requested It's...ts: "Wait" and "valid" engines from here.*/
   requestedAt: EpochMs;
   status: Tracked<ApprovalStatus>;
   resolution?: ApprovalResolvedData & { seq: Seq };
@@ -80,7 +80,7 @@ function applyGrant(grants: Grants, event: EventEnvelope): Grants {
 export const approvals: Projector<Approvals> = { name: 'approvals', version: 2, initial: () => ({}), apply: applyApproval };
 export const grants: Projector<Grants> = { name: 'grants', version: 1, initial: () => ({}), apply: applyGrant };
 
-/** 档位初始为 workspace_auto（05 第 13.1 节）：没有事件作依据，basis 为空。 */
+/** Initial slot is workspace_auto (05 Section 13.1 ): No incident is justified, basis It's empty.*/
 export const mode: Projector<Tracked<ApprovalMode>> = {
   name: 'mode', version: 1,
   initial: () => ({ value: 'workspace_auto', since: 0, basis: [] }),

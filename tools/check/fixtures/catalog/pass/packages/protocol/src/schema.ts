@@ -1,4 +1,4 @@
-// 样例用的最小校验规则：check:catalog 只看 name、shape 和 check 在不在。
+// Minimum validation rules for sample: check:catalog Just looking.name, shape and check Are you there?
 export interface S { name: string; shape: Record<string, unknown>; check(value: unknown): { ok: boolean } }
 
 const ok = (): { ok: boolean } => ({ ok: true });

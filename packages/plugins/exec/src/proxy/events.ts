@@ -1,29 +1,29 @@
-// 过滤代理写的两种事件（06 第 4.3、4.4 节，06b 第 12 节）：sandbox.denied（op=net，detectedBy=proxy）和挂起的联网有了结果的 sandbox.denial_resolved。
-// 一次拦截归哪次调用：这个主体此刻只有一次运行就归它，有几次就归最早开始的那次（06 第 4.3 节“认到哪次调用”）；
-// 事件的 subject 只有一个位置，写不下“这几条之一”，所以记录里看不出是并行的哪一条，这是文档写明的代价。
+// Filtering agents for two events (06 Section 4.3, 4.4, 06b Section 12: sandbox.denied (op=net, detectedBy=proxy) and hang-up network has been successful sandbox.denial_resolved.
+// (a) The call of a single interception: the subject is only running at this moment, and several times the call of the first time (06 Section 4.3 "When Call Recognized");
+// Events subject There's only one location, one that can't be written down, so it's not clear in the record which one is in parallel, it's the price of the document.
 import type { IdGenerator, Journal, Logger } from '@product/contracts';
 import type { ActorRef, ApprovalId, EventDraft, Id, SandboxDeniedData, Seq } from '@product/protocol';
 import type { ProxyOwner, ProxyRun } from './types.js';
 
 const ACTOR: ActorRef = Object.freeze({ kind: 'system', module: 'exec' });
 
-/** 事件里的“主机:端口”；IPv6 带方括号。 */
+/** (a) "Major: Port" in the event; IPv6 With square brackets.*/
 export const targetOf = (host: string, port: number): string => `${host.includes(':') ? `[${host}]` : host}:${port}`;
 
 export const describeError = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 export interface DeniedInput {
   owner: ProxyOwner;
-  /** 这次拦截归哪次运行：最早开始的那次。 */
+  /** Which one of these intercepts was going to be: the first one to start.*/
   run: ProxyRun;
   host: string;
   port: number;
-  /** 代理解析到的、交给 05 判的、也是批准后唯一会去连的地址（05；06 第 4.3 节）。 */
+  /** The only address that will go after approval is the one that was handed over to the 05.*/
   address: string;
   held: boolean;
 }
 
-/** 已经写进记录的一条拦截；挂起的靠它写结果、请 05 作废。 */
+/** A intercept that has been recorded; it hangs on to the results, please 05.*/
 export interface Denial {
   readonly denialId: Id<'dny'>;
   readonly seq: Seq;
@@ -43,7 +43,7 @@ export class DenialLog {
     this.#log = parts.log;
   }
 
-  /** 写 sandbox.denied。写不成（执行记录拒绝）返回 undefined 并记日志，调用方按拒绝处理：没有记录就没有审批可发。 */
+  /** Write sandbox.denied...cannot write (execution record denied)undefined And write in the log, caller by rejection: no record, no approval to issue.*/
   async denied(input: DeniedInput): Promise<Denial | undefined> {
     const data: SandboxDeniedData = {
       denialId: this.#ids.next('dny'),
@@ -69,7 +69,7 @@ export class DenialLog {
     }
   }
 
-  /** 写 sandbox.denial_resolved，cause 指向那条 sandbox.denied。写不成只记日志：连接已经按结果处理了。 */
+  /** Write sandbox.denial_resolved, cause Point it at that one.sandbox.denied...can't write a log: the connection has been processed by result.*/
   async resolved(denial: Denial, outcome: 'allowed' | 'denied' | 'abandoned', approvalId?: ApprovalId): Promise<void> {
     const draft: EventDraft<'sandbox.denial_resolved'> = {
       type: 'sandbox.denial_resolved', provenance: 'observed', actor: ACTOR,

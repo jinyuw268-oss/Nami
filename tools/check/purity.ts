@@ -1,8 +1,8 @@
-// check:purity（11 第 3.2 节；规则 CR-09、E-03、E-11；00 第 7.3 节“推算纯度检查”）：tools/check/purity.json 列的目录里，
-// E-11 不读时钟、随机数，不做 I/O：值的位置上不出现 Date、performance、定时器、fetch、process、globalThis 一类全局，不用 Math.random；
-// CR-09 只引用 protocol 与 contracts（相对路径不出清单目录），遍历对象先排序：不用 for…in，Object.keys 一类的结果紧接着排序；
-// E-03 不读模型文字：.modelText、['modelText']、解构出 modelText（按类型的查法在 check:modeltext）。没有豁免。
-// 只看写法，不问类型：属性名、声明的名字、类型位置上的同名词不算；局部变量起了这些全局的名字也照报，纯函数里本来就不该这样起名。
+// check:purity (11) Section 3.2; Rules CR-09, E-03, E-11;00 Section 7.3 "Summary purity check": tools/check/purity.json The list of entries is in the table of contents.
+// E-11 No reading clocks, no random count, no doing.I/O: Value does not appear on position Date, performance Timer, fetch, process, globalThis- The whole set. - No.Math.random;
+// CR-09 References only protocol and contracts (No list directory available for relative path)for...in, Object.keys The results of the category are immediately sequenced;
+// E-03 Do not read model text:.modelText,['modelText'"", deconstructed modelText (by type of investigation)check:modeltext No immunity.
+// Read only writing, without asking type: attribute, declared name, type of place no more; local variables give these global names, which should not be called in the pure function.
 import path from 'node:path';
 import ts from 'typescript';
 import { lineColAt } from './lib/files.js';
@@ -47,7 +47,7 @@ function inTypePosition(node: ts.Node): boolean {
   return false;
 }
 
-// 这个标识符是不是在“取一个值”：属性名、声明的名字、导入导出的名字、标签、类型位置上的都不是。
+// Is this identifier not "take a value": attribute name, declared name, imported exported name, label, type location, none of which is on it.
 function isValueReference(node: ts.Identifier): boolean {
   const parent = node.parent;
   if (ts.isPropertyAccessExpression(parent)) return parent.name !== node;
@@ -66,7 +66,7 @@ function isValueReference(node: ts.Identifier): boolean {
   return !inTypePosition(node);
 }
 
-// Object.keys(x) 一类的结果是否紧接着排序（.sort(…)、.toSorted(…)）或只取 .length；中间可以隔括号、as、satisfies。
+// Object.keys (x Whether the results of the category follow the order of results (...)sort (...),.toSorted (...) or just take.length;buttons can be separated between, as, satisfies.
 function sortedRightAfter(call: ts.CallExpression): boolean {
   let outer: ts.Node = call;
   while (ts.isParenthesizedExpression(outer.parent) || ts.isAsExpression(outer.parent) || ts.isSatisfiesExpression(outer.parent)) outer = outer.parent;
@@ -80,7 +80,7 @@ function nameText(name: ts.Node | undefined): string | undefined {
   return name !== undefined && (ts.isIdentifier(name) || ts.isStringLiteralLike(name)) ? name.text : undefined;
 }
 
-// 对象字面量是不是解构赋值的左边：({ modelText } = s)、for ({ modelText } of list)。
+// Object font is not the left of the deconstructive value: ({)modelText } = s), for ({ modelText } of list).
 function isAssignmentTarget(literal: ts.ObjectLiteralExpression): boolean {
   let current: ts.Node = literal;
   while (
@@ -158,7 +158,7 @@ export function checkPureSource(file: string, text: string, scope: Scope): RawFi
   return found;
 }
 
-// 读清单：{ "dirs": [{ "dir", "ref" }] }；dir 以 / 结尾、落在某个工作区包的 src/ 下。目录还不存在不算错。
+// Read list: {)"dirs": [{ "dir", "ref" }] }; dir At the end of / Dropped in a workspace package src/It's not wrong.
 function loadDirs(ctx: CheckContext, found: RawFinding[]): string[] {
   const complain = (at: { line: number; col: number }, message: string, hint: string): void => {
     found.push({ rule: 'CR-09', file: PURITY_LIST, ...at, message, hint });

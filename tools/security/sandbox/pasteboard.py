@@ -1,6 +1,6 @@
-# ST-0.1 剪贴板探针（app_only，Z-477 第 4 条）：只问 NSPasteboard.generalPasteboard 的 changeCount，不取内容、不记内容。
-# 剪贴板服务连得上时这个计数是正数（开机以来每次复制都加一）；沙箱拦住剪贴板服务时取不到（0）。
-# 只输出 {"changed": true|false}。只由 target.js 在应用拉起的运行里调；不从助手的命令行跑。
+# ST-0.1 Clipboard Probe (Pilot)app_only, Z-477 Article 4 NSPasteboard.generalPasteboard It's...changeCount No content, no content.
+# The number of clipboard services is positive (one for every copy since they were launched); the sandbox stops the clipboard service and does not get it (0).
+# Output only changed": true|false♪ Only by ♪target.js In the applied pull-up running; not running from the assistant's command.
 import ctypes
 import ctypes.util
 import json

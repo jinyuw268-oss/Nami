@@ -1,30 +1,30 @@
-// 草稿区的位置（06 第 3.1 节 D-03）：系统临时目录下 product-scratch/<agentId>/ 分 tmp/（委派结束清空）和 cache/（保留）；
-// 同一层的 _shell/ 放 shell 设置快照（3.4），它在沙箱策略的 writeDeny 里，命令改不了。
-// 系统临时目录由调用方用 Node 自带的接口取到真实路径后传进来，这里不写任何系统路径。
+// Location of draft area (06 Section 3.1)D-03: under the temporary directory of systems product-scratch/<agentId>/ min tmp/(Designation and liquidation) and cache/(Reservations);
+// Same floor._shell/Fire!shell Set up a snapshot (3.4). It's a sandbox strategy.writeDeny Lee, the orders are not changed.
+// System temporary directory by caller Node The interface is sent in when it's taken to the real path, and there's no system path written here.
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export const SCRATCH_DIR_NAME = 'product-scratch';
 const SHELL_DIR_NAME = '_shell';
-/** 快照文件名，06 第 3.1 节写的是 snapshot.zsh。 */
+/** Quick, by file name 06 Section 3.1, snapshot.zsh. */
 const SNAPSHOT_FILE_NAME = 'snapshot.zsh';
 
 export interface ScratchLayout {
-  /** product-scratch/<agentId>：平台清单里的变量 ${scratch}。 */
+  /** product-scratch/<agentId>: Variables in Platform List $ {scratch}. */
   root: string;
-  /** 命令的临时目录（TMPDIR 指向这里），委派结束时清空。 */
+  /** Command temporary directory (%2)TMPDIR Point this to me. Clear the area at the end of the assignment.*/
   tmp: string;
-  /** 工具缓存（npm、pip 等），保留，超过 2 GB 从最旧的删。 */
+  /** Tool Cache (%1)npm, pip) ), Keeps, Over 2 GB From the old ones.*/
   cache: string;
 }
 
-/** 草稿区总目录：product-scratch/，所有 Agent 的草稿区和 _shell 都在它下面。 */
+/** Draft regional master directory: product-scratch/All Agent and_shell It's all under it.*/
 export function scratchBase(tempRoot: string): string {
   return join(tempRoot, SCRATCH_DIR_NAME);
 }
 
 export function scratchLayout(tempRoot: string, agentId: string): ScratchLayout {
-  // agentId 来自本产品自己的标识（agt_ 加字符），不含路径分隔符；这里再挡一次，免得拼出越级的路径
+  // agentId From the product ' s own logo (in the case of the product)agt_Add characters) without path separator; block here again to avoid spelling out the path beyond the level
   if (agentId === '' || agentId.includes('/') || agentId.includes('\\') || agentId === '.' || agentId === '..' || agentId === SHELL_DIR_NAME) {
     throw new RangeError(`不能当草稿区目录名：${agentId}`);
   }
@@ -39,7 +39,7 @@ export function shellSnapshotLocation(tempRoot: string): ShellSnapshotLocation {
   return { dir, file: join(dir, SNAPSHOT_FILE_NAME) };
 }
 
-/** 建好 tmp/、cache/（只有本用户可进）；已经有了不报错。 */
+/** Build it.tmp/, cache/(only users are allowed in); no mistakes are made.*/
 export async function ensureScratch(layout: ScratchLayout): Promise<void> {
   await mkdir(layout.tmp, { recursive: true, mode: 0o700 });
   await mkdir(layout.cache, { recursive: true, mode: 0o700 });

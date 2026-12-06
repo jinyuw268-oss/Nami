@@ -1,5 +1,5 @@
-// 依据面板接 store（07 第 9.1 节）：在详情栏里打开，关掉回到原来的详情。要列哪些序号由 basisSeqs 从打开的对象和世界状态得到，
-// 事件经 store.events 取（缓存在 store 里）；取的过程、分页、“原文”开关只是这个面板自己的临时状态，不进界面本地状态。
+// Based on Panel store (07 Section 9.1): Open in the detail column, turn it off and return to the original details.basisSeqs From the object and the state of the world,
+// Event history store.events Remove (slow presence)store; the extraction process, page break, the original switch is the panel's own temporary state, not the local state of the interface.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ApiError } from '@product/client';
 import type { AgentId, EpochMs, EventEnvelope, Seq } from '@product/protocol';
@@ -23,7 +23,7 @@ export function BasisPane({ formatTime }: { readonly formatTime: (at: EpochMs) =
   const [shown, setShown] = useState(PAGE);
   const [rawOpen, setRawOpen] = useState<ReadonlySet<Seq>>(new Set());
 
-  // 要列的序号换了：回到第一页、收起原文，只取当前页要显示的（依据很多时按 50 条分页取）。
+  // The number of the row changed: go back to page 1, close the original and only take what is shown on the current page (based on 50 pages in many cases).
   const key = seqs === undefined ? '' : seqs.join(',');
   useEffect(() => { setShown(PAGE); setRawOpen(new Set()); }, [key]);
   useEffect(() => {
@@ -31,7 +31,7 @@ export function BasisPane({ formatTime }: { readonly formatTime: (at: EpochMs) =
     let alive = true;
     setLoading(true);
     setErrorText(undefined);
-    // void：取事件的预期失败（ApiError）在下面写进面板；其余是缺陷，让它成为未处理的拒绝。
+    // void: the expected failure to take the event (ApiError) Write the panel down below; the rest is defective, making it an unprocessed rejection.
     void store.events(seqs.slice(0, shown)).then((got) => {
       if (alive) setEvents(new Map(got.map((event) => [event.seq, event])));
     }, (error: unknown) => {
@@ -39,7 +39,7 @@ export function BasisPane({ formatTime }: { readonly formatTime: (at: EpochMs) =
       if (alive) setErrorText(describeError(error).text);
     }).finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-    // 依赖里用 key 代表 seqs 的内容，shown 决定取多少。
+    // Inline with dependency key Representative seqs The content, shown I'm gonna take it.
   }, [store, key, shown]);
 
   if (target === null) return null;

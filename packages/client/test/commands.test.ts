@@ -7,7 +7,7 @@ import { isApiError, memoryCredentials, signIn, withClient } from './support/har
 
 const KEY_1 = 'cmd_00000000000000000000000001';
 
-/** 按顺序给出几种回应，最后一种之后一直重复它；同时记下每次收到的幂等键。 */
+/** Several responses were given in sequence, the last one repeated it after; and each receipt was recorded with the same key.*/
 function script(replies: readonly ((request: Received) => Reply)[], keys: string[]): (request: Received) => Reply {
   let call = 0;
   return (request) => {

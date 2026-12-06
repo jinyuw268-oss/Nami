@@ -1,4 +1,4 @@
-// JSON.parse 只许出现在 packages/protocol/src/ 里
+// JSON.parse Only in the presence of a man.packages/protocol/src/Lee.
 export const a = JSON.parse('{}'); // expect: CR-03
 export const b = globalThis.JSON.parse('{}'); // expect: CR-03
 export const c = JSON['parse']('{}'); // expect: CR-03

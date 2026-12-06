@@ -1,4 +1,4 @@
-// CR-12：读出 ModelText 内容的各种写法，每行一处。
+// CR-12: Read ModelText The various writings of the content, one in each row.
 import type { ModelText } from '@product/protocol';
 
 interface Summary { title: ModelText; note?: ModelText; parts: ModelText[] }

@@ -1,5 +1,5 @@
-// 选文件夹（08 第 6.4 节；02 第 8.2 节；12 的 P1-23、P1-25）：交给内核通道，由外壳弹系统的选择框，请求挂起到有结果。
-// 时限用通道的默认值，即网关挂起的 PICK_FOLDER_HOLD_MS。宿主方法拿不到请求断开的信号，断开以后选择框照旧等到时限。
+// Select Folder (Sections 6.4; 8.2; 12)P1-23, P1-25: Hand over to the kernel channel, with the selection box for the shell system, and request to be hung to a productive effect.
+// Time limit with the channel default, which is the gateway-mounted PICK_FOLDER_HOLD_MS The host's method does not capture the signal that the request is to be disconnected, and the selection box is to be closed until the deadline.
 import type { CommandOutcome, HostOutcome } from '@product/contracts';
 import type { PickOutcome } from '@product/kernel';
 import { COMMAND_SHAPES } from '@product/protocol';

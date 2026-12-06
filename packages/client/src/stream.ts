@@ -1,5 +1,5 @@
-// 推送流的状态机（08 第 8.4 节；语义 01 第 8.2 节）：断开判定、退避重连、事件去重与断号、401、429、需要重新引导；
-// auto 模式按 service.info 给的顺序试传输，sse 不行就退到下一种（08 第 8.5 节）。时间只经 ClientClock（CR-08）。
+// (a) A transmission status machine (08 Section 8.4; syntax 01 Section 8.2): Disconnecting determination, avoiding reconnection, event to break, 401,429, needing re-direction;
+// auto Mode to Press service.info Gives the sequence of the test transfer, sse If you can't, you can't go back to the next one. Time's only gone.ClientClock (CR-08).
 import {
   DEFAULT_STREAM_TRANSPORTS, SSE_FALLBACK, type EpochMs, type LiveChannel, type Seq, type StreamFrame, type StreamId, type StreamTransport,
 } from '@product/protocol';
@@ -8,15 +8,15 @@ import type { HttpContext } from './http.js';
 import { runPoll, runSse, type TransportEnd, type TransportRun, type TransportSink } from './stream-transports.js';
 import type { ConnectionState, StreamHandle } from './types.js';
 
-/** 3 秒没收到任何字节就判定断开（08 第 8.4 节第 2 条；01 第 8.2 节）。 */
+/** Disconnection is determined when confiscation of any byte in seconds (08 Section 8.4 Article 2; 01 Section 8.2).*/
 export const DISCONNECT_AFTER_MS = 3000;
 
 const BACKOFF_MS: readonly number[] = [0, 250, 500, 1000, 2000, 4000];
 const BACKOFF_CAP_MS = 5000;
 const JITTER = 0.2;
 
-/** 第 attempt 次重连前等多久（08 第 8.4 节第 3 条）：第一次立即，之后 250、500、1000、2000、4000，5000 封顶；有随机源时各加减 20%。 */
-/** 08 的 D-17：403 都不可重试，停下来让人看见原因，重连也没用。 */
+/** I'm sorry.attempt How long before the next re-entry (08 Section 8.4 Article 3): First immediately, then 250 500 1000 2000 4,000 5000 tops; 20% less each when there is a random source.*/
+/** 08 D-17:403 cannot be tried again, stop and cause no reason to see.*/
 export function isRefusal(error: ApiError): boolean {
   return error.status === 403 && !error.retryable;
 }
@@ -35,17 +35,17 @@ export type Transport = 'sse' | 'poll';
 export interface StreamDeps {
   readonly http: HttpContext;
   readonly random: { next(): number } | undefined;
-  /** stream.live 命令：改这条 sse 流的临时帧订阅（08 第 6.3 节）。 */
+  /** stream.live Order: change this one.sse temporary frame subscriptions to the United Nations (Section 6.3 of 08).*/
   readonly setLive: (streamId: StreamId, channels: LiveChannel[]) => Promise<void>;
-  /** auto 模式才要：服务端愿意提供的传输，按优先顺序（service.info.transports）；选定的传输记在 memory。
-   *  08 第 8.5 节说记在 localStorage，client 没有存储，暂定只在同一个 ApiClient 里记住。 */
+  /** auto Mode is the only mode: the transmission that the service provider is willing to provide, according to priority (in the case of the service provider)service.info.transports;selected transfers recorded in memory.
+   * 08 Section 8.5 says localStorage, client Not stored, only one tentatively.ApiClient Remember.*/
   readonly auto?: { transports(): Promise<readonly StreamTransport[]>; readonly memory: { transport?: Transport } };
 }
 
 interface Auto { readonly candidates: readonly Transport[]; beats: EpochMs[]; helloTimer: number | undefined }
 
 function known(transport: StreamTransport): transport is Transport {
-  return transport === 'sse' || transport === 'poll';   // ws 要等 H-13 的结论和 ws 依赖，client 里还没有
+  return transport === 'sse' || transport === 'poll';   // ws Wait.H-13 Conclusions and recommendations ws I'm not a fan of the story.client Not yet.
 }
 
 export class StreamConnection implements StreamHandle {
@@ -75,7 +75,7 @@ export class StreamConnection implements StreamHandle {
       this.#transport = transport;
       this.#connect();
     } else {
-      // void：#begin 只等 deps.transports()，它不抛（取不到就给默认顺序）；抛了就是缺陷，让它成为未处理的拒绝。
+      // void:#begin Just wait.deps.transports () It does not throw (or gives default order if it is not taken); and it is a defect, making it an unprocessed refusal.
       void this.#begin();
     }
   }
@@ -94,7 +94,7 @@ export class StreamConnection implements StreamHandle {
     this.#connect();
   }
 
-  // 试 sse 时 5 秒没收到 hello 就退到下一种（08 第 8.5 节）；跨过其间的重连一起算。
+  // Try sse Five seconds, I'm not getting it.hello Back to the next one (08, section 8.5); cross the interlink.
   #watchHello(): void {
     const auto = this.#auto;
     if (auto === undefined || this.#transport !== 'sse' || this.#next() === undefined) return;
@@ -127,7 +127,7 @@ export class StreamConnection implements StreamHandle {
     if (memory !== undefined) memory.transport = transport;
   }
 
-  // 心跳本该 1 秒一个；连续几个挤在一起到，说明中间层在缓冲 sse（08 第 8.5 节；阈值见 pending.ts 的 SSE_FALLBACK）。
+  // Heart beats should be one second; successively crowded together, indicating that the middle layer is buffering sse (08 Section 8.5; threshold values are available)pending.ts It's...SSE_FALLBACK).
   #buffered(): boolean {
     const auto = this.#auto;
     if (auto === undefined || this.#transport !== 'sse' || this.#next() === undefined) return false;
@@ -156,14 +156,14 @@ export class StreamConnection implements StreamHandle {
     };
   }
 
-  /** 记下要订阅的频道，重连时经 live= 带上；sse 连着时立刻发 stream.live。长轮询不支持临时帧（08 第 8.5 节），只记下。 */
+  /** Record the channels to be subscribed, repeat the links live= Take it; sse Send it as soon as it's connected.stream.live...the long-term inquiry does not support the frame (Section 8.5 of 08), only notes.*/
   async subscribeLive(channels: LiveChannel[]): Promise<void> {
     this.#live = [...channels];
     const streamId = this.#streamId;
     if (this.#transport === 'sse' && this.#run !== undefined && streamId !== undefined) await this.#deps.setLive(streamId, this.#live);
   }
 
-  // 后台时定时器会被压住，看门狗不一定按时响，所以按最后收到字节的时间自己算。停下了（401、403、resync）就不动。
+  // The backstage timer was pressed and the doordogs were not always ringing, so they stopped by the last time they received the byte.resync Don't move.
   wake(): void {
     if (this.#closed) return;
     const { clock } = this.#deps.http;
@@ -219,10 +219,10 @@ export class StreamConnection implements StreamHandle {
     }, DISCONNECT_AFTER_MS);
   }
 
-  // 回 false：这条连接不要了（已经断开或停下）。
+  // Back false: This connection is not going to work.
   #frame(frame: StreamFrame): boolean {
     if (!this.#helloSeen && frame.kind !== 'hello') {
-      this.#drop();   // 01 第 8.2 节：hello 最先
+      this.#drop();   // 01 Section 8.2: hello First
       return false;
     }
     switch (frame.kind) {
@@ -238,9 +238,9 @@ export class StreamConnection implements StreamHandle {
         break;
       case 'event': {
         const { seq, ts } = frame.event;
-        if (seq <= this.#after) return true;   // 重复的丢掉
+        if (seq <= this.#after) return true;   // I repeat, throw it away.
         if (seq !== this.#after + 1) {
-          this.#drop();   // 跳号：从最后一个连续的序号重连
+          this.#drop();   // Jump: Reconnect from the last consecutive serial number
           return false;
         }
         this.#after = seq;
@@ -277,7 +277,7 @@ export class StreamConnection implements StreamHandle {
     } else if (end.error.code === 'cursor_ahead') {
       this.#halt({ kind: 'resyncing', reason: 'cursor_ahead' });
     } else if (end.error.code === 'phone_images_disabled' && this.#live.length > 0) {
-      this.#live = [];   // 不带 live 立刻再连一次，不退避、不改状态；再被拒才停（D-17）
+      this.#live = [];   // No, I don't.live Repeat immediately, without retreating, without changing the state; again, without being denied (see para.D-17)
       this.#stop();
       this.#connect();
     } else if (isRefusal(end.error)) {
@@ -287,7 +287,7 @@ export class StreamConnection implements StreamHandle {
     }
   }
 
-  /** 判定断开：停掉连接，状态变成 disconnected，按退避（或 429 的 Retry-After）再连。 */
+  /** Disconnected: Interrupted, state becomes disconnected by the (or 429)Retry-After I'll be back.*/
   #drop(delayMs?: number): void {
     this.#stop();
     if (this.#closed) return;
@@ -302,7 +302,7 @@ export class StreamConnection implements StreamHandle {
     }, delayMs ?? backoffMs(this.#attempt, this.#deps.random));
   }
 
-  /** 停下且不再重连：凭据失效，或要重新取快照。 */
+  /** Stop and stop reconnecting: the certificate is dead or the snapshot is taken.*/
   #halt(state: ConnectionState): void {
     this.#stop();
     this.#setState(state);

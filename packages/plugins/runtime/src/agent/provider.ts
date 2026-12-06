@@ -1,5 +1,5 @@
-// 内置子 Agent 提供者（04 第 10 节）：很薄，start 直接交给做事循环，把 AgentRun 当作 SubAgentRun 交回。
-// 每一步都经本产品的做事循环和工具管线，所以过程全可见，支持指示、消息、立即停止、接管、继续，能用全部三层。
+// Inner Agent Provider (04 Section 10): Very thin, start Just turn it around and turn it over.AgentRun Consider SubAgentRun Turn it back.
+// Each step follows the business cycle and the tool line of the product, so the process is visible, supports instructions, messages, immediately stop, take over, continue, and use all three floors.
 import type { AgentRuntime, SubAgentProvider } from '@product/contracts';
 
 export function builtinSubAgentProvider(runtime: AgentRuntime): SubAgentProvider {

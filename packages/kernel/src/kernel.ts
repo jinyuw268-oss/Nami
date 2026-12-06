@@ -1,6 +1,6 @@
-// 内核：内置插件的装配与生命周期（02 第 6.2、7.2、7.3 节）和组件报告（9.2 节）。没有重启、没有热加载；内置插件 start 抛错就是
-// 程序错误，停下已启动的再报告。受保护位置没有担任者就拒绝启动（密钥库，其余）。不受保护的位置没有担任者
-// 或担任者没 provide，标为 unavailable，用它的一律立即失败（6.3 节“失败即关闭”）。
+// kernel: assembly and life cycle of the built-in plugin (02 Section 6.2, 7.2, 7.3) and component report (Section 9.2). No restart, no heat loading; built-in plugin start You know, just throw the wrong thing.
+// Program error, stop re-reporting initiated. Protected location denied start (key library, rest). Unprotected location not held
+// Or the person who's been acting.provide, marked unavailable It's a dead end.
 import type {
   BuiltinPlugin, Clock, Contributed, IdGenerator, ImplOf, Journal, JournalCore, Logger, PluginContext, Random,
 } from '@product/contracts';
@@ -16,7 +16,7 @@ import { SLOT_ORDER, SLOT_SPECS } from './registry.js';
 import { WriteGate } from './write-gate.js';
 
 export interface KernelOptions {
-  /** 生产清单；开发入口另加 testkit 的替身插件（02 第 7.5 节）。 */
+  /** Production lists; development portal added testkit Plugin for the replacement (Section 7.5 of 02).*/
   plugins: readonly BuiltinPlugin[];
   assembly: AssemblyFileState;
   dataDir: string;
@@ -38,10 +38,10 @@ export class KernelStartError extends Error {
   }
 }
 
-/** 密钥库是受保护位置：没有在运行的担任者就拒绝启动、不降级（02 第 7.3 节）。担任者在但解不开不归这里管。 */
+/** The key library is protected: without the active incumbent refuses to start without demotion (02 Section 7.3). The incumbent is in the service but cannot untie it.*/
 const SECRETS_MISSING = (provider: PluginId): string => `密钥库（secrets）位置没有在运行的担任者 ${provider}，拒绝启动（02 第 7.3 节）`;
 
-/** 密钥库以外的受保护位置同样拒绝启动（02 第 7.3 节）。没 provide 仍标 unavailable，不在这一支。 */
+/** The protected location outside the key library is similarly denied access.provide Still marked unavailable Not in this one.*/
 const PROTECTED_MISSING = (slot: SlotId, provider: PluginId): string =>
   `${SLOT_SPECS[slot].title}（${slot}）位置没有在运行的担任者 ${provider}，拒绝启动（02 第 7.3 节）`;
 
@@ -70,7 +70,7 @@ export class Kernel {
     });
   }
 
-  /** onAssembling：执行记录打开、漂移核完，开始装其余位置之前调一次（握手行 starting assembling，08 第 9.1 节第 2 步）。 */
+  /** onAssembling: Execute record open, drifting nuclei complete, and transpose the rest of the position before starting loading (handshake line)starting assembling,08 I'm sorry 9.1 Section 2 Step). */
   async start(onAssembling?: () => void): Promise<void> {
     const problems: string[] = [];
     for (const plugin of this.#opts.plugins) {
@@ -121,7 +121,7 @@ export class Kernel {
     }
   }
 
-  /** 组件报告只由内核按实际装配算出（02 第 9.2 节）。 */
+  /** Component reports are calculated by actual assembly only by kernel (02 Section 9.2).*/
   components(): ComponentsReport {
     const bound = this.#requireBound();
     const { assembly, source } = this.#opts.assembly;
@@ -146,23 +146,23 @@ export class Kernel {
     return this.#registry.points(point);
   }
 
-  /** 管理操作里走本人确认通道的三种（8.1 节）；confirm 由装配根接到通道模块的 ownerConfirm。 */
+  /** (a) Three types of personal identification channel (section 8.1) in the management operation; confirm From the embedded to the tunnel module ownerConfirm. */
   ownerAdmin(opts: Pick<AdminDeps, 'mode' | 'confirm'>): OwnerAdmin {
     const core = this.#requireCore();
     return new OwnerAdmin({ ...opts, journal: this.journalFor(KERNEL_SOURCE), clearAll: (req) => core.clearAll(req), assembly: this.#adminAssembly() });
   }
 
-  /** 装配根取位置的担任者（如本机接口要在 ready 之后开始监听、拿端口）；没有担任者是 undefined。执行记录走 journalFor。 */
+  /** Set the holder with the root to take the position (as the interface is to be used)ready Then we start listening, get the port; the unbecoming is undefined...execution records go.journalFor. */
   slot<K extends Exclude<SlotId, 'journal'>>(slot: K): ImplOf<K> | undefined {
     return this.#registry.slot(slot);
   }
 
-  /** 内核和装配根自己写事件用的写入口（产生者 builtin.kernel、builtin.service，02 第 2.1 节）。 */
+  /** Writing access for kernel and assembly root to write events (generator)builtin.kernel, builtin.service,02 Section 2.1)*/
   journalFor(source: SourceRef): Journal {
     return bindJournal(this.#requireCore(), source, this.#gate);
   }
 
-  /** service.started 之后：按启动顺序调 recover，草稿由内核盖各自的章写入，没写 cause 的指向 service.started。 */
+  /** service.started After: in the order of commencement recover The draft is written by the kernel, not by the respective seal.cause..of the service.started. */
   async recover(startedSeq: Seq): Promise<{ type: EventType; count: number }[]> {
     const core = this.#requireCore();
     const counts = new Map<EventType, number>();
@@ -178,17 +178,17 @@ export class Kernel {
     return [...counts].map(([type, count]) => ({ type, count }));
   }
 
-  /** 全部装配、恢复完成后按启动顺序；本机接口在这里才开始监听。 */
+  /** All assembly, in the order of startup after recovery; this is where the bug is listening.*/
   async ready(): Promise<void> {
     for (const plugin of this.#started) await plugin.ready?.();
   }
 
-  /** 按启动的逆序；某个插件停不下来只记日志，照样停其余的。 */
+  /** In reverse order of start; one plugin cannot stop but logs and stops the rest.*/
   async stop(): Promise<void> {
     await this.#stopStarted();
   }
 
-  /** 生产清单里只有内置插件，候选和现任都按 builtin 记；扣留的第三方插件阶段 1 还没有，放行只是不再标漂移，换的位置下次启动生效。 */
+  /** Only internal plugins are on the production list, both candidate and current.builtin Note; detention of third party plugin 1 is not yet in progress, release is simply no longer afloat, and next time the position is effective.*/
   #adminAssembly(): AdminAssembly {
     const refOf = (id: PluginId) => ({ plugin: id, version: this.#byId.get(id)?.manifest.version ?? MISSING_VERSION, trust: 'builtin' as const });
     return {
@@ -251,7 +251,7 @@ export class Kernel {
       registry: this.#registry, bound, starting: () => this.#starting, journalCore: () => this.#core, dataDir: this.#opts.dataDir,
       gate: this.#gate,
       onSlotBound: (slot) => {
-        // void：排空由 start 在密钥库插件 start 返回后 await；在 provide 时就开，密钥库自己 provide 之后写的也不会卡住。
+        // void:Screen by start Plugin in Key Library start After Return await; in provide It's open. The key library itself.provide It won't get stuck.
         if (slot === 'secrets' && this.#core !== undefined) void this.#gate.open();
       },
       clock: this.#opts.clock, random: this.#opts.random, secureRandom: this.#opts.secureRandom, ids: this.#opts.ids,
@@ -269,7 +269,7 @@ export class Kernel {
     this.#started.push(plugin);
   }
 
-  /** 已启动的按逆序停下，再抛出 KernelStartError。 */
+  /** Started reverse-suspend and then throw KernelStartError. */
   async #abort(problem: string): Promise<never> {
     this.#log.error('装配失败', { problem });
     this.#gate.close(new KernelStartError([problem]));

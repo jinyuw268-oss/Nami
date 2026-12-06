@@ -1,4 +1,4 @@
-// report_status → agent.status_claimed（04 第 6.1 节、04b 第 6.4 节；来源性质 model，产生者 runtime）。
+// report_status → agent.status_claimed (04 Section 6.1, 04b Section 6.4: Nature of source model, generator runtime).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AssignmentJob } from '@product/contracts';

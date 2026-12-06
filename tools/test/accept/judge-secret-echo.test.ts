@@ -1,4 +1,4 @@
-// ST-1.3 的判定是纯函数：对上原文才通过；导出那一半不把整条打成没运行。
+// ST-1.3 The decision is pure: it is passed in the original; the other half is exported without the whole article being broken.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { decideSecretEcho, EXPORT_NOTE, type SecretEchoFacts } from '../../accept/judge/secret-echo.js';

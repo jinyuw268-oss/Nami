@@ -1,6 +1,6 @@
-// 给界面用的中文名称表（05 第 3.3 节末条，07b 第 11.6 节）：RuleCode、ActionCategory、Recognition 三张，审批请求里事实的种类一张
-// 加上事件类型一张；界面不自己起名，改名只改这里。
-// 三张表覆盖全部取值（05 第 3.3 节），名字照 05 的三张表逐字（check:catalog 逐个对）；类型是完整的 Record，取值表加了值而这里没加名字时编译不过。
+// The list of Chinese names for the interface (05 at the end of section 3.3, 07b Section 11.6: RuleCode, ActionCategory, Recognition Three. One of the types of facts in the request.
+// Add the type of event one; the interface does not name itself, the name is changed here.
+// Three tables overwrite the full value (Section 3.3 05) and three tables by word with the name 05 (Section 3.3 05)check:catalog Individually; types are complete Record The take-up forms add value and it's not compiled when you don't add a name.
 import type { CoreEventType } from './events/index.js';
 import type { Recognition, RuleCode } from './events/policy.js';
 import type { ActionCategory } from './vocabulary.js';
@@ -53,7 +53,7 @@ export const RECOGNITION_LABELS: Readonly<Record<Recognition, string>> = Object.
   none: '认不出',
 });
 
-/** 审批请求“事实”一栏每一条是哪一种事实（05 第 8.1 节 facts 的注释）；卡片上一条一行，名字取这里，值是核实过的，不是证据。 */
+/** Which facts are the individual entries in the "facts" column of the request for approval (Section 8.1)facts The note on the card, the name here, the value is verified, not evidence.*/
 export type FactKind = 'command' | 'path' | 'url' | 'app' | 'size' | 'budget' | 'deny_read';
 
 export const FACT_KIND_LABELS: Readonly<Record<FactKind, string>> = Object.freeze({
@@ -98,10 +98,10 @@ export const RULE_CODE_LABELS: Readonly<Record<RuleCode, string>> = Object.freez
   budget: '预算到上限',
 });
 
-// 事件类型的中文名（01 第 3 节八张事件表的“中文名（暂定）”一列），照那一列逐字、按表的顺序；一格几个类型的拆开。
-// 完整的 Record：核心目录加了类型而这里没给名字时编译不过；check:catalog 逐个对 01 的这一列，改名先改文档。
+// The event type is given the Chinese name (01 in the eight incident forms in section 3 in the column "Chinese (tentative)"), in the order of the table, by word, and in the rows of several types.
+// Full Record: The core catalogue adds a type that cannot be compiled when the name is not given; check:catalog In this one-on-one column, change the name to the document.
 export const EVENT_TYPE_LABELS: Readonly<Record<CoreEventType, string>> = Object.freeze({
-  // 3.2 本机服务、执行记录、插件
+  // 3.2 In-house services, execution records, plugins
   'service.started': '本机服务已启动',
   'service.recovered': '重启恢复已完成',
   'service.stopping': '本机服务正在退出',
@@ -123,7 +123,7 @@ export const EVENT_TYPE_LABELS: Readonly<Record<CoreEventType, string>> = Object
   'plugin.settings_changed': '插件设置已更改',
   'plugin.assembly_drift': '装配清单与记录不一致',
   'plugin.assembly_accepted': '已认可当前装配清单',
-  // 3.3 模型、用量、服务商、密钥
+  // 3.3 Models, quantities, service providers, keys
   'model.call_started': '模型调用已开始',
   'model.output_started': '模型开始输出',
   'model.output_delta': '模型输出片段',
@@ -141,7 +141,7 @@ export const EVENT_TYPE_LABELS: Readonly<Record<CoreEventType, string>> = Object
   'provider.default_model_set': '默认模型已更改',
   'secret.set': '密钥已设置', 'secret.removed': '密钥已删除',
   'secret.leak_blocked': '拦下了含密钥的内容',
-  // 3.4 协作结构
+  // 3.4 Collaborative structures
   'plan.proposed': '方案已提出',
   'plan.revised': '方案已修改',
   'plan.confirmed': '方案已确认', 'plan.discarded': '方案已放弃',
@@ -167,7 +167,7 @@ export const EVENT_TYPE_LABELS: Readonly<Record<CoreEventType, string>> = Object
   'handoff.delivered': '产出已交接',
   'message.sent': '消息已发出',
   'message.delivered': '消息已送达',
-  // 3.5 Agent、团队、记忆、定时、介入
+  // 3.5 Agent Team, memory, timing, intervention.
   'agent.created': 'Agent 已创建',
   'agent.updated': 'Agent 已修改', 'agent.archived': 'Agent 已归档',
   'agent.waiting_started': 'Agent 开始等待',
@@ -184,7 +184,7 @@ export const EVENT_TYPE_LABELS: Readonly<Record<CoreEventType, string>> = Object
   'intervention.reassigned': '你改派了任务',
   'intervention.retry_requested': '你让任务重试', 'intervention.resume_requested': '你让任务继续',
   'intervention.takeover_started': '你接管了电脑', 'intervention.takeover_released': '电脑已交还',
-  // 3.6 工具调用与外部标准
+  // 3.6 Tool access and external standards
   'tool.call_requested': '工具调用已提出',
   'tool.call_started': '工具调用已开始',
   'tool.output_delta': '工具输出片段',
@@ -197,7 +197,7 @@ export const EVENT_TYPE_LABELS: Readonly<Record<CoreEventType, string>> = Object
   'mcp.tools_listed': 'MCP 工具清单已取到',
   'skill.installed': '技能已添加', 'skill.removed': '技能已删除',
   'skill.used': '技能已用上',
-  // 3.7 判定、审批、授权
+  // 3.7 Determination, approval, authorization
   'policy.decided': '已按规则判定',
   'policy.mode_changed': '档位已切换',
   'policy.ceiling_applied': '权限已压回上级范围',
@@ -207,7 +207,7 @@ export const EVENT_TYPE_LABELS: Readonly<Record<CoreEventType, string>> = Object
   'approval.escalated': '代审已交回给你',
   'grant.created': '授权已添加',
   'grant.revoked': '授权已撤销',
-  // 3.8 执行环境
+  // 3.8 Implementing the Environment
   'computer.session_started': '开始使用电脑',
   'computer.session_ended': '停止使用电脑',
   'computer.keyframe': '关键帧已保存',
@@ -227,7 +227,7 @@ export const EVENT_TYPE_LABELS: Readonly<Record<CoreEventType, string>> = Object
   'sandbox.denied': '沙箱拦下了动作',
   'sandbox.denial_resolved': '沙箱拦下的联网已处理',
   'sandbox.scratch_cleared': '草稿区已清空',
-  // 3.9 设备、接口、设置、形象
+  // 3.9 Devices, interfaces, settings, image
   'device.pairing_started': '已生成配对码',
   'device.paired': '手机已配对',
   'device.pairing_claimed': '手机等你允许配对',

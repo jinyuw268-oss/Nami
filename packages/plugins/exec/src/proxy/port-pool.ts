@@ -1,17 +1,17 @@
-// 代理端口池（06 第 4.3 节“按端口认人”，术语 proxyPortPool）：本机服务启动时在回环地址上预留一批端口（先 64 个，用满再加，最多 256 个）
-// 每个 Agent 在每个根任务里分到一个专用端口；代理按“连进来的是哪个端口”认出是哪个 Agent、哪个根任务；根任务结束或这个 Agent 离开这个任务时端口收回。
-// 池满时不共用端口，调用方让这次运行以 sandbox_setup_failed 失败（说明写“同时干活的 Agent 太多”）。
-// 本类只管分配，不监听、不认连接：怎么开监听端口由注入的 open 做（EgressProxy.listen），认连接属于谁由装配处用 whoHas 拼出 identify。
+// Agent Port Pool (06 Section 4.3 "Acknowledge by Port", Terminology proxyPortPool): Leave a number of ports on the return ring address when the service is started (64 first, full then added, up to 256)
+// Every one.Agent A special port is assigned to each mission; the agent identified the "port that's in the chain" by which.Agent, which mission; which mission is over or this Agent Port is back when you leave this job.
+// When the pool is full, no port is shared. Call the operator to run this.sandbox_setup_failed- I'm not.Agent Too much."
+// This class only allocates, does not listen, does not recognize connections: how to open the listening port from the infusion open Do (do)EgressProxy.listen) ) who belongs to the connection is to be used by the assembly whoHas Spell identify.
 import type { AgentId, TaskId } from '@product/protocol';
 
 export interface PortPoolOptions {
-  /** 在回环地址上再开一个监听端口，返回端口号。 */
+  /** Open another listening port at the loop address and return the port number.*/
   open: () => Promise<number>;
-  /** 一开始预留几个，默认 64。 */
+  /** First set-up, default 64.*/
   initial?: number;
-  /** 最多几个，默认 256。 */
+  /** Up to a few, default 256.*/
   max?: number;
-  /** 用满以后一次加几个，默认 64。 */
+  /** A few more at a time, with full time. Default 64.*/
   step?: number;
 }
 
@@ -30,7 +30,7 @@ export class ProxyPortPool {
   readonly #max: number;
   readonly #step: number;
   readonly #ports: number[] = [];
-  /** 空闲的端口，先收回的排在前面：尽量晚一点再分给别人，上一个主体留下的进程连过来时不会马上认成新主体。 */
+  /** The empty port, first, is in front: as late as possible, and the process left by the previous subject will not be recognized as a new subject immediately.*/
   readonly #free: number[] = [];
   readonly #leases = new Map<string, number>();
   readonly #holders = new Map<number, PortHolder>();
@@ -44,17 +44,17 @@ export class ProxyPortPool {
     if (this.#initial < 1 || this.#max < this.#initial || this.#step < 1) throw new Error('端口池的大小设置不合理：要 1 ≤ initial ≤ max，step ≥ 1');
   }
 
-  /** 预留起始的那批端口。启动时调一次。 */
+  /** Keep the initial port. On startup, change it.*/
   async open(): Promise<void> {
     await this.#grow(this.#initial - this.#ports.length);
   }
 
-  /** 池里现在全部的端口（含空闲的），升序。 */
+  /** All the ports in the pool now, up.*/
   ports(): readonly number[] {
     return [...this.#ports].sort((a, b) => a - b);
   }
 
-  /** 给（Agent、根任务）分一个专用端口；已经有就还是它。池满返回 pool_exhausted，不共用。 */
+  /** Here.Agent It's a special port; it's already there. I'm back.pool_exhausted Not shared.*/
   async acquire(agentId: AgentId, rootTaskId: TaskId): Promise<AcquireResult> {
     const key = keyOf(agentId, rootTaskId);
     for (;;) {
@@ -72,7 +72,7 @@ export class ProxyPortPool {
     }
   }
 
-  /** 这个 Agent 离开这个根任务：收回它的端口。 */
+  /** This.Agent Leave this root mission: take back its port.*/
   release(agentId: AgentId, rootTaskId: TaskId): void {
     const key = keyOf(agentId, rootTaskId);
     const port = this.#leases.get(key);
@@ -82,19 +82,19 @@ export class ProxyPortPool {
     this.#free.push(port);
   }
 
-  /** 根任务结束：收回它名下所有 Agent 的端口。 */
+  /** End of root: take it back.Agent Port.*/
   releaseTask(rootTaskId: TaskId): void {
     for (const holder of [...this.#holders.values()]) {
       if (holder.rootTaskId === rootTaskId) this.release(holder.agentId, holder.rootTaskId);
     }
   }
 
-  /** 这个端口现在分给了谁；没分出去（空闲、收回了、不是池里的）返回 undefined。 */
+  /** Who is this port now? It's not going back.undefined. */
   whoHas(port: number): PortHolder | undefined {
     return this.#holders.get(port);
   }
 
-  /** 沙箱策略的 denyPorts：池里除了自己那个以外的全部端口，含空闲的（06 第 4.3 节）。 */
+  /** Sandbox strategy.denyPorts: All the ports in the pool except for yourself, free (06 Section 4.3).*/
   denyPortsFor(own: number): number[] {
     return this.ports().filter((port) => port !== own);
   }

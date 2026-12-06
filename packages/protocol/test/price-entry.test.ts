@@ -1,4 +1,4 @@
-// 一个模型的价格（03 第 11.3 节）：prices.setManual 的请求体 { entries: PriceEntry[] }（08 第 6 节）按它校验。
+// Price of a model (03 Section 11.3): prices.setManual Requesting entity {entries: PriceEntry[] }(08 I'm sorry 6 Section)Check it out..
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { priceEntry, type PriceEntry } from '../src/index.js';

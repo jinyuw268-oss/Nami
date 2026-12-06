@@ -1,4 +1,4 @@
-// 产物（11 第 9.3 节第 8 步）：zip（ditto）、SHA256SUMS、build-info.json（工具链版本、提交号、熔断位、给 check:release 找输入清单用的路径）。
+// Product (11 Section 9.3 step 8): zip (ditto), SHA256SUMS, build-info.json (Text-chain version, submission number, melting bit, to check:release Find the path to the input list.
 import fs from 'node:fs';
 import path from 'node:path';
 import { readJsonFile } from '../check/lib/json.js';
@@ -15,7 +15,7 @@ export async function zipApp(options: { ditto: string; app: string; zip: string;
   return { ok: false, reason: `ditto 打 zip 失败（退出码 ${result.code}）：${result.stderr.trim()}` };
 }
 
-// 一行一个：“摘要”、两个空格、文件名（相对 dir），和 shasum -a 256 -c 读的格式一致。
+// One line: "Summary", two spaces, file name (relative)dir I'm not sure.shasum -a 256 -c Read the same format.
 export async function writeSha256Sums(dir: string, files: readonly string[]): Promise<string> {
   const lines: string[] = [];
   for (const file of files) lines.push(`${await sha256File(path.join(dir, file))}  ${file}`);
@@ -29,7 +29,7 @@ export function packageVersion(root: string, name: string): string | null {
     const version = readJsonFile(root, `node_modules/${name}/package.json`).value['version'];
     return typeof version === 'string' ? version : null;
   } catch {
-    // 预期失败：包没装或不是合法的 JSON，版本记 null，不让它挡住打包。
+    // Expected failure: Unpacked or not legal JSON, version null Don't let it get in the way.
     return null;
   }
 }

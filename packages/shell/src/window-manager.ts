@@ -1,7 +1,7 @@
-// 窗口管理：打开窗口、用登录码登录、本机服务重启后给每个窗口换新码重新登录、外部链接确认、标题。
-// 不记窗口地址和 ready 整行（SR-43）：这个文件里没有任何一处把地址写进日志。
-// 登录码：窗口用的有效期很短（60 秒，08 第 3.1 节表）；第一个窗口用 ready 后 120 秒内有效的启动口令，
-// 其余窗口、口令过期之后的窗口都经管道 mint_login_code 现铸。
+// Window management: Open windows, login with login codes, re-entry of each window with a new code after restarting the machine service, confirmation of external links, title.
+// Do not remember window address and ready Line (%1)SR-43 None of the addresses are in the log.
+// Login code: The window is valid for a short period (60 seconds, 08 Section 3.1 table); first window is used ready After 120 seconds, the password is valid for start-up,
+// The rest of the windows, after the password expires, are conduited mint_login_code It's a cast.
 import type { Clock, ShellLog } from './deps.js';
 import type { Dialogs } from './dialogs.js';
 import type { ReadyInfo } from './service-run.js';
@@ -12,9 +12,9 @@ export interface WindowSpec {
   title: string;
   partition: string;
   webPreferences: typeof HARDENED_WEB_PREFERENCES;
-  /** will-navigate 用：返回 false 就拦下。 */
+  /** will-navigate Use: Return false Just stop.*/
   allowNavigation(url: string): boolean;
-  /** 被拦下的导航和 window.open 都交到这里；窗口本身一律不新开。 */
+  /** Navigator stopped and window.open It's all here; the windows themselves are not new.*/
   onBlocked(url: string): void;
 }
 
@@ -43,7 +43,7 @@ export interface WindowManagerDeps {
 
 class Entry {
   closed = false;
-  /** host.create 返回之前是空的；之后一直有值。 */
+  /** host.create It was empty before returning; it was worth it after.*/
   window: ShellWindow | undefined;
   readonly id: number;
   constructor(id: number) {
@@ -69,7 +69,7 @@ export class WindowManager {
   get count(): number { return this.#entries.length; }
   get title(): string { return this.#title; }
 
-  /** 本机服务（重新）就绪：第一次开一个窗口；之后给已有的每个窗口换新登录码重新登录，不替你新开。 */
+  /** This machine service (re)ready: first window opens; then re-entry for each existing window with new login codes, not for you.*/
   attach(service: ServiceHandle, info: ReadyInfo): void {
     const attached: Attached = { service, info, bootSecretUsed: false };
     this.#attached = attached;
@@ -81,12 +81,12 @@ export class WindowManager {
     for (const entry of [...this.#entries]) this.#login(entry, attached);
   }
 
-  /** 本机服务没了：之后不再用旧的服务铸码、登录。已有的窗口留着，页面自己会显示断开。 */
+  /** The service is gone: the old service cast is no longer used, log in. The existing window is kept, and the page itself will be broken.*/
   detach(): void {
     this.#attached = undefined;
   }
 
-  /** 点程序坞图标一类：有窗口就提到前面，没有就新开一个。服务不在运行就什么也不做。 */
+  /** Point-Book icon type: a window is a front, no new one is open, no service is running, nothing is done.*/
   activate(): void {
     const attached = this.#attached;
     if (attached === undefined) return;
@@ -95,12 +95,12 @@ export class WindowManager {
     else last.window?.focus();
   }
 
-  /** 菜单里的“新窗口”：总是再开一个。服务不在运行就什么也不做。 */
+  /** "New window" in the menu: Always open another one. Service doesn't run, nothing.*/
   newWindow(): void {
     if (this.#attached !== undefined) this.#openOne(this.#attached);
   }
 
-  /** 窗口标题由外壳控制：页面改不了（组装处在 page-title-updated 里拦下）。 */
+  /** Window title controlled by shell: cannot be changed (assembled in page-title-updated- I'm sorry.*/
   setTitle(title: string): void {
     this.#title = title;
     for (const entry of this.#entries) entry.window?.setTitle(title);
@@ -143,7 +143,7 @@ export class WindowManager {
       entry.window?.load(loginAddress(info.port, info.bootSecret));
       return;
     }
-    // 不等这个 Promise：结果和出错都在下面两个回调里处理，不会有没人接的错误。
+    // Wait for this.Promise: The results and the errors are handled in two reverses, and there are no errors left unaccepted.
     void service.mintLoginCode('window').then(
       (grant) => {
         if (entry.closed || this.#attached !== attached) return;
@@ -161,7 +161,7 @@ export class WindowManager {
     }
     if (this.#externalPending) return;
     this.#externalPending = true;
-    // 不等这个 Promise：结果和出错都在下面两个回调里处理，不会有没人接的错误。
+    // Wait for this.Promise: The results and the errors are handled in two reverses, and there are no errors left unaccepted.
     void this.#deps.dialogs
       .confirm(
         { title: '打开外部链接', paragraphs: ['要用系统浏览器打开下面的地址吗？', link.display], confirmLabel: '打开', cancelLabel: '取消', defaultButton: 'cancel' },

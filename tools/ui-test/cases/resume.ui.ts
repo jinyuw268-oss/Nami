@@ -1,7 +1,7 @@
-// 1-8 界面那一半的“继续”（12 第 4.5 节；07 第 12.2 节）：有 Agent 在工作时强杀、同一个目录重开（interrupt.ts）
-// 在“等你处理”里点“继续”，任务接着做完，notes.txt 写出三行。
-// “继续”发 task.resume，参数只有 { rootTaskId }（G2 的 resumeRoot；POST /tasks/{rootTaskId}/resume，请求体没有别的字段）。
-// 验收 1-8 由 C 接。本文件不改验收条目，也不改 E2 的场景测试。
+// 1-8 Half of the interface "continue" (12 sections 4.5; 07 section 12.2): Yes Agent Kill strongly while working, reopen the same directory (interrupt.ts)
+// "Wait for your part" goes on, and the mission goes on.notes.txt Write three lines.
+// Keep going.task.resume, argument only {)rootTaskId }(G2 It's...resumeRoot; POST /tasks/{rootTaskId}/resume, the request body has no fields.
+// Receiving and Inspection 1-8 by C Answer. This document does not change the receipt and inspection entries.E2 The scenery test.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

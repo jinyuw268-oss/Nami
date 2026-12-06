@@ -1,12 +1,12 @@
-// 阶段 1 要用的路由都接上了处理方：起真的本机服务（dev-service 的开发装配，C 的 startService），桌面会话
-// 每条路由发一个最小、形状合格的请求（形状不合格的会在网关就被拒，到不了处理方，证明不了接线），断言回的不是“没接上”：
-// service.not_wired、not_implemented、unsupported、网关自己的 not_found（没有这条路由）。不断言业务上成功：领域回的拒绝（task.not_found、
-// 409、422 等）都说明处理方接上了。网关以“请求不对”拒绝的（invalid_body 等）算测试自己的毛病，照样报。
-// 只连 127.0.0.1：provider.test 测的是 testkit 的脚本假模型（startScriptedServer），密钥用 fakeSecret()。
-// 暂时没接上的登记在 open-items.json，条目多写一栏 "wiring"：一个或一组探针名（路由名，settings.set 是“settings.set <键>”）；
-// 登记了却已接上的也报，好删掉。journal.clearAll 照 要回 unsupported，放在最后发。
-// 2026-11-14 对过 p1/main 的处理方：provider.test（先回 202）、dialog.pickFolder、settings.set 的四个沙箱键、
-// catalog.providers、task.resume、secrets.status 都已接上，不当暂时允许登记。
+// Phase 1 to be used by all routes to process: real-time service (in-service)dev-service The development assembly, C It's...startService) Desktop Session
+// Each route is issued by a minimum of one request of a satisfactory shape (the unqualified shape is denied at the gateway, cannot reach the handler, cannot prove the connection), asserting that it is not "unconnected":
+// service.not_wired, not_implemented, unsupported♪ The gateway itself ♪not_found (No such path)...and keep saying business success: back-to-back rejections by the field (no such path).task.not_found,
+// 409,422 et seq.) all indicate that the handler is connected.invalid_body You're gonna test your own problems.
+// 127.0.0.1: provider.test The test is...testkit Script false model (startScriptedServer) Key fakeSecret ().
+// I'm not getting the registration yet.open-items.json, write an extra column for the entry "wiring": a name or a group of probes (routing name, settings.set Yes.settings.set"Keys"?
+// Registered and received, so we can delete it.journal.clearAll- Yes, sir.unsupported Put it on the last.
+// 2026-11-14 p1/main by: provider.test (Return 202)dialog.pickFolder, settings.set Four sandbox keys,
+// catalog.providers, task.resume, secrets.status We've been put on board. We're not allowed to register for the time being.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,22 +19,22 @@ import { repoRoot } from '../../check/lib/files.js';
 import { isRecord, parseJsonObject } from '../../check/lib/json.js';
 import { exchangeLoginCode } from '../../security/routes/probe.js';
 
-// 阶段 1 要用的路由：12 的 P1-23、P1-25 两行、（task.resume）； 列的就是这些。
+// Stage 1 Route to use: 12 P1-23, P1-25 Two rows, (task.resume- That's what this is.
 export const PHASE1_ROUTES: readonly string[] = [
   'static.get', 'session.exchange', 'whoami', 'snapshot.get', 'events.list', 'service.info', 'stream.open', 'stream.poll', 'models.list',
   'task.create', 'message.send', 'agent.instruct', 'intervention.stop', 'task.resume', 'approval.resolve', 'dialog.pickFolder', 'settings.set',
   'secret.set', 'secrets.status', 'provider.save', 'provider.test', 'models.setDefault', 'catalog.providers',
 ];
-// settings.set 阶段 1 要的是命令沙箱的四个键（06 第 4.2 节）。
+// settings.set Stage 1 requires four keys to the sandbox (06 Section 4.2).
 const SANDBOX_SETTINGS: readonly [string, unknown][] = [['exec.denyRead', []], ['exec.allowUnixSockets', []], ['exec.allowLocalBinding', false], ['exec.netAllowAll', false]];
 const UNWIRED: ReadonlySet<string> = new Set(['service.not_wired', 'not_implemented', 'unsupported']);
-// 网关在交给处理方之前就拒绝的：说明这次请求本身不对，不是接线的结论。
+// The gateway was denied before it was handed over to the handler: it was not the conclusion that the request was wrong in itself.
 const REQUEST_WRONG: ReadonlySet<string> = new Set([
   'invalid_body', 'unsupported_media_type', 'idempotency_key_required', 'method_not_allowed', 'payload_too_large', 'insufficient_scope',
   'bad_origin', 'bad_host', 'rate_limited', 'credential_not_allowed_here', 'unauthenticated', 'invalid_token',
 ]);
 const TIMEOUT_MS = 15_000;
-// 假模型对什么请求都回一句话：连接测试的几次调用都不按任务脚本走，对不上的请求脚本服务器不回，会挂到超时、拖住停服务。
+// The false model answers to any request: several calls for connection tests do not follow the mission script, the requested script server does not return, and it hangs until the time is exceeded, dragging off the service.
 const WIRING_SCRIPT: ModelScript = {
   format: 1, name: 'wiring', clock: { startAt: 1_767_225_600_000 }, ids: { seed: 480 },
   models: { solo: { caps: { contextWindow: 128_000, maxOutput: 8192, tools: true, images: false }, onExhausted: 'repeat_last', turns: [{ id: 'any', reply: { text: '好。', usage: { input: 10, output: 2 } } }] } },
@@ -56,7 +56,7 @@ function waivedProbes(): Map<string, string> {
   return waived;
 }
 
-/** 这次请求的结论：没接上、请求不对、接上了（undefined）。 */
+/** Conclusion of this request: no, no, no, no, no.undefined). */
 export function verdictOf(answer: Answer): string | undefined {
   const code = answer.code ?? '';
   if (UNWIRED.has(code) || (answer.status === 404 && code === 'not_found')) return `没接上（${answer.status} ${code}）`;
@@ -79,7 +79,7 @@ class Client {
     return makeId(prefix, 1_767_225_600_000 + this.#seq, this.#random);
   }
 
-  /** 照 client 的 prepare 拼：路径参数进路径，GET 其余进查询串，写命令其余进 JSON 请求体，命令带幂等键。 */
+  /** Photo client It's...prepare Script: Path parameter into path, GET The rest enter the query string and write the rest into the command.JSON Request body, command with a key.*/
   async call(name: string, params: Record<string, unknown> = {}, raw?: { method: string; path: string }): Promise<Answer> {
     const spec = routeByName(name);
     const method = raw?.method ?? spec?.method ?? 'GET';
@@ -131,7 +131,7 @@ async function probe(name: string, run: () => Promise<Answer>): Promise<Probe> {
   try {
     return { name, answer: await run() };
   } catch (error) {
-    // 预期失败：超时（挂住不回，dialog.pickFolder 单独运行时不许这样）或连接出错，记成这条探针的结论。
+    // The expected failure: timeout (suspension, failure to return), dialog.pickFolder Do not run alone like this) or the connection is wrong, and the conclusion of this probe is written.
     return { name, answer: { failed: error instanceof Error ? `${error.name}：${error.message}` : String(error) } };
   }
 }
