@@ -1,0 +1,31 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/protocol" },
+    { "path": "packages/protocol/test" },
+    { "path": "packages/contracts" },
+    { "path": "packages/projection" },
+    { "path": "packages/projection/test" },
+    { "path": "packages/client" },
+    { "path": "packages/client/test" },
+    { "path": "packages/kernel" },
+    { "path": "packages/plugin-sdk" },
+    { "path": "packages/service" },
+    { "path": "packages/shell" },
+    { "path": "packages/ui" },
+    { "path": "packages/ui/test" },
+    { "path": "packages/testkit" },
+    { "path": "packages/plugins/journal" },
+    { "path": "packages/plugins/gateway" },
+    { "path": "packages/plugins/secrets" },
+    { "path": "packages/plugins/policy" },
+    { "path": "packages/plugins/exec" },
+    { "path": "packages/plugins/models" },
+    { "path": "packages/plugins/runtime" },
+    { "path": "packages/plugins/orchestrator" },
+    { "path": "packages/plugins/mcp" },
+    { "path": "packages/plugins/skills" },
+    { "path": "packages/plugins/avatars" },
+    { "path": "tools" }
+  ]
+}

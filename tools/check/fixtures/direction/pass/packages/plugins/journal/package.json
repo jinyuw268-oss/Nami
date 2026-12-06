@@ -1,0 +1,6 @@
+{
+  "name": "@product/journal",
+  "version": "0.0.0",
+  "dependencies": { "@product/contracts": "0.0.0", "@product/projection": "0.0.0", "@product/protocol": "0.0.0" },
+  "devDependencies": { "@product/testkit": "0.0.0" }
+}

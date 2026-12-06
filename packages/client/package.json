@@ -1,0 +1,13 @@
+{
+  "name": "@product/client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/src/index.js",
+  "dependencies": {
+    "@product/protocol": "0.0.0"
+  },
+  "scripts": {
+    "test": "tsc -b test && node --test --test-timeout=120000 --test-reporter=spec \"dist/test/**/*.test.js\""
+  }
+}

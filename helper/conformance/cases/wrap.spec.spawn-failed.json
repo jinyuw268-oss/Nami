@@ -1,0 +1,6 @@
+{
+  "id": "wrap.spec.spawn-failed",
+  "about": "目标程序不存在：spawn_failed，以 125 退出",
+  "launch": { "spec": { "program": "$ws/no-such-program", "args": [] } },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "spawn_failed", "message": "$any" }, "pid": "$absent", "startedAt": "$absent" } }
+}

@@ -1,0 +1,185 @@
+{
+  "format": 1,
+  "name": "2-parallel",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2203 },
+  "models": {
+    "lead": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "propose",
+          "when": { "purpose": "plan" },
+          "expect": [{ "toolsInclude": ["propose_plan"] }],
+          "reply": {
+            "text": "拆成互不依赖的甲乙，再加依赖甲的丙。",
+            "toolCalls": [
+              {
+                "name": "propose_plan",
+                "args": {
+                  "rationale": "甲乙并行，丙等甲",
+                  "items": [
+                    {
+                      "itemId": "a",
+                      "title": "写甲",
+                      "brief": "写 a.txt",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-a",
+                        "name": "甲",
+                        "role": { "title": "实现", "duties": "写甲" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker-a" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "out", "name": "甲产出", "kind": "file", "origin": "new", "required": true }]
+                    },
+                    {
+                      "itemId": "b",
+                      "title": "写乙",
+                      "brief": "写 b.txt",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-b",
+                        "name": "乙",
+                        "role": { "title": "实现", "duties": "写乙" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker-b" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "out", "name": "乙产出", "kind": "file", "origin": "new", "required": true }]
+                    },
+                    {
+                      "itemId": "c",
+                      "title": "写丙",
+                      "brief": "写 c.txt",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-c",
+                        "name": "丙",
+                        "role": { "title": "实现", "duties": "写丙" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker-c" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": ["a"],
+                      "expectedOutputs": [{ "key": "out", "name": "丙产出", "kind": "file", "origin": "new", "required": true }]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": { "input": 900, "output": 80 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "lead-ask-while-waiting",
+          "when": { "purpose": "step" },
+          "expect": [{ "toolsInclude": ["ask"] }],
+          "reply": {
+            "text": "收到回传；先问你要不要改，我继续等下属做完。",
+            "toolCalls": [{
+              "name": "ask",
+              "args": {
+                "to": "user",
+                "summary": "是否改方案",
+                "question": "下属还在做。要不要中途改方案？不改我就继续等。"
+              }
+            }],
+            "usage": { "input": 400, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker-a": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "write-a",
+          "expect": [{ "toolsInclude": ["fs_write", "complete"] }],
+          "reply": {
+            "text": "写甲产出。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "a.txt", "content": "a\n" } }],
+            "usage": { "input": 500, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "complete-a",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "甲好了。",
+            "toolCalls": [{
+              "name": "complete",
+              "args": { "outputs": [{ "key": "out", "kind": "file", "path": "a.txt" }], "summary": "甲写好了" }
+            }],
+            "usage": { "input": 520, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker-b": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "write-b",
+          "expect": [{ "toolsInclude": ["fs_write", "complete"] }],
+          "reply": {
+            "text": "写乙产出。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "b.txt", "content": "b\n" } }],
+            "usage": { "input": 500, "output": 30 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 80, "chunkChars": 24, "gapMs": 20 }
+          }
+        },
+        {
+          "id": "complete-b",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "乙好了。",
+            "toolCalls": [{
+              "name": "complete",
+              "args": { "outputs": [{ "key": "out", "kind": "file", "path": "b.txt" }], "summary": "乙写好了" }
+            }],
+            "usage": { "input": 520, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker-c": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "write-c",
+          "expect": [{ "toolsInclude": ["fs_write", "complete"] }],
+          "reply": {
+            "text": "写丙产出。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "c.txt", "content": "c\n" } }],
+            "usage": { "input": 500, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "complete-c",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "丙好了。",
+            "toolCalls": [{
+              "name": "complete",
+              "args": { "outputs": [{ "key": "out", "kind": "file", "path": "c.txt" }], "summary": "丙写好了" }
+            }],
+            "usage": { "input": 520, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

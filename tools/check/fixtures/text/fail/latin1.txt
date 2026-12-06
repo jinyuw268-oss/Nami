@@ -1,0 +1,2 @@
+第一行没问题
+caf� // expect: check:text

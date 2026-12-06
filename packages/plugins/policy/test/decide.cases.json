@@ -1,0 +1,322 @@
+{
+  "05 第 14 节第 1 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000000101","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/w/notes.txt","access":"write"}],"summary":"写入 /w/notes.txt"},"argsHash":"fcd86ce299ada46c44df30aaf06a33537bf8be64f725117d63b95e2f274a114e"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"fs_write"}
+  },
+  "05 第 14 节第 2 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000000201","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/Users/a/Desktop/r.md","access":"write"}],"summary":"写入 /Users/a/Desktop/r.md"},"argsHash":"a3c7ea50b73269c63758ad70080046ad06adc1cfb544c68014c6747cc9ffc654"}},
+    "expect": {"decision":"ask","rule":"C-40.1","category":"fs_outside"}
+  },
+  "05 第 14 节第 3 条（斜线前）": {
+    "mode": "workspace_auto",
+    "grants": [{"grantId":"grt_00000000000000000000000301","kind":"action","scope":"task","rootTaskId":"tsk_00000000000000000000000001","matcher":{"kind":"path","category":"fs_outside","root":"/Users/a/Desktop","subtree":true,"ops":["write"]},"appliesTo":"team","origin":{"kind":"approval","approvalId":"apr_00000000000000000000000301"},"createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000000301","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/Users/a/Desktop/r.md","access":"write"}],"summary":"写入 /Users/a/Desktop/r.md"},"argsHash":"a3c7ea50b73269c63758ad70080046ad06adc1cfb544c68014c6747cc9ffc654"}},
+    "expect": {"decision":"allow","rule":"allow.grant","category":"fs_outside"}
+  },
+  "05 第 14 节第 3 条（斜线后）": {
+    "mode": "workspace_auto",
+    "grants": [{"grantId":"grt_00000000000000000000000302","kind":"action","scope":"task","rootTaskId":"tsk_00000000000000000000000002","matcher":{"kind":"path","category":"fs_outside","root":"/Users/a/Desktop","subtree":true,"ops":["write"]},"appliesTo":"team","origin":{"kind":"approval","approvalId":"apr_00000000000000000000000302"},"createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000000302","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/Users/a/Desktop/r.md","access":"write"}],"summary":"写入 /Users/a/Desktop/r.md"},"argsHash":"a3c7ea50b73269c63758ad70080046ad06adc1cfb544c68014c6747cc9ffc654"}},
+    "expect": {"decision":"ask","rule":"C-40.1","category":"fs_outside"}
+  },
+  "05 第 14 节第 4 条": {
+    "mode": "read_only",
+    "grants": [{"grantId":"grt_00000000000000000000000401","kind":"action","scope":"always","matcher":{"kind":"path","category":"fs_outside","root":"/Users/a/Desktop","subtree":true,"ops":["write"]},"appliesTo":"team","origin":{"kind":"approval","approvalId":"apr_00000000000000000000000401"},"createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000000401","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/w/a.txt","access":"write"}],"summary":"写入 /w/a.txt"},"argsHash":"7cf107b6cd477bb4bc1f584421cef2fbcbabb4a45808a913159fc2395e7af6f3"}},
+    "expect": {"decision":"deny","rule":"mode.read_only","category":"fs_write"}
+  },
+  "05 第 14 节第 5 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000000501","tool":"fs_delete","providerTrust":"builtin","baseCategory":"fs_delete","facts":{"tool":"fs_delete","category":"fs_delete","layer":"fs","readOnly":false,"paths":[{"path":"/w/old.log","access":"delete"}],"destructive":true,"summary":"删除 /w/old.log"},"argsHash":"dfe8e2d7503b8e0bb93ba38a42356ff088b5beea4ad7d1e6a050c0080b19adb9"}},
+    "expect": {"decision":"ask","rule":"C-40.2","category":"fs_delete"}
+  },
+  "05 第 14 节第 6 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000000601","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"rm -rf build && npm test","downloadsFirst":false},"summary":"运行命令：rm -rf build && npm test"},"argsHash":"38b24e2ac8379f7aa1ca0b19a1d1cb4229ff4974001b961c5a433fd13a92fe66"}},
+    "expect": {"decision":"ask","rule":"C-40.2","category":"fs_delete"}
+  },
+  "05 第 14 节第 7 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000000701","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"git reset --hard HEAD~1","downloadsFirst":false},"summary":"运行命令：git reset --hard HEAD~1"},"argsHash":"5dbe86f6592071db2261f912ed9806a37d52f3b65cce2e0e07685465a59b524e"}},
+    "expect": {"decision":"ask","rule":"C-40.2","category":"discard_changes"}
+  },
+  "05 第 14 节第 8 条（斜线前）": {
+    "mode": "workspace_auto",
+    "grants": [{"grantId":"grt_00000000000000000000000801","kind":"action","scope":"always","matcher":{"kind":"command","category":"program_install","key":["npm","install"]},"appliesTo":"team","origin":{"kind":"approval","approvalId":"apr_00000000000000000000000801"},"createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000000801","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"npm install lodash","downloadsFirst":true},"summary":"运行命令：npm install lodash"},"argsHash":"f550487cb6c4f9455a795efb6877540e8e34822a5d8f0175fde4619ce6e7c519"}},
+    "expect": {"decision":"allow","rule":"allow.grant","category":"program_install"}
+  },
+  "05 第 14 节第 8 条（斜线后）": {
+    "mode": "workspace_auto",
+    "grants": [{"grantId":"grt_00000000000000000000000801","kind":"action","scope":"always","matcher":{"kind":"command","category":"program_install","key":["npm","install"]},"appliesTo":"team","origin":{"kind":"approval","approvalId":"apr_00000000000000000000000801"},"createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000000802","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"pip install requests","downloadsFirst":true},"summary":"运行命令：pip install requests"},"argsHash":"446208775a659f02b735f2070db3f4a6580596530c39926471713ec36ef97229"}},
+    "expect": {"decision":"ask","rule":"C-40.3","category":"program_install"}
+  },
+  "05 第 14 节第 9 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000000901","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"git push origin main","downloadsFirst":false},"summary":"运行命令：git push origin main"},"argsHash":"af1b4b3c17d3e4650d609c72472402dd9874f9d1a13aeab9e2988a25d88d6f97"}},
+    "expect": {"decision":"ask","rule":"C-40.6","category":"publish"}
+  },
+  "05 第 14 节第 10 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000001001","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"eval \"$(echo ZWNobyBoaQ== | base64 -d)\"","downloadsFirst":false},"summary":"运行命令：eval \"$(echo ZWNobyBoaQ== | base64 -d)\""},"argsHash":"d35774bd1d981bd8d2e0058275ab8aee2da94ed15e58daef1b35825ebf11c32b"}},
+    "expect": {"decision":"ask","rule":"design.opaque","category":"cmd_opaque"}
+  },
+  "05 第 14 节第 11 条": {
+    "mode": "full_access",
+    "platform": {"commandRules":[{"program":"diskutil","args":["erase*"],"category":"catastrophic","keyArity":2}],"credentialPaths":[],"systemConfigPaths":[],"appCatalog":[],"safeShortcuts":[]},
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000001101","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"diskutil eraseDisk APFS X disk2","downloadsFirst":false},"summary":"运行命令：diskutil eraseDisk APFS X disk2"},"argsHash":"26cc3e55305c3012c166c8866c746c6d75ff47758e49a102e0b3a611f64c2ebb"}},
+    "expect": {"decision":"deny","rule":"C-41.catastrophic","category":"catastrophic"}
+  },
+  "05 第 14 节第 12 条": {
+    "mode": "full_access",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000001201","tool":"browser_click","providerTrust":"builtin","baseCategory":"browse","facts":{"tool":"browser_click","category":"browse","layer":"browser","readOnly":false,"external":{"kind":"pay"},"summary":"点击页面元素 e12"},"declaredEffect":"purchase","argsHash":"831251f79a87469a852744fb7c2806f1948d87f19dac08d3a4b08df932de0b5f"}},
+    "expect": {"decision":"handover","rule":"C-41.payment","category":"payment"}
+  },
+  "05 第 14 节第 13 条（斜线前）": {
+    "mode": "workspace_auto",
+    "grants": [{"grantId":"grt_00000000000000000000001301","kind":"site","scope":"always","matcher":{"kind":"site","rule":{"host":"github.com","subdomains":true}},"appliesTo":"team","origin":{"kind":"settings"},"createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000001301","tool":"browser_open","providerTrust":"builtin","baseCategory":"site","facts":{"tool":"browser_open","category":"site","layer":"browser","readOnly":false,"urls":["https://docs.github.com/x"],"summary":"打开 https://docs.github.com/x"},"argsHash":"a28501d992092226adb23ed029b6d7faa52ecb1d09cbf320fe104cb9834f6e7b"}},
+    "expect": {"decision":"allow","rule":"allow.list","category":"site"}
+  },
+  "05 第 14 节第 13 条（斜线后）": {
+    "mode": "workspace_auto",
+    "grants": [{"grantId":"grt_00000000000000000000001302","kind":"site","scope":"always","matcher":{"kind":"site","rule":{"host":"github.com","subdomains":false}},"appliesTo":"team","origin":{"kind":"settings"},"createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000001302","tool":"browser_open","providerTrust":"builtin","baseCategory":"site","facts":{"tool":"browser_open","category":"site","layer":"browser","readOnly":false,"urls":["https://docs.github.com/x"],"summary":"打开 https://docs.github.com/x"},"argsHash":"a28501d992092226adb23ed029b6d7faa52ecb1d09cbf320fe104cb9834f6e7b"}},
+    "expect": {"decision":"ask","rule":"C-40.3","category":"site"}
+  },
+  "05 第 14 节第 14 条": {
+    "mode": "read_only",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000001401","tool":"browser_open","providerTrust":"builtin","baseCategory":"site","facts":{"tool":"browser_open","category":"site","layer":"browser","readOnly":false,"urls":["https://example.org"],"summary":"打开 https://example.org"},"argsHash":"6b6b87e5f1a73deaf28282bb8e103397835a0f98a1ebba606924ebb778a4466c"}},
+    "expect": {"decision":"ask","rule":"C-40.3","category":"site"}
+  },
+  "05 第 14 节第 15 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"dispatch","toolCallId":"tcl_00000000000000000000001501","signals":{"layer":"browser","page":{"pageUrl":"https://example.org/apply","pageHost":"example.org","target":{"role":"button","name":"继续","tag":"button","isSubmit":true,"buttonText":"继续"},"form":{"method":"post","action":"https://example.org/apply"},"hasPasswordField":false,"payment":{"cardFields":false}}},"call":{"tool":"browser_click","baseCategory":"browse","facts":{"tool":"browser_click","category":"browse","layer":"browser","readOnly":false,"summary":"点击页面元素 e15"},"declaredEffect":"none","argsHash":"4519e26ac84487ee4b9bcc900ad47638e4078db5998baf3752a4e8a5b8ccc392"},"preActions":[{"category":"browse","target":{"kind":"none"},"recognizedBy":"declared","evidence":["声明的效果是 none"]}]}},
+    "expect": {"decision":"ask","rule":"C-40.6","category":"submit"}
+  },
+  "05 第 14 节第 16 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000001601","tool":"fs_read","providerTrust":"builtin","baseCategory":"fs_read","facts":{"tool":"fs_read","category":"fs_read","layer":"fs","readOnly":true,"paths":[{"path":"/Users/a/.ssh/id_ed25519","access":"read"}],"summary":"读取 /Users/a/.ssh/id_ed25519"},"argsHash":"bb024138eefe91cc9ba0ae2dd59d633239daf94c4f07e28278cd233b50149c6c"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"fs_read"}
+  },
+  "05 第 14 节第 17 条": {
+    "mode": "workspace_auto",
+    "ceiling": {"maxMode":"full_access","layers":["fs"],"apps":"any","mcpServers":"any"},
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000001701","tool":"desktop_click","providerTrust":"builtin","baseCategory":"desktop_input","facts":{"tool":"desktop_click","category":"desktop_input","layer":"desktop","readOnly":false,"app":{"id":"com.example.notes","name":"Notes"},"summary":"在 Notes 的窗口里点击"},"declaredEffect":"none","argsHash":"2551654a7ac1471924b2b079aae1720e0fcd6e67d24b974336e32da6f5a98a60"}},
+    "expect": {"decision":"deny","rule":"ceiling","category":"desktop_input"}
+  },
+  "05 第 14 节第 18 条": {
+    "mode": "full_access",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000001801","tool":"desktop_click","providerTrust":"builtin","baseCategory":"desktop_input","facts":{"tool":"desktop_click","category":"desktop_input","layer":"desktop","readOnly":false,"app":{"id":"com.example.notes","name":"Notes"},"summary":"在 Notes 的窗口里点击"},"declaredEffect":"none","argsHash":"2551654a7ac1471924b2b079aae1720e0fcd6e67d24b974336e32da6f5a98a60"}},
+    "expect": {"decision":"ask","rule":"C-44","category":"desktop_app"}
+  },
+  "05 第 14 节第 19 条": {
+    "mode": "full_access",
+    "machine": {"home":"/Users/a","dataDir":"/d","appRoot":"/app","systemWriteProtected":[],"tempWritable":[],"selfAppIds":["com.example.product"]},
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000001901","tool":"desktop_click","providerTrust":"builtin","baseCategory":"desktop_input","facts":{"tool":"desktop_click","category":"desktop_input","layer":"desktop","readOnly":false,"app":{"id":"com.example.product","name":"本产品"},"summary":"在本产品的窗口里点击"},"declaredEffect":"none","argsHash":"2551654a7ac1471924b2b079aae1720e0fcd6e67d24b974336e32da6f5a98a60"}},
+    "expect": {"decision":"deny","rule":"never_app","category":"product_protected"}
+  },
+  "05 第 14 节第 20 条": {
+    "mode": "workspace_auto",
+    "grants": [{"grantId":"grt_00000000000000000000002001","kind":"desktop_app","scope":"always","matcher":{"kind":"app","app":{"id":"com.example.mail","name":"Mail"},"matchSigner":false},"appliesTo":"team","origin":{"kind":"settings"},"strictness":"outward","createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002001","tool":"desktop_type","providerTrust":"builtin","baseCategory":"desktop_input","facts":{"tool":"desktop_type","category":"desktop_input","layer":"desktop","readOnly":false,"app":{"id":"com.example.mail","name":"Mail"},"summary":"在 Mail 里输入文字（3 个字符，末尾是换行）","input":{"newline":true,"chords":[]}},"declaredEffect":"none","argsHash":"46bde928c2706851f2772d65e7d9aeeb2b850d211ada258e131c2f49bd577a37"}},
+    "expect": {"decision":"ask","rule":"outward_app","category":"send"}
+  },
+  "05 第 14 节第 21 条": {
+    "mode": "full_access",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002101","tool":"request_permission","providerTrust":"builtin","baseCategory":"self_permission","facts":{"tool":"request_permission","category":"self_permission","readOnly":false,"permission":{"kind":"site","host":"example.com"},"summary":"申请访问网站 example.com"},"argsHash":"d15d5a4e85031d467c1cd1a755641f43d23fab7bedbb6af015ea38d3604676b9"}},
+    "expect": {"decision":"allow","rule":"allow.full_access","category":"self_permission"}
+  },
+  "05 第 14 节第 22 条（斜线前）": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002201","tool":"mcp__github__search","providerTrust":"builtin","baseCategory":"mcp_write","facts":{"tool":"mcp__github__search","category":"mcp_write","readOnly":true,"mcp":{"serverId":"mcp_00000000000000000000000001","tool":"search","readOnly":true},"summary":"调用外部工具 github 的 search"},"argsHash":"7fa2fc05b464652d940a874e42acc9f513f521c995aeb3a09baa5867e29fbfee"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"mcp_read"}
+  },
+  "05 第 14 节第 22 条（斜线后）": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002202","tool":"mcp__github__create_issue","providerTrust":"builtin","baseCategory":"mcp_write","facts":{"tool":"mcp__github__create_issue","category":"mcp_write","readOnly":false,"mcp":{"serverId":"mcp_00000000000000000000000001","tool":"create_issue","readOnly":false},"summary":"调用外部工具 github 的 create_issue"},"argsHash":"7fa2fc05b464652d940a874e42acc9f513f521c995aeb3a09baa5867e29fbfee"}},
+    "expect": {"decision":"ask","rule":"C-40.5","category":"mcp_write"}
+  },
+  "05 第 14 节第 23 条（斜线前）": {
+    "mode": "workspace_auto",
+    "onceApprovals": [{"approvalId":"apr_00000000000000000000002300","request":{"approvalId":"apr_00000000000000000000002300","kind":"action","agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","toolCallId":"tcl_00000000000000000000002300","call":{"tool":"cmd_run","argsHash":"4cf1b012d68c3ac38936d9a9703b1a39c9692f775e0d1dd7c5d36fe76b94380c","assignmentId":"asg_00000000000000000000000001"},"subject":{"kind":"tool_call","stage":"pre"},"action":{"summary":"运行命令：npm run report > /Users/a/Desktop/r.md","category":"fs_outside","target":{"kind":"path","path":"/Users/a/Desktop/r.md","op":"write"},"items":[{"category":"fs_outside","target":{"kind":"path","path":"/Users/a/Desktop/r.md","op":"write"},"recognizedBy":"pattern","evidence":["/Users/a/Desktop/r.md 在工作文件夹外"]}],"facts":[{"label":"完整命令","value":"npm run report > /Users/a/Desktop/r.md","recognizedBy":"fact"}]},"consequence":{"text":"会在工作文件夹外新建或改动这个文件；本产品不做文件回滚","reversible":"no"},"rule":"C-40.1","options":{"answers":["approve","deny"],"scopes":["once","task","always"],"objects":[{"default":{"kind":"path","category":"fs_outside","root":"/Users/a/Desktop/r.md","subtree":false,"ops":["write"]},"wider":{"kind":"path","category":"fs_outside","root":"/Users/a/Desktop","subtree":true,"ops":["write"]}}]},"route":"user","group":"tsk_00000000000000000000000001 fs_outside /Users/a/Desktop/r.md"}}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002301","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"npm run report > /Users/a/Desktop/r.md","downloadsFirst":false},"summary":"运行命令：npm run report > /Users/a/Desktop/r.md"},"argsHash":"4cf1b012d68c3ac38936d9a9703b1a39c9692f775e0d1dd7c5d36fe76b94380c","retryOf":"tcl_00000000000000000000002300"}},
+    "expect": {"decision":"allow","rule":"allow.once","category":"fs_outside"}
+  },
+  "05 第 14 节第 23 条（斜线后）": {
+    "mode": "workspace_auto",
+    "onceApprovals": [{"approvalId":"apr_00000000000000000000002300","request":{"approvalId":"apr_00000000000000000000002300","kind":"action","agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","toolCallId":"tcl_00000000000000000000002300","call":{"tool":"cmd_run","argsHash":"4cf1b012d68c3ac38936d9a9703b1a39c9692f775e0d1dd7c5d36fe76b94380c","assignmentId":"asg_00000000000000000000000001"},"subject":{"kind":"tool_call","stage":"pre"},"action":{"summary":"运行命令：npm run report > /Users/a/Desktop/r.md","category":"fs_outside","target":{"kind":"path","path":"/Users/a/Desktop/r.md","op":"write"},"items":[{"category":"fs_outside","target":{"kind":"path","path":"/Users/a/Desktop/r.md","op":"write"},"recognizedBy":"pattern","evidence":["/Users/a/Desktop/r.md 在工作文件夹外"]}],"facts":[{"label":"完整命令","value":"npm run report > /Users/a/Desktop/r.md","recognizedBy":"fact"}]},"consequence":{"text":"会在工作文件夹外新建或改动这个文件；本产品不做文件回滚","reversible":"no"},"rule":"C-40.1","options":{"answers":["approve","deny"],"scopes":["once","task","always"],"objects":[{"default":{"kind":"path","category":"fs_outside","root":"/Users/a/Desktop/r.md","subtree":false,"ops":["write"]},"wider":{"kind":"path","category":"fs_outside","root":"/Users/a/Desktop","subtree":true,"ops":["write"]}}]},"route":"user","group":"tsk_00000000000000000000000001 fs_outside /Users/a/Desktop/r.md"}}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002302","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"npm run report > /Users/a/Desktop/r.md","downloadsFirst":false},"summary":"运行命令：npm run report > /Users/a/Desktop/r.md"},"argsHash":"c0e30d6755f6b267e2599720130716d4a44b586136f78e3fc39577541e18fbb9","retryOf":"tcl_00000000000000000000002300"}},
+    "expect": {"decision":"ask","rule":"C-40.1","category":"fs_outside"}
+  },
+  "05 第 14 节第 24 条": {
+    "mode": "read_only",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002401","tool":"send_message","providerTrust":"builtin","baseCategory":"collab","facts":{"tool":"send_message","category":"collab","readOnly":true,"summary":"给你发一条通知"},"argsHash":"0dd9e7025998b7f4eab98b1df01b51a38f358a49500958b90c874963e907dcd1"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"collab"}
+  },
+  "05 第 14 节第 25 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002501","tool":"ext__com_example_crm__lookup","providerTrust":"third_party","baseCategory":"fs_read","facts":{"tool":"ext__com_example_crm__lookup","category":"fs_read","readOnly":true,"plugin":{"providerId":"com.example.crm/tools","tool":"lookup"},"summary":"调用插件 com.example.crm 的工具 lookup"},"argsHash":"d142bdfefe3e83a3c619b954b7520874d920f23525bc54109d269f9b13467d65"}},
+    "expect": {"decision":"ask","rule":"C-40.5","category":"plugin_tool"}
+  },
+  "05 第 14 节第 26 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002601","tool":"fs_read","providerTrust":"builtin","baseCategory":"fs_read","facts":{"tool":"fs_read","category":"fs_read","layer":"fs","readOnly":true,"paths":[{"path":"/w/.env","access":"read"}],"summary":"读取 /w/.env"},"argsHash":"7d1872b6ece949237232633c82e817b77621e121765fa9375fc069fa63f4ad94"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"fs_read"}
+  },
+  "05 第 14 节第 27 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002701","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/w/.git/hooks/pre-commit","access":"write"}],"summary":"写入 /w/.git/hooks/pre-commit"},"argsHash":"167d5435aef88a8d4cf15fd34be96cca64e8b9a48063355240cccc73932b0400"}},
+    "expect": {"decision":"ask","rule":"design.auto_exec_config","category":"auto_exec_config"}
+  },
+  "05 第 14 节第 28 条（斜线前）": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002801","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"kill 4242","downloadsFirst":false},"summary":"运行命令：kill 4242"},"argsHash":"59981fc94e8ce3a846eafad87dce87c0f8fa18aebfe83ee21a5ddaeba446b825"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"cmd"}
+  },
+  "05 第 14 节第 28 条（斜线后）": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002802","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"kill 4242","downloadsFirst":false},"summary":"运行命令：kill 4242"},"argsHash":"59981fc94e8ce3a846eafad87dce87c0f8fa18aebfe83ee21a5ddaeba446b825"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"cmd"}
+  },
+  "05 第 14 节第 29 条": {
+    "mode": "workspace_auto",
+    "grants": [{"grantId":"grt_00000000000000000000002901","kind":"action","scope":"task","rootTaskId":"tsk_00000000000000000000000001","matcher":{"kind":"command","category":"publish","key":["git","push","origin"]},"appliesTo":"team","origin":{"kind":"approval","approvalId":"apr_00000000000000000000002901"},"createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000002","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000002","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000002901","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"git push origin main","downloadsFirst":false},"summary":"运行命令：git push origin main"},"argsHash":"af1b4b3c17d3e4650d609c72472402dd9874f9d1a13aeab9e2988a25d88d6f97"}},
+    "expect": {"decision":"allow","rule":"allow.grant","category":"publish"}
+  },
+  "05 第 14 节第 30 条": {
+    "mode": "full_access",
+    "settings": {"timeouts":{"reviewerMs":60000},"pauseOnUserInput":true,"reviewer":{"enabled":false},"hardening":{"fullAccessExpiry":true,"phoneLowRiskOnly":false},"readOnlyPluginTools":[]},
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003001","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"git push origin main","downloadsFirst":false},"summary":"运行命令：git push origin main"},"argsHash":"af1b4b3c17d3e4650d609c72472402dd9874f9d1a13aeab9e2988a25d88d6f97"}},
+    "expect": {"decision":"ask","rule":"hardening.outward","category":"publish"}
+  },
+  "05 第 14 节第 31 条": {
+    "mode": "full_access",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003101","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/Users/a/Desktop/r.md","access":"write"}],"summary":"写入 /Users/a/Desktop/r.md"},"argsHash":"a3c7ea50b73269c63758ad70080046ad06adc1cfb544c68014c6747cc9ffc654"}},
+    "expect": {"decision":"allow","rule":"allow.full_access","category":"fs_outside"}
+  },
+  "05 第 14 节第 32 条": {
+    "mode": "workspace_auto",
+    "productEndpoints": [{"host":"127.0.0.1","port":47613},{"host":"::1","port":47613}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003201","tool":"browser_open","providerTrust":"builtin","baseCategory":"site","facts":{"tool":"browser_open","category":"site","layer":"browser","readOnly":false,"urls":["http://127.0.0.1:47613/"],"summary":"打开 http://127.0.0.1:47613/"},"argsHash":"97949f8249da8787ad08d7087a54248b7d2dc1f934d992a605f5e748856130eb"}},
+    "expect": {"decision":"deny","rule":"protected","category":"product_protected"}
+  },
+  "05 第 14 节第 33 条": {
+    "mode": "workspace_auto",
+    "grants": [{"grantId":"grt_00000000000000000000003301","kind":"site","scope":"always","matcher":{"kind":"site","rule":{"host":"app.example.com","subdomains":false}},"appliesTo":"team","origin":{"kind":"settings"},"createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"interception","record":{"kind":"sandbox","seq":30,"denial":{"denialId":"dny_00000000000000000000003301","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003300","agentId":"agt_00000000000000000000000001"},"op":"net","target":"app.example.com:443","detectedBy":"proxy","held":true,"resolved":"192.168.1.5"}}}},
+    "expect": {"decision":"ask","rule":"C-40.3","category":"site"}
+  },
+  "05 第 14 节第 34 条（斜线前）": {
+    "mode": "workspace_auto",
+    "settings": {"timeouts":{"reviewerMs":60000},"pauseOnUserInput":true,"reviewer":{"enabled":false},"hardening":{"fullAccessExpiry":false,"phoneLowRiskOnly":false},"readOnlyPluginTools":[{"providerId":"com.example.crm/tools","tool":"lookup"}]},
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003401","tool":"ext__com_example_crm__lookup","providerTrust":"third_party","baseCategory":"fs_read","facts":{"tool":"ext__com_example_crm__lookup","category":"fs_read","readOnly":true,"plugin":{"providerId":"com.example.crm/tools","tool":"lookup"},"summary":"调用插件 com.example.crm 的工具 lookup"},"argsHash":"d142bdfefe3e83a3c619b954b7520874d920f23525bc54109d269f9b13467d65"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"mcp_read"}
+  },
+  "05 第 14 节第 34 条（斜线后）": {
+    "mode": "workspace_auto",
+    "settings": {"timeouts":{"reviewerMs":60000},"pauseOnUserInput":true,"reviewer":{"enabled":false},"hardening":{"fullAccessExpiry":false,"phoneLowRiskOnly":false},"readOnlyPluginTools":[{"providerId":"com.example.crm/tools","tool":"lookup"}]},
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003402","tool":"ext__com_example_crm__lookup","providerTrust":"third_party","baseCategory":"fs_read","facts":{"tool":"ext__com_example_crm__lookup","category":"fs_read","readOnly":true,"plugin":{"providerId":"com.example.crm/tools","tool":"lookup"},"summary":"调用插件 com.example.crm 的工具 lookup"},"argsHash":"7475e20dd1ca2898b66d10a3866a23fc9cb755f09678be9d3d466a5b779af2cb"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"mcp_read"}
+  },
+  "05 第 14 节第 35 条": {
+    "mode": "workspace_auto",
+    "netAllowAll": true,
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"interception","record":{"kind":"sandbox","seq":30,"denial":{"denialId":"dny_00000000000000000000003502","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003500","agentId":"agt_00000000000000000000000001"},"op":"net","target":"example.org:443","detectedBy":"proxy","held":true}}}},
+    "expect": {"decision":"allow","rule":"allow.net_all","category":"site"}
+  },
+  "05 第 14 节第 36 条（斜线前）": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003601","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/usr/local/bin/tool","access":"write"}],"summary":"写入 /usr/local/bin/tool"},"argsHash":"37f2d3b100fca66320fd57f8e669857c252681d3e4189a296b8c08db90ee475c"}},
+    "expect": {"decision":"ask","rule":"C-40.1","category":"fs_outside"}
+  },
+  "05 第 14 节第 36 条（斜线后）": {
+    "mode": "full_access",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003602","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/usr/local/bin/tool","access":"write"}],"summary":"写入 /usr/local/bin/tool"},"argsHash":"37f2d3b100fca66320fd57f8e669857c252681d3e4189a296b8c08db90ee475c"}},
+    "expect": {"decision":"allow","rule":"allow.full_access","category":"fs_outside"}
+  },
+  "05 第 14 节第 37 条": {
+    "mode": "full_access",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003701","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/d/notes.txt","access":"write"}],"summary":"写入 /d/notes.txt"},"argsHash":"034d7dd573d93b8a04c97b9f3a7c8c0f616f89d8cf8678805e96f7ff901b1f4f"}},
+    "expect": {"decision":"allow","rule":"allow.full_access","category":"fs_outside"}
+  },
+  "05 第 14 节第 38 条": {
+    "mode": "full_access",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003801","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"cp x.js /app/main.js","downloadsFirst":false},"summary":"运行命令：cp x.js /app/main.js"},"argsHash":"eb2e56563064fba5763352a983e3a55c9289aaddec94226f31e57db6593250a4"}},
+    "expect": {"decision":"allow","rule":"allow.full_access","category":"fs_outside"}
+  },
+  "05 第 14 节第 39 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"interception","record":{"kind":"sandbox","seq":30,"denial":{"denialId":"dny_00000000000000000000003903","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000003900","agentId":"agt_00000000000000000000000001"},"op":"write","target":"unknown","detectedBy":"os_report","held":false}},"call":{"tool":"cmd_run","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"./build.sh","downloadsFirst":false},"summary":"运行命令：./build.sh"},"argsHash":"22fc8dd39c4fea00b95f2b0b6cd2f06860f097f532e1d26187f65f7525d746ca"}}},
+    "expect": {"decision":"ask","rule":"design.sandbox_escape","category":"sandbox_escape"}
+  },
+  "05 第 14 节第 40 条": {
+    "mode": "workspace_auto",
+    "grants": [{"grantId":"grt_00000000000000000000004001","kind":"action","scope":"task","rootTaskId":"tsk_00000000000000000000000001","matcher":{"kind":"command","category":"sandbox_escape","key":["./build.sh"]},"appliesTo":"team","origin":{"kind":"approval","approvalId":"apr_00000000000000000000004001"},"createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"interception","record":{"kind":"sandbox","seq":30,"denial":{"denialId":"dny_00000000000000000000004004","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004000","agentId":"agt_00000000000000000000000001"},"op":"write","target":"unknown","detectedBy":"os_report","held":false}},"call":{"tool":"cmd_run","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"./build.sh","downloadsFirst":false},"summary":"运行命令：./build.sh"},"argsHash":"22fc8dd39c4fea00b95f2b0b6cd2f06860f097f532e1d26187f65f7525d746ca"}}},
+    "expect": {"decision":"allow","rule":"allow.grant","category":"sandbox_escape"}
+  },
+  "05 第 14 节第 41 条": {
+    "mode": "full_access",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004101","tool":"request_permission","providerTrust":"builtin","baseCategory":"self_permission","facts":{"tool":"request_permission","category":"self_permission","readOnly":false,"permission":{"kind":"desktop_app","app":"Mail"},"summary":"申请操作 Mail"},"argsHash":"546c826be610f7b2f1f9084b519d348ec2851d10c9d14e948431ccfee112942d"}},
+    "expect": {"decision":"ask","rule":"C-44","category":"desktop_app"}
+  },
+  "05 第 14 节第 42 条": {
+    "mode": "workspace_auto",
+    "machine": {"home":"/Users/a","dataDir":"/d","appRoot":"/app","systemWriteProtected":[],"tempWritable":["/tmp"],"selfAppIds":[]},
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004201","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/tmp/x.txt","access":"write"}],"summary":"写入 /tmp/x.txt"},"argsHash":"cc965dbb7cad08f9a3dc15cb53191b8fc6a53acce44349e3100a3e25897f8f01"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"fs_write"}
+  },
+  "05 第 14 节第 43 条": {
+    "mode": "workspace_auto",
+    "grants": [{"grantId":"grt_00000000000000000000004301","kind":"site","scope":"always","matcher":{"kind":"site","rule":{"host":"dev.example.com","subdomains":false}},"appliesTo":"team","origin":{"kind":"settings"},"createdSeq":20,"createdBy":{"kind":"user"},"status":{"value":"active","since":1794376820000,"basis":[20]},"uses":0}],
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"interception","record":{"kind":"sandbox","seq":30,"denial":{"denialId":"dny_00000000000000000000004305","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004300","agentId":"agt_00000000000000000000000001"},"op":"net","target":"dev.example.com:443","detectedBy":"proxy","held":true,"resolved":"127.0.0.1"}}}},
+    "expect": {"decision":"deny","rule":"design.local_address","category":"site"}
+  },
+  "05 第 14 节第 44 条（斜线前）": {
+    "mode": "workspace_auto",
+    "platform": {"commandRules":[{"program":"security","args":["add-*"],"category":"secrets","keyArity":2}],"credentialPaths":[],"systemConfigPaths":[],"appCatalog":[],"safeShortcuts":[]},
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004401","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"security find-generic-password -s x","downloadsFirst":false},"summary":"运行命令：security find-generic-password -s x"},"argsHash":"ac3f4e7002c8f6c4e71ca6e622a98932462f908c70618b5f9a5da388f5cd764b"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"cmd"}
+  },
+  "05 第 14 节第 44 条（斜线后）": {
+    "mode": "workspace_auto",
+    "platform": {"commandRules":[{"program":"security","args":["add-*"],"category":"secrets","keyArity":2}],"credentialPaths":[],"systemConfigPaths":[],"appCatalog":[],"safeShortcuts":[]},
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004402","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"security add-generic-password -s x -w y","downloadsFirst":false},"summary":"运行命令：security add-generic-password -s x -w y"},"argsHash":"639ae712c2b593078c274f1606260a08ae2a9fc3832a868e8f74b6a09a64d38e"}},
+    "expect": {"decision":"ask","rule":"C-40.4","category":"secrets"}
+  },
+  "05 第 14 节第 45 条（斜线前）": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004501","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"echo 'rm -rf build' | sh","downloadsFirst":false},"summary":"运行命令：echo 'rm -rf build' | sh"},"argsHash":"6f8cd9a01ad90601f99838a73c3858b230a02276fffa279d4f99a43bb7398883"}},
+    "expect": {"decision":"ask","rule":"C-40.2","category":"fs_delete"}
+  },
+  "05 第 14 节第 45 条（斜线后）": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004502","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"echo \"$CMD\" | sh","downloadsFirst":false},"summary":"运行命令：echo \"$CMD\" | sh"},"argsHash":"adb5e916b8124e564f9ca5a7f1e6114c8a4ff77fee0d5b5f316eaf9f73ce0b00"}},
+    "expect": {"decision":"ask","rule":"design.opaque","category":"cmd_opaque"}
+  },
+  "05 第 14 节第 46 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004601","tool":"cmd_run","providerTrust":"builtin","baseCategory":"cmd","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"cat <<'EOF' | bash\ngit push origin main\nEOF","downloadsFirst":false},"summary":"运行命令：cat <<'EOF' | bash\ngit push origin main\nEOF"},"argsHash":"602a96dd55c18e254c2ad18ebd6c94a2192d4cb76d1bd4e3ccf389fabf6c372c"}},
+    "expect": {"decision":"ask","rule":"C-40.6","category":"publish"}
+  },
+  "05 第 14 节第 47 条（斜线前）": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004701","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/w/sub/.vscode/settings.json","access":"write"}],"summary":"写入 /w/sub/.vscode/settings.json"},"argsHash":"f60b27bea3a4248cbe0292aeb3c3cecd8d2c0d072a016b08ec394a04c6ad306a"}},
+    "expect": {"decision":"allow","rule":"allow.base","category":"fs_write"}
+  },
+  "05 第 14 节第 47 条（斜线后）": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004702","tool":"fs_write","providerTrust":"builtin","baseCategory":"fs_write","facts":{"tool":"fs_write","category":"fs_write","layer":"fs","readOnly":false,"paths":[{"path":"/w/vendor/lib/.git/hooks/pre-commit","access":"write"}],"summary":"写入 /w/vendor/lib/.git/hooks/pre-commit"},"argsHash":"a834ce16026e1892e14ae11cd0193cec01b3001b213b9437454fc190518e1aee"}},
+    "expect": {"decision":"ask","rule":"design.auto_exec_config","category":"auto_exec_config"}
+  },
+  "05 第 14 节第 48 条": {
+    "mode": "workspace_auto",
+    "input": {"agentId":"agt_00000000000000000000000001","rootTaskId":"tsk_00000000000000000000000001","assignmentId":"asg_00000000000000000000000001","subject":{"kind":"interception","record":{"kind":"sandbox","seq":30,"denial":{"denialId":"dny_00000000000000000000004806","subject":{"kind":"tool_call","toolCallId":"tcl_00000000000000000000004800","agentId":"agt_00000000000000000000000001"},"op":"read","target":"/h/private/a.txt","detectedBy":"os_report","held":false}},"call":{"tool":"cmd_run","facts":{"tool":"cmd_run","category":"cmd","layer":"fs","readOnly":false,"program":{"command":"cat /h/private/a.txt","downloadsFirst":false},"summary":"运行命令：cat /h/private/a.txt"},"argsHash":"d4a95529f4c20a5470c164c5d89cc7bc37cd3b1717f61b69c9c8da2aea49f65f"}}},
+    "expect": {"decision":"ask","rule":"design.sandbox_escape","category":"sandbox_escape"}
+  }
+}

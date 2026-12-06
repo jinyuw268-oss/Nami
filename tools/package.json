@@ -1,0 +1,29 @@
+{
+  "name": "@product/tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsc -b && node --test --test-timeout=120000 --test-reporter=spec \"dist/test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@electron/fuses": "2.1.3",
+    "@product/contracts": "0.0.0",
+    "@product/exec": "0.0.0",
+    "@product/gateway": "0.0.0",
+    "@product/kernel": "0.0.0",
+    "@product/journal": "0.0.0",
+    "@product/models": "0.0.0",
+    "@product/orchestrator": "0.0.0",
+    "@product/policy": "0.0.0",
+    "@product/projection": "0.0.0",
+    "@product/protocol": "0.0.0",
+    "@product/runtime": "0.0.0",
+    "@product/secrets": "0.0.0",
+    "@product/service": "0.0.0",
+    "@product/testkit": "0.0.0",
+    "@types/node": "26.6.6",
+    "playwright-core": "1.65.0",
+    "typescript": "6.0.3"
+  }
+}

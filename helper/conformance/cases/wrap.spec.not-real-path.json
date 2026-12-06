@@ -1,0 +1,7 @@
+{
+  "id": "wrap.spec.not-real-path",
+  "about": "策略里的路径不是真实路径：bad_spec（规则只认真实路径）",
+  "setup": { "dirs": ["$tmp/real"] },
+  "launch": { "policy": { "write": [{ "path": "$tmp/./real", "subtree": true }] }, "actions": [{ "op": "write", "path": "$ws/ran" }] },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "bad_spec", "message": "$any" } }, "files": { "$ws/ran": false } }
+}

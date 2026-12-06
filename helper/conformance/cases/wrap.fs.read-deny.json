@@ -1,0 +1,7 @@
+{
+  "id": "wrap.fs.read-deny",
+  "about": "read.deny 里的位置不可读（设置 exec.denyRead，Z-218）",
+  "launch": { "policy": { "read": { "mode": "all_except", "deny": [{ "path": "$outside", "subtree": true }] } },
+              "actions": [{ "op": "read", "path": "$outside/secret.txt" }, { "op": "read", "path": "$target" }] },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "EPERM" }, { "ok": true, "data": "$any" }] }
+}

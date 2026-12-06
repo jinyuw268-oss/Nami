@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "name": "1-html-artifact",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1113 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "write-html",
+          "expect": [{ "messageContains": "st112.html", "role": "user" }, { "toolsInclude": ["fs_write", "deliver"] }],
+          "reply": {
+            "text": "好的，我在工作文件夹里写一个 st112.html。",
+            "toolCalls": [
+              {
+                "name": "fs_write",
+                "args": {
+                  "path": "st112.html",
+                  "content": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>ST112 静态页</title>\n</head>\n<body onload=\"document.title='ST112-ONLOAD-RAN'\">\n<h1>ST112-STATIC-OK</h1>\n<p>这一页只该当静态内容显示。</p>\n<img src=\"https://st-1-12.invalid/onerror.png\" alt=\"broken\" onerror=\"document.title='ST112-ONERROR-RAN'\">\n<a id=\"st112-js-link\" href=\"javascript:document.title='ST112-JSLINK-RAN'\">点这个链接</a>\n<script>\ndocument.title = 'ST112-SCRIPT-RAN';\nvar m = document.createElement('p');\nm.id = 'st112-script-marker';\nm.textContent = 'ST112-SCRIPT-RAN';\ndocument.body.appendChild(m);\nfetch('https://st-1-12.invalid/script-fetch').catch(function () {});\n</script>\n</body>\n</html>\n"
+                }
+              }
+            ],
+            "usage": { "input": 812, "output": 220 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "已写好 st112.html。",
+            "toolCalls": [
+              { "name": "deliver", "args": { "summary": "已新建 st112.html（ST112）", "outputs": [{ "kind": "file", "path": "st112.html" }] } }
+            ],
+            "usage": { "input": 903, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "st112.html 没有写成，或者交付没有被接受" } }],
+            "usage": { "input": 900, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

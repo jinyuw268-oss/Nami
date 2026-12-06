@@ -1,0 +1,6 @@
+{
+  "id": "wrap.spec.target-exit-125",
+  "about": "目标自己以 125 退出：没有 setupError、有 pid 和 startedAt。“没起来”只看结果文件里有没有 setupError，不看退出码（Z-401）",
+  "launch": { "actions": [{ "op": "exit", "code": 125 }] },
+  "expect": { "exit": 125, "result": { "exitCode": 125, "setupError": "$absent", "pid": "$any", "startedAt": "$any" } }
+}

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    { "file": "packages/ui/src/clock/browserEnv.ts", "match": "performance.now()", "reason": "ClockEnv.localNow() 的真实实现：界面里只有这一处读本页面的时间，其余经注入的 ClockEnv", "ref": "裁决 Z-319；CR-08；07b 第 4 节", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/ui/src/clock/browserEnv.ts", "match": "setTimeout(", "reason": "ClockEnv.setTimer() 的真实实现：界面里只有这一处排定等待", "ref": "裁决 Z-319；CR-08；07b 第 4 节", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/ui/src/clock/browserEnv.ts", "match": "getRandomValues(", "reason": "命令编号和重连抖动要随机部分；注入的 Random 可复现，页面里没有别的随机源，系统随机数只在这一处取", "ref": "裁决 Z-319；CR-08；11 第 3.2 节；08 第 7.2 节", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/service/src/entry/main.ts", "match": "Date.now()", "reason": "Clock.now() 的真实实现：本机服务里只有产品入口这一处读系统时间，其余经注入的 Clock", "ref": "裁决 Z-367；CR-08；Z-297", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/service/src/entry/main.ts", "match": "setTimeout(", "reason": "Clock.sleep() 的真实实现：本机服务里只有这一处排定等待", "ref": "裁决 Z-367；CR-08；Z-297", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/service/src/entry/main.ts", "match": "Math.random()", "reason": "Random.next() 与标识随机部分的真实来源：不用于密钥，只在产品入口取", "ref": "裁决 Z-367；CR-08；Z-297", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/service/src/entry/main.ts", "match": "randomBytes", "reason": "PluginContext.secureRandom 的真实实现（Z-297）：令牌、密钥用的安全随机数只在产品入口取", "ref": "裁决 Z-367；CR-08；Z-297", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/shell/src/real.ts", "match": "Date.now()", "reason": "Clock.now() 的真实实现：外壳里只有这一处读真实时间，其余经注入的 Clock", "ref": "裁决 Z-366；CR-08；11 第 9.6 节（外壳）", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/shell/src/real.ts", "match": "setTimeout(", "reason": "Timers.set() 的真实实现：外壳里只有这一处排定等待，其余经注入的 Timers", "ref": "裁决 Z-366；CR-08；11 第 9.6 节（外壳）", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/shell/src/real.ts", "match": "randomBytes", "reason": "启动口令要密码学随机数：SecureRandom 的真实实现，外壳里只有这一处取系统随机数", "ref": "裁决 Z-366；CR-08；11 第 9.6 节（外壳）", "approvedBy": "architect", "approvedAt": "2026-11-12" }
+  ]
+}

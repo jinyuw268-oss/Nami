@@ -1,0 +1,6 @@
+{
+  "id": "wrap.spec.exit-code",
+  "about": "以目标的退出码退出（06b 第 6.3 节第 5 步）；组里没有残留时 reaped 为 0",
+  "launch": { "actions": [{ "op": "exit", "code": 7 }] },
+  "expect": { "exit": 7, "result": { "exitCode": 7, "signal": null, "killed": "no", "sandbox": "enforce", "mechanism": "sandbox-exec/base-v1", "reaped": 0, "pid": "$any", "startedAt": "$any", "setupError": "$absent" } }
+}

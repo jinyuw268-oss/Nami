@@ -1,0 +1,7 @@
+{
+  "name": "@product/testkit",
+  "version": "0.0.0",
+  "dependencies": {
+    "@product/contracts": "0.0.0"
+  }
+}

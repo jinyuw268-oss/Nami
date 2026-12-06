@@ -1,0 +1,9 @@
+{
+  "name": "@product/ui",
+  "version": "0.0.0",
+  "dependencies": {
+    "@product/kernel": "0.0.0",
+    "@product/service": "0.0.0",
+    "@product/shell": "0.0.0"
+  }
+}

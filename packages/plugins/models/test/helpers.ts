@@ -1,0 +1,138 @@
+// 本包用例共用的替身：只认一个假密钥的脱敏器；流夹具的回放与归拢。
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import type {
+  EffectiveCapabilities, ModelRequest, ProviderErrorInfo, ProviderStreamEvent, Redacted, RedactStream, ResolvedTarget, SecretHit, SecretRedactor, StreamParser,
+} from '@product/contracts';
+import type { CompatFlags, JsonValue, ProtocolId, StopReason, Usage } from '@product/protocol';
+import { fakeSecret, loadCapture } from '@product/testkit';
+import { toSseEvent } from '../src/adapters/common.js';
+import { resolveCompat } from '../src/config.js';
+import { SseReader } from '../src/sse.js';
+
+export const SECRET = fakeSecret('model-key');
+
+/** 只认一个假密钥的脱敏器，流式时留住结尾 L−1 个字符（10 第 4.4 节规则 4 的最小做法）。 */
+export function testRedactor(): SecretRedactor {
+  const label = '[已隐去：provider:scripted]';
+  const redact = (text: string): Redacted<string> => {
+    const hits: SecretHit[] = [];
+    let at = text.indexOf(SECRET);
+    while (at !== -1) {
+      hits.push({ kind: 'stored', match: 'full', start: at, end: at + SECRET.length });
+      at = text.indexOf(SECRET, at + SECRET.length);
+    }
+    return { value: text.split(SECRET).join(label), hits };
+  };
+  const walk = (v: JsonValue, hits: SecretHit[]): JsonValue => {
+    if (typeof v === 'string') {
+      const r = redact(v);
+      hits.push(...r.hits);
+      return r.value;
+    }
+    if (Array.isArray(v)) return v.map((x) => walk(x, hits));
+    if (v === null || typeof v !== 'object') return v;
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [redact(k).value, walk(x, hits)]));
+  };
+  return {
+    version: '1',
+    check: (text) => redact(text).hits,
+    redact: (text) => redact(text),
+    redactJson: (value) => {
+      const hits: SecretHit[] = [];
+      return { value: walk(value, hits), hits };
+    },
+    stream: (): RedactStream => {
+      let pending = '';
+      const hits: SecretHit[] = [];
+      const take = (all: boolean): string => {
+        const r = redact(pending);
+        hits.push(...r.hits);
+        const keep = all ? 0 : Math.min(SECRET.length - 1, r.value.length);
+        const out = r.value.slice(0, r.value.length - keep);
+        pending = r.value.slice(r.value.length - keep);
+        return out;
+      };
+      return { push: (chunk) => { pending += chunk; return take(false); }, flush: () => take(true), hits };
+    },
+  };
+}
+
+export const CAPTURES = fileURLToPath(new URL('../../../../../fixtures/stream-captures/', import.meta.url));
+
+/** 把一个流夹具的块原样喂给 SSE 读取层和解析器（11 第 5.5 节 T1）；byteByByte 时每次只喂一个字节。 */
+export async function replayCapture(parser: StreamParser, name: string, byteByByte = false): Promise<ProviderStreamEvent[]> {
+  const capture = await loadCapture(CAPTURES, name);
+  const reader = new SseReader();
+  const out: ProviderStreamEvent[] = [];
+  const pieces = capture.chunks.map((c) => c.bytes);
+  for (const bytes of byteByByte ? pieces.flatMap((b) => [...b].map((x) => Uint8Array.of(x))) : pieces) {
+    const pushed = reader.push(bytes);
+    assert.equal(pushed.ok, true);
+    if (pushed.ok) for (const item of pushed.items) out.push(...parser.feed(toSseEvent(item)));
+  }
+  reader.end();
+  out.push(...parser.end());
+  return out;
+}
+
+export interface StreamSummary {
+  meta: string[];
+  keepalives: number;
+  text: Record<number, string>;
+  reasoning: Record<number, string>;
+  reasoningDone: { part: number; replay?: JsonValue; redacted?: boolean }[];
+  tools: { part: number; id?: string; name: string; args: string; done: boolean }[];
+  usage?: Usage;
+  finish?: { stopReason: StopReason; raw: string };
+  error?: ProviderErrorInfo;
+  /** finish 或 error 之后还有事件。 */
+  trailing: number;
+}
+
+/** 把事件归拢成每个部件的全文，方便与夹具 .meta.json 的 checks 逐条比。 */
+export function summarize(events: readonly ProviderStreamEvent[]): StreamSummary {
+  const s: StreamSummary = { meta: [], keepalives: 0, text: {}, reasoning: {}, reasoningDone: [], tools: [], trailing: 0 };
+  for (const e of events) {
+    if (s.finish !== undefined || s.error !== undefined) s.trailing += 1;
+    switch (e.t) {
+      case 'meta': s.meta.push(e.providerResponseId ?? ''); break;
+      case 'keepalive': s.keepalives += 1; break;
+      case 'text': s.text[e.part] = (s.text[e.part] ?? '') + e.text; break;
+      case 'reasoning': s.reasoning[e.part] = (s.reasoning[e.part] ?? '') + e.text; break;
+      case 'reasoning_done': s.reasoningDone.push({ part: e.part, ...(e.replay === undefined ? {} : { replay: e.replay }), ...(e.redacted === undefined ? {} : { redacted: e.redacted }) }); break;
+      case 'tool_start': s.tools.push({ part: e.part, ...(e.providerCallId === undefined ? {} : { id: e.providerCallId }), name: e.name, args: '', done: false }); break;
+      case 'tool_args': { const t = s.tools.find((x) => x.part === e.part); if (t !== undefined) t.args += e.text; break; }
+      case 'tool_done': { const t = s.tools.find((x) => x.part === e.part); if (t !== undefined) { t.done = true; if (e.fullArgs !== undefined) t.args = e.fullArgs; } break; }
+      case 'usage': s.usage = e.usage; break;
+      case 'finish': s.finish = { stopReason: e.stopReason, raw: e.raw }; break;
+      case 'error': s.error = e.info; break;
+    }
+  }
+  return s;
+}
+
+/** 走 HTTP 的目标：写法默认的兼容开关，能力是“都支持”的一组；overrides 覆盖顶层字段。 */
+export function httpTarget(wireFormat: ProtocolId, overrides: { compat?: Partial<CompatFlags>; caps?: Partial<EffectiveCapabilities>; baseUrl?: string; modelId?: string } = {}): ResolvedTarget {
+  const caps: EffectiveCapabilities = {
+    contextWindow: 128_000, maxOutputTokens: 4096, input: { images: true }, tools: { supported: true, parallel: true, choice: true },
+    reasoning: { supported: true, canTurnOff: true, efforts: ['low', 'high', 'max'], streams: 'full', replay: 'tool_turns' },
+    params: { temperature: true, topP: true, stop: true }, caching: 'auto', streamUsage: true, sources: {}, ...overrides.caps,
+  };
+  return {
+    providerId: 'acme', modelId: overrides.modelId ?? 'acme-flash', baseUrl: overrides.baseUrl ?? 'https://api.acme.example',
+    compat: resolveCompat(wireFormat, overrides.compat), caps,
+  };
+}
+
+/** 适配器只看消息、工具和参数；meta 用一份固定值（清单不读）。 */
+export function testRequest(over: Partial<ModelRequest> = {}): ModelRequest {
+  return {
+    model: { providerId: 'acme', modelId: 'acme-flash' }, messages: [{ role: 'user', content: [{ type: 'text', text: '你好' }] }],
+    meta: {
+      purpose: 'test', scope: {}, actor: { kind: 'user' }, manifest: { hash: '0'.repeat(64), size: 2, mime: 'application/json' },
+      includes: { instructions: [], messages: [], reports: [], notices: [] },
+    },
+    ...over,
+  };
+}

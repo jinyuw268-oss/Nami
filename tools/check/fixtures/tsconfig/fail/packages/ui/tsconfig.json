@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { // expect: CR-01
+    "rootDir": ".",
+    "outDir": "dist",
+    "lib": ["ES2023", "DOM"],
+    "types": [],
+    "module": "nodenext" // expect: CR-01
+  }
+}

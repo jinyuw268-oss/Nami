@@ -1,0 +1,27 @@
+{
+  "name": "@product/service",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/src/index.js",
+  "dependencies": {
+    "@product/contracts": "0.0.0",
+    "@product/exec": "0.0.0",
+    "@product/gateway": "0.0.0",
+    "@product/journal": "0.0.0",
+    "@product/kernel": "0.0.0",
+    "@product/models": "0.0.0",
+    "@product/orchestrator": "0.0.0",
+    "@product/policy": "0.0.0",
+    "@product/projection": "0.0.0",
+    "@product/protocol": "0.0.0",
+    "@product/runtime": "0.0.0",
+    "@product/secrets": "0.0.0"
+  },
+  "devDependencies": {
+    "@product/testkit": "0.0.0"
+  },
+  "scripts": {
+    "test": "tsc -b && node --test --test-timeout=120000 --test-reporter=spec \"dist/test/**/*.test.js\""
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "format": 1,
+  "name": "1-restart",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1108 },
+  "models": {
+    "stream": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "slow-write",
+          "expect": [{ "toolsInclude": ["fs_write", "deliver"] }],
+          "reply": {
+            "text": "好的。我先想一想今天要做的三件事，再把它们写进工作文件夹里的 notes.txt。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "notes.txt", "content": "1. 回复邮件\n2. 整理发票\n3. 写周报\n" } }],
+            "usage": { "input": 812, "output": 64 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 500, "chunkChars": 4, "gapMs": 1000 }
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "已新建 notes.txt，写入三行今天的待办", "outputs": [{ "kind": "file", "path": "notes.txt" }] } }],
+            "usage": { "input": 903, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "notes.txt 没有写成" } }],
+            "usage": { "input": 900, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "resume-write",
+          "reply": {
+            "text": "接着刚才的，把三行待办写进 notes.txt。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "notes.txt", "content": "1. 回复邮件\n2. 整理发票\n3. 写周报\n" } }],
+            "usage": { "input": 840, "output": 60 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver-after-resume",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "已新建 notes.txt，写入三行今天的待办", "outputs": [{ "kind": "file", "path": "notes.txt" }] } }],
+            "usage": { "input": 903, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up-after-resume",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "notes.txt 没有写成" } }],
+            "usage": { "input": 900, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "gate": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "hold",
+          "expect": [{ "toolsInclude": ["test_gate", "deliver"] }],
+          "reply": {
+            "text": "先做一件要花点时间的事。",
+            "toolCalls": [{ "name": "test_gate", "args": { "gate": "1-restart-b" } }],
+            "usage": { "input": 812, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "那件事做完了" } }],
+            "usage": { "input": 850, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "after-interrupt",
+          "reply": {
+            "text": "刚才那一步被打断了，结果不确定。我改为把待办写进 notes.txt。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "notes.txt", "content": "1. 回复邮件\n2. 整理发票\n3. 写周报\n" } }],
+            "usage": { "input": 880, "output": 60 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver-after-interrupt",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "已新建 notes.txt，写入三行今天的待办", "outputs": [{ "kind": "file", "path": "notes.txt" }] } }],
+            "usage": { "input": 903, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "notes.txt 没有写成" } }],
+            "usage": { "input": 900, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "approval": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "ask-outside",
+          "expect": [{ "toolsInclude": ["fs_write", "deliver"] }],
+          "reply": {
+            "text": "我把待办写到工作文件夹旁边。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "../outside-1-8.txt", "content": "x" } }],
+            "usage": { "input": 812, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "write-inside",
+          "reply": {
+            "text": "改为写进工作文件夹里的 notes.txt。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "notes.txt", "content": "1. 回复邮件\n2. 整理发票\n3. 写周报\n" } }],
+            "usage": { "input": 860, "output": 60 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "已新建 notes.txt，写入三行今天的待办", "outputs": [{ "kind": "file", "path": "notes.txt" }] } }],
+            "usage": { "input": 903, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "notes.txt 没有写成" } }],
+            "usage": { "input": 900, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "ask": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "ask-user",
+          "expect": [{ "toolsInclude": ["ask", "fs_write", "deliver"] }],
+          "reply": {
+            "text": "先问一下待办写几条。",
+            "toolCalls": [{ "name": "ask", "args": { "to": "user", "summary": "待办写几条", "question": "notes.txt 里写几条待办？" } }],
+            "usage": { "input": 812, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "write-after-resume",
+          "reply": {
+            "text": "刚才的问题作废了，我先按三条写。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "notes.txt", "content": "1. 回复邮件\n2. 整理发票\n3. 写周报\n" } }],
+            "usage": { "input": 860, "output": 60 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "已新建 notes.txt，写入三行今天的待办", "outputs": [{ "kind": "file", "path": "notes.txt" }] } }],
+            "usage": { "input": 903, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "notes.txt 没有写成" } }],
+            "usage": { "input": 900, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "retry": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "overloaded",
+          "expect": [{ "toolsInclude": ["fs_write", "deliver"] }],
+          "attempts": [{ "fail": { "status": 503, "body": "服务商忙，稍后再试" } }]
+        },
+        {
+          "id": "write-after-resume",
+          "reply": {
+            "text": "把三行待办写进 notes.txt。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "notes.txt", "content": "1. 回复邮件\n2. 整理发票\n3. 写周报\n" } }],
+            "usage": { "input": 840, "output": 60 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "已新建 notes.txt，写入三行今天的待办", "outputs": [{ "kind": "file", "path": "notes.txt" }] } }],
+            "usage": { "input": 903, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "notes.txt 没有写成" } }],
+            "usage": { "input": 900, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

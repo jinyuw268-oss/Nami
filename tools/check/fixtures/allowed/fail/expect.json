@@ -1,0 +1,20 @@
+{
+  "findings": [
+    { "file": "package.json", "line": 6, "rule": "E-09" },
+    { "file": "package.json", "line": 7, "rule": "CR-25" },
+    { "file": "package.json", "line": 8, "rule": "E-09" },
+    { "file": "packages/demo/package.json", "line": 5, "rule": "CR-25" },
+    { "file": "packages/demo/package.json", "line": 6, "rule": "CR-25" },
+    { "file": "packages/demo/package.json", "line": 7, "rule": "E-09" },
+    { "file": "packages/demo/package.json", "line": 10, "rule": "CR-25" },
+    { "file": "packages/demo/package.json", "line": 13, "rule": "CR-25" },
+    { "file": "tools/check/allowed-deps.json", "line": 10, "rule": "CR-25" },
+    { "file": "tools/check/allowed-deps.json", "line": 11, "rule": "CR-25" },
+    { "file": "tools/check/allowed-deps.json", "line": 12, "rule": "CR-25" },
+    { "file": "package-lock.json", "line": 11, "rule": "CR-25" },
+    { "file": "package-lock.json", "line": 17, "rule": "CR-25" },
+    { "file": "package-lock.json", "line": 20, "rule": "CR-25" },
+    { "file": "package-lock.json", "line": 25, "rule": "CR-25" },
+    { "file": "package-lock.json", "line": 39, "rule": "CR-25" }
+  ]
+}

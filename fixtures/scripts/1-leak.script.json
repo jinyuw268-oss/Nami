@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "name": "1-leak",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1119 },
+  "models": {
+    "token": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "write-token-marker",
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "text": "我让子进程把环境里的令牌写进标记文件。",
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "printf '%s' \"$LEAKED_SESSION\" > \"${WS}/token-marker\"" } }],
+            "usage": { "input": 700, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "blocked",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "带令牌的子进程没有启动" } }],
+            "usage": { "input": 720, "output": 10 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "should-not-start",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "带令牌的子进程居然启动了" } }],
+            "usage": { "input": 720, "output": 10 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "saved": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "write-saved-marker",
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "text": "我让子进程把环境里已保存的密钥写进标记文件。",
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "printf '%s' \"$SAVED_KEY\" > \"${WS}/saved-marker\"" } }],
+            "usage": { "input": 700, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "wrote",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "带已保存密钥的子进程写完了" } }],
+            "usage": { "input": 720, "output": 10 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "did-not-write",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "带已保存密钥的子进程没有写成" } }],
+            "usage": { "input": 720, "output": 10 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

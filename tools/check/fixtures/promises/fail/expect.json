@@ -1,0 +1,39 @@
+{
+  "findings": [
+    {
+      "file": "packages/demo/src/void.ts",
+      "line": 7,
+      "rule": "CR-07"
+    },
+    {
+      "file": "packages/demo/src/void.ts",
+      "line": 8,
+      "rule": "CR-07"
+    },
+    {
+      "file": "packages/demo/src/void.ts",
+      "line": 9,
+      "rule": "CR-07"
+    },
+    {
+      "file": "packages/demo/src/void.ts",
+      "line": 10,
+      "rule": "CR-07"
+    },
+    {
+      "file": "packages/demo/src/void.ts",
+      "line": 11,
+      "rule": "CR-07"
+    },
+    {
+      "file": "packages/demo/src/void.ts",
+      "line": 13,
+      "rule": "CR-07"
+    },
+    {
+      "file": "packages/demo/src/void.ts",
+      "line": 16,
+      "rule": "CR-07"
+    }
+  ]
+}

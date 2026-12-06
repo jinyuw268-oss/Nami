@@ -1,0 +1,15 @@
+{
+  "$comment": "check:release 第二道查法的清单（11 第 3.3 节，SR-82、Z-82）：这里列的源文件（相对仓库根）各要有一个顶层调用，参数是以 @@test-only@@/ 开头的字面量，加了标记的文件进了安装包就会被 check:release 搜到。带测试专用标记的文件一律登记在这里（Z-430：加条目只会让检查更严，由 H 直接加；删条目、改标记的认法要先报架构师）。现在有：D 的 fake-model、scripted-model 两个替身插件（Z-419）、testkit 的 FaultProxy 和 FakeToolProvider（Z-430）、K 的控制通道（tools/control-channel.ts，Z-430 点名）、G 的界面样例数据（tools/ui-sample/sample-data.ts，同样带了标记，按“一律登记”加）、D 的 fixture-server、scripted-server 两个 HTTP 假模型（Z-457：各线给自己的文件加条目）、e2 的 fake-reviewer、fake-subagent 两个替身插件（P2-11，Z-457）。",
+  "files": [
+    "packages/testkit/src/models/fake-model-plugin.ts",
+    "packages/testkit/src/models/fault-proxy.ts",
+    "packages/testkit/src/models/fixture-server.ts",
+    "packages/testkit/src/models/scripted-plugin.ts",
+    "packages/testkit/src/models/scripted-server.ts",
+    "packages/testkit/src/orchestrator/fake-subagent-plugin.ts",
+    "packages/testkit/src/policy/fake-reviewer-plugin.ts",
+    "packages/testkit/src/runtime/fake-tools.ts",
+    "tools/control-channel.ts",
+    "tools/ui-sample/sample-data.ts"
+  ]
+}

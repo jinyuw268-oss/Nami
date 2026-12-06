@@ -1,0 +1,6 @@
+{
+  "name": "@product/ui",
+  "scripts": {
+    "test": "tsc -b test && node --test \"dist/test/**/*.test.js\""
+  }
+}

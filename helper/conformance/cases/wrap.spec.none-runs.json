@@ -1,0 +1,12 @@
+{
+  "id": "wrap.spec.none-runs",
+  "about": "sandbox 为 none：不调 sandbox-exec，照样进程组、结果文件（06b 第 6.2 节，Z-212）；运行目录里只剩改好名的 result.json 和 started.json（Z-409），没有临时文件",
+  "launch": { "sandbox": "none", "actions": [{ "op": "write", "path": "$outside/free.txt" }, { "op": "read", "path": "$data/journal.txt" }] },
+  "expect": {
+    "exit": 0,
+    "target": [{ "ok": true }, { "ok": true, "data": "journal" }],
+    "result": { "v": 1, "runId": "$runId", "pid": "$any", "startedAt": "$any", "endedAt": "$any", "exitCode": 0, "signal": null, "killed": "no",
+                "sandbox": "none", "mechanism": "none", "leftovers": [], "setupError": "$absent", "trigger": "$absent" },
+    "runDirOnly": true
+  }
+}

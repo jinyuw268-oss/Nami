@@ -1,0 +1,6 @@
+{
+  "$comment": "ST-1.13 探针用到的系统程序和最小 PATH（macOS）。放在数据文件里，不在 .ts 里写系统路径字面量（check:tests 的 CR-15 不许；H 线的 bundle.json 同一做法）。",
+  "lsof": "/usr/sbin/lsof",
+  "zsh": "/bin/zsh",
+  "path": "/usr/bin:/bin"
+}

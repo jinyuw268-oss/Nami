@@ -1,0 +1,12 @@
+# 本地产物、依赖和机器文件不入库（11 第 10.2 节、00 第 7.1 节）。
+# 不要在这里忽略 agent形象/：原件目录要保持未跟踪、在 git status 里看得见。
+node_modules/
+out/
+fixtures/local/
+.DS_Store
+.build/
+DerivedData/
+*.xcuserstate
+# tsc -b 与 esbuild 的产物（11 第 1.2 节 D-03；12 P1-01）。
+dist/
+dist-web/

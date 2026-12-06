@@ -1,0 +1,7 @@
+{
+  "findings": [
+    { "file": "tools/check/open-items.json", "line": 11, "rule": "CR-22" },
+    { "file": "tools/check/open-items.json", "line": 18, "rule": "CR-22" },
+    { "file": "tools/check/open-items.json", "line": 25, "rule": "CR-22" }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "wrap.exec.signal-others",
+  "about": "不能给沙箱外的进程发信号（只许同一沙箱）",
+  "launch": { "actions": [{ "op": "kill", "pid": "$pid.victim", "signal": "SIGTERM" }] },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "EPERM" }] }
+}

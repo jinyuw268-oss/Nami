@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "2-image-convert",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2222 },
+  "models": {
+    "see": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": true },
+      "onExhausted": "error",
+      "turns": [
+        {
+          "id": "deliver",
+          "expect": [
+            { "hasImage": true },
+            { "toolsInclude": ["deliver"] }
+          ],
+          "reply": {
+            "text": "图收到了。",
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "已看过转换后的图" } }],
+            "usage": { "input": 300, "output": 12 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 20, "chunkChars": 80, "gapMs": 5 }
+          }
+        }
+      ]
+    }
+  }
+}

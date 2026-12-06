@@ -1,0 +1,5 @@
+{
+  "entries": [
+    { "file": "packages/projection/src/other.ts", "match": "text.modelText.length", "reason": "样例：推算里不得有条目", "ref": "11 第 3.2 节", "approvedBy": "user", "approvedAt": "2026-11-11" }
+  ]
+}

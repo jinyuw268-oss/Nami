@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "name": "1-instruction",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1427 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "hold",
+          "expect": [{ "toolsInclude": ["test_gate", "deliver", "fail"] }, { "includesInstructions": 0 }],
+          "reply": {
+            "text": "先做一件要花点时间的事。",
+            "toolCalls": [{ "name": "test_gate", "args": { "gate": "1-instruction" } }],
+            "usage": { "input": 812, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "see-instruction",
+          "when": { "includesInstruction": true },
+          "expect": [{ "includesInstructions": 1 }, { "messageContains": "别动 drafts 文件夹里的东西" }],
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "照你刚说的要求，现有的做法用不了" } }],
+            "usage": { "input": 900, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "retry-carries-instruction",
+          "when": { "includesInstruction": true },
+          "expect": [{ "includesInstructions": 1 }, { "messageContains": "别动 drafts 文件夹里的东西" }],
+          "reply": {
+            "text": "换个做法，先确认一下。",
+            "toolCalls": [{ "name": "test_echo", "args": { "text": "drafts 不动" } }],
+            "usage": { "input": 880, "output": 24 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": true, "contains": "drafts 不动" } },
+          "expect": [{ "includesInstructions": 0 }],
+          "reply": {
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "按你的要求改了做法，做完了" } }],
+            "usage": { "input": 920, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

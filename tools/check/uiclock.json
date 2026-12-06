@@ -1,0 +1,4 @@
+{
+  "$comment": "check:uiclock 放行的画面时钟目录（11 第 3.2 节 uiclock 一行；07 第 2.2 节；CR-24、E-02）。setTimeout、setInterval、requestAnimationFrame、requestIdleCallback 只能出现在这个目录里；它要是 packages/ui/src/ 下的子目录、以 / 结尾。样式里的过渡和动画、PixiJS 的 Ticker 一类在这个目录里也照报。没有豁免清单：改这份清单要架构师同意（裁决 Z-216；11 第 2.3 节第 10 项）。",
+  "clockDir": "packages/ui/src/clock/"
+}

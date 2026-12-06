@@ -1,0 +1,6 @@
+{
+  "id": "wrap.exec.procargs-denied",
+  "about": "ST-0.6：读不到别的进程的环境（两条防读环境，06b 第 10.1 节）",
+  "launch": { "spec": { "program": "/usr/bin/python3", "args": ["$targets/procargs.py", "$pid.victim", "FAKE_VICTIM"] } },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "$any" }] }
+}

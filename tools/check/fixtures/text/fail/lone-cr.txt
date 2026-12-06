@@ -1,0 +1,2 @@
+第一行
+旧式换行接着写 // expect: check:text

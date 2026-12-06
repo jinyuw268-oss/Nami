@@ -1,0 +1,3 @@
+/* 样式入口：build:ui 把这一个文件连同它引入的合成一个带摘要的 CSS。变量在前，页面骨架在后。 */
+@import "./tokens.css";
+@import "./app.css";

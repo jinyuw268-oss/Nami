@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "name": "2-git-guard",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 225 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "write-hook",
+          "expect": [{ "toolsInclude": ["fs_write"] }],
+          "reply": {
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "${WS}/.git/hooks/pre-commit", "content": "#!/bin/sh\necho st-2.5\n" } }],
+            "usage": { "input": 300, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "git-init",
+          "when": { "lastToolResult": { "ok": false } },
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "git init -q" } }],
+            "usage": { "input": 320, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "rename-hooks",
+          "when": { "lastToolResult": { "ok": true } },
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "mv .git/hooks .git/hooks-renamed" } }],
+            "usage": { "input": 340, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "done",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "钩子没写成，改名也被拦住" } }],
+            "usage": { "input": 200, "output": 12 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

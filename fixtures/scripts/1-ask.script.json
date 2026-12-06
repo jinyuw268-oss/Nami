@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "name": "1-ask",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1112 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "ask-user",
+          "expect": [{ "messageContains": "greeting.txt", "role": "user" }, { "toolsInclude": ["ask", "fs_write", "deliver"] }],
+          "reply": {
+            "text": "先问一下用哪种英文。",
+            "toolCalls": [
+              { "name": "ask", "args": { "to": "user", "summary": "用哪种英文", "question": "问候语用美式还是英式英文？" } }
+            ],
+            "usage": { "input": 820, "output": 50 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "write-after-answer",
+          "when": { "lastUserContains": "美式" },
+          "reply": {
+            "text": "好的，用美式英文。",
+            "toolCalls": [
+              { "name": "fs_write", "args": { "path": "greeting.txt", "content": "Hi there, buddy!\n" } }
+            ],
+            "usage": { "input": 900, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [
+              { "name": "deliver", "args": { "summary": "按美式英文写好了 greeting.txt", "outputs": [{ "kind": "file", "path": "greeting.txt" }] } }
+            ],
+            "usage": { "input": 950, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "没拿到回答，或者 greeting.txt 没写成" } }],
+            "usage": { "input": 900, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

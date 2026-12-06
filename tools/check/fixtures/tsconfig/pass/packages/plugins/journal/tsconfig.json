@@ -1,0 +1,6 @@
+{
+  // 带注释的 tsconfig 也能读。
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": { "rootDir": ".", "outDir": "dist", "types": ["node"] },
+  "references": [{ "path": "../../protocol" }]
+}

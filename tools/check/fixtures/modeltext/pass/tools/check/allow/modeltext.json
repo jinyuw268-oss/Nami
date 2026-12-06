@@ -1,0 +1,5 @@
+{
+  "entries": [
+    { "file": "packages/ui/src/view.ts", "match": "return t.modelText;", "reason": "样例：界面原样显示模型文字并标注", "ref": "07 第 5 节；11 第 3.2 节", "approvedBy": "user", "approvedAt": "2026-11-11" }
+  ]
+}

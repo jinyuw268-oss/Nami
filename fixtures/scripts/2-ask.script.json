@@ -1,0 +1,156 @@
+{
+  "format": 1,
+  "name": "2-ask",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2206 },
+  "models": {
+    "lead": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "propose",
+          "when": { "purpose": "plan" },
+          "expect": [{ "toolsInclude": ["propose_plan"] }],
+          "reply": {
+            "text": "拆成甲先做、乙依赖甲；甲会问我布局并通知乙。",
+            "toolCalls": [
+              {
+                "name": "propose_plan",
+                "args": {
+                  "rationale": "甲问主管再通知闲着的乙，用来验消息与 held",
+                  "items": [
+                    {
+                      "itemId": "a",
+                      "title": "写甲",
+                      "brief": "问主管布局后写 a.txt，并通知乙",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-a",
+                        "name": "甲",
+                        "role": { "title": "实现", "duties": "写甲" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker-a" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "out", "name": "甲产出", "kind": "file", "origin": "new", "required": true }]
+                    },
+                    {
+                      "itemId": "b",
+                      "title": "写乙",
+                      "brief": "写 b.txt",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-b",
+                        "name": "乙",
+                        "role": { "title": "实现", "duties": "写乙" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker-b" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": ["a"],
+                      "expectedOutputs": [{ "key": "out", "name": "乙产出", "kind": "file", "origin": "new", "required": true }]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": { "input": 900, "output": 80 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "lead-park",
+          "when": { "purpose": "step" },
+          "expect": [{ "toolsInclude": ["ask"] }],
+          "reply": {
+            "text": "下属开工前先问你要不要改，我继续等。",
+            "toolCalls": [{
+              "name": "ask",
+              "args": {
+                "to": "user",
+                "summary": "是否改方案",
+                "question": "下属还在做。要不要中途改方案？不改我就继续等。"
+              }
+            }],
+            "usage": { "input": 400, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker-a": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "ask-lead",
+          "expect": [{ "toolsInclude": ["ask", "fs_write", "send_message", "complete"] }],
+          "reply": {
+            "text": "先问主管用哪种布局。",
+            "toolCalls": [{
+              "name": "ask",
+              "args": { "to": "助手", "summary": "用哪种布局", "question": "单栏还是双栏？" }
+            }],
+            "usage": { "input": 500, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "write-a",
+          "reply": {
+            "text": "按单栏写甲。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "a.txt", "content": "ask-a\n" } }],
+            "usage": { "input": 520, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "notice-b",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "通知闲着的乙（不 complete，好让 held 在根结束时仍 pending）。",
+            "toolCalls": [{
+              "name": "send_message",
+              "args": { "to": "REPLACE_B", "summary": "进度", "body": "甲草稿写好了" }
+            }],
+            "usage": { "input": 500, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "park-after-notice",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "通知已发，等根任务结束。",
+            "toolCalls": [{
+              "name": "ask",
+              "args": {
+                "to": "user",
+                "summary": "等根结束",
+                "question": "已通知乙。请停根任务以核对未送达。"
+              }
+            }],
+            "usage": { "input": 480, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker-b": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "error",
+      "turns": [
+        {
+          "id": "b-should-not-run",
+          "reply": {
+            "text": "乙不应在本场景开工。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "held 场景里乙应保持闲着" } }],
+            "usage": { "input": 100, "output": 10 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

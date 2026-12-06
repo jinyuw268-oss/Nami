@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json", // expect: CR-01
+  "compilerOptions": { // expect: CR-01
+    "rootDir": ".", // expect: CR-01
+    "outDir": "../dist",
+    "lib": ["ES2023", "DOM"], // expect: CR-01
+    "types": [], // expect: CR-01
+    "strict": false, // expect: CR-01
+    "module": "esnext" // expect: CR-01
+  },
+  "references": [{ "path": "../../protocol" }] // expect: CR-01
+}

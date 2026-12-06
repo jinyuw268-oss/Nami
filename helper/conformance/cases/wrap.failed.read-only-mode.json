@@ -1,0 +1,6 @@
+{
+  "id": "wrap.failed.read-only-mode",
+  "about": "read.mode 为 only 现在不支持（probe 报 readAllowList: false）：unsupported_policy",
+  "launch": { "policy": { "read": { "mode": "only", "allow": [{ "path": "$ws", "subtree": true }] } } },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "unsupported_policy", "message": "$any" } } }
+}

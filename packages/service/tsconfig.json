@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "types": ["node"]
+  },
+  "include": ["src", "test"],
+  "references": [{ "path": "../contracts" }, { "path": "../kernel" }, { "path": "../plugins/exec" }, { "path": "../plugins/gateway" }, { "path": "../plugins/journal" }, { "path": "../plugins/models" }, { "path": "../plugins/orchestrator" }, { "path": "../plugins/policy" }, { "path": "../plugins/runtime" }, { "path": "../plugins/secrets" }, { "path": "../projection" }, { "path": "../protocol" }, { "path": "../testkit" }]
+}

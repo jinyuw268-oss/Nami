@@ -1,0 +1,7 @@
+{
+  "id": "wrap.net.deny-ports",
+  "about": "proxy 加 denyPorts（设置 exec.allowLocalBinding 打开）：本机端口能连能监听，只拒列出的端口（Z-218）",
+  "launch": { "policy": { "net": { "mode": "proxy", "proxyPort": "$port.proxy", "loopback": { "denyPorts": ["$port.product"] } } },
+              "actions": [{ "op": "connect", "port": "$port.proxy" }, { "op": "connect", "port": "$port.peer" }, { "op": "connect", "port": "$port.product" }, { "op": "listen" }] },
+  "expect": { "exit": 0, "target": [{ "ok": true }, { "ok": true }, { "ok": false, "code": "$any" }, { "ok": true }] }
+}

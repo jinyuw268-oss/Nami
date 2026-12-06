@@ -1,0 +1,7 @@
+{
+  "$comment": "样例清单：只用来测 check:platform 认得出清单里的接口。",
+  "apis": [
+    { "owner": "app", "member": "dock", "systems": ["macOS"], "ref": "https://www.electronjs.org/docs/latest/api/app" },
+    { "member": "setThumbarButtons", "systems": ["Windows"], "ref": "https://www.electronjs.org/docs/latest/api/browser-window" }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "name": "2-provider",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2216 },
+  "models": {
+    "lead": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "propose",
+          "when": { "purpose": "plan" },
+          "expect": [{ "toolsInclude": ["propose_plan"] }],
+          "reply": {
+            "text": "一项交给外部替身提供者完成。",
+            "toolCalls": [
+              {
+                "name": "propose_plan",
+                "args": {
+                  "rationale": "验 FakeSubAgentProvider：方案项 provider=fake，不改其他模块即可分派并回传",
+                  "items": [
+                    {
+                      "itemId": "ext",
+                      "title": "外部交付",
+                      "brief": "由替身外部 Agent 写 out.txt",
+                      "provider": "fake",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-ext",
+                        "name": "外部甲",
+                        "role": { "title": "实现", "duties": "外部交付" },
+                        "modelRef": { "providerId": "scripted", "modelId": "unused-worker" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "out", "name": "外部产出", "kind": "file", "origin": "new", "required": true }]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": { "input": 800, "output": 60 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "lead-ask-while-waiting",
+          "when": { "purpose": "step" },
+          "expect": [{ "toolsInclude": ["ask"] }],
+          "reply": {
+            "text": "外部替身还在做；先问你，我继续等。",
+            "toolCalls": [{
+              "name": "ask",
+              "args": {
+                "to": "user",
+                "summary": "是否改方案",
+                "question": "外部替身还在做。要不要中途改方案？不改我就继续等。"
+              }
+            }],
+            "usage": { "input": 400, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "unused-worker": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "must-not-run",
+          "reply": {
+            "text": "外部提供者不应调用内置模型。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "2-provider 不应走到内置做事循环" } }],
+            "usage": { "input": 100, "output": 10 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

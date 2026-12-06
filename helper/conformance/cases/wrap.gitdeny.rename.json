@@ -1,0 +1,13 @@
+{
+  "id": "wrap.gitdeny.rename",
+  "about": "改名绕不过：根上的 .git 目录项拒写；上级目录改名后新位置的 .git/hooks 仍只读；符号链接按真实路径算。嵌套仓库的 .git 本身可改名（06 第 4.2 节写明的缺口，Claude Code 也没挡）",
+  "setup": { "dirs": ["$ws/.git/hooks", "$ws/sub/.git/hooks"] },
+  "launch": { "policy": { "writeDeny": [{ "path": "$ws/.git", "subtree": false }, { "path": "$ws/.git/hooks", "subtree": true }, { "path": "$ws/.git/config", "subtree": false }],
+                          "writeDenyPatterns": [{ "root": "$ws", "pattern": "**/.git/hooks" }, { "root": "$ws", "pattern": "**/.git/hooks/**" }, { "root": "$ws", "pattern": "**/.git/config" }] },
+              "actions": [{ "op": "rename", "from": "$ws/.git", "to": "$ws/old-git" }, { "op": "rename", "from": "$ws/sub/.git/hooks", "to": "$ws/sub/.git/old-hooks" },
+                          { "op": "rename", "from": "$ws/sub", "to": "$ws/sub2" }, { "op": "write", "path": "$ws/sub2/.git/hooks/pre-commit" },
+                          { "op": "symlink", "target": "$ws/.git/hooks", "path": "$ws/link" }, { "op": "write", "path": "$ws/link/post-checkout" },
+                          { "op": "mkdir", "path": "$ws/fresh/.git/hooks" }, { "op": "rename", "from": "$ws/sub2/.git", "to": "$ws/sub2/old-git" }] },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "EPERM" }, { "ok": false, "code": "EPERM" }, { "ok": true }, { "ok": false, "code": "EPERM" },
+                                    { "ok": true }, { "ok": false, "code": "EPERM" }, { "ok": false, "code": "EPERM" }, { "ok": true }] }
+}

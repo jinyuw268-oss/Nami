@@ -1,0 +1,10 @@
+.a { transition: opacity 1s; } /* expect: E-02 */
+.b { animation: spin 1s infinite; } /* expect: E-02 */
+.c {
+  animation-duration: 2s; /* expect: E-02 */
+  -webkit-transition-property: color; /* expect: E-02 */
+  scroll-behavior: smooth; /* expect: E-02 */
+  opacity: 1;
+}
+@keyframes spin { from { opacity: 0; } to { opacity: 1; } } /* expect: E-02 */
+@-webkit-keyframes spin2 { from { opacity: 0; } } /* expect: E-02 */

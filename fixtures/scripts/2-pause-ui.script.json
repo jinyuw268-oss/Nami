@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "name": "2-pause-ui",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2213 },
+  "models": {
+    "lead": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "propose",
+          "when": { "purpose": "plan" },
+          "expect": [{ "toolsInclude": ["propose_plan"] }],
+          "reply": {
+            "text": "拆一个子任务，子模型先停很久，用来在界面上点暂停。",
+            "toolCalls": [
+              {
+                "name": "propose_plan",
+                "args": {
+                  "rationale": "子模型调用进行中时暂停",
+                  "items": [
+                    {
+                      "itemId": "a",
+                      "title": "写甲",
+                      "brief": "模型调用会停住",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-a",
+                        "name": "甲",
+                        "role": { "title": "实现", "duties": "写甲" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker-a" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "out", "name": "甲产出", "kind": "file", "origin": "new", "required": true }]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": { "input": 400, "output": 40 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker-a": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "slow",
+          "reply": {
+            "text": "先停住，等你点暂停。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "不该走到这里" } }],
+            "usage": { "input": 100, "output": 10 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 60000, "chunkChars": 1, "gapMs": 1000 }
+          }
+        }
+      ]
+    }
+  }
+}

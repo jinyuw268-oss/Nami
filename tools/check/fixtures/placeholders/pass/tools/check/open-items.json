@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "id": "P1-09-1",
+      "file": "packages/demo/src/registered.ts",
+      "match": "TODO 等推算规则",
+      "reason": "样例：登记过的标记不报",
+      "stage": 1
+    }
+  ]
+}

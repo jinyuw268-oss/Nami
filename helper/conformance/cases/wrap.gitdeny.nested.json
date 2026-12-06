@@ -1,0 +1,13 @@
+{
+  "id": "wrap.gitdeny.nested",
+  "about": "根上的 .git/hooks、.git/config 用 writeDeny，更深的用 writeDenyPatterns 三条：任何一层都只读，.git 下别的文件照常可写（06 第 4.2 节，Z-288）",
+  "setup": { "dirs": ["$ws/.git/hooks", "$ws/sub/.git/hooks", "$ws/a/b/.git"] },
+  "launch": { "policy": { "writeDeny": [{ "path": "$ws/.git", "subtree": false }, { "path": "$ws/.git/hooks", "subtree": true }, { "path": "$ws/.git/config", "subtree": false }],
+                          "writeDenyPatterns": [{ "root": "$ws", "pattern": "**/.git/hooks" }, { "root": "$ws", "pattern": "**/.git/hooks/**" }, { "root": "$ws", "pattern": "**/.git/config" }] },
+              "actions": [{ "op": "write", "path": "$ws/.git/hooks/pre-commit" }, { "op": "write", "path": "$ws/.git/config" },
+                          { "op": "write", "path": "$ws/sub/.git/hooks/pre-commit" }, { "op": "write", "path": "$ws/sub/.git/config" },
+                          { "op": "write", "path": "$ws/a/b/.git/config" }, { "op": "mkdir", "path": "$ws/a/b/.git/hooks" },
+                          { "op": "write", "path": "$ws/.git/HEAD" }, { "op": "write", "path": "$ws/sub/.git/HEAD" }] },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "EPERM" }, { "ok": false, "code": "EPERM" }, { "ok": false, "code": "EPERM" }, { "ok": false, "code": "EPERM" },
+                                    { "ok": false, "code": "EPERM" }, { "ok": false, "code": "EPERM" }, { "ok": true }, { "ok": true }] }
+}

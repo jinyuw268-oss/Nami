@@ -1,0 +1,7 @@
+{
+  "id": "wrap.stop.forced",
+  "about": "宽限过后还不退：强杀整组",
+  "launch": { "spec": { "graceMs": 300 }, "actions": [{ "op": "ignoreTerm" }, { "op": "hold", "ready": "$ws/ready" }] },
+  "control": [{ "waitFile": "$ws/ready" }, { "signal": "SIGTERM" }],
+  "expect": { "exit": 137, "result": { "killed": "forced", "trigger": "stop", "signal": "SIGKILL", "leftovers": [] } }
+}

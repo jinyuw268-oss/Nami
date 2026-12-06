@@ -1,0 +1,6 @@
+{
+  "name": "@product/contracts",
+  "version": "0.0.0",
+  "dependencies": { "@product/protocol": "0.0.0" },
+  "devDependencies": { "@types/node": "26.6.6" }
+}

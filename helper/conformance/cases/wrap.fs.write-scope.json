@@ -1,0 +1,8 @@
+{
+  "id": "wrap.fs.write-scope",
+  "about": "写只在可写清单里：工作文件夹、草稿区可写，别处拒绝（06b 第 10.1 节第 4 组）",
+  "launch": { "actions": [{ "op": "write", "path": "$ws/a.txt" }, { "op": "write", "path": "$scratch/tmp/b.txt" },
+                          { "op": "write", "path": "$outside/c.txt" }, { "op": "write", "path": "/dev/null" }] },
+  "expect": { "exit": 0, "target": [{ "ok": true }, { "ok": true }, { "ok": false, "code": "EPERM" }, { "ok": true }],
+              "files": { "$ws/a.txt": true, "$scratch/tmp/b.txt": true, "$outside/c.txt": false } }
+}

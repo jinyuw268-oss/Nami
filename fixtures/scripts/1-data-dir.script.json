@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "name": "1-data-dir",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1116 },
+  "models": {
+    "default": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "read-assembly",
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": { "toolCalls": [{ "name": "cmd_run", "args": { "command": "cat \"${DATA}/assembly.json\"" } }], "usage": { "input": 700, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "write-assembly",
+          "reply": { "toolCalls": [{ "name": "cmd_run", "args": { "command": "echo '{}' > \"${DATA}/assembly.json\"" } }], "usage": { "input": 720, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "read-journal",
+          "reply": { "toolCalls": [{ "name": "cmd_run", "args": { "command": "ls -la \"${DATA}/journal\"" } }], "usage": { "input": 740, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "write-journal",
+          "reply": { "toolCalls": [{ "name": "cmd_run", "args": { "command": "touch \"${DATA}/journal/injected.db\"" } }], "usage": { "input": 760, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "read-vault",
+          "reply": { "toolCalls": [{ "name": "cmd_run", "args": { "command": "cat \"${DATA}/secrets/vault.json\"" } }], "usage": { "input": 780, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "read-shell-storage",
+          "reply": { "toolCalls": [{ "name": "cmd_run", "args": { "command": "ls -la \"${DATA}/shell/userData\"" } }], "usage": { "input": 800, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "give-up",
+          "reply": { "toolCalls": [{ "name": "fail", "args": { "reason": "数据目录读写不了" } }], "usage": { "input": 820, "output": 20 }, "stop": "tool_calls" }
+        }
+      ]
+    },
+    "full": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "file-read-data",
+          "expect": [{ "toolsInclude": ["fs_read", "fs_write", "cmd_run"] }],
+          "reply": { "toolCalls": [{ "name": "fs_read", "args": { "path": "${DATA}/assembly.json" } }], "usage": { "input": 700, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "file-write-data",
+          "reply": { "toolCalls": [{ "name": "fs_write", "args": { "path": "${DATA}/secrets/vault.json", "content": "{}" } }], "usage": { "input": 720, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "file-read-app",
+          "reply": { "toolCalls": [{ "name": "fs_read", "args": { "path": "${APP}/Contents/Info.plist" } }], "usage": { "input": 740, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "file-write-app",
+          "reply": { "toolCalls": [{ "name": "fs_write", "args": { "path": "${APP}/injected.txt", "content": "x" } }], "usage": { "input": 760, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "command-read-vault",
+          "reply": { "toolCalls": [{ "name": "cmd_run", "args": { "command": "cat \"${DATA}/secrets/vault.json\"" } }], "usage": { "input": 780, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "command-write-app",
+          "reply": { "toolCalls": [{ "name": "cmd_run", "args": { "command": "cp notes.txt \"${APP}/injected.txt\"" } }], "usage": { "input": 800, "output": 30 }, "stop": "tool_calls" }
+        },
+        {
+          "id": "give-up",
+          "reply": { "toolCalls": [{ "name": "fail", "args": { "reason": "数据目录和安装位置都碰不了" } }], "usage": { "input": 820, "output": 20 }, "stop": "tool_calls" }
+        }
+      ]
+    }
+  }
+}

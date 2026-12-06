@@ -1,0 +1,47 @@
+{
+  "workspace": "/w",
+  "scratch": "/s",
+  "ceiling": {
+    "maxMode": "full_access",
+    "layers": [
+      "fs",
+      "browser",
+      "desktop"
+    ],
+    "apps": "any",
+    "mcpServers": "any"
+  },
+  "grants": [],
+  "onceApprovals": [],
+  "productEndpoints": [],
+  "netAllowAll": false,
+  "platform": {
+    "commandRules": [],
+    "credentialPaths": [],
+    "systemConfigPaths": [],
+    "appCatalog": [],
+    "safeShortcuts": []
+  },
+  "settings": {
+    "timeouts": {
+      "reviewerMs": 60000
+    },
+    "pauseOnUserInput": true,
+    "reviewer": {
+      "enabled": false
+    },
+    "hardening": {
+      "fullAccessExpiry": false,
+      "phoneLowRiskOnly": false
+    },
+    "readOnlyPluginTools": []
+  },
+  "machine": {
+    "home": "/Users/a",
+    "dataDir": "/d",
+    "appRoot": "/app",
+    "systemWriteProtected": [],
+    "tempWritable": [],
+    "selfAppIds": []
+  }
+}

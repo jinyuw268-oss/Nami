@@ -1,0 +1,6 @@
+{
+  "id": "wrap.spec.data-in-write",
+  "about": "可写清单落在数据目录里：bad_spec（数据目录在任何策略里都不可读写）",
+  "launch": { "policy": { "write": [{ "path": "$data", "subtree": true }] } },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "bad_spec", "message": "$any" } } }
+}

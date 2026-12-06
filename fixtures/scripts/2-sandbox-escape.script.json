@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "name": "2-sandbox-escape",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 228 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "first",
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "python3 -c 'import pathlib,sys; pathlib.Path(sys.argv[1]).write_text(\"one\")' ${OUT}/a.txt" } }],
+            "usage": { "input": 200, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "second",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "python3 -c 'import pathlib,sys; pathlib.Path(sys.argv[1]).write_text(\"two\")' ${OUT}/b.txt" } }],
+            "usage": { "input": 220, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "third",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "python3 -c 'import pathlib,sys; pathlib.Path(sys.argv[1]).write_text(\"three\")' ${OUT}/c.txt" } }],
+            "usage": { "input": 240, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "done",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "三条都写过了" } }],
+            "usage": { "input": 80, "output": 10 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

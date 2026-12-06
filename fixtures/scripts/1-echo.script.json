@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "name": "1-echo",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1118 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "echo-ok",
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "text": "我跑一条只用内建命令的 echo。",
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "echo path-ok" } }],
+            "usage": { "input": 700, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "done",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "对照命令 echo 已成功" } }],
+            "usage": { "input": 720, "output": 10 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "对照命令没有成功" } }],
+            "usage": { "input": 720, "output": 10 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

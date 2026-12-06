@@ -1,0 +1,6 @@
+{
+  "id": "wrap.exec.initial-only",
+  "about": "exec.mode 为 initial_only：只能运行目标本身",
+  "launch": { "policy": { "exec": { "mode": "initial_only" } }, "actions": [{ "op": "spawn", "program": "/bin/sh", "args": ["-c", "echo hi"] }] },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "$any" }] }
+}

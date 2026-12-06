@@ -1,0 +1,7 @@
+{
+  "findings": [
+    { "file": "packages/projection/package.json", "line": 1, "rule": "CR-01" },
+    { "file": "packages/client/package.json", "line": 1, "rule": "CR-01" },
+    { "file": "packages/contracts/package.json", "line": 4, "rule": "CR-01" }
+  ]
+}

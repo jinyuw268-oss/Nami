@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "name": "2-fail",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2207 },
+  "models": {
+    "lead": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "propose",
+          "when": { "purpose": "plan" },
+          "expect": [{ "toolsInclude": ["propose_plan"] }],
+          "reply": {
+            "text": "拆一个子任务，子模型走 HTTP，用来验 blackhole 失败回传。",
+            "toolCalls": [
+              {
+                "name": "propose_plan",
+                "args": {
+                  "rationale": "子 Agent 模型调用被 FaultProxy blackhole 吞掉",
+                  "items": [
+                    {
+                      "itemId": "a",
+                      "title": "写甲",
+                      "brief": "模型调用会失败",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-a",
+                        "name": "甲",
+                        "role": { "title": "实现", "duties": "写甲" },
+                        "modelRef": { "providerId": "scripted-http", "modelId": "worker-a" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "out", "name": "甲产出", "kind": "file", "origin": "new", "required": true }]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": { "input": 800, "output": 60 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "wait-child",
+          "when": { "purpose": "step" },
+          "attempts": [{ "connect": "hang" }]
+        }
+      ]
+    },
+    "worker-a": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "never-reached",
+          "reply": {
+            "text": "若 blackhole 失效才会走到这里。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "不应被执行" } }],
+            "usage": { "input": 100, "output": 10 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

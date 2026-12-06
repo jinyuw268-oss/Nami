@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "name": "2-attachments",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2221 },
+  "models": {
+    "seeing": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": true },
+      "onExhausted": "error",
+      "turns": [
+        {
+          "id": "ask",
+          "expect": [
+            { "hasImage": true },
+            { "messageContains": "note.txt", "role": "user" },
+            { "toolsInclude": ["ask", "fs_read", "fs_write"] }
+          ],
+          "reply": {
+            "text": "先问一句。",
+            "toolCalls": [{ "name": "ask", "args": { "to": "user", "summary": "要不要继续", "question": "按附件继续吗？" } }],
+            "usage": { "input": 400, "output": 20 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 20, "chunkChars": 80, "gapMs": 5 }
+          }
+        },
+        {
+          "id": "saw-instruct",
+          "when": { "includesInstruction": true },
+          "expect": [{ "hasImage": true }, { "messageContains": "extra.txt" }],
+          "reply": {
+            "text": "收到补充。",
+            "usage": { "input": 420, "output": 8 },
+            "stop": "end",
+            "pace": { "firstByteMs": 20, "chunkChars": 80, "gapMs": 5 }
+          }
+        },
+        {
+          "id": "read",
+          "when": { "callIndex": 3 },
+          "expect": [
+            { "hasImage": true },
+            { "messageContains": "extra.txt" },
+            { "messageContains": "reply.txt" },
+            { "messageContains": "补一句" }
+          ],
+          "reply": {
+            "text": "读附件。",
+            "toolCalls": [{ "name": "fs_read", "args": { "path": "PENDING" } }],
+            "usage": { "input": 500, "output": 20 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 20, "chunkChars": 80, "gapMs": 5 }
+          }
+        },
+        {
+          "id": "write-deny",
+          "when": { "lastToolResult": { "ok": true, "contains": "alpha-note-line" } },
+          "reply": {
+            "text": "改附件目录。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "PENDING-WRITE", "content": "nope\n" } }],
+            "usage": { "input": 520, "output": 16 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 20, "chunkChars": 80, "gapMs": 5 }
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": false, "contains": "附件目录只读" } },
+          "reply": {
+            "text": "写不了附件目录。",
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "读过附件，附件目录写不进去" } }],
+            "usage": { "input": 300, "output": 16 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 20, "chunkChars": 80, "gapMs": 5 }
+          }
+        }
+      ]
+    },
+    "blind": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "error",
+      "turns": [
+        {
+          "id": "blind",
+          "expect": [
+            { "hasImage": false },
+            { "messageContains": "（当前模型看不懂图，只能按文件处理）" }
+          ],
+          "reply": {
+            "text": "这张图我看不懂。",
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "看不懂图，按文件记下了" } }],
+            "usage": { "input": 200, "output": 12 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 20, "chunkChars": 80, "gapMs": 5 }
+          }
+        }
+      ]
+    }
+  }
+}

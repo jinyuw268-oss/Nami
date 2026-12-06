@@ -1,0 +1,8 @@
+{
+  "id": "wrap.stop.graceful",
+  "about": "收到终止信号：整组先发终止信号；脱离进程组的后代只报告在 leftovers 里、不结束（06b 第 6.3 节第 4 步）",
+  "launch": { "actions": [{ "op": "sleepers", "inGroup": true, "detached": true, "pidFile": "$ws/pids.json" }, { "op": "hold", "ready": "$ws/ready" }] },
+  "control": [{ "waitFile": "$ws/ready" }, { "signal": "SIGTERM" }],
+  "expect": { "exit": 143, "result": { "killed": "graceful", "trigger": "stop", "exitCode": null, "signal": "SIGTERM", "leftovers": [{ "pid": "$any", "command": "node" }] },
+              "alive": { "inGroup": false, "detached": true } }
+}

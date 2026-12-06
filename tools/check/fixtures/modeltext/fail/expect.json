@@ -1,0 +1,5 @@
+{
+  "findings": [
+    { "file": "tools/check/allow/modeltext.json", "line": 3, "rule": "E-03" }
+  ]
+}

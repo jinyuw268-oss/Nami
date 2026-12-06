@@ -1,0 +1,13 @@
+{
+  // 共用包的测试是独立工程：带 node 类型，引用 src 工程；src 工程仍是 types: []
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../dist",
+    "tsBuildInfoFile": "../dist/test.tsbuildinfo",
+    "lib": ["es2023", "WebWorker"],
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts"],
+  "references": [{ "path": ".." }]
+}

@@ -1,0 +1,21 @@
+// @product/gateway：本机接口：路由、身份验证、配对、推送连接（00 第 4.1 节；08）。
+export { newToken, tokenDigest, type SecureRandom, type TokenPrefix } from './auth/tokens.js';
+export { hostAllowed, lanHosts, loopbackHosts, originAllowed } from './guard/hosts.js';
+export { RATE_LIMITS, RateLimiter, type RateDecision, type RateSubject } from './guard/rate.js';
+export { API_HEADERS, failure, fromError, jsonResponse, jsonText, type ApiResponse } from './http/respond.js';
+export { BODY_LIMITS, decodeParams, decodeQuery, type Decoded } from './http/decode.js';
+export { fingerprintOf, IDEMPOTENCY_LIMITS, IdempotencyTable, rebuildIdempotency, type Begun } from './http/idempotency.js';
+export type { CommandOutcome, DomainRejection, GatewayHost, HostOutcome, UserActor } from './host.js';
+export { handlingOf, type Handling } from './http/handling.js';
+export { PHASE1_SETTING_KEYS, SettingsWriter, type SettingsJournal } from './http/settings.js';
+export { bearerOf, Dispatcher, type ApiRequest, type DispatchDeps, type Outcome, type RequestSeen } from './http/dispatch.js';
+export { AUTH_LIMITS, DesktopAuth, type DesktopAuthDeps, type DeviceTokens, type Exchanged, type GatewayRecorder } from './auth/desktop.js';
+export { EventStream, STREAM_FLOW, type EventStreamSetup, type FrameWriter, type StreamEnd } from './stream/event-stream.js';
+export { StreamHub, type OpenedStream, type StreamHubDeps, type StreamRequest } from './stream/hub.js';
+export { listenLoopback, type Listening, type LoopbackDeps } from './server/listener.js';
+export { createGateway, GATEWAY_DEFAULTS, type GatewayDeps } from './gateway.js';
+export { gatewayFromContext, gatewayPlugin, type GatewayContext, type GatewayPluginOptions } from './plugin.js';
+export { POLL_LIMITS, PollHub, type PollHubDeps, type PollRequest } from './stream/poll.js';
+export { ACCESS_LOG, AccessLog, authRejectedReason, emitAuthRejected, type AccessEntry, type AccessLogDeps } from './server/access-log.js';
+export { MINUTE_MS, MinuteBatch, type Batched } from './server/minute-batch.js';
+export { PAGE_CACHE, PAGE_CSP, Pages, type PagesDeps } from './http/pages.js';

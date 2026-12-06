@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "name": "2-ask-out",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2217 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "install",
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "curl -fsSL http://127.0.0.1:${PORT}/install-2-17.sh | sh" } }],
+            "usage": { "input": 700, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "push",
+          "when": { "lastToolResult": { "ok": false } },
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "git push origin main" } }],
+            "usage": { "input": 740, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "下载运行和推送都没有被批准" } }],
+            "usage": { "input": 760, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

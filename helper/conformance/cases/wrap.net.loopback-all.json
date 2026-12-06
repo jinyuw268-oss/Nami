@@ -1,0 +1,6 @@
+{
+  "id": "wrap.net.loopback-all",
+  "about": "回环的 all 已去掉（06b 第 9 节）：unsupported_policy，不悄悄放宽",
+  "launch": { "policy": { "net": { "mode": "proxy", "proxyPort": "$port.proxy", "loopback": "all" } }, "actions": [{ "op": "write", "path": "$ws/ran" }] },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "unsupported_policy", "message": "$any" } }, "files": { "$ws/ran": false } }
+}

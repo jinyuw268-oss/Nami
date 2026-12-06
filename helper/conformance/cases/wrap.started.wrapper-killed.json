@@ -1,0 +1,12 @@
+{
+  "id": "wrap.started.wrapper-killed",
+  "about": "包装进程被强杀：已启动标记还在、没有结果文件，目标的进程组还活着（Z-409：本机服务按“可能已经运行，结果未知”处理）",
+  "launch": { "actions": [{ "op": "hold", "ready": "$ws/ready" }] },
+  "control": [{ "waitFile": "$ws/ready" }, { "signal": "SIGKILL", "ready": "$ws/ready" }],
+  "expect": {
+    "exit": -1,
+    "result": "$absent",
+    "started": { "v": 1, "runId": "$runId", "pid": "$any", "startedAt": "$any" },
+    "startedGroupAlive": true
+  }
+}

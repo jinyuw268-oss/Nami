@@ -1,0 +1,5 @@
+{
+  "name": "@product/service",
+  "version": "0.0.0",
+  "dependencies": { "@product/contracts": "0.0.0", "@product/journal": "0.0.0", "@product/kernel": "0.0.0", "@product/policy": "0.0.0" }
+}

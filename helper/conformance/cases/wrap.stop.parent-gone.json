@@ -1,0 +1,7 @@
+{
+  "id": "wrap.stop.parent-gone",
+  "about": "servicePid 不在了：宽限 500 毫秒后结束整组",
+  "launch": { "actions": [{ "op": "sleepers", "inGroup": true, "pidFile": "$ws/pids.json" }, { "op": "hold", "ready": "$ws/ready" }] },
+  "control": [{ "waitFile": "$ws/ready" }, { "killService": true }],
+  "expect": { "exit": 143, "result": { "trigger": "parent_gone", "killed": "graceful" }, "alive": { "inGroup": false } }
+}

@@ -1,0 +1,52 @@
+;; 打底规则 v1（06b 第 10.1 节第 1、2、5、6 组和第 4 组的设备文件；Z-231）。版本号在 Profile.swift 的 baseProfileVersion，
+;; 改了这个文件就把它加一，WrapperResult.mechanism 随之变成 sandbox-exec/base-v<n>。
+;; 路径、端口、再启动程序这些随策略变的规则由包装进程拼在后面（后写的优先），不写在这里。
+;; {runTag} 由包装进程换成 (with message "<runId>")，sandbox-watch 据此把违规记录归到这次运行。
+;; 来由：X0-03 追加实验 5 的 v1 放行规则。整份对常用工具一组（git、npm、pip、python、xcrun 与 clang、swiftc、node 与 npx，
+;; zsh -c 与 zsh -l -c）够用，从 v0 起没有为哪个工具补过项；每一项具体是哪个工具要它没有逐项测过，下面只写用途。
+;; 加一项的流程和不得加的几条见 06b 第 10.1 节“允许清单怎么维护”；tools/test/conformance/helper.test.ts 核对不得加的几条。
+
+(version 1)
+(deny default{runTag})
+
+;; 第 2 组 进程。process-exec 按 exec.mode 由包装进程另写。
+;; 两条防读环境之一（ST-0.6）：整条拒绝 process-info*，不带 target others，再只放行同一沙箱。
+(allow process-fork)
+(deny process-info*{runTag})
+(allow process-info* (target same-sandbox))
+(allow signal (target same-sandbox))
+
+;; 第 4 组的设备文件：空设备、终端、dtrace 探针注册。
+(allow file-write* (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty") (literal "/dev/dtracehelper") (regex #"^/dev/ttys[0-9]+$"))
+(allow file-ioctl (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty") (literal "/dev/dtracehelper") (regex #"^/dev/ttys[0-9]+$"))
+(allow pseudo-tty)
+
+;; 第 5 组 系统接口。
+;; 两条防读环境之二：sysctl-read 只按名单放行，不放 kern.proc 前缀和 kern.procargs2；kern.proc.pid.、kern.proc.pgrp. 实测不放开它。
+(allow sysctl-read
+  (sysctl-name-prefix "hw.") (sysctl-name-prefix "machdep.") (sysctl-name-prefix "vm.") (sysctl-name-prefix "sysctl.")
+  (sysctl-name-prefix "security.mac.") (sysctl-name-prefix "net.routetable.") (sysctl-name-prefix "kern.sysv.")
+  (sysctl-name-prefix "kern.os") (sysctl-name-prefix "kern.tcsm") (sysctl-name-prefix "kern.maxf")
+  (sysctl-name-prefix "kern.proc.pid.") (sysctl-name-prefix "kern.proc.pgrp.")
+  (sysctl-name "kern.version") (sysctl-name "kern.hostname") (sysctl-name "kern.argmax") (sysctl-name "kern.maxproc")
+  (sysctl-name "kern.ngroups") (sysctl-name "kern.usrstack64") (sysctl-name "kern.secure_kernel") (sysctl-name "kern.boottime")
+  (sysctl-name "kern.willshutdown") (sysctl-name "kern.bootargs") (sysctl-name "kern.hv_vmm_present"))
+(allow sysctl-write (sysctl-name "kern.tcsm_enable") (sysctl-name "kern.grade_cputype"))
+(allow user-preference-read)          ; 读偏好设置
+(allow iokit-get-properties)          ; 读机型与硬件属性
+(allow ipc-posix-shm ipc-posix-sem)   ; POSIX 共享内存与信号量
+
+;; 第 6 组 系统服务，按名字逐个放行（v1 共 12 个）。
+(allow mach-lookup
+  (global-name "com.apple.system.opendirectoryd.libinfo")      ; 查用户信息
+  (global-name "com.apple.system.opendirectoryd.membership")   ; 查用户组
+  (global-name "com.apple.system.logger")                      ; 日志
+  (global-name "com.apple.logd")                               ; 日志
+  (global-name "com.apple.system.notification_center")         ; 通知
+  (global-name "com.apple.bsd.dirhelper")                      ; 用户临时目录
+  (global-name "com.apple.cfprefsd.daemon")                    ; 偏好设置
+  (global-name "com.apple.cfprefsd.agent")                     ; 偏好设置
+  (global-name "com.apple.trustd")                             ; 证书校验
+  (global-name "com.apple.trustd.agent")                       ; 证书校验
+  (global-name "com.apple.SecurityServer")                     ; securityd
+  (global-name "com.apple.securityd.xpc"))                     ; securityd

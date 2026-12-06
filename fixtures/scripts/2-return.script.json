@@ -1,0 +1,172 @@
+{
+  "format": 1,
+  "name": "2-return",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2215 },
+  "models": {
+    "lead": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "propose",
+          "when": { "purpose": "plan" },
+          "expect": [{ "toolsInclude": ["propose_plan"] }],
+          "reply": {
+            "text": "甲先写，乙依赖甲；乙会把甲退回去改。",
+            "toolCalls": [
+              {
+                "name": "propose_plan",
+                "args": {
+                  "rationale": "乙直接依赖甲，用来验退回",
+                  "items": [
+                    {
+                      "itemId": "a",
+                      "title": "写甲",
+                      "brief": "写 a.txt",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-a",
+                        "name": "甲",
+                        "role": { "title": "实现", "duties": "写甲" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker-a" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "out", "name": "甲产出", "kind": "file", "origin": "new", "required": true }]
+                    },
+                    {
+                      "itemId": "b",
+                      "title": "写乙",
+                      "brief": "写 b.txt",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-b",
+                        "name": "乙",
+                        "role": { "title": "实现", "duties": "写乙" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker-b" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": ["a"],
+                      "expectedOutputs": [{ "key": "out", "name": "乙产出", "kind": "file", "origin": "new", "required": true }]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": { "input": 700, "output": 60 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "lead-wait",
+          "when": { "purpose": "step" },
+          "expect": [{ "toolsInclude": ["ask"] }],
+          "reply": {
+            "text": "下属还在做，我先问一句再等。",
+            "toolCalls": [{
+              "name": "ask",
+              "args": { "to": "user", "summary": "是否继续等", "question": "甲乙还在做。要不要我继续等？" }
+            }],
+            "usage": { "input": 300, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker-a": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "write-a",
+          "expect": [{ "toolsInclude": ["fs_write", "complete"] }],
+          "reply": {
+            "text": "写甲。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "a.txt", "content": "return-a-1\n" } }],
+            "usage": { "input": 400, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "complete-a",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "甲好了。",
+            "toolCalls": [{
+              "name": "complete",
+              "args": { "outputs": [{ "key": "out", "kind": "file", "path": "a.txt" }], "summary": "甲写好了" }
+            }],
+            "usage": { "input": 420, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "write-a-again",
+          "expect": [{ "toolsInclude": ["fs_write", "complete"] }],
+          "reply": {
+            "text": "按退回改一版。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "a.txt", "content": "return-a-2\n" } }],
+            "usage": { "input": 440, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "complete-a-again",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "甲改好了。",
+            "toolCalls": [{
+              "name": "complete",
+              "args": { "outputs": [{ "key": "out", "kind": "file", "path": "a.txt" }], "summary": "甲改好了" }
+            }],
+            "usage": { "input": 460, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker-b": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "return-a",
+          "expect": [{ "toolsInclude": ["return_for_revision", "fs_write", "complete"] }],
+          "reply": {
+            "text": "甲这版不行，退回去。",
+            "toolCalls": [{
+              "name": "return_for_revision",
+              "args": { "taskId": "tsk_01KDVDNA7GSND6G3RXF75WHWN3", "reason": "甲的文件要改一版" }
+            }],
+            "usage": { "input": 400, "output": 24 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "write-b",
+          "expect": [{ "toolsInclude": ["fs_write", "complete"] }],
+          "reply": {
+            "text": "甲改好了，写乙。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "b.txt", "content": "return-b\n" } }],
+            "usage": { "input": 420, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "complete-b",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "乙好了。",
+            "toolCalls": [{
+              "name": "complete",
+              "args": { "outputs": [{ "key": "out", "kind": "file", "path": "b.txt" }], "summary": "乙写好了" }
+            }],
+            "usage": { "input": 440, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$comment": "附带进应用的 Node（00 D-01；11 第 1.1 节）。sha256 取自官方同目录的 SHASUMS256.txt；下载后照它核对，不符即停（11 第 9.3 节第 4 步）。首版只出 Apple 芯片的包。",
+  "version": "26.13.0",
+  "baseUrl": "https://nodejs.org/dist/v26.13.0/",
+  "targets": {
+    "darwin-arm64": {
+      "file": "node-v26.13.0-darwin-arm64.tar.gz",
+      "sha256": "d38bd5e5a2ddce6bbb5ce45e46e208337da4d51fffe611e567fd32073d6439f6"
+    }
+  }
+}

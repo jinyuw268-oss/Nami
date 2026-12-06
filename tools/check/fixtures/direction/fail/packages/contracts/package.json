@@ -1,0 +1,8 @@
+{
+  "name": "@product/contracts",
+  "version": "0.0.0",
+  "dependencies": {
+    "@product/projection": "0.0.0",
+    "@product/protocol": "0.0.0"
+  }
+}

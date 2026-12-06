@@ -1,0 +1,10 @@
+{
+  "name": "@product/kernel",
+  "version": "0.0.0",
+  "dependencies": {
+    "@product/contracts": "0.0.0",
+    "@product/journal": "0.0.0",
+    "@product/testkit": "0.0.0",
+    "electron": "45.2.3"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "wrap.spec.symlink-path",
+  "about": "策略里的路径经过符号链接：bad_spec",
+  "setup": { "dirs": ["$tmp/real/sub"], "symlinks": { "$tmp/link": "$tmp/real" } },
+  "launch": { "policy": { "write": [{ "path": "$tmp/link/sub", "subtree": true }] } },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "bad_spec", "message": "$any" } } }
+}

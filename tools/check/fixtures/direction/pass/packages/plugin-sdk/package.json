@@ -1,0 +1,1 @@
+{ "name": "@product/plugin-sdk", "version": "0.0.0", "dependencies": { "@product/contracts": "0.0.0" } }

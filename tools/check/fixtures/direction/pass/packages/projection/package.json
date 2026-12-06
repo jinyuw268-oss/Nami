@@ -1,0 +1,1 @@
+{ "name": "@product/projection", "version": "0.0.0", "dependencies": { "@product/protocol": "0.0.0" } }

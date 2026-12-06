@@ -1,0 +1,7 @@
+{
+  "id": "wrap.failed.compile",
+  "about": "规则太大编译失败（约 6780 个端口以上）：sandbox_failed，目标不运行，不退回不加规则运行（06b 第 10.1 节）",
+  "launch": { "policy": { "net": { "mode": "proxy", "proxyPort": "$port.proxy", "loopback": { "denyPorts": ["$range:20000:27500"] } } },
+              "actions": [{ "op": "write", "path": "$ws/ran" }] },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "sandbox_failed", "message": "$any" }, "pid": "$absent", "startedAt": "$absent" }, "files": { "$ws/ran": false } }
+}

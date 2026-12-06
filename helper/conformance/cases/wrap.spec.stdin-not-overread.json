@@ -1,0 +1,6 @@
+{
+  "id": "wrap.spec.stdin-not-overread",
+  "about": "只读到第一个换行，不多读一个字节：后面的内容留给目标（06b 第 6.3 节第 1 步）",
+  "launch": { "actions": [{ "op": "stdin" }], "stdinAfter": "AFTER-LINE\nsecond\n" },
+  "expect": { "exit": 0, "target": [{ "ok": true, "data": "AFTER-LINE\nsecond\n" }] }
+}

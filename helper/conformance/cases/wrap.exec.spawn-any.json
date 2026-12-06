@@ -1,0 +1,6 @@
+{
+  "id": "wrap.exec.spawn-any",
+  "about": "exec.mode 为 any：能再启动别的程序",
+  "launch": { "actions": [{ "op": "spawn", "program": "/bin/sh", "args": ["-c", "echo hi"] }] },
+  "expect": { "exit": 0, "target": [{ "ok": true, "data": "hi" }] }
+}

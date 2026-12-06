@@ -1,0 +1,49 @@
+#!/bin/sh
+# team-agent 提交钩子 commit-msg（源文件在 tools/hooks/，由 install.sh 或 npm run hooks:install 复制进 git 的钩子目录）。
+# 阶段 1 的正式版（P1-03；11 第 10.3 节）：把说明文件交给 check:commit --message：说明的格式、验证行的 digest、
+# “测试改动”“已获用户同意”“大改动”与暂存内容相符、大小上限；git 自动生成的 Merge、Revert 说明由检查放行。
+# 前提同 pre-commit：这个工作树已经 npm ci。说明见 tools/hooks/README.md。
+# 本机 /bin/sh 和 /bin/bash 3.2 下都要能跑：变量一律写成 ${变量}。
+
+LC_ALL=C
+export LC_ALL
+
+# 说明文件先转成绝对路径，再进工作树根。
+case "${1}" in
+  /*) msg_file="${1}" ;;
+  *) msg_file="$(pwd)/${1}" ;;
+esac
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "${root}" || exit 1
+
+if ! command -v npm >/dev/null 2>&1; then
+  echo "commit-msg：找不到 npm。按 AGENTS.md 把项目的 Node 工具链放进 PATH（node -v 应为 v26.13.0）再提交。" >&2
+  exit 1
+fi
+if [ ! -d node_modules/typescript ]; then
+  echo "commit-msg：这个工作树（${root}）还没装依赖，找不到 node_modules/typescript。先在这里运行 npm ci，再提交。" >&2
+  exit 1
+fi
+
+echo "commit-msg：npm run check:commit -- --message ${msg_file}"
+if npm run --silent check:commit -- --message "${msg_file}"; then
+  exit 0
+fi
+{
+  echo ""
+  echo "commit-msg：提交说明没通过。你写的说明还在 ${msg_file} 里。"
+  echo "照上面每一行 FAIL 的“→”后面改；固定写法见 11 第 10.3 节（新建提交；不用 --amend，不用 --no-verify）："
+  echo ""
+  cat <<'TEMPLATE'
+<范围>: <一句话，说明为什么要改>              （首行不超过 72 个字符；范围 = 包名、章号、“升级”或“打包”）
+
+为什么：<背景和问题，2 至 4 行>
+验证：<命令> → <结果摘要>；报告 out/reports/<文件> digest <8 位>
+影响：<涉及的验收编号、不变量、接口；没有写“无”>
+测试改动：无 | <原因>
+大改动：无 | <理由>；已获用户同意：<日期、一句话>        （超过 CR-20 的上限才有这一行）
+TEMPLATE
+  echo ""
+  echo "用 HEREDOC 提交并写明路径：git commit -F - -- <路径> <<'EOF' …说明… EOF"
+} >&2
+exit 1

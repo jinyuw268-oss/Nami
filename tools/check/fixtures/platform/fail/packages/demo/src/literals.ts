@@ -1,0 +1,13 @@
+const home = 'x';
+export const p1 = '/Users/alice/project'; // expect: CR-23
+export const p2 = `${home}/Library/Caches`; // expect: CR-23
+export const p3 = 'C:\\Windows\\system32'; // expect: CR-23
+export const p4 = '%APPDATA%\\x'; // expect: CR-23
+export const p5 = '\\\\.\\pipe\\agent'; // expect: CR-23
+export const p6 = 'Agent.app/Contents/MacOS'; // expect: CR-23
+export const c1 = 'sandbox-exec'; // expect: CR-23
+export const c2 = 'osascript -e'; // expect: CR-23
+export const c3 = 'launchctl list'; // expect: CR-23
+export const c4 = 'PowerShell.exe'; // expect: CR-23
+export const c5 = 'CMD.EXE /c'; // expect: CR-23
+export const p7 = '%appdata%'; // expect: CR-23

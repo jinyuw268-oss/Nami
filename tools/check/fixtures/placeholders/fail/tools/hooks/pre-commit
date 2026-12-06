@@ -1,0 +1,3 @@
+#!/bin/sh
+# FIXME: 换成调用检查脚本 # expect: CR-22
+exit 0

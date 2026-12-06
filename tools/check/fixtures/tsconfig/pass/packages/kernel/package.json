@@ -1,0 +1,4 @@
+{
+  "name": "@product/kernel",
+  "dependencies": { "@product/protocol": "0.0.0" }
+}

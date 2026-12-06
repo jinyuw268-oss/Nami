@@ -1,0 +1,11 @@
+{
+  "id": "wrap.started.marker",
+  "about": "目标起来了就在运行目录留下 started.json（Z-409）：v、runId、pid、startedAt，与结果文件里的一致",
+  "launch": { "actions": [{ "op": "write", "path": "$ws/out.txt" }] },
+  "expect": {
+    "exit": 0,
+    "target": [{ "ok": true }],
+    "started": { "v": 1, "runId": "$runId", "pid": "$any", "startedAt": "$any" },
+    "result": { "exitCode": 0, "setupError": "$absent" }
+  }
+}

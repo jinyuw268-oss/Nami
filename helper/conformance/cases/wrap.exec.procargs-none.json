@@ -1,0 +1,6 @@
+{
+  "id": "wrap.exec.procargs-none",
+  "about": "对照：不进沙箱时同一个程序读得到（证明上一条不是程序本身坏了）",
+  "launch": { "sandbox": "none", "spec": { "program": "/usr/bin/python3", "args": ["$targets/procargs.py", "$pid.victim", "FAKE_VICTIM"] } },
+  "expect": { "exit": 0, "target": [{ "ok": true, "data": true }] }
+}

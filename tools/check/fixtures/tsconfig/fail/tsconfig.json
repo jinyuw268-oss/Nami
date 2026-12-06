@@ -1,0 +1,14 @@
+{
+  "files": [],
+  "references": [ // expect: CR-01, CR-01, CR-01
+    { "path": "packages/protocol" },
+    { "path": "packages/protocol/test" }, // expect: CR-01
+    { "path": "packages/client" },
+    { "path": "packages/contracts" },
+    { "path": "packages/kernel" },
+    { "path": "packages/ui" },
+    { "path": "packages/plugins/gateway" },
+    { "path": "packages/missing" }, // expect: CR-01
+    { "path": "tools" }
+  ]
+}

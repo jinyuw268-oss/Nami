@@ -1,0 +1,5 @@
+{
+  "name": "@product/ui",
+  "version": "0.0.0",
+  "dependencies": { "@product/client": "0.0.0", "@product/projection": "0.0.0", "react": "19.3.1" }
+}

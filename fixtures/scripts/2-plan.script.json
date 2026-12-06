@@ -1,0 +1,119 @@
+{
+  "format": 1,
+  "name": "2-plan",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2201 },
+  "models": {
+    "lead": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "propose",
+          "when": { "purpose": "plan" },
+          "expect": [{ "toolsInclude": ["propose_plan"] }],
+          "reply": {
+            "text": "我拆成页面、检查、说明三项。",
+            "toolCalls": [
+              {
+                "name": "propose_plan",
+                "args": {
+                  "rationale": "先写页面，再写检查，说明可并行但本轮先放第三项",
+                  "items": [
+                    {
+                      "itemId": "page",
+                      "title": "写页面",
+                      "brief": "做一个小页面",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-page",
+                        "name": "页面",
+                        "role": { "title": "实现", "duties": "写页面" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "page", "name": "页面", "kind": "file", "origin": "new", "required": true }]
+                    },
+                    {
+                      "itemId": "check",
+                      "title": "写检查",
+                      "brief": "给页面加检查",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-check",
+                        "name": "检查",
+                        "role": { "title": "检查", "duties": "写检查" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": ["page"],
+                      "expectedOutputs": [{ "key": "check", "name": "检查", "kind": "file", "origin": "new", "required": true }]
+                    },
+                    {
+                      "itemId": "docs",
+                      "title": "写说明",
+                      "brief": "补一段说明",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-docs",
+                        "name": "说明",
+                        "role": { "title": "文档", "duties": "写说明" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "docs", "name": "说明", "kind": "file", "origin": "new", "required": true }]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": { "input": 900, "output": 80 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "lead-fail-if-woken",
+          "when": { "purpose": "step" },
+          "reply": {
+            "text": "成员还没做完，本场景在确认后即停。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "场景只验方案确认链，统筹不继续" } }],
+            "usage": { "input": 400, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "member-stop",
+          "reply": {
+            "text": "场景在确认后即停，成员不继续干活。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "场景只验方案确认链" } }],
+            "usage": { "input": 300, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "alt": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "alt-stop",
+          "reply": {
+            "text": "换过模型的页面 Agent，场景确认后即停。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "场景只验方案确认链" } }],
+            "usage": { "input": 300, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

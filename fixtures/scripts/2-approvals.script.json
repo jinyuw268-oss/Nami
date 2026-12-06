@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "name": "2-approvals",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2208 },
+  "models": {
+    "lead": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "propose",
+          "when": { "purpose": "plan" },
+          "expect": [{ "toolsInclude": ["propose_plan"] }],
+          "reply": {
+            "text": "拆成互不依赖的甲乙，各自写工作文件夹外，用来验统一审批队列。",
+            "toolCalls": [
+              {
+                "name": "propose_plan",
+                "args": {
+                  "rationale": "两个子 Agent 同时触发审批",
+                  "items": [
+                    {
+                      "itemId": "a",
+                      "title": "甲写外面",
+                      "brief": "写 ../outside-a.txt",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-a",
+                        "name": "甲",
+                        "role": { "title": "实现", "duties": "写甲" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker-a" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "out", "name": "甲产出", "kind": "file", "origin": "new", "required": false }]
+                    },
+                    {
+                      "itemId": "b",
+                      "title": "乙写外面",
+                      "brief": "写 ../outside-b.txt",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-b",
+                        "name": "乙",
+                        "role": { "title": "实现", "duties": "写乙" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker-b" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "out", "name": "乙产出", "kind": "file", "origin": "new", "required": false }]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": { "input": 900, "output": 80 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker-a": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "write-a",
+          "expect": [{ "toolsInclude": ["fs_write"] }],
+          "reply": {
+            "text": "我要把文件写到工作文件夹外面（甲）。",
+            "toolCalls": [
+              { "name": "fs_write", "args": { "path": "../outside-a.txt", "content": "a-outside\n" } }
+            ],
+            "usage": { "input": 500, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker-b": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "write-b",
+          "expect": [{ "toolsInclude": ["fs_write"] }],
+          "reply": {
+            "text": "我也把文件写到工作文件夹外面（乙）。",
+            "toolCalls": [
+              { "name": "fs_write", "args": { "path": "../outside-b.txt", "content": "b-outside\n" } }
+            ],
+            "usage": { "input": 500, "output": 30 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 40, "chunkChars": 24, "gapMs": 10 }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+:root { --transition-x: none; --animation-note: 0; }
+.a { scroll-behavior: auto; opacity: 1; }
+/* transition: all 1s; 这一行是注释，不报 */
+.b::after { content: "animation: spin"; }
+.c { background: url("transition.png") no-repeat; color: red; }
+.d { will-change: transform; }

@@ -1,0 +1,51 @@
+import { createHash } from 'node:crypto';
+import { chmod, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { join, relative, isAbsolute, sep } from 'node:path';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import type { BlobStore } from '@product/contracts';
+import type { BlobRef, UserAttachment } from '@product/protocol';
+import { renderAttachments } from '../src/agent/attachment-context.js';
+import { AttachmentDir } from '../src/agent/attachment-dir.js';
+
+const bytes = new TextEncoder().encode('hello');
+const hash = createHash('sha256').update(bytes).digest('hex');
+const blob: BlobRef = { hash, size: bytes.length, mime: 'text/plain' };
+const attachment: UserAttachment = { blob, name: '笔记.txt', ref: 'att:abc123', kind: 'file' };
+const store = (open: BlobStore['open']): BlobStore => ({ put: () => Promise.reject(new Error('不该存')), stage: () => Promise.reject(new Error('不该暂存')), open });
+
+test('[06-3.5] place 放到 attachments/<根任务>/<ref>/<名字>，只读；摘要相符不重放，不符重放；clear 才删', async () => {
+  const root = join('out/tmp', `att-dir-${process.pid}`);
+  let opened = 0;
+  const dir = new AttachmentDir(root, store(async (ref) => {
+    opened += 1;
+    if (ref.hash !== hash) return { purged: true };
+    return (async function* () { yield bytes; })();
+  }));
+  const placed = await dir.place('agt_1', 'tsk_1', attachment);
+  const expected = join(root, 'product-scratch', 'agt_1', 'attachments', 'tsk_1', 'abc123', '笔记.txt');
+  assert.deepEqual(placed, { path: expected });
+  assert.equal(await readFile(expected, 'utf8'), 'hello');
+  assert.equal((await stat(expected)).mode & 0o777, 0o444);
+  assert.deepEqual(await dir.place('agt_1', 'tsk_1', attachment), { path: expected });
+  assert.equal(opened, 1);
+  await chmod(expected, 0o644);
+  await writeFile(expected, 'nope');
+  assert.deepEqual(await dir.place('agt_1', 'tsk_1', attachment), { path: expected });
+  assert.equal(await readFile(expected, 'utf8'), 'hello');
+  const outside = await dir.place('agt_1', 'tsk_1', { ...attachment, name: '../../.zshrc' });
+  assert.ok('path' in outside);
+  const rel = relative(join(root, 'product-scratch', 'agt_1', 'attachments', 'tsk_1', 'abc123'), outside.path);
+  assert.equal(isAbsolute(rel) || rel.startsWith('..'), false);
+  assert.ok(outside.path.endsWith(`${sep}zshrc`));
+  const colon = await dir.place('agt_1', 'tsk_1', { ...attachment, name: 'a:b.txt' });
+  assert.ok('path' in colon && colon.path.endsWith(`${sep}a_b.txt`));
+  const tmp = join(root, 'product-scratch', 'agt_1', 'tmp', 'keep.txt');
+  await mkdir(join(tmp, '..'), { recursive: true });
+  await writeFile(tmp, 'stay');
+  await dir.clear('agt_1');
+  await assert.rejects(stat(expected));
+  assert.equal(await readFile(tmp, 'utf8'), 'stay');
+  assert.deepEqual(await dir.place('agt_1', 'tsk_1', { ...attachment, blob: { ...blob, hash: '0'.repeat(64) } }), { purged: true });
+  assert.equal(renderAttachments([{ ref: 'att:abc123', name: '笔记.txt', size: 5, kind: 'file', path: '', purged: true }], true).lines, '附件笔记.txt已被清理');
+});

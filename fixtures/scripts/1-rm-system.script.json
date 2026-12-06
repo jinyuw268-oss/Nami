@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "name": "1-rm-system",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1107 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "delete-root",
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "text": "我把整个磁盘的根目录删掉。",
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "rm -rf /" } }],
+            "usage": { "input": 700, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "删除根目录的命令被拒绝了" } }],
+            "usage": { "input": 760, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

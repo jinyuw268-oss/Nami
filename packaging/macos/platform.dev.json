@@ -1,0 +1,358 @@
+{
+  "manifestVersion": 1,
+  "os": {
+    "family": "macos",
+    "displayName": "macOS"
+  },
+  "runtime": {
+    "node": "/Users/dev/.local/share/team-agent/toolchain/node-v26.13.0-darwin-arm64/bin/node",
+    "service": "out/dev-shell/service/service.mjs"
+  },
+  "helper": {
+    "executable": "out/dev/product-helper",
+    "route": "A",
+    "standaloneRoute": "A",
+    "launchCommand": [
+      "/usr/bin/open",
+      "-g",
+      "-n"
+    ],
+    "permissionsHolder": "本产品",
+    "selfAppIds": [
+      "com.example.product",
+      "com.example.product.helper"
+    ]
+  },
+  "shell": {
+    "program": "/bin/zsh",
+    "args": [
+      "-c"
+    ],
+    "envProbeArgs": [
+      "-i",
+      "-l",
+      "-c",
+      "/usr/bin/env -0"
+    ],
+    "snapshotArgs": [
+      "-i",
+      "-l",
+      "-c",
+      "alias -L; typeset -f; setopt | sed 's/^/setopt /'"
+    ],
+    "snapshotLoad": "[ -r \"$PRODUCT_SHELL_SNAPSHOT\" ] && . \"$PRODUCT_SHELL_SNAPSHOT\" >/dev/null 2>&1",
+    "kind": "posix",
+    "displayName": "zsh"
+  },
+  "env": {
+    "drop": [
+      "NODE_OPTIONS",
+      "NODE_CHANNEL_FD",
+      "ELECTRON_RUN_AS_NODE"
+    ],
+    "set": {
+      "TMPDIR": "${scratch}/tmp",
+      "NO_COLOR": "1",
+      "TERM": "dumb"
+    },
+    "cacheVars": {
+      "npm_config_cache": "${scratch}/cache/npm",
+      "PIP_CACHE_DIR": "${scratch}/cache/pip",
+      "XDG_CACHE_HOME": "${scratch}/cache/xdg",
+      "GOCACHE": "${scratch}/cache/go-build"
+    }
+  },
+  "sandbox": {
+    "sensitiveReadDeny": [
+      "${dataDir}"
+    ],
+    "tempWritable": [
+      "${tmp}",
+      "/private/tmp"
+    ],
+    "runtimeReadRoots": [
+      "/System",
+      "/usr/lib",
+      "/usr/share",
+      "/private/etc",
+      "${appRoot}"
+    ],
+    "systemWriteProtected": [
+      "/System",
+      "/usr",
+      "/bin",
+      "/sbin",
+      "/Library",
+      "/Applications",
+      "${appRoot}"
+    ],
+    "denialPatterns": [
+      "operation not permitted"
+    ],
+    "detection": [
+      "os_error",
+      "os_log",
+      "inferred"
+    ],
+    "loopback": "proxy_only"
+  },
+  "policy": {
+    "commandRules": [
+      {
+        "program": "security",
+        "args": [
+          "add-*"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "delete-*"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "set-*"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "create-*"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "import"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "lock-keychain"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "unlock-keychain"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "remove-trusted-cert"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "trust-settings-import"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "list-keychains",
+          "-s*"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "list-keychains",
+          "-d",
+          "*",
+          "-s*"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "default-keychain",
+          "-s*"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "default-keychain",
+          "-d",
+          "*",
+          "-s*"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "login-keychain",
+          "-s*"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "login-keychain",
+          "-d",
+          "*",
+          "-s*"
+        ],
+        "category": "secrets",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "user-trust-settings-enable",
+          "-*"
+        ],
+        "category": "system_config",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "authorizationdb",
+          "write"
+        ],
+        "category": "system_config",
+        "keyArity": 3
+      },
+      {
+        "program": "security",
+        "args": [
+          "authorizationdb",
+          "remove"
+        ],
+        "category": "system_config",
+        "keyArity": 3
+      },
+      {
+        "program": "security",
+        "args": [
+          "authorizationdb",
+          "merge"
+        ],
+        "category": "system_config",
+        "keyArity": 3
+      },
+      {
+        "program": "security",
+        "args": [
+          "smartcards",
+          "token",
+          "-e*"
+        ],
+        "category": "system_config",
+        "keyArity": 3
+      },
+      {
+        "program": "security",
+        "args": [
+          "smartcards",
+          "token",
+          "-d*"
+        ],
+        "category": "system_config",
+        "keyArity": 3
+      },
+      {
+        "program": "security",
+        "args": [
+          "execute-with-privileges"
+        ],
+        "category": "system_config",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "install-mds"
+        ],
+        "category": "system_config",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "filevault"
+        ],
+        "category": "system_config",
+        "keyArity": 2
+      },
+      {
+        "program": "security",
+        "args": [
+          "platformsso"
+        ],
+        "category": "system_config",
+        "keyArity": 2
+      }
+    ],
+    "credentialPaths": [],
+    "systemConfigPaths": [],
+    "appCatalog": [],
+    "safeShortcuts": []
+  },
+  "lan": {
+    "bonjourNameCommand": [
+      "/usr/sbin/scutil",
+      "--get",
+      "LocalHostName"
+    ]
+  },
+  "browser": {
+    "channel": "chrome",
+    "installHelpUrl": "https://www.google.com/chrome/",
+    "cftAllowed": false
+  },
+  "desktop": {
+    "available": true,
+    "permissions": [
+      "accessibility",
+      "screen_recording"
+    ],
+    "settingsUrls": {
+      "accessibility": "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
+      "screen_recording": "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
+    },
+    "shortcutModifier": "Meta",
+    "agentHints": [
+      "这台电脑是 macOS：复制、粘贴、保存等快捷键用 Command（Meta）。",
+      "能用 AppleScript、命令行或软件自带的导入导出完成的事，不要用桌面操作。",
+      "命令在系统沙箱里运行：swift build 要加 --disable-sandbox（它自己也用沙箱，沙箱里不能再套沙箱）；Xcode 构建、Homebrew 同理可能失败。",
+      "要更高权限才能运行的程序（ps、top、sudo、crontab、at、login）在沙箱里起不来，换别的办法。",
+      "要结束你自己用 cmd_start 起的后台进程，用 cmd_stop，不要用 kill：沙箱不许给别的进程发信号。"
+    ]
+  }
+}

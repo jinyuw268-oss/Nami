@@ -1,0 +1,6 @@
+{
+  "id": "wrap.net.unix-default",
+  "about": "默认一个 Unix 套接字也不放（06 第 4.2 节，清单第 2.5 节第 3 条）",
+  "launch": { "actions": [{ "op": "connectUnix", "path": "$sock.peer" }] },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "EPERM" }] }
+}

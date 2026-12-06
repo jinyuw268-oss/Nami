@@ -1,0 +1,12 @@
+{
+  "version": "26.13.0",
+  "targets": {
+    "darwin-arm64": {
+      "file": "node-v26.12.0-darwin-arm64.tar.gz",
+      "sha256": "D38BD5E5"
+    },
+    "linux-x64": {
+      "sha256": "5848553868b402d3fabb5b09270649977780a390f832155721025a08b5104455"
+    }
+  }
+}

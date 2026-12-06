@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "name": "2-image-plain",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2223 },
+  "models": {
+    "see": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": true },
+      "onExhausted": "error",
+      "turns": [
+        {
+          "id": "deliver",
+          "expect": [
+            { "hasImage": false },
+            { "messageContains": "没有发给模型" },
+            { "toolsInclude": ["deliver"] }
+          ],
+          "reply": {
+            "text": "图发不过来。",
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "三张图都换成了文字" } }],
+            "usage": { "input": 200, "output": 12 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 20, "chunkChars": 80, "gapMs": 5 }
+          }
+        }
+      ]
+    }
+  }
+}

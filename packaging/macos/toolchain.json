@@ -1,0 +1,6 @@
+{
+  "$comment": "macOS 的构建工具链（11 第 1.1 节）。xcodeBuild 以 xcodebuild -version 的输出为准；macosMinimum 是编译时填的最低系统版本（Package.swift 的平台项、Info.plist 的 LSMinimumSystemVersion），只是编译期的护栏，不表示在该版本上测过。check:toolchain 核对这两项。",
+  "xcodeVersion": "26.6",
+  "xcodeBuild": "17F113",
+  "macosMinimum": "14.0"
+}

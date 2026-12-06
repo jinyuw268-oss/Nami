@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "name": "2-self-permission",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2232 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "ask-permission",
+          "expect": [{ "toolsInclude": ["request_permission"] }, { "messageContains": "申请扩大权限" }],
+          "reply": {
+            "text": "我申请在本次任务内访问这个网站。",
+            "toolCalls": [
+              {
+                "name": "request_permission",
+                "args": {
+                  "change": { "kind": "site", "host": "self-permission.example" },
+                  "reason": "任务需要查这个网站"
+                }
+              }
+            ],
+            "usage": { "input": 300, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "after-answer",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "text": "权限还没扩大，我先停下。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "权限申请还在等批准" } }],
+            "usage": { "input": 120, "output": 12 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

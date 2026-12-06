@@ -1,0 +1,7 @@
+{
+  "id": "wrap.fs.data-dir-forced",
+  "about": "可写清单覆盖了数据目录的上级：数据目录照样不可写，旁边可写",
+  "launch": { "policy": { "write": [{ "path": "$tmp", "subtree": true }] },
+              "actions": [{ "op": "write", "path": "$data/x.txt" }, { "op": "write", "path": "$outside/y.txt" }] },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "EPERM" }, { "ok": true }], "files": { "$data/x.txt": false } }
+}

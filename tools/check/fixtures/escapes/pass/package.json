@@ -1,0 +1,5 @@
+{
+  "name": "@x/root",
+  "private": true,
+  "workspaces": ["packages/*"]
+}

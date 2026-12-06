@@ -1,0 +1,4 @@
+{
+  "name": "@product/journal",
+  "devDependencies": { "@product/protocol": "0.0.0", "@types/node": "26.6.6" }
+}

@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "name": "2-instruct",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2213 },
+  "models": {
+    "lead": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "propose",
+          "when": { "purpose": "plan" },
+          "expect": [{ "toolsInclude": ["propose_plan"] }],
+          "reply": {
+            "text": "先写一页。",
+            "toolCalls": [
+              {
+                "name": "propose_plan",
+                "args": {
+                  "rationale": "一个人写页面",
+                  "items": [
+                    {
+                      "itemId": "page",
+                      "title": "写页面",
+                      "brief": "写 page.txt",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-page",
+                        "name": "实现",
+                        "role": { "title": "实现", "duties": "写页面" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "out", "name": "页面", "kind": "file", "origin": "new", "required": true }]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": { "input": 400, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "wait",
+          "reply": { "text": "等页面写完。", "usage": { "input": 200, "output": 10 }, "stop": "end" }
+        }
+      ]
+    },
+    "worker": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "hold",
+          "expect": [{ "toolsInclude": ["test_gate", "fs_write", "complete"] }],
+          "reply": {
+            "text": "先停一下。",
+            "toolCalls": [{ "name": "test_gate", "args": { "gate": "2-instruct" } }],
+            "usage": { "input": 300, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "after",
+          "reply": { "text": "按你的补充接着写。", "usage": { "input": 320, "output": 16 }, "stop": "end" }
+        }
+      ]
+    }
+  }
+}

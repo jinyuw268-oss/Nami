@@ -1,0 +1,6 @@
+{
+  "id": "wrap.net.none",
+  "about": "net.mode 为 none：连不了任何端口，也不能监听",
+  "launch": { "actions": [{ "op": "connect", "port": "$port.proxy" }, { "op": "connect", "port": "$port.peer" }, { "op": "listen" }] },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "$any" }, { "ok": false, "code": "$any" }, { "ok": false, "code": "$any" }] }
+}

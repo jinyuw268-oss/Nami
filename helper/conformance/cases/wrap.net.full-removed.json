@@ -1,0 +1,6 @@
+{
+  "id": "wrap.net.full-removed",
+  "about": "net.mode 的 full 已去掉（06b 第 10.1 节第 7 组，exec.netAllowAll 也走代理）：unsupported_policy，不悄悄放开",
+  "launch": { "policy": { "net": { "mode": "full" } }, "actions": [{ "op": "write", "path": "$ws/ran" }] },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "unsupported_policy", "message": "$any" } }, "files": { "$ws/ran": false } }
+}

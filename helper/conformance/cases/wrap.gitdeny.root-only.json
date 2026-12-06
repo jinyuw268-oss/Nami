@@ -1,0 +1,8 @@
+{
+  "id": "wrap.gitdeny.root-only",
+  "about": "只给 writeDeny、不给 writeDenyPatterns 时只挡根上的：嵌套仓库的 .git/hooks 可写（任何一层靠模式，不从路径里猜）",
+  "setup": { "dirs": ["$ws/.git/hooks", "$ws/sub/.git/hooks"] },
+  "launch": { "policy": { "writeDeny": [{ "path": "$ws/.git", "subtree": false }, { "path": "$ws/.git/hooks", "subtree": true }] },
+              "actions": [{ "op": "write", "path": "$ws/.git/hooks/pre-commit" }, { "op": "write", "path": "$ws/sub/.git/hooks/pre-commit" }] },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "EPERM" }, { "ok": true }] }
+}

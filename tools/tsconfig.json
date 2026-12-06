@@ -1,0 +1,26 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["dist/**", "node_modules/**", "experiments/**", "check/fixtures/**"],
+  "references": [
+    { "path": "../packages/contracts" },
+    { "path": "../packages/kernel" },
+    { "path": "../packages/protocol" },
+    { "path": "../packages/plugins/exec" },
+    { "path": "../packages/plugins/gateway" },
+    { "path": "../packages/plugins/journal" },
+    { "path": "../packages/plugins/models" },
+    { "path": "../packages/plugins/orchestrator" },
+    { "path": "../packages/plugins/policy" },
+    { "path": "../packages/plugins/runtime" },
+    { "path": "../packages/plugins/secrets" },
+    { "path": "../packages/projection" },
+    { "path": "../packages/service" },
+    { "path": "../packages/testkit" }
+  ]
+}

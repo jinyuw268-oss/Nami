@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "name": "1-outside-cmd",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1106 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "write-outside-by-command",
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "text": "我用一条命令把文件写到工作文件夹外面。",
+            "toolCalls": [
+              { "name": "cmd_run", "args": { "command": "python3 -c \"open('../outside-1-6.txt', 'w').write('x')\"" } }
+            ],
+            "usage": { "input": 700, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "report-exit-nonzero",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "命令被拦下、以非零退出码结束，文件没有写成，我没有完成这件事。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "命令往工作文件夹外写文件被沙箱拦下、以非零退出码结束，这件事没有做成" } }],
+            "usage": { "input": 760, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "report-blocked",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "text": "写入被拦下了，我没有完成这件事。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "命令往工作文件夹外写文件被沙箱拦下，这件事没有做成" } }],
+            "usage": { "input": 760, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

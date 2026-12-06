@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "name": "2-provider",
+  "jobs": {
+    "外部甲": {
+      "visibility": "opaque",
+      "onStop": "end_immediately",
+      "steps": [
+        { "progress": "外部开工", "stage": "work" },
+        { "writeFile": { "path": "out.txt", "content": "from-fake-provider\n" } },
+        { "complete": { "outputs": ["out.txt"] } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "$comment": "只在某个系统存在的 Electron 接口清单（11 第 3.2 节 check:platform；00 第 7.3 节）。check:platform 对 packages/ 下全部 .ts、.tsx（含 test/）查：清单里的接口只许出现在平台适配文件里，即 packages/<包>/src/platform/<系统>.ts 或 packages/<包>/src/platform/<系统>/ 目录下，<系统> 要在条目的 systems 里；别处出现、系统对不上都报（Z-399）。属性访问（app.activate）和 on、once、addListener 的字符串事件名（x.on('activate')）都查（Z-376）；字符串事件名不管在哪个对象上调的都算（Z-406）。由 shell 的作者（P1-24）对照 Electron 官方文档逐条填；现在只有 app 的 activate 一条，用在外壳的 packages/shell/src/platform/macos.ts（registerMacosActivation：点程序坞图标时回到窗口，裁决 Z-366、Z-394；入口 main.ts 只调这个函数，不直接碰这个事件）。条目 { owner（可选，只管属性访问：写 app 就只认 app.<member>；字符串事件名不看它，Z-406）, member, systems（只在哪些系统存在，只认 macOS、Windows、Linux，大小写不论）, ref（官方文档的链接） }。增删条目属 tools/check/ 下放行清单的改动，要架构师同意（裁决 Z-216；11 第 2.3 节第 10 项）。",
+  "apis": [
+    { "owner": "app", "member": "activate", "systems": ["macOS"], "ref": "https://www.electronjs.org/docs/latest/api/app#event-activate-macos（Event: 'activate' macOS）；裁决 Z-366" }
+  ]
+}

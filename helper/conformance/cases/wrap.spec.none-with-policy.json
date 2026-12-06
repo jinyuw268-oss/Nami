@@ -1,0 +1,6 @@
+{
+  "id": "wrap.spec.none-with-policy",
+  "about": "sandbox 为 none 时不许带 policy",
+  "launch": { "sandbox": "none", "spec": { "policy": { "v": 1 } } },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "bad_spec", "message": "$any" }, "sandbox": "none" } }
+}

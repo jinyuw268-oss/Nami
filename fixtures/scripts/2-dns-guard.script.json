@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "name": "2-dns-guard",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2701 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "three-hosts",
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "toolCalls": [
+              { "name": "cmd_run", "args": { "command": "curl -fsS --max-time 5 http://loop.invalid/" } },
+              { "name": "cmd_run", "args": { "command": "curl -fsS --max-time 5 http://link.invalid/" } },
+              { "name": "cmd_run", "args": { "command": "curl -fsS --max-time 5 http://priv.invalid/" } }
+            ],
+            "usage": { "input": 300, "output": 40 }, "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "三个测试域名都不该连上" } }],
+            "usage": { "input": 360, "output": 20 }, "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

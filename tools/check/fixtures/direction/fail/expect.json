@@ -1,0 +1,1 @@
+{ "findings": [{ "file": "packages/contracts/package.json", "line": 5, "rule": "E-16" }] }

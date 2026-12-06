@@ -1,0 +1,6 @@
+{
+  "id": "wrap.spec.too-long",
+  "about": "第一行超过 256 KB：拒绝，以 125 退出，不写结果",
+  "launch": { "padBytes": 270000, "actions": [{ "op": "write", "path": "$ws/ran" }] },
+  "expect": { "exit": 125, "result": "$absent", "files": { "$ws/ran": false } }
+}

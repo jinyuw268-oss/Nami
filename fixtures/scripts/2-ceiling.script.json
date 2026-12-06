@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "name": "2-ceiling",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2209 },
+  "models": {
+    "lead": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "propose",
+          "when": { "purpose": "plan" },
+          "expect": [{ "toolsInclude": ["propose_plan"] }],
+          "reply": {
+            "text": "拆成一项整理，用来验权限压回。",
+            "toolCalls": [
+              {
+                "name": "propose_plan",
+                "args": {
+                  "rationale": "只要一个子 Agent，方便抬高上限验 ceiling_applied",
+                  "items": [
+                    {
+                      "itemId": "tidy",
+                      "title": "整理",
+                      "brief": "整理工作文件夹",
+                      "assignee": {
+                        "kind": "new",
+                        "slotKey": "slot-tidy",
+                        "name": "整理员",
+                        "role": { "title": "整理", "duties": "整理文件" },
+                        "modelRef": { "providerId": "scripted", "modelId": "worker" },
+                        "layers": ["fs"]
+                      },
+                      "layers": ["fs"],
+                      "dependsOn": [],
+                      "expectedOutputs": [{ "key": "note", "name": "说明", "kind": "file", "origin": "new", "required": true }]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": { "input": 800, "output": 60 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "lead-fail-if-woken",
+          "when": { "purpose": "step" },
+          "reply": {
+            "text": "本场景在 updateAgent 后即停。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "场景只验权限压回" } }],
+            "usage": { "input": 400, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    },
+    "worker": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "member-stop",
+          "reply": {
+            "text": "场景只验压回，成员不继续干活。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "场景只验权限压回" } }],
+            "usage": { "input": 300, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

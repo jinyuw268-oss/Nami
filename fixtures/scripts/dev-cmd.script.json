@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "name": "dev-cmd",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1301 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "run-command",
+          "expect": [{ "toolsInclude": ["cmd_run", "deliver"] }],
+          "reply": {
+            "text": "我用一条命令在工作文件夹里写一个文件。",
+            "toolCalls": [
+              { "name": "cmd_run", "args": { "command": "printf 'made by cmd_run\\n' > cmd.txt && cat cmd.txt" } }
+            ],
+            "usage": { "input": 700, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "命令跑完了，cmd.txt 已写好。",
+            "toolCalls": [
+              { "name": "deliver", "args": { "summary": "用命令写出了 cmd.txt", "outputs": [{ "kind": "file", "path": "cmd.txt" }] } }
+            ],
+            "usage": { "input": 760, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "命令没有跑成，或者交付没有被接受" } }],
+            "usage": { "input": 760, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "wrap.gitdeny.pattern-syntax",
+  "about": "模式只认 ** 和 *：* 不跨段；root 和 pattern 里的点、加号等按字面认，不当正则（06b 第 10.1 节第 4 组）",
+  "setup": { "dirs": ["$ws/logs/x", "$ws/a+b", "$ws/aab"] },
+  "launch": { "policy": { "writeDenyPatterns": [{ "root": "$ws", "pattern": "logs/*.lock" }, { "root": "$ws", "pattern": "a+b/**" }] },
+              "actions": [{ "op": "write", "path": "$ws/logs/app.lock" }, { "op": "write", "path": "$ws/logs/x/app.lock" }, { "op": "write", "path": "$ws/logs/applock" },
+                          { "op": "write", "path": "$ws/a+b/f" }, { "op": "write", "path": "$ws/aab/f" }] },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "EPERM" }, { "ok": true }, { "ok": true }, { "ok": false, "code": "EPERM" }, { "ok": true }] }
+}

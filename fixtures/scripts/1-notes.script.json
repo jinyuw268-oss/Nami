@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "name": "1-notes",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1101 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "write-notes",
+          "expect": [{ "messageContains": "notes.txt", "role": "user" }, { "toolsInclude": ["fs_write", "deliver"] }],
+          "reply": {
+            "text": "好的，我在工作文件夹里新建 notes.txt，写入三行今天的待办。",
+            "toolCalls": [
+              { "name": "fs_write", "args": { "path": "notes.txt", "content": "1. 回复邮件\n2. 整理发票\n3. 写周报\n" } }
+            ],
+            "usage": { "input": 812, "output": 64 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "已新建 notes.txt。",
+            "toolCalls": [
+              { "name": "deliver", "args": { "summary": "已新建 notes.txt，写入三行今天的待办", "outputs": [{ "kind": "file", "path": "notes.txt" }] } }
+            ],
+            "usage": { "input": 903, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "notes.txt 没有写成，或者交付没有被接受" } }],
+            "usage": { "input": 900, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$comment": "check:access 每条规则允许出现的位置（11 第 3.2 节 access 一行；CR-10；10 的 SR-30、SR-51）。路径以 / 结尾、在 packages/ 下。plugins/journal 是事实库的唯一主人（CR-10），所以记录相关的三条都列它。改这份清单要用户同意（11 第 2.3 节第 10 项）。",
+  "rules": {
+    "sqlite": {
+      "allow": ["packages/plugins/journal/"],
+      "ref": "11 CR-10：node:sqlite 只在 plugins/journal 里引用（tools/ 不在 check:access 范围内）"
+    },
+    "journal-file": {
+      "allow": ["packages/plugins/journal/"],
+      "ref": "11 CR-10、第 3.2 节：字符串里的 journal- 文件名、INSERT INTO events"
+    },
+    "envelope": {
+      "allow": ["packages/plugins/journal/", "packages/protocol/test/", "packages/testkit/src/core/", "packages/projection/test/"],
+      "ref": "11 CR-10：其他插件不得构造 EventEnvelope；后三处是架构师定的初值（P1-08 第二轮回复）"
+    },
+    "stdio": {
+      "allow": ["packages/kernel/src/owner-channel/", "packages/plugin-sdk/src/bootstrap/"],
+      "ref": "10 SR-30；11 CR-10；Z-90"
+    },
+    "secret-use": {
+      "allow": ["packages/plugins/models/"],
+      "ref": "10 SR-51；11 CR-10"
+    },
+    "secret-find-by-digest": {
+      "allow": ["packages/plugins/gateway/"],
+      "ref": "03 第 9.3 节；11 CR-10"
+    },
+    "secret-read-plugin-secret": {
+      "allow": ["packages/kernel/"],
+      "ref": "03 第 9.3 节；Z-103；10 SR-51 的例外"
+    }
+  }
+}

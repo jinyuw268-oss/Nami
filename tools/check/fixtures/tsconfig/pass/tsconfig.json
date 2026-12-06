@@ -1,0 +1,12 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/protocol" },
+    { "path": "packages/protocol/test" },
+    { "path": "packages/ui" },
+    { "path": "packages/ui/test" },
+    { "path": "packages/kernel" },
+    { "path": "packages/plugins/journal" },
+    { "path": "tools" }
+  ]
+}

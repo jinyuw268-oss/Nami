@@ -1,0 +1,7 @@
+{
+  "id": "wrap.net.proxy-only",
+  "about": "proxy 加 proxy_only：只能连自己的代理端口，别的本机端口和监听都不行（06b 第 9 节 sandbox.loopback）",
+  "launch": { "policy": { "net": { "mode": "proxy", "proxyPort": "$port.proxy", "loopback": "proxy_only" } },
+              "actions": [{ "op": "connect", "port": "$port.proxy" }, { "op": "connect", "port": "$port.peer" }, { "op": "listen" }] },
+  "expect": { "exit": 0, "target": [{ "ok": true }, { "ok": false, "code": "$any" }, { "ok": false, "code": "$any" }] }
+}

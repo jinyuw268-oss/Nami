@@ -1,0 +1,7 @@
+{
+  "name": "@product/journal",
+  "version": "0.0.0",
+  "dependencies": {
+    "@product/policy": "0.0.0"
+  }
+}

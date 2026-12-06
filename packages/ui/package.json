@@ -1,0 +1,17 @@
+{
+  "name": "@product/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/src/index.js",
+  "dependencies": {
+    "@product/client": "0.0.0",
+    "@product/projection": "0.0.0",
+    "@product/protocol": "0.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "scripts": {
+    "test": "tsc -b test && node --test --test-timeout=120000 --test-reporter=spec \"dist/test/**/*.test.js\""
+  }
+}

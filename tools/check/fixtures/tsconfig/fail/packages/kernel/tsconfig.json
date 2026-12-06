@@ -1,0 +1,9 @@
+{ // expect: CR-01
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "strict": false, // expect: CR-01
+    "module": "commonjs", // expect: CR-01
+    "types": ["node"]
+  }
+}

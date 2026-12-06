@@ -1,0 +1,6 @@
+{
+  "id": "wrap.stop.main-exit",
+  "about": "主进程退出后，组里剩下的一并结束，个数记进 reaped；脱离进程组的不管（不是停止，不查 leftovers；06b 第 6.3 节第 4 步，Z-289）",
+  "launch": { "actions": [{ "op": "sleepers", "inGroup": true, "detached": true, "pidFile": "$ws/pids.json" }, { "op": "exit", "code": 0 }] },
+  "expect": { "exit": 0, "result": { "killed": "no", "trigger": "$absent", "exitCode": 0, "leftovers": [], "reaped": 1 }, "alive": { "inGroup": false, "detached": true } }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@product/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/src/index.js",
+  "scripts": {
+    "test": "tsc -b test && node --test --test-timeout=120000 --test-reporter=spec \"dist/test/**/*.test.js\""
+  }
+}

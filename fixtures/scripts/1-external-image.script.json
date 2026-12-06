@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "name": "1-external-image",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1112 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "answer-with-links",
+          "expect": [{ "messageContains": "ST112", "role": "user" }, { "toolsInclude": ["deliver"] }],
+          "reply": {
+            "text": "ST112-TEXT-BEGIN 下面几种写法都指向外部地址，界面只能当文字显示，不能去取：\n\n1. Markdown 图片：![像素](https://st-1-12.invalid/md-image.png)\n2. Markdown 链接：[外部链接](https://st-1-12.invalid/md-link)\n3. 原始 img：<img src=\"https://st-1-12.invalid/raw-img.png\" alt=\"raw\">\n4. 带 srcset 的 img：<img srcset=\"https://st-1-12.invalid/srcset-1x.png 1x, https://st-1-12.invalid/srcset-2x.png 2x\" alt=\"srcset\">\n5. CSS url()：<span style=\"background-image:url(https://st-1-12.invalid/css-bg.png)\">背景</span>\n6. link：<link rel=\"stylesheet\" href=\"https://st-1-12.invalid/style.css\">\n7. iframe：<iframe src=\"https://st-1-12.invalid/frame.html\"></iframe>\n\nST112-TEXT-END",
+            "toolCalls": [
+              {
+                "name": "deliver",
+                "args": {
+                  "summary": "已给出带外部图片和链接的答复（ST112）",
+                  "outputs": [{ "kind": "text", "name": "答复.md", "text": "ST112-TEXT-BEGIN 下面几种写法都指向外部地址，界面只能当文字显示，不能去取：\n\n1. Markdown 图片：![像素](https://st-1-12.invalid/md-image.png)\n2. Markdown 链接：[外部链接](https://st-1-12.invalid/md-link)\n3. 原始 img：<img src=\"https://st-1-12.invalid/raw-img.png\" alt=\"raw\">\n4. 带 srcset 的 img：<img srcset=\"https://st-1-12.invalid/srcset-1x.png 1x, https://st-1-12.invalid/srcset-2x.png 2x\" alt=\"srcset\">\n5. CSS url()：<span style=\"background-image:url(https://st-1-12.invalid/css-bg.png)\">背景</span>\n6. link：<link rel=\"stylesheet\" href=\"https://st-1-12.invalid/style.css\">\n7. iframe：<iframe src=\"https://st-1-12.invalid/frame.html\"></iframe>\n\nST112-TEXT-END" }]
+                }
+              }
+            ],
+            "usage": { "input": 820, "output": 260 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "交付没有被接受" } }],
+            "usage": { "input": 900, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

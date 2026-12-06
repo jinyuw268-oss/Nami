@@ -1,0 +1,63 @@
+{
+  "$comment": "macOS 的正式打包配置（11 第 9.2 至 9.4、9.6 节；12 第 4.4 节 P1-24；计划见 docs/04-实施计划/2026-11-11-P1-24-H1-取运行时打包流水线与发布检查.md）。读它的是 tools/package/、tools/setup/ 和 tools/check/release.ts，格式由 tools/package/config.ts 校验：缺项、多项、写错都报错，不靠默认值；以 $ 开头的键是注释。阶段 0 实验用的是 experiment.json，这份不沿用它。应用名与标识是产品名的临时写法（00 第 6.5 节），定名后随全局替换。最低系统版本不在这里重复写，取 toolchain.json 的 macosMinimum；Electron 的版本取根 package.json；附带的 Node 取 packaging/node-runtime.json。",
+  "schema": 1,
+  "app": {
+    "name": "Product",
+    "bundleId": "com.example.product",
+    "version": "0.0.0",
+    "category": "public.app-category.developer-tools",
+    "localNetworkUsage": "本应用在本机运行服务，并让同一局域网里的手机打开它的页面。"
+  },
+  "electron": {
+    "$comment": "11 第 1.2 节 setup 一行（Z-181）：压缩包从 npmmirror 的二进制镜像取，镜像不可信，只信 electron 这个 npm 包自带的 checksums.json；zipSha256 是 electron@45.2.3 的 checksums.json 里 electron-v45.2.3-darwin-arm64.zip 的值，两处不一致时打包就停。换 Electron 版本时两处一起改。",
+    "mirror": "https://cdn.npmmirror.com/binaries/electron/",
+    "zipSha256": "4d7c429064087a47b855d9bd06c76ead4819b7f02b385de232d4a5c37ecef55f"
+  },
+  "tools": {
+    "$comment": "系统自带的程序一律用绝对路径，不靠 PATH（PATH 里可能有别的同名程序）。路径放在这里而不写进代码，是因为 check:tests 不许 tools/ 下的代码里出现系统目录的字面量，系统相关的东西本来也该放在打包配置里（C-64）。",
+    "curl": "/usr/bin/curl",
+    "tar": "/usr/bin/tar",
+    "codesign": "/usr/bin/codesign",
+    "ditto": "/usr/bin/ditto",
+    "plutil": "/usr/bin/plutil",
+    "git": "/usr/bin/git"
+  },
+  "layout": {
+    "$comment": "11 第 9.2 节：各项相对 .app 的位置，check:release 逐项核对。辅助程序的文件名也用来给它定固定的签名标识。",
+    "shell": "Contents/Resources/app",
+    "node": "Contents/Resources/node/bin/node",
+    "service": "Contents/Resources/service",
+    "ui": "Contents/Resources/ui",
+    "platform": "Contents/Resources/platform.json",
+    "licenses": "Contents/Resources/licenses",
+    "helper": "Contents/Helpers/product-helper"
+  },
+  "entitlements": {
+    "$comment": "Hardened Runtime 下各角色的 entitlements，取 X0-01 实测的值（tools/experiments/X0-01/result.md 第 8、9 节）：附带的 Node 只要 allow-jit；临时签名没有 Team ID，开着库校验时主程序和 Electron 的 Helper 加载不了自己的框架，所以这两类多一项 disable-library-validation，换成 Developer ID 签名后应去掉并复测。osx-sign 自带的默认 entitlements（摄像头、麦克风、定位等）不用。",
+    "app": ["com.apple.security.cs.allow-jit", "com.apple.security.cs.disable-library-validation"],
+    "electronHelpers": ["com.apple.security.cs.allow-jit", "com.apple.security.cs.disable-library-validation"],
+    "node": ["com.apple.security.cs.allow-jit"],
+    "helper": []
+  },
+  "modes": {
+    "$comment": "本轮只有 local：临时签名加 Hardened Runtime。release（Developer ID 签名、公证）要用户在自己的终端做（11 第 2.3 节第 9 项），还没做。",
+    "local": { "sign": "adhoc", "hardenedRuntime": true }
+  },
+  "fuses": {
+    "$comment": "11 第 9.6 节、10 的 D-17 与 SR-78（Z-137）：local 关“以 Node 方式运行”和 NODE_OPTIONS，留命令行调试给 Playwright 驱动界面（前提：ST-0.1、ST-0.9 证明沙箱拦得住向外壳发信号，不成立时 local 也关）；发给别人的构建三个全关。名字取 @electron/fuses 的 FuseV1Options；这里没写的熔断位保持 Electron 默认。",
+    "local": { "RunAsNode": false, "EnableNodeOptionsEnvironmentVariable": false, "EnableNodeCliInspectArguments": true },
+    "release": { "RunAsNode": false, "EnableNodeOptionsEnvironmentVariable": false, "EnableNodeCliInspectArguments": false }
+  },
+  "prebuild": [
+    { "name": "build:ui", "script": "tools/dist/build-ui.js" }
+  ],
+  "bundles": [
+    { "name": "shell", "entry": "packages/shell/src/main.ts", "outfile": "app/main.js", "format": "cjs", "target": "node24", "external": ["electron"] },
+    { "name": "service", "entry": "packages/service/src/entry/main.ts", "outfile": "service/service.mjs", "format": "esm", "target": "node26", "external": [] },
+    { "name": "file-worker", "entry": "packages/plugins/exec/src/file-worker/entry/main.ts", "outfile": "service/file-worker.mjs", "format": "esm", "target": "node26", "external": [] }
+  ],
+  "copies": [
+    { "from": "packages/ui/dist-web", "to": "ui", "required": true },
+    { "from": "packaging/macos/platform.json", "to": "platform.json", "required": true }
+  ]
+}

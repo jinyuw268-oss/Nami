@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "id": "P1-09-1",
+      "file": "packages/demo/src/registered.ts",
+      "match": "TODO 等推算规则",
+      "reason": "样例：登记过的标记不报；本文件里的 TODO 也不报",
+      "stage": 1
+    },
+    {
+      "id": "P1-09-2",
+      "file": "packages/demo/src/gone.ts",
+      "match": "早就删了",
+      "reason": "样例：文件里已找不到，条目本身要报",
+      "stage": 1
+    },
+    {
+      "id": "P1-09-3",
+      "file": "packages/demo/src/a.ts",
+      "match": "",
+      "reason": "",
+      "stage": 0
+    },
+    {
+      "id": "P1-09-1",
+      "file": "packages/demo/src/registered.ts",
+      "match": "TODO 等推算规则",
+      "reason": "样例：编号重复",
+      "stage": 2
+    }
+  ]
+}

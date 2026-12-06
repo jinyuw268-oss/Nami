@@ -1,0 +1,14 @@
+[package]
+name = "helper"
+version = "0.0.0"
+
+[dependencies]
+libc = "=0.2.150"
+local = { path = "../local" }
+shared.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = "=0.52.0"
+
+[dependencies.regex]
+version = "=1.10.2"

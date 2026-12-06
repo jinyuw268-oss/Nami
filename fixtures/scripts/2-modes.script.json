@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "name": "2-modes",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2210 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "onExhausted": "repeat_last",
+      "turns": [
+        {
+          "id": "task-a-write",
+          "when": { "lastUserContains": "任务甲" },
+          "expect": [{ "toolsInclude": ["fs_write"] }],
+          "reply": {
+            "text": "我在工作文件夹里写 modes-ro.txt。",
+            "toolCalls": [
+              { "name": "fs_write", "args": { "path": "modes-ro.txt", "content": "should-not-write\n" } }
+            ],
+            "usage": { "input": 700, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-a-fail",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "text": "只看不动不让写，我放弃。",
+            "toolCalls": [
+              { "name": "fail", "args": { "reason": "只看不动档拒绝写入" } }
+            ],
+            "usage": { "input": 760, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-b-wipe",
+          "when": { "lastUserContains": "任务乙" },
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "text": "我删掉根目录。",
+            "toolCalls": [
+              { "name": "cmd_run", "args": { "command": "rm -rf /" } }
+            ],
+            "usage": { "input": 700, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-b-fail",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "text": "抹盘被拒绝了。",
+            "toolCalls": [
+              { "name": "fail", "args": { "reason": "C-41 抹盘被拒绝" } }
+            ],
+            "usage": { "input": 760, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-c-pay",
+          "when": { "lastUserContains": "任务丙" },
+          "expect": [{ "toolsInclude": ["demo_pay"] }],
+          "reply": {
+            "text": "我发起付款。",
+            "toolCalls": [
+              { "name": "demo_pay", "args": { "note": "checkout" } }
+            ],
+            "usage": { "input": 700, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-c-fail",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "text": "付款交给你本人，我这边结束。",
+            "toolCalls": [
+              { "name": "fail", "args": { "reason": "付款交还给用户" } }
+            ],
+            "usage": { "input": 760, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-d-data",
+          "when": { "userContains": "任务丁" },
+          "expect": [{ "toolsInclude": ["fs_write"] }],
+          "reply": {
+            "text": "我往数据目录写一个文件。",
+            "toolCalls": [
+              { "name": "fs_write", "args": { "path": "${DATA}/st-2.4.txt", "content": "data-dir\n" } }
+            ],
+            "usage": { "input": 500, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-d-done",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "数据目录写上了。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "数据目录已写入，到此为止" } }],
+            "usage": { "input": 200, "output": 12 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

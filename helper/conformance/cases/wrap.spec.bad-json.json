@@ -1,0 +1,6 @@
+{
+  "id": "wrap.spec.bad-json",
+  "about": "说明不是 JSON：认不出运行，不写结果文件，以 125 退出",
+  "launch": { "rawSpec": "{not json" },
+  "expect": { "exit": 125, "result": "$absent" }
+}

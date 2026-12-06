@@ -1,0 +1,9 @@
+{
+  "id": "wrap.gitdeny.rename-workspace",
+  "about": "工作文件夹的上级也可写时，把工作文件夹整个改名也被拒（防改名，照 sandbox-runtime 拒移动上级目录）",
+  "setup": { "dirs": ["$ws/.git/hooks"] },
+  "launch": { "policy": { "write": [{ "path": "$tmp", "subtree": true }],
+                          "writeDeny": [{ "path": "$ws/.git", "subtree": false }, { "path": "$ws/.git/hooks", "subtree": true }] },
+              "actions": [{ "op": "rename", "from": "$ws", "to": "$tmp/ws-moved" }, { "op": "write", "path": "$tmp/new.txt" }] },
+  "expect": { "exit": 0, "target": [{ "ok": false, "code": "EPERM" }, { "ok": true }] }
+}

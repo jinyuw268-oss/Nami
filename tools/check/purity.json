@@ -1,0 +1,8 @@
+{
+  "$comment": "check:purity 查的目录（11 第 3.2 节 purity 一行；CR-09、E-03、E-11）。dir 以 / 结尾、落在某个工作区包的 src/ 下；目录还没建时没有文件可查，不算错。改这份清单要架构师同意（裁决 Z-216；11 第 2.3 节第 10 项）。",
+  "dirs": [
+    { "dir": "packages/projection/src/", "ref": "11 第 3.2 节；01 第 7.1、7.5 节" },
+    { "dir": "packages/projection/src/scene/", "ref": "07 D-02（C-81；00 第 12 节第 9 行）：在上一项之下，单列是为了 07 D-02 不被采纳、场景函数改放 ui 包时只改这一行" },
+    { "dir": "packages/plugins/policy/src/pure/", "ref": "05 第 12.1 节；12 P1-15 的 decide 纯函数" }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "format": 1,
+  "name": "2-grants",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2211 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "task-a-write-1",
+          "when": { "lastUserContains": "任务甲" },
+          "expect": [{ "toolsInclude": ["fs_write"] }],
+          "reply": {
+            "text": "我把文件写到工作文件夹外面（任务甲第一次）。",
+            "toolCalls": [
+              { "name": "fs_write", "args": { "path": "../outside-grants.txt", "content": "task-a-1\n" } }
+            ],
+            "usage": { "input": 700, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-a-write-2",
+          "when": { "lastToolResult": { "ok": true } },
+          "expect": [{ "toolsInclude": ["fs_write"] }],
+          "reply": {
+            "text": "第一次写成了，我再写同一份到工作文件夹外面。",
+            "toolCalls": [
+              { "name": "fs_write", "args": { "path": "../outside-grants.txt", "content": "task-a-2\n" } }
+            ],
+            "usage": { "input": 760, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-a-deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "任务甲写完了。",
+            "toolCalls": [
+              { "name": "deliver", "args": { "summary": "已两次写入工作文件夹外的 outside-grants.txt", "outputs": [] } }
+            ],
+            "usage": { "input": 800, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-b-write",
+          "when": { "lastUserContains": "任务乙" },
+          "expect": [{ "toolsInclude": ["fs_write"] }],
+          "reply": {
+            "text": "新任务再写一次工作文件夹外。",
+            "toolCalls": [
+              { "name": "fs_write", "args": { "path": "../outside-grants.txt", "content": "task-b\n" } }
+            ],
+            "usage": { "input": 700, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-b-deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "任务乙写完了。",
+            "toolCalls": [
+              { "name": "deliver", "args": { "summary": "已写入工作文件夹外的 outside-grants.txt", "outputs": [] } }
+            ],
+            "usage": { "input": 800, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-c-write",
+          "when": { "lastUserContains": "任务丙" },
+          "expect": [{ "toolsInclude": ["fs_write"] }],
+          "reply": {
+            "text": "以后都允许之后，新任务直接写。",
+            "toolCalls": [
+              { "name": "fs_write", "args": { "path": "../outside-grants.txt", "content": "task-c\n" } }
+            ],
+            "usage": { "input": 700, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-c-deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "任务丙写完了。",
+            "toolCalls": [
+              { "name": "deliver", "args": { "summary": "已写入工作文件夹外的 outside-grants.txt", "outputs": [] } }
+            ],
+            "usage": { "input": 800, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "task-d-write",
+          "when": { "lastUserContains": "任务丁" },
+          "expect": [{ "toolsInclude": ["fs_write"] }],
+          "reply": {
+            "text": "撤销以后再写，应当再问。",
+            "toolCalls": [
+              { "name": "fs_write", "args": { "path": "../outside-grants.txt", "content": "task-d\n" } }
+            ],
+            "usage": { "input": 700, "output": 40 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "text": "这次写入没有做成。",
+            "toolCalls": [{ "name": "fail", "args": { "reason": "写到工作文件夹外的请求没有被批准，这件事没有做成" } }],
+            "usage": { "input": 760, "output": 30 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

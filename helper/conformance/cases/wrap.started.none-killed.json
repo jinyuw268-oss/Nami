@@ -1,0 +1,12 @@
+{
+  "id": "wrap.started.none-killed",
+  "about": "sandbox 为 none 时同样先写已启动标记；包装进程被强杀后标记还在、没有结果文件",
+  "launch": { "sandbox": "none", "actions": [{ "op": "hold", "ready": "$ws/ready" }] },
+  "control": [{ "waitFile": "$ws/ready" }, { "signal": "SIGKILL", "ready": "$ws/ready" }],
+  "expect": {
+    "exit": -1,
+    "result": "$absent",
+    "started": { "v": 1, "runId": "$runId", "pid": "$any", "startedAt": "$any" },
+    "startedGroupAlive": true
+  }
+}

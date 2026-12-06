@@ -1,0 +1,6 @@
+{
+  "id": "wrap.spec.unknown-key",
+  "about": "不认识的键：bad_spec，写结果文件，以 125 退出，目标不运行",
+  "launch": { "spec": { "extra": 1 }, "actions": [{ "op": "write", "path": "$ws/ran" }] },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "bad_spec", "message": "$any" }, "exitCode": null, "killed": "no" }, "files": { "$ws/ran": false } }
+}

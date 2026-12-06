@@ -1,0 +1,7 @@
+{
+  "id": "wrap.exec.allow-list",
+  "about": "exec.mode 为 allow：目标本身加列出的路径",
+  "launch": { "policy": { "exec": { "mode": "allow", "paths": [{ "path": "/bin/echo", "subtree": false }] } },
+              "actions": [{ "op": "spawn", "program": "/bin/echo", "args": ["hi"] }, { "op": "spawn", "program": "/bin/sh", "args": ["-c", "echo hi"] }] },
+  "expect": { "exit": 0, "target": [{ "ok": true, "data": "hi" }, { "ok": false, "code": "$any" }] }
+}

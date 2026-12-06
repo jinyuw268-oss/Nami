@@ -1,0 +1,44 @@
+/* 设计变量（07 第 2.4 节）。颜色、间距、字号全部写在这里，别处不写数值；这些数值是暂定的，要用户看了再定：
+   换风格只改本文件。状态色的类别（红、黄、灰、蓝灰）取自 07 第 4 节的横幅表。字体只用系统字体，不带网络字体。 */
+:root {
+  --font-body: system-ui, sans-serif;
+  --font-size-body: 14px;
+  --font-size-title: 18px;
+  --font-size-small: 12px;
+  --line-height: 1.5;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-text: #1d2330;
+  --color-text-muted: #5b6475;
+  --color-border: #d5d9e0;
+  --color-accent: #2f6fed;
+  --color-scrim: rgba(20, 24, 33, 0.45);
+  --radius: 8px;
+  --color-bubble-you-bg: #e4edff;
+  --color-bubble-agent-bg: #ffffff;
+  --color-model-bar: #9aa6bd;
+  --color-model-bg: #f0f2f6;
+
+  --color-banner-gray-bg: #e6e8ec;
+  --color-banner-gray-text: #3b4252;
+  --color-banner-red-bg: #fde7e7;
+  --color-banner-red-text: #8a1c1c;
+  --color-banner-yellow-bg: #fff4d1;
+  --color-banner-yellow-text: #6b4e00;
+  --color-banner-blue-gray-bg: #e3eaf3;
+  --color-banner-blue-gray-text: #2c4260;
+
+  --color-connection-live: #1f8a4c;
+  --color-connection-wait: #a56a00;
+  --color-connection-down: #8a1c1c;
+
+  --detail-width: 340px;
+  --top-bar-height: 48px;
+}

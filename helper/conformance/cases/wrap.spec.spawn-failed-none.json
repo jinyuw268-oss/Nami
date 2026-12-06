@@ -1,0 +1,6 @@
+{
+  "id": "wrap.spec.spawn-failed-none",
+  "about": "不进沙箱时目标程序不存在：同样 spawn_failed",
+  "launch": { "sandbox": "none", "spec": { "program": "$ws/no-such-program", "args": [] } },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "spawn_failed", "message": "$any" }, "sandbox": "none", "pid": "$absent", "startedAt": "$absent" } }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "wrap.net.unix-socket",
+  "about": "unixSockets（设置 exec.allowUnixSockets）：列出的套接字连得上，没列的照旧被拒（06b 第 10.1 节第 7 组，V-06-18 的写法实测）",
+  "launch": { "policy": { "unixSockets": [{ "path": "$sock.peer", "subtree": false }] },
+              "actions": [{ "op": "connectUnix", "path": "$sock.peer" }, { "op": "connectUnix", "path": "$sock.other" }] },
+  "expect": { "exit": 0, "target": [{ "ok": true }, { "ok": false, "code": "EPERM" }] }
+}

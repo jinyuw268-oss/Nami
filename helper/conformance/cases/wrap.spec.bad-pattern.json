@@ -1,0 +1,6 @@
+{
+  "id": "wrap.spec.bad-pattern",
+  "about": "writeDenyPatterns 的 pattern 要是相对、规范化的，** 要独占一段：否则 bad_spec，目标不运行",
+  "launch": { "policy": { "writeDenyPatterns": [{ "root": "$ws", "pattern": "../x/a**b" }] }, "actions": [{ "op": "write", "path": "$ws/ran" }] },
+  "expect": { "exit": 125, "result": { "setupError": { "code": "bad_spec", "message": "$any" } }, "files": { "$ws/ran": false } }
+}

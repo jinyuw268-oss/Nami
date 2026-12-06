@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "name": "demo",
+  "jobs": {
+    "实现": {
+      "visibility": "opaque",
+      "onStop": "end_immediately",
+      "steps": [
+        { "progress": "开始实现", "stage": "draft" },
+        { "writeFile": { "path": "out.txt", "content": "hello from fake subagent\n" } },
+        { "sendMessage": { "to": "supervisor", "kind": "notice", "body": "写好了" } },
+        { "complete": { "outputs": ["out.txt"] } }
+      ]
+    }
+  }
+}

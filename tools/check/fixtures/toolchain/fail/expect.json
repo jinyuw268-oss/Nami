@@ -1,0 +1,13 @@
+{
+  "findings": [
+    { "file": ".node-version", "line": 1, "rule": "check:toolchain" },
+    { "file": ".node-version", "line": 1, "rule": "check:toolchain" },
+    { "file": "package.json", "line": 4, "rule": "check:toolchain" },
+    { "file": "package.json", "line": 7, "rule": "check:toolchain" },
+    { "file": "packaging/node-runtime.json", "line": 2, "rule": "check:toolchain" },
+    { "file": "packaging/node-runtime.json", "line": 6, "rule": "check:toolchain" },
+    { "file": "packaging/node-runtime.json", "line": 8, "rule": "check:toolchain" },
+    { "file": "packaging/macos/toolchain.json", "line": 2, "rule": "check:toolchain" },
+    { "file": "packaging/macos/toolchain.json", "line": 3, "rule": "check:toolchain" }
+  ]
+}

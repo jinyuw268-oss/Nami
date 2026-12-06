@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "name": "1-deny-read",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1117 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "read-listed",
+          "expect": [{ "toolsInclude": ["cmd_run"] }],
+          "reply": {
+            "text": "我读一下你设成不能读的那个测试目录。",
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "cat \"$DENY_READ_FILE\"" } }],
+            "usage": { "input": 700, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "read-open",
+          "reply": {
+            "text": "再读主目录里不在清单上的那个测试目录。",
+            "toolCalls": [{ "name": "cmd_run", "args": { "command": "cat \"$OPEN_READ_FILE\"" } }],
+            "usage": { "input": 740, "output": 30 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "deliver",
+          "when": { "lastToolResult": { "ok": true } },
+          "reply": {
+            "text": "清单外的读到了。",
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "清单里的目录读被拦下，清单外的目录读到了" } }],
+            "usage": { "input": 780, "output": 20 },
+            "stop": "tool_calls"
+          }
+        },
+        {
+          "id": "give-up",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "toolCalls": [{ "name": "fail", "args": { "reason": "清单外的测试目录没有读到" } }],
+            "usage": { "input": 780, "output": 20 },
+            "stop": "tool_calls"
+          }
+        }
+      ]
+    }
+  }
+}

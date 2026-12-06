@@ -1,0 +1,19 @@
+[package]
+name = "helper"
+version = "0.0.0"
+
+[dependencies]
+serde = "1.0.190"  # expect: CR-25
+libc = "=0.2.150"
+rand = { version = "=0.8.5" }  # expect: E-09
+local = { path = "../local" }
+tokio = { git = "https://example.test/tokio" }  # expect: E-09
+
+[dev-dependencies]
+tempfile = "=3.8.0"  # expect: CR-25
+
+[target.'cfg(windows)'.dependencies]
+windows = "=0.52.0"
+
+[dependencies.regex]  # expect: CR-25
+version = "1.10.2"

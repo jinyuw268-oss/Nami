@@ -1,0 +1,6 @@
+{
+  "id": "wrap.fs.read-all-except-data",
+  "about": "读全盘，数据目录除外（Z-213）",
+  "launch": { "actions": [{ "op": "read", "path": "$outside/secret.txt" }, { "op": "read", "path": "$data/journal.txt" }] },
+  "expect": { "exit": 0, "target": [{ "ok": true, "data": "outside" }, { "ok": false, "code": "EPERM" }] }
+}

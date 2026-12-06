@@ -1,0 +1,7 @@
+{
+  "id": "wrap.stop.none-mode",
+  "about": "不进沙箱的运行照样停止和收尸（Z-212）",
+  "launch": { "sandbox": "none", "actions": [{ "op": "sleepers", "inGroup": true, "pidFile": "$ws/pids.json" }, { "op": "hold", "ready": "$ws/ready" }] },
+  "control": [{ "waitFile": "$ws/ready" }, { "signal": "SIGTERM" }],
+  "expect": { "exit": 143, "result": { "killed": "graceful", "trigger": "stop", "sandbox": "none", "mechanism": "none" }, "alive": { "inGroup": false } }
+}

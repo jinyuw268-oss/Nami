@@ -1,0 +1,30 @@
+{
+  "$comment": "依赖白名单（11 第 3.2 节 check:allowed；00 第 8 节、11 第 13 节）。改这个文件要架构师同意（裁决 Z-216；11 第 2.3 节第 2、10 项）。npm 一节是各 package.json 里允许出现的外部依赖，版本要精确一致；只列已确认、并在 P1-01 核对过版本的 10 项，与根 package.json 的 devDependencies 逐项一致（@electron/fuses 例外：它装在 tools/package.json 里，2.1.3，tools/package/fuses.ts 用它改熔断位，Z-376）。有条件才用的 better-sqlite3、ws 不在这里：随 X0-01 V-11-5、X0-06 E1 由用户定，定了再加，并带 approvedBy 和 approvedAt（user = 用户逐条点名；architect = 架构师按用户的原则同意，ref 写台账编号）。@electron/fuses 已登记（2026-11-11，approvedBy 是 architect，依据见它那一条的 ref）；H-1（P1-24）起装在 tools/package.json，用于打包。pixi.js 阶段 3 才装，那时核对版本再加。工作区包之间的依赖不在这里，写成该包自己的版本（现在都是 0.0.0）。swift、cargo 阶段 1 没有第三方依赖，留空。",
+  "licenses": {
+    "MIT": "",
+    "ISC": "",
+    "BSD-2-Clause": "",
+    "BSD-3-Clause": "",
+    "Apache-2.0": "",
+    "0BSD": "",
+    "BlueOak-1.0.0": "条款只有一条义务：从你这里拿到软件任何部分的人，要同时拿到许可证文本或指向官方页的链接（11 第 3.2 节“BlueOak-1.0.0 条款”；你已确认，台账 C-81，00 第 12 节第 42 行）。锁文件里现在有 5 个包用它：glob 13.0.7、lru-cache 11.5.3、minimatch 10.2.6、minipass 7.1.3、path-scurry 2.0.2。npm ls 查证（2026-11-11）：它们全挂在 @electron/packager 20.3.0 下的 @electron/asar 4.3.1 里，npm ls --omit=dev 为空，只在打包时运行；11 第 9.2 节写明安装包里的外部依赖只有 playwright-core 和 electron，所以它们不进安装包，上面那条义务不触发。以后升级或新增依赖带进别的 BlueOak 包时，再用 npm ls 看一次进不进包。"
+  },
+  "installScripts": {
+    "esbuild": "11 第 10.2 节试算：锁文件里带安装脚本的只有它；.npmrc 的 ignore-scripts=true 下不运行，esbuild 不跑安装脚本时是否照常能用归 V-11-4。"
+  },
+  "npm": {
+    "@electron/fuses": { "version": "2.1.3", "ref": "台账 C-96、S-55；成熟的 Electron 产品都用它改熔断位；许可证 MIT；H-1（P1-24）起已安装并用于打包：tools/package/fuses.ts 改熔断位并读回核对", "approvedBy": "architect", "approvedAt": "2026-11-11" },
+    "@electron/packager": { "version": "20.3.0", "ref": "00 第 8.2 节；11 第 13 节" },
+    "@types/node": { "version": "26.6.6", "ref": "11 第 13 节（台账 C-81，00 第 12 节第 1 行）" },
+    "@types/react": { "version": "19.3.0", "ref": "11 第 13 节" },
+    "@types/react-dom": { "version": "19.3.0", "ref": "11 第 13 节" },
+    "electron": { "version": "45.2.3", "ref": "00 第 8.1 节（F-G03）" },
+    "esbuild": { "version": "0.28.2", "ref": "00 第 8.2 节；11 第 13 节" },
+    "playwright-core": { "version": "1.65.0", "ref": "00 第 8.1 节（F-H01、S-25）" },
+    "react": { "version": "19.3.1", "ref": "00 第 8.1 节（F-H07）" },
+    "react-dom": { "version": "19.3.1", "ref": "00 第 8.1 节（F-H07）" },
+    "typescript": { "version": "6.0.3", "ref": "11 第 1.1 节 D-02（00 第 12 节第 3 行）" }
+  },
+  "swift": {},
+  "cargo": {}
+}

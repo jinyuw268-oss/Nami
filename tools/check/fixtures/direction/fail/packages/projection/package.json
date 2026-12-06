@@ -1,0 +1,7 @@
+{
+  "name": "@product/projection",
+  "version": "0.0.0",
+  "devDependencies": {
+    "@product/testkit": "0.0.0"
+  }
+}

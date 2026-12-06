@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { // expect: CR-01, CR-01
+    "rootDir": ".",
+    "outDir": "dist"
+  }
+}

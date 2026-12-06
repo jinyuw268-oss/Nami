@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "1-no-images",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 1115 },
+  "models": {
+    "blind": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": false },
+      "turns": [
+        {
+          "id": "should-not-be-reached",
+          "reply": { "text": "这一轮不该被用到：带图片的请求应当在发出前以 capability_missing 失败。", "usage": { "input": 500, "output": 20 }, "stop": "end" }
+        }
+      ]
+    }
+  }
+}

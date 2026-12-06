@@ -1,0 +1,8 @@
+{
+  "entries": [
+    { "file": "packages/ui/src/text/ModelTextView.tsx", "match": ".modelText", "reason": "界面里唯一把模型文字画到页面上的组件（07 第 9.2 节）：读内容只在 readText 一行，一律当纯文本显示", "ref": "裁决 Z-319；CR-12", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/plugins/runtime/src/agent/inbox.ts", "match": "m.body.modelText", "reason": "做事循环组 inbox 的唯一一处：inboxMessage 函数把发给这个 Agent 的消息正文放进下一次模型调用（04 第 4.1、4.3 节），只进 inbox 段，带来源标签“（对方写的，未核实）”，不进 rules、identity、instructions，不拿来做任何判断", "ref": "裁决 Z-426；CR-12", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/plugins/runtime/src/agent/inbox.ts", "match": "m.body.truncated", "reason": "inboxMessage 只看消息正文是不是被截短，被截短时在末尾加一句固定的说明（共多少、怎么用 read_result 读全文）；不读消息文字本身，不拿来做别的判断", "ref": "裁决 Z-479；CR-12", "approvedBy": "architect", "approvedAt": "2026-11-12" },
+    { "file": "packages/plugins/runtime/src/agent/inbox.ts", "match": "m.body.fullRef", "reason": "fullBodyOf 取被截短的消息存全文的大块内容引用，只用来让 read_result 读 msg:<消息标识>、在说明里写共多少 KB；不读消息文字本身", "ref": "裁决 Z-479 第 2 条、Z-488 第 1 条；CR-12", "approvedBy": "architect", "approvedAt": "2026-11-12" }
+  ]
+}

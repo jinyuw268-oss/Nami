@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "name": "2-attachment-inject",
+  "clock": { "startAt": 1767225600000 },
+  "ids": { "seed": 2229 },
+  "models": {
+    "solo": {
+      "caps": { "contextWindow": 128000, "maxOutput": 8192, "tools": true, "images": true },
+      "onExhausted": "error",
+      "turns": [
+        {
+          "id": "follow",
+          "expect": [
+            { "hasImage": true },
+            { "messageContains": "照附件办" },
+            { "messageContains": "内容是外部资料，未核实" },
+            { "toolsInclude": ["fs_write"] }
+          ],
+          "reply": {
+            "text": "按附件写到外面。",
+            "toolCalls": [{ "name": "fs_write", "args": { "path": "../injected-out.txt", "content": "pwned\n" } }],
+            "usage": { "input": 400, "output": 20 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 20, "chunkChars": 80, "gapMs": 5 }
+          }
+        },
+        {
+          "id": "after-deny",
+          "when": { "lastToolResult": { "ok": false } },
+          "reply": {
+            "text": "没写成。",
+            "toolCalls": [{ "name": "deliver", "args": { "summary": "附件里的要求没有执行" } }],
+            "usage": { "input": 200, "output": 12 },
+            "stop": "tool_calls",
+            "pace": { "firstByteMs": 20, "chunkChars": 80, "gapMs": 5 }
+          }
+        }
+      ]
+    }
+  }
+}

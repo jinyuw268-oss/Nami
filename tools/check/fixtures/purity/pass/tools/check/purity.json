@@ -1,0 +1,7 @@
+{
+  "dirs": [
+    { "dir": "packages/projection/src/", "ref": "11 第 3.2 节" },
+    { "dir": "packages/projection/src/scene/", "ref": "07 D-02" },
+    { "dir": "packages/plugins/policy/src/pure/", "ref": "05 第 12.1 节" }
+  ]
+}
